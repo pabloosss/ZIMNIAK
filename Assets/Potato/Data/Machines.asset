@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a0dbf6ac47edaa50b703a879af0a360d, type: 3}
+  m_Name: Machines
+  m_EditorClassIdentifier:
+  items:
+  - label: "Myjka bębnowa"
+    description: "Myje plon. Klawiszem F przy regale B włączysz podajnik z B1."
+    cost: 45
+    seconds: 3
+  - label: "Obieraczka"
+    description: "Obiera bulwy. Łączy się z myjką."
+    cost: 55
+    seconds: 3.8
+  - label: "Krajalnica"
+    description: "Tnie ziemniaki na równe plasterki."
+    cost: 65
+    seconds: 2.4
+  - label: "Frytkownica"
+    description: "Pilnuje temperatury i czasu. Koniec przypaleń."
+    cost: 95
+    seconds: 6
+  - label: "Dozownik soli"
+    description: "Automatycznie doprawia każdą partię."
+    cost: 70
+    seconds: 2
+  - label: "Pakowarka"
+    description: "Pakuje chipsy. Klawiszem F przy regale A włączysz odbiór paczek."
+    cost: 110
+    seconds: 4
+  - label: "Zraszacze"
+    description: "Podlewają wszystkie obsadzone grządki."
+    cost: 32
+    seconds: 1
+  - label: "Maja • rolniczka"
+    description: "Uprawia i dostarcza zbiory. 4 zł za zbiór."
+    cost: 85
+    seconds: 1.8
+  - label: "Druga działka"
+    description: "Powiększa pole z 3 do 6 grządek."
+    cost: 75
+    seconds: 1
+  - label: "Sadzarka"
+    description: "Co 2,5 s przekopuje grządkę lub sadzi za 2 zł. Zostawia rezerwę 6 zł."
+    cost: 90
+    seconds: 2.5
+  - label: "Dozownik nawozu"
+    description: "Nawozi podlane grządki za 1 zł. Daje piątą bulwę i jakość 100."
+    cost: 65
+    seconds: 1
+  - label: "Magazyn II"
+    description: "Zwiększa wspólne miejsce na surowe i umyte ziemniaki do 200 szt."
+    cost: 80
+    seconds: 1
+  - label: "Magazyn III"
+    description: "Druga nadstawka zwiększa pojemność magazynu do 400 szt."
+    cost: 165
+    seconds: 1
+  - label: "Zbierak do wiadra"
+    description: "Przytrzymaj E. Szerszy chwyt zbierze także bulwy obok celownika."
+    cost: 24
+    seconds: 1
+  - label: "Potrójne uchwyty"
+    description: "Przy każdym ręcznym ruchu obrabiasz do 3 sztuk naraz."
+    cost: 44
+    seconds: 1
+  - label: "Podajnik z magazynu"
+    description: "Kieruje do 20 szt. do wolnej myjki lub obieraczki według rodzaju."
+    cost: 115
+    seconds: 1.6
+  - label: "Napęd linii"
+    description: "Automaty pracują o 50% szybciej, taśmy między nimi dwa razy szybciej."
+    cost: 180
+    seconds: 1
+  - label: "Stały odbiór paczek"
+    description: "Kurier automatycznie sprzedaje gotowe paczki z A co 30 s."
+    cost: 220
+    seconds: 30
