@@ -35,7 +35,7 @@ namespace Potato
                     if(empty<0) empty=i;
                 }
                 else if(f.Active(Farm.Consolidator) && ReadyToShip(stock) &&
-                    stock.quality==packs.quality && stock.count<Farm.Capacity) return i;
+                    stock.quality==packs.quality && stock.flavor==packs.flavor && stock.count<Farm.Capacity) return i;
             }
             return empty;
         }
@@ -55,7 +55,7 @@ namespace Potato
             if(bin<0) return -1;
             ref Batch stock=ref f.Bin(bin);
             int count=Math.Min(packer.batch.count,Farm.Capacity-stock.count);
-            PacksMoved=new Batch(count,packer.batch.quality,Stage.Packed);
+            PacksMoved=new Batch(count,packer.batch.quality,Stage.Packed) {flavor=packer.batch.flavor};
             if(stock.Empty) stock=PacksMoved;
             else
             {

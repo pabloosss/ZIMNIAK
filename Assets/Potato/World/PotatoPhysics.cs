@@ -43,7 +43,7 @@ namespace Potato
             view.target=tr.gameObject.AddComponent<Target>();
             view.target.kind=Kind.Potato;
             view.model=m.Group(tr,"Bulwa",Vector3.zero);
-            view.skin=m.Round(view.model,0,0,0,.191f,.145f,.156f,Oak).GetComponent<MeshRenderer>();
+            view.skin=m.Soft(view.model,0,0,0,.191f,.145f,.156f,Oak).GetComponent<MeshRenderer>();
             view.marks=m.Group(view.model,"Oczka",Vector3.zero);
             for(int i=0;i<5;i++)
             {
@@ -93,6 +93,9 @@ namespace Potato
             v.model.localScale=Vector3.one;
             v.free=true;
             v.sleeping=false;
+            // Move the visible object as well. Rigidbody.position alone reaches the transform
+            // after the next physics step, so new potatoes flashed at their previous spot.
+            v.target.transform.SetPositionAndRotation(new Vector3(p.x,p.y,p.z),Quaternion.Euler(p.rx,p.ry,p.rz));
             v.body.position=new Vector3(p.x,p.y,p.z);
             v.body.rotation=Quaternion.Euler(p.rx,p.ry,p.rz);
             v.hull.enabled=true;

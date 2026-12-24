@@ -6,7 +6,8 @@ namespace Potato
     {
         bool Offering => f.grip.Present || (f.carrying && !f.hand.Empty);
         int stockHighlight=-1;
-        string ProductName(Batch batch) => batch.Empty?"Pusta":rules.products[(int)batch.stage].label;
+        string ProductName(Batch batch) => batch.Empty?"Pusta":
+            rules.products[(int)batch.stage].label+(batch.flavor>0?" • "+rules.flavors[batch.flavor].label:"");
 
         void StockInput(bool tap,bool key)
         {
@@ -89,8 +90,8 @@ namespace Potato
             float x=cx-236, y=cy+48;
             int waiting=f.transferQueue.Length;
             float panelHeight=waiting>0?158:131;
-            Fill(x,y,472,panelHeight,dark);
-            Fill(x,y,5,panelHeight,stockHighlight>=0?yellow:Models.Hex("F98765"));
+            Card(x,y,472,panelHeight,dark);
+            Stripe(x,y,5,panelHeight,stockHighlight>=0?yellow:Models.Hex("F98765"));
             Text(x+21,y+6,334,30,Handling.BinName(i)+"   /   "+ProductName(b),18,cream,true);
             Text(x+345,y+6,103,30,b.count+" / "+Farm.Capacity,18,muted,true,TextAnchor.MiddleRight);
             float step=430f/Farm.Capacity;

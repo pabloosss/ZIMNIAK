@@ -41,6 +41,7 @@ namespace Potato
         public bool Upgrade()
         {
             if(version==SaveVersion) return Valid();
+            if(version==6) return UpgradeOrders();
             if(version<1 || version>5 || owns==null || plots==null || slots==null) return false;
             int expected=version<4?9:version==4?18:EquipmentCount;
             if(owns.Length!=expected && owns.Length!=EquipmentCount) return false;
@@ -84,6 +85,20 @@ namespace Potato
                 foreach(var s in slots) Identify(ref s.batch);
             }
             if(!MigrateBins()) return false;
+            return UpgradeOrders();
+        }
+        // Up to format 6 there was a single order of 12 packets each day.
+        bool UpgradeOrders()
+        {
+            levels=new int[LevelCount];
+            recipes=new[]{true,false,false,false,false};
+            flavor=stars=0;
+            autoRate=0;
+            savedAt=0;
+            if(sold<0 || todaySold<0) return false;
+            order=sold>=12?1:0;
+            orderDone=order==0?sold:0;
+            earned=Math.Max(0,6.0*sold);
             version=SaveVersion;
             return Valid();
         }

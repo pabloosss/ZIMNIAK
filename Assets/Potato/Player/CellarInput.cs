@@ -70,11 +70,12 @@ namespace Potato
             }
             game.TickFactory(dt,showDelivery<=0);
             game.TickTrade(dt);
-            int income=game.TickCourier(dt,courierPickup);
+            int orders=f.order, income=game.TickCourier(dt,courierPickup);
             if(income>0)
             {
                 sound.Click();
-                Notify("Kurier odebrał paczki    +"+income+" zł");
+                // The balance already shows each pickup. Announce only a finished order.
+                if(f.order>orders) Notify("Kurier zrealizował zamówienie    +"+Zl(income));
             }
             int hover=aim && aim.kind==Kind.Cellar?aim.index:-1;
             if(hover>=0 && Offering && game.PreviewDeposit()>0)
@@ -89,8 +90,8 @@ namespace Potato
             int dest=(int)(f.grip.Present?f.grip.stage:f.hand.stage);
             float x=cx-245,y=cy+46;
             float amount=(float)f.CellarCount/f.CellarLimit;
-            Fill(x,y,490,163,dark);
-            Fill(x,y,5,163,amount>=1?Models.Hex("FF8050"):yellow);
+            Card(x,y,490,163,dark);
+            Stripe(x,y,5,163,amount>=1?Models.Hex("FF8050"):yellow);
             Text(x+21,y+6,275,28,"Magazyn ziemniaków",19,cream,true);
             Text(x+290,y+6,180,28,f.CellarCount+" / "+f.CellarLimit,19,yellow,true,TextAnchor.MiddleRight);
             Fill(x+21,y+39,448,6,green);

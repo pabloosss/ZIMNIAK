@@ -167,10 +167,10 @@ namespace Potato
             bool available = p.soil == Soil.Dug ? f.cash >= f.SeedPrice :
                 p.soil != Soil.Wet || (!p.enriched && f.cash >= 1);
             bool shortcuts=workingBed<0;
-            Fill(cx-196,y,392,shortcuts?129:99,dark);
+            Card(cx-196,y,392,shortcuts?129:99,dark);
             if(shortcuts)
             {
-                Fill(cx-196,y+99,392,30,ink);
+                Card(cx-196,y+99,392,30,ink);
                 Text(cx-180,y+99,185,29,f.Automated(i)?"F   Wyłącz automatykę":"F   Włącz automatykę",14,yellow,true);
                 if(p.soil<=Soil.Dug) Text(cx+5,y+99,185,29,"R   Zmień odmianę",14,cream,true);
             }

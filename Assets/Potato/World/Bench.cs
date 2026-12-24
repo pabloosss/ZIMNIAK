@@ -72,11 +72,12 @@ namespace Potato
         {
             // Each tool meets the hand at the same grip point. The origin is its contact edge.
             var grip=m.Group(toolHand,"Prawa dłoń",new Vector3(.134f,.064f,0));
-            m.Round(grip,0,.023f,0,.146f,.11f,.141f,"E9A270");
-            m.Box(grip,.269f,.055f,-.062f,.475f,.136f,.147f,Pine).localEulerAngles=Vector3.up*15;
-            m.Box(grip,.083f,.043f,-.016f,.054f,.142f,.154f,Milk).localEulerAngles=Vector3.up*15;
-            for(int i=0;i<4;i++) m.Round(grip,-.048f+i*.03f,0,.051f,.035f,.084f,.048f,"F5BA86");
-            m.Round(grip,-.044f,.054f,-.025f,.075f,.058f,.077f,"F7B889");
+            // The forearm leaves towards the lower right corner and stays off the products.
+            m.Soft(grip,0,.018f,0,.105f,.075f,.1f,"E9A270");
+            m.Limb(grip,new Vector3(.07f,.026f,-.05f),new Vector3(.32f,.05f,-.33f),.088f,Pine);
+            m.Limb(grip,new Vector3(.046f,.022f,-.03f),new Vector3(.082f,.028f,-.07f),.1f,Milk);
+            for(int i=0;i<4;i++) m.Soft(grip,-.038f+i*.024f,.004f,.04f,.027f,.05f,.042f,"F0B27F");
+            m.Soft(grip,-.044f,.03f,-.018f,.058f,.034f,.036f,"F4B886");
             for(int i=0;i<6;i++) utensils[i]=m.Group(toolHand,"Narzędzie",Vector3.zero);
             var brush=utensils[0];
             m.Box(brush,0,.048f,0,.148f,.041f,.097f,Oak);

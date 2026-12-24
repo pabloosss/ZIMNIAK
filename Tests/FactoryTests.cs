@@ -68,12 +68,12 @@ static class FactoryTests
         int start=f.cash;
         f.slots[3].batch=Lot(11,Stage.Sliced);
         game.Tick(game.SecondsLeft(3)+.01f);
-        check(f.slots[3].Ready(3) && f.cash==start-8 && f.powerBill==5 && f.MachineRate(3)==1.2f,
+        check(f.slots[3].Ready(3) && f.cash==start-4 && f.powerBill==1 && f.MachineRate(3)==1.2f,
             "Termostat skraca cykl, filtr obniża rachunek za każdą rozpoczętą piątkę");
         game.ToggleDevice(Farm.OilFilter);
         f.slots[3]=new Slot{batch=Lot(11,Stage.Sliced)};
         game.Tick(game.SecondsLeft(3)+.01f);
-        check(f.cash==start-20 && f.powerBill==11 && f.Valid(),"Wyłączenie filtra przywraca pełny koszt oleju");
+        check(f.cash==start-11 && f.powerBill==2 && f.Valid(),"Wyłączenie filtra przywraca pełny koszt oleju");
 
         Reset(4,Farm.SpiceMill);
         f.slots[4].batch=Lot(3,Stage.Fried,65);
@@ -94,10 +94,10 @@ static class FactoryTests
         Reload();
         game.ToggleDevice(Farm.FilmReel);
         Pack(4);
-        check(f.filmScraps==2 && f.cash==start-8 && f.powerBill==5,"Resztki folii przetrwają zapis i pauzę nawijarki");
+        check(f.filmScraps==2 && f.cash==start-4 && f.powerBill==1,"Resztki folii przetrwają zapis i pauzę nawijarki");
         game.ToggleDevice(Farm.FilmReel);
         Pack(20);
-        check(f.filmScraps==0 && f.cash==start-20 && f.powerBill==15 && f.produced==30 && f.Valid(),
+        check(f.filmScraps==0 && f.cash==start-8 && f.powerBill==3 && f.produced==30 && f.Valid(),
             "Dwie darmowe porcje folii w jednym pełnym cyklu, bez podwójnego liczenia produkcji");
 
         Reset();
@@ -212,7 +212,7 @@ static class FactoryTests
             if(total!=20 || !f.Valid()) throw new Exception("Utrata albo podwojenie partii w ruchu");
         }
         check(f.Stock(0).stage==Stage.Packed && f.Stock(0).count==20 && f.Stock(0).quality==100 &&
-            f.produced==20 && f.cash==start-74 && f.powerBill==60,
+            f.produced==20 && f.cash==start-26 && f.powerBill==12,
             "Podajnik wznowił dwie partie i scalacz połączył 20 paczek mimo wielokrotnego wczytania");
     }
 }

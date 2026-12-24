@@ -10,7 +10,7 @@ namespace Potato
             float x=24, y=112;
             Color ready=Models.Hex("ADFF99");
             bool extended=f.owns[Farm.Drone] || f.owns[Farm.Digger] || f.owns[Farm.Kiosk] || f.owns[Farm.Surplus];
-            Fill(x,y,336,extended?472:392,dark);
+            Card(x,y,336,extended?472:392,dark);
             Text(x+17,y+6,302,29,"LINIA PRODUKCYJNA",14,yellow,true);
             for(int i=0;i<6;i++)
             {
@@ -54,7 +54,7 @@ namespace Potato
             }
             int quote=game.DispatchQuote(out int count);
             Text(x+17,y+285,305,28,"Surowe   "+f.rawStock.count+"       Umyte   "+f.washedStock.count,15,cream,true);
-            Text(x+17,y+313,305,28,"Regał   •   "+count+" pacz.    +"+quote+" zł",15,yellow,true);
+            Text(x+17,y+313,305,28,"Regał   •   "+count+" pacz.    +"+Zl(quote),15,yellow,true);
             Text(x+17,y+348,305,29,LineAdvice(),14,muted,true);
             if(!extended) return;
             Fill(x+17,y+387,302,2,green);

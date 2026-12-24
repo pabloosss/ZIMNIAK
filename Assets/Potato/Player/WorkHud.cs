@@ -29,7 +29,7 @@ namespace Potato
             bool triple=f.StrokeSize>1;
             int strokeCount=Mathf.Min(f.StrokeSize,f.hand.count-done);
             bool details=triple || f.hand.count>5;
-            Fill(x-201,24,402,details?97:69,dark);
+            Card(x-201,24,402,details?97:69,dark);
             Text(x-183,28,270,45,rules.recipes[k].station,23,cream,true);
             Text(x+72,28,110,45,done+" / "+f.hand.count,21,accent,true,TextAnchor.MiddleRight);
             int perRow=triple?f.StrokeSize:5;
@@ -49,8 +49,8 @@ namespace Potato
                 Text(x-183,85,220,27,status,15,cream,true);
                 if(!complete) Text(x+33,85,150,27,"Zostało "+(f.hand.count-done)+" szt.",15,muted,true,TextAnchor.MiddleRight);
             }
-            Fill(x-302,height-108,604,80,dark);
-            Fill(x-302,height-108,4,80,accent);
+            Card(x-302,height-108,604,80,dark);
+            Stripe(x-302,height-108,4,80,accent);
             Text(x-292,height-104,584,41,hint,20,accent,true,TextAnchor.MiddleCenter);
             Text(x-292,height-65,584,25,complete?"Gotowe":exitTime>0?"Ukończone sztuki są zachowane":
                 "E   Jeden ruch     Przytrzymaj E   Seria     PPM / Esc   Przerwij",15,cream,true,TextAnchor.MiddleCenter);
@@ -75,7 +75,7 @@ namespace Potato
                 second=!f.carrying?"LPM / E    Chwyć do ręki":game.Fits(p.item)?
                     "E    Do wiadra            LPM    Do ręki":FitError()+"   •   LPM    Do ręki";
             }
-            Fill(cx-207,cy+56,414,73,dark);
+            Card(cx-207,cy+56,414,73,dark);
             Text(cx-204,cy+60,408,32,first,19,yellow,true,TextAnchor.MiddleCenter);
             Text(cx-204,cy+92,408,27,second,16,cream,true,TextAnchor.MiddleCenter);
         }
@@ -83,7 +83,7 @@ namespace Potato
         {
             if(gainTime<=0) return;
             float x=gainX*width,y=gainY*height-76-39*(1-gainTime/.67f);
-            Fill(x-54,y,108,32,dark);
+            Card(x-54,y,108,32,dark);
             Text(x-52,y,104,32,"+"+collected+"   •   "+f.hand.count+" / "+Farm.Capacity,16,yellow,true,TextAnchor.MiddleCenter);
         }
     }

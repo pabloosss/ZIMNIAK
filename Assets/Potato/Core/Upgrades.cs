@@ -17,10 +17,10 @@ namespace Potato
         public int energyRemainder, powerBill;
         public int StrokeSize => owns[Triple]?3:1;
         public float Power => owns[Drive]?1.25f:1;
-        public float BeltTime => owns[Drive]?.92f:1.15f;
+        public float BeltTime => (owns[Drive]?.92f:1.15f)/(1+.1f*levels[Tuning]);
 
         bool EquipmentValid() =>
-            energyRemainder>=0 && energyRemainder<=1 && powerBill>=0 &&
+            energyRemainder>=0 && GrowthValid() && energyRemainder<UnitsPerZloty && powerBill>=0 &&
             (!owns[SiloIII] || owns[SiloII]) && (!autoIntake || owns[Intake]) &&
             (!autoCourier || owns[Courier]) && (!autoPack || owns[5]) &&
             intakeTimer>=0 && intakeTimer<3600 && courierTimer>=0 && courierTimer<3600 &&
@@ -112,7 +112,9 @@ namespace Potato
             f.courierTimer+=dt;
             if(f.courierTimer<CourierInterval) return 0;
             beforePickup?.Invoke();
-            return Dispatch();
+            int money=Dispatch();
+            unattended+=money;
+            return money;
         }
 
         // Elapsed is work at base speed, so a saved partial cycle keeps its progress.

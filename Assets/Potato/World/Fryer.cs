@@ -46,10 +46,10 @@ namespace Potato
             m.Box(handle,0,.105f,-.531f,.076f,.068f,.235f,Pine);
             m.Box(handle,0,.105f,-.453f,.081f,.073f,.019f,Gold);
             panGrip=m.Group(handle,"Chwyt",new Vector3(0,.115f,-.558f));
-            m.Round(panGrip,0,.015f,0,.145f,.117f,.146f,"EEAB77");
-            for(int i=0;i<4;i++) m.Round(panGrip,-.042f,.011f,.051f-.03f*i,.069f,.075f,.026f,"F3B77F");
-            m.Box(panGrip,.067f,.018f,-.075f,.147f,.145f,.047f,Milk).localRotation=Quaternion.Euler(0,-38,0);
-            m.Box(panGrip,.227f,.01f,-.258f,.139f,.139f,.45f,Pine).localRotation=Quaternion.Euler(0,-38,0);
+            m.Soft(panGrip,0,.015f,0,.118f,.095f,.13f,"EEAB77");
+            for(int i=0;i<4;i++) m.Soft(panGrip,-.042f,.011f,.051f-.03f*i,.069f,.075f,.026f,"F3B77F");
+            m.Limb(panGrip,new Vector3(.03f,.016f,-.045f),new Vector3(.066f,.016f,-.09f),.112f,Milk);
+            m.Limb(panGrip,new Vector3(.054f,.014f,-.075f),new Vector3(.33f,-.02f,-.42f),.098f,Pine);
             panGrip.gameObject.SetActive(false);
             for(int i=0;i<foam.Length;i++)
                 foam[i]=m.Round(pan,0,0,0,.02f,.02f,.02f,i%3==0?"FFF2AB":"FFCC58");

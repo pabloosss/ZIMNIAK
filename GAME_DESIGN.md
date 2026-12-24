@@ -2,7 +2,7 @@
 
 ## Obietnica dla gracza
 
-Gracz poznaje każdą pracę, zanim przekaże ją maszynie. Na początku osobiście pilnuje oleju i przenosi zawartość wiadra. W miarę rozwoju firmy obserwuje to samo przetwarzanie z boku, odbiera paczki i wybiera kolejne wąskie gardło do usunięcia. Pierwszym celem jest udana sprzedaż w ciągu kilku minut. W wersji 0.1.5 gracz może zautomatyzować cały cykl od sadzenia po wysyłkę i zostawić wybrane pola do pracy ręcznej. Wybiera, które czynności nadal chce wykonywać sam i kiedy bardziej opłaca się poczekać na większą dostawę.
+Gracz poznaje każdą pracę, zanim przekaże ją maszynie. Na początku osobiście pilnuje oleju i przenosi zawartość wiadra. W miarę rozwoju firmy obserwuje to samo przetwarzanie z boku, odbiera paczki i wybiera kolejne wąskie gardło do usunięcia. Pierwszym celem jest udana sprzedaż w ciągu kilku minut. W wersji 0.1.6 gracz może zautomatyzować cały cykl od sadzenia po wysyłkę i zostawić wybrane pola do pracy ręcznej. Wybiera, które czynności nadal chce wykonywać sam i kiedy bardziej opłaca się poczekać na większą dostawę.
 
 ## Świat i pierwsza partia
 
@@ -60,7 +60,7 @@ Przy odkładaniu gra sprawdza wskazaną skrzynię, potem dwie pozostałe. Podśw
 
 Całe bulwy na tym samym etapie można łączyć. Jakość partii wynika z ocen poszczególnych sztuk. Rozpoczętą partię można w całości odłożyć do pustej skrzyni, a potem dokończyć obróbkę ręcznie lub w maszynie. **Podajnik zwrotny** może zrobić to sam. **Scalacz paczek** dopełnia przy odbiorze z pakowarki skrzynie z paczkami tej samej jakości. Jeśli w skrzyni jest już 18 paczek, z partii pięciu przyjmie dwie. Trzy poczekają w pakowarce na kolejny przeładunek.
 
-W skupie **E** sprzedaje surowe ziemniaki lub gotowe paczki z wiadra. **F** wysyła wszystkie gotowe paczki z trzech skrzyń. Każda partia ma własną cenę zależną od jakości. Ręczna wysyłka, kurier, automat z chipsami i sprzedaż z wiadra korzystają z jednego dziennego licznika sprzedanych paczek.
+W skupie **E** sprzedaje surowe ziemniaki lub gotowe paczki z wiadra. **F** wysyła wszystkie gotowe paczki z trzech skrzyń. Każda partia ma własną cenę zależną od jakości. Ręczna wysyłka, kurier, automat z chipsami i sprzedaż z wiadra zaliczają paczki do jednej serii zamówień.
 
 ## Finanse
 
@@ -71,21 +71,62 @@ Poniższe kwoty są stawkami bazowymi. Ulepszenia mogą obniżyć koszty materia
 | Kapitał początkowy | 18 zł |
 | Sadzeniaki / nawóz | 2 zł / 1 zł |
 | Olej / sól / opakowanie za każde rozpoczęte 5 sztuk | 2 zł / 1 zł / 1 zł |
-| Prąd za każde 2 sztuki obrobione przez automat na jednym stanowisku | 1 zł |
+| Prąd za każde 10 sztuk obrobionych przez automaty | 1 zł |
 | Sprzedaż porcji ziemniaków | 2 zł |
 | Bazowa cena paczki | 7 zł |
-| Premia za pierwsze 12 paczek dziennie | 18 zł |
+| Pierwsze zamówienie na 12 paczek | 18 zł |
 | Zlecenie przy saldzie poniżej 2 zł | 10 zł |
 
 Doba trwa osiem minut i zaczyna się o 7 rano. Cena bazowa zmienia się w czterodniowym cyklu o 0, +1, −1 i +2 zł. Jakość od 95 dodaje 2 zł, od 80 dodaje 1 zł, od 60 nie zmienia ceny, niższa odejmuje 3 zł. Komputer pokazuje przepływy gotówki, w tym zakupy inwestycyjne, produkcję i sprzedaż. Koszty przetwarzania naliczane są przy zmianie produktu. Ujemne saldo można odbudować, sprzedając plony albo pomagając przy dostawie w skupie.
 
-Prąd kosztuje tylko wtedy, gdy maszyna wykona obróbkę. Licznik jest wspólny dla całej linii. Nierozliczona połowa złotego przechodzi na następną dobę i pozostaje w zapisie. Gdy automat kończy pracę po graczu, płacisz tylko za sztuki obrobione maszynowo. Po obróbce pięciu sztuk w myjce płacisz 2 zł, a piąta sztuka przechodzi do następnego rozliczenia. Po obróbce tych samych pięciu sztuk w obieraczce dopłacasz 3 zł. Na pełnej linii sześciu automatów koszt wynosi 3 zł na paczkę. Praca ręczna i bezczynne maszyny nie zużywają prądu.
+Prąd kosztuje tylko wtedy, gdy maszyna wykona obróbkę. Licznik jest wspólny dla całej linii. Nierozliczone sztuki przechodzą na następną dobę i pozostają w zapisie. Gdy automat kończy pracę po graczu, płacisz tylko za sztuki obrobione maszynowo. Pięć sztuk z myjki tylko przesuwa licznik. Po obróbce tych samych pięciu sztuk w obieraczce płacisz 1 zł. Na pełnej linii sześciu automatów koszt wynosi 60 gr na paczkę. Praca ręczna i bezczynne maszyny nie zużywają prądu.
 
-Pierwszego dnia pięć nawożonych ziemniaków odmiany Złota daje po udanej obróbce pięć paczek wartych 45 zł. Sadzenie i nawóz kosztują 3 zł, a materiały 4 zł. Przy ręcznej pracy zysk wynosi 38 zł. Po przejściu przez sześć automatów zostają 23 zł. Oba przykłady zakładają własny zbiór, bez jednorazowych zakupów i premii za dwunastą paczkę.
+Pierwszego dnia pięć nawożonych ziemniaków odmiany Złota daje po udanej obróbce pięć paczek wartych 45 zł. Sadzenie i nawóz kosztują 3 zł, a materiały 4 zł. Przy ręcznej pracy zysk wynosi 38 zł. Po przejściu przez sześć automatów zostaje 35 zł. Oba przykłady zakładają własny zbiór, bez jednorazowych zakupów i nagród za zamówienia.
+
+## Rozwój długoterminowy
+
+Po zakupie wszystkich urządzeń gracz nadal ma na co wydawać pieniądze. Wartości poziomów i smaków są w `Progress.asset`.
+
+### Zamówienia
+
+Zamówienie numer n (od zera) wymaga 12 + 6n paczek i daje 18 + 12n + n² zł. Od dziewiętnastego wielkość i nagroda stoją na 120 paczkach i 558 zł, żeby nagrody nie wyprzedziły cen. Liczy się każda sprzedaż paczek. Duża wysyłka może zamknąć kilka zamówień naraz, a nadwyżka przechodzi na kolejne.
+
+### Ulepszenia z poziomami
+
+Koszt poziomu to cena bazowa pomnożona przez wzrost do potęgi kupionych poziomów.
+
+| Ulepszenie | Cena bazowa | Wzrost | Poziomy | Efekt jednego poziomu |
+| --- | ---: | ---: | ---: | --- |
+| Marka | 60 zł | ×1,38 | 40 | +8% do ceny paczek |
+| Strojenie maszyn | 90 zł | ×1,45 | 20 | +10% do tempa automatów i taśm |
+| Żyzna gleba | 50 zł | ×1,40 | 20 | +8% do tempa wzrostu |
+| Oszczędny prąd | 70 zł | ×1,60 | 10 | +5 sztuk za 1 zł |
+| Lepsze kontrakty | 75 zł | ×1,50 | 15 | +15% do nagród za zamówienia |
+| Nocna zmiana | 120 zł | ×1,70 | 8 | +5% tempa i +1 h zarobku przy wyłączonej grze |
+
+### Smaki
+
+| Smak | Przepis | Dopłata do ceny paczki | Przyprawy za rozpoczętą piątkę |
+| --- | ---: | ---: | ---: |
+| Solone | 0 zł | 0 zł | 0 zł |
+| Papryka | 250 zł | 3 zł | 1 zł |
+| Ser i cebula | 1200 zł | 6 zł | 2 zł |
+| Ostre chilli | 5000 zł | 11 zł | 4 zł |
+| Trufla | 20 000 zł | 20 zł | 8 zł |
+
+Smak nadaje solenie, ręczne lub maszynowe. Moda zmienia się co dobę i obejmuje po kolei płatne smaki. Modny smak kosztuje o połowę więcej. Ceny liczą się dokładnie, a zaokrągla się wartość całej partii.
+
+### Zarobek przy wyłączonej grze
+
+Gra mierzy tempo zarobku ze sprzedaży bez udziału gracza, po odjęciu kosztów i z pominięciem inwestycji. Po co najmniej minucie przerwy wypłaca 10% tego tempa, najwyżej za 2 godziny. Potrzebny jest działający kurier lub automat z chipsami. Wypłata następuje raz, przy uruchomieniu gry. F9 jej nie powtarza.
+
+### Złote ziemniaki
+
+Liczba złotych ziemniaków do zdobycia to pierwiastek z przychodu farmy podzielonego przez 6000, zaokrąglony w dół. Każdy daje na stałe +10% do cen i nagród oraz 60 zł na start nowej farmy. Nowa farma zeruje urządzenia, poziomy, przepisy, zapasy i serię zamówień.
 
 ## Automatyzacja
 
-W sklepie **SPRZĘT** jest dziewięć kategorii po sześć zakupów. Przycisk **Wymaga sprzętu** prowadzi do zakładki z wymaganym zakupem. Stanowisko trzeba opróżnić przed wymianą na automat. W zakładce **Sterowanie** można ustawić pola, trasę Mai, sadzarkę, dozownik nawozu, podajnik z magazynu, odbiór z pakowarki i kuriera. Przycisk **Połącz linię** włącza dostępny podajnik z magazynu przy polu i odbiór z pakowarki na regał. Zachowuje ustawienia Mai i kuriera.
+W sklepie **SPRZĘT** jest dziewięć kategorii po sześć zakupów oraz zakładki **Rozwój**, **Smaki** i **Sterowanie**. Przycisk **Wymaga sprzętu** prowadzi do zakładki z wymaganym zakupem. Stanowisko trzeba opróżnić przed wymianą na automat. W zakładce **Sterowanie** można ustawić pola, trasę Mai, sadzarkę, dozownik nawozu, podajnik z magazynu, odbiór z pakowarki i kuriera. Przycisk **Połącz linię** włącza dostępny podajnik z magazynu przy polu i odbiór z pakowarki na regał. Zachowuje ustawienia Mai i kuriera.
 
 ### Od grządki do garażu
 
@@ -108,9 +149,9 @@ Po pierwszych pięciu sztukach każda kolejna rozpoczęta piątka wydłuża prac
 
 Premie do szybkości automatów sumują się względem wartości bazowej. Przykładowo myjka z napędem i dyszami przy pięciu sztukach ma 100% + 25% + 50% tempa bazowego. Przetwarza partię w około 1,71 s. Przy sześciu sztukach premia z dysz spada do 20%, a czas bez premii rośnie do 3,60 s. Mycie trwa wtedy około 2,48 s.
 
-Kurier rozpoczyna odliczanie po pojawieniu się pierwszych paczek na regale. Ręczna wysyłka zeruje odliczanie. Przy 41 paczkach i włączonych paletach można uzyskać 40 zł premii hurtowej za dwie pełne palety. Jeżeli automat z chipsami zdąży sprzedać jedną paczkę z dopłatą 2 zł, pozostałe 40 zostawi aktywnemu kurierowi. Po wstrzymaniu kuriera może sprzedawać dalej. Sprzedaż surowych ziemniaków nie wlicza się do dziennego zamówienia.
+Kurier rozpoczyna odliczanie po pojawieniu się pierwszych paczek na regale. Ręczna wysyłka zeruje odliczanie. Przy 41 paczkach i włączonych paletach można uzyskać 40 zł premii hurtowej za dwie pełne palety. Jeżeli automat z chipsami zdąży sprzedać jedną paczkę z dopłatą 2 zł, pozostałe 40 zostawi aktywnemu kurierowi. Po wstrzymaniu kuriera może sprzedawać dalej. Sprzedaż surowych ziemniaków nie wlicza się do zamówień.
 
-## Ulepszenia w wersji 0.1.5
+## Ulepszenia w wersji 0.1.6
 
 Ceny zakupu są jednorazowe. Czasy automatów produkcyjnych dotyczą partii do pięciu sztuk przed doliczeniem premii. W zakładkach od **Upraw** po **Ekwipunek** można osobno wstrzymywać i wznawiać urządzenia oraz premie. Kupione pola pozostają własnością gracza. Ich automatykę przełącza się w planie zasiewów.
 
@@ -174,13 +215,14 @@ Ceny zakupu są jednorazowe. Czasy automatów produkcyjnych dotyczą partii do p
 ## Architektura
 
 - `Farm` przechowuje stan, pozycje, partie, rozliczenia i zegary. `Business` obsługuje wspólne reguły pracy ręcznej i automatycznej. Zmiany stanu zachodzą po zakończeniu czynności.
-- `Products`, `Recipes` i `Machines` są katalogami ScriptableObject. Kolejność pozycji odpowiada etapom produkcji i identyfikatorom zakupów. Zmiana kolejności wymaga migracji.
+- `Products`, `Recipes`, `Machines` i `Progress` są katalogami ScriptableObject. Kolejność pozycji odpowiada etapom produkcji i identyfikatorom zakupów. Zmiana kolejności wymaga migracji.
 - `Ranch` w scenie Farma buduje świat, wiąże zasoby i obsługuje kamerę, sterowanie oraz HUD. `Yard` odpowiada za modele, ścieżki i animacje. Statyczne siatki są łączone według materiału. `PotatoPhysics` przypisuje każdej bulwie obiekt z Rigidbody i SphereCollider aż do krojenia. Luźne sztuki mają aktywną fizykę. W czasie przenoszenia, przy blacie i na taśmach obiekty są kinematyczne. Po krojeniu `Cargo` wyświetla porcje i paczki. Oba rodzaje modeli wracają do swoich pul.
 - `Stroke` rozpoznaje ruchy przy blacie. `Interaction` przełącza kamerę i sterowanie. `Bench` ustawia narzędzia, produkty i efekty. `Foley` odtwarza krótkie odgłosy z Resources/Foley.
 - `SaveGame` zapisuje stan w JSON z plikiem tymczasowym i kopią poprzedniej wersji. Po odtworzeniu świata pracownik ponownie wyznacza cel, a gracz wraca do widoku FPP.
-- Format 6 zapisuje plany czterech pól, odmiany już posadzonych ziemniaków, wzrost i tryby pracy. Zachowuje także zakupy, ustawienia, kolejność obsługi grządek, stan maszyn, nierozliczoną sztukę z licznika prądu, zawartość obu komór i trzech skrzyń, ręce gracza, loty bulw oraz ładunki w transporcie.
+- Format 7 dodaje poziomy rozwoju, przepisy, smak każdej partii, serię zamówień, złote ziemniaki, przychód farmy, tempo zarobku i godzinę zapisu. Przy migracji z formatu 6 sprzedane paczki zaliczają się do pierwszego zamówienia, a przychód farmy jest szacowany na 6 zł za paczkę.
+- Format 7 zapisuje też plany czterech pól, odmiany już posadzonych ziemniaków, wzrost i tryby pracy. Zachowuje także zakupy, ustawienia, kolejność obsługi grządek, stan maszyn, nierozliczone sztuki z licznika prądu, zawartość obu komór i trzech skrzyń, ręce gracza, loty bulw oraz ładunki w transporcie.
 - Przy wczytywaniu formatów 1–5 gra zachowuje dotychczasowe grządki. Dawne nasadzenia stają się Złotą. Format 1 otrzymuje identyfikatory całych bulw, nowsze zachowują zapisane numery. Zawartość starego prawego regału trafia do S1–S3. Partie z usuniętego regału B zajmują wolne skrzynie. Reszta pozostaje w zapisanej kolejce i pojawia się po zwolnieniu miejsca. Wskaźnik przy regale podaje liczbę oczekujących partii.
-- Przy migracji z formatu 5 gra jednorazowo zwraca pieniądze za kupione pozycje 36–39 według starych cen. Podajnik z regału B kosztował 118 zł, suwnica buforowa 96 zł, scalacz partii 76 zł, a ramię wysyłkowe 132 zł. Pełny zwrot wynosi 422 zł. Nowe pozycje pod tymi identyfikatorami pozostają do kupienia. Kolejne wczytania formatu 6 nie powtarzają zwrotu.
+- Przy migracji z formatu 5 gra jednorazowo zwraca pieniądze za kupione pozycje 36–39 według starych cen. Podajnik z regału B kosztował 118 zł, suwnica buforowa 96 zł, scalacz partii 76 zł, a ramię wysyłkowe 132 zł. Pełny zwrot wynosi 422 zł. Nowe pozycje pod tymi identyfikatorami pozostają do kupienia. Kolejne wczytania nie powtarzają zwrotu.
 - Zmiana rozmiaru buforów, liczby stanowisk albo działek wymaga nowej wersji formatu zapisu i testu migracji.
 
 ## Inspiracje projektowe
@@ -191,4 +233,4 @@ Ceny zakupu są jednorazowe. Czasy automatów produkcyjnych dotyczą partii do p
 
 ## Kierunek rozwoju
 
-Po ustabilizowaniu garażu kolejnym celem jest swobodne ustawianie urządzeń w hali. Następnie dochodzą receptury i marka, kontrakty, dostawy do miasteczka i kolejne role. Docelowy etap obejmuje wiele zakładów, niezależne zespoły i eksport. Szczegóły oraz granice obecnej wersji opisuje ROADMAP.md.
+Po ustabilizowaniu garażu kolejnym celem jest swobodne ustawianie urządzeń w hali. Następnie dochodzą własne mieszanki i projekt paczki, kontrakty, dostawy do miasteczka i kolejne role. Docelowy etap obejmuje wiele zakładów, niezależne zespoły i eksport. Szczegóły oraz granice obecnej wersji opisuje ROADMAP.md.

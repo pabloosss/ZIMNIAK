@@ -12,6 +12,7 @@ namespace Potato
             homePosition=eye.transform.position; homeRotation=eye.transform.rotation;
             panFov=eye.fieldOfView;
             panFocus=true;
+            noticeLeft=0;
             panZoom=panLeave=panDrag=0;
             scoop=false;
             yard.PanPose(true,0,0);
@@ -76,7 +77,7 @@ namespace Potato
                 ready?"Złociste!   E / LPM   Wyjmij":"Przypalone   •   wyjmij z oleju";
             if(!panFocus && ready) title="Wróć do garnka i wyjmij chipsy!";
             if(f.basketRaised) title=panFocus?"Kosz podniesiony    •    E / LPM   Odbierz":"Termostat   •   chipsy czekają";
-            Fill(cx-205,y,410,panFocus?100:67,dark);
+            Card(cx-205,y,410,panFocus?100:67,dark);
             Text(cx-190,y+4,380,32,title,19,ready?good:cream,true,TextAnchor.MiddleCenter);
             Fill(cx-181,y+43,362,9,Models.Hex("C44832"));
             Fill(cx-181,y+43,181,9,yellow);

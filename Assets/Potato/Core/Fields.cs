@@ -22,7 +22,7 @@ namespace Potato
         public int YieldFor(int i,bool enriched) => BaseYield(Variety(i))+(enriched?Active(Selector)?2:1:0);
         public int GradeFor(int i,bool enriched) =>
             Math.Min(100,BaseGrade(Variety(i))+(enriched?10:Active(Selector)?5:0));
-        public float GrowthFor(int i) => BaseGrowth(Variety(i))*(GrowthSeconds/Growth);
+        public float GrowthFor(int i) => BaseGrowth(Variety(i))*(GrowthSeconds/Growth)/GrowthRate;
         public int CropSize(int i) => YieldFor(i,plots[i].enriched);
 
         bool FieldsValid() => plantingPlan?.Length==Rows && manualField?.Length==Rows &&

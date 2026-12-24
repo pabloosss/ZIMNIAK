@@ -1,0 +1,232 @@
+using Potato;
+using System;
+using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+// Second ledger of the order chain, one packet at a time. Kept apart from Farm on purpose.
+sealed class OrderBook
+{
+    int left=12, size=12, reward=18, step=13;
+    public int Completed { get; private set; }
+    public int Deliver(int packs)
+    {
+        int sum=0;
+        for(;packs>0;packs--)
+        {
+            if(--left>0) continue;
+            sum+=reward;
+            Completed++;
+            // 12, 18, 24... packets for 18, 31, 46, 63... zł, up to 120 for 558 zł.
+            size=Math.Min(120,size+6);
+            left=size;
+            if(Completed>18) continue;
+            reward+=step;
+            step+=2;
+        }
+        return sum;
+    }
+}
+
+static class GrowthTests
+{
+    static readonly JsonSerializerOptions Options=new() { IncludeFields=true, IgnoreReadOnlyProperties=true };
+    static Farm Reload(Farm f) => JsonSerializer.Deserialize<Farm>(JsonSerializer.Serialize(f,Options),Options);
+
+    public static void Run(Rules rules, Action<bool,string> check)
+    {
+        Orders(rules,check);
+        Levels(rules,check);
+        Flavors(rules,check);
+        Away(rules,check);
+        Stars(rules,check);
+        Migration(rules,check);
+        Damage(check);
+    }
+
+    static void Orders(Rules rules, Action<bool,string> check)
+    {
+        var f=new Farm();
+        var b=new Business(f,rules);
+        var book=new OrderBook();
+        bool same=true;
+        // Lots of 1 to 20 packets, sold by hand across several days.
+        for(int i=0;i<400;i++)
+        {
+            int count=1+i*7%20, bonus=book.Deliver(count);
+            f.hand=new Batch(count,80,Stage.Packed);
+            int price=count*(rules.products[6].price+f.Demand+1);
+            same&=f.BonusAt(count)==bonus && f.Quote(rules)==price+bonus && b.Sell() && f.order==book.Completed;
+            if(i%50==49) b.Tick(Farm.Day-1);
+        }
+        check(same && f.order>20 && f.day>5 && f.Valid(),"Seria zamówień zgadza się z niezależnym liczeniem paczka po paczce");
+        f=new Farm();
+        check(f.BonusAt(11)==0 && f.BonusAt(12)==18 && f.BonusAt(29)==18 && f.BonusAt(30)==18+31,
+            "Duża dostawa zamyka kilka zamówień naraz");
+        f.levels[Farm.Orders]=2;
+        check(f.OrderReward(0)==23 && f.OrderReward(1)==40,"Lepsze kontrakty podnoszą nagrody o 15% na poziom");
+        check(Farm.OrderSize(500)==120 && f.OrderReward(5000)==f.OrderReward(18),"Wielkość i nagroda zamówienia mają górną granicę");
+    }
+
+    static void Levels(Rules rules, Action<bool,string> check)
+    {
+        var f=new Farm{cash=59};
+        var b=new Business(f,rules);
+        check(!b.Raise(-1) && !b.Raise(Farm.LevelCount) && !b.Raise(Farm.Brand) && f.cash==59,"Poziom bez pieniędzy lub poza listą");
+        f.cash=60+83;
+        check(b.LevelCost(0)==60 && b.Raise(0) && b.LevelCost(0)==83 && b.Raise(0) && f.cash==0 &&
+            f.expenses==143 && f.levels[0]==2,"Każdy kolejny poziom kosztuje więcej");
+        check(Math.Abs(f.PackPrice(rules,80)-8*1.16)<1e-9 && f.LotPrice(rules,new Batch(5,80,Stage.Packed))==46,
+            "Marka podnosi cenę, a grosze zaokrągla się dopiero dla całej partii");
+        for(int i=0;i<Farm.LevelCount;i++)
+        {
+            while(f.levels[i]<rules.levels[i].max)
+            {
+                f.cash=Farm.MaxCash;
+                if(!b.Raise(i)) throw new Exception("Poziom "+i);
+            }
+            f.cash=Farm.MaxCash;
+            if(b.Raise(i) || f.cash!=Farm.MaxCash) throw new Exception("Poziom ponad limit "+i);
+        }
+        check(f.Valid() && Reload(f).levels.SequenceEqual(rules.levels.Select(l=>l.max)),"Maksymalne poziomy przechodzą przez zapis");
+
+        f=new Farm{cash=1000};
+        b=new Business(f,rules);
+        float grow=f.GrowthFor(0), belt=f.BeltTime;
+        b.Purchase(0);
+        float rate=f.MachineRate(0);
+        f.levels[Farm.Compost]=f.levels[Farm.Tuning]=5;
+        check(Math.Abs(f.GrowthFor(0)*1.4f-grow)<.001f && Math.Abs(f.MachineRate(0)-rate*1.5f)<.001f && f.BeltTime<belt,
+            "Żyzna gleba i strojenie przyspieszają pole, automat i taśmę");
+        f=new Farm{cash=1000};
+        b=new Business(f,rules);
+        b.Purchase(0);
+        f.hand=new Batch(19);
+        b.UseStation(0);
+        b.Tick(20);
+        check(f.powerBill==1 && f.energyRemainder==9 && b.Raise(Farm.Grid) && f.UnitsPerZloty==15 && f.Valid(),
+            "Oszczędny prąd zachowuje poprawny licznik");
+        f.cash=Farm.MaxCash;
+        f.hand=new Batch(20,100,Stage.Packed);
+        check(b.Sell() && f.cash==Farm.MaxCash && f.Valid(),"Saldo zatrzymuje się na limicie zamiast się przekręcić");
+    }
+
+    static void Flavors(Rules rules, Action<bool,string> check)
+    {
+        var f=new Farm{cash=249};
+        var b=new Business(f,rules);
+        check(!b.ChooseFlavor(1) && !b.ChooseFlavor(9) && f.flavor==0 && f.cash==249,"Przepis trzeba kupić");
+        f.cash=300;
+        check(b.ChooseFlavor(1) && f.cash==50 && b.ChooseFlavor(0) && b.ChooseFlavor(1) && f.cash==50 && f.Valid(),
+            "Za przepis płaci się raz, a smak zmienia się dowolnie");
+        f.hand=new Batch(6,90,Stage.Fried);
+        while(f.hand.stage==Stage.Fried) b.UseStation(4);
+        check(f.hand.flavor==1 && f.cash==50-2-2,"Doprawienie nadaje smak i dolicza przyprawy za rozpoczętą piątkę");
+        b.ChooseFlavor(0);
+        while(f.hand.stage==Stage.Salted) b.UseStation(5);
+        f=Reload(f);
+        b=new Business(f,rules);
+        check(f.hand.flavor==1 && f.hand.stage==Stage.Packed && f.Valid(),"Gotowa partia zachowuje smak po zmianie przepisu i wczytaniu");
+        bool fair=true;
+        var seen=new bool[Farm.FlavorCount];
+        for(f.day=1;f.day<=8;f.day++)
+        {
+            seen[f.Trend]=true;
+            int salted=rules.products[6].price+f.Demand+1;
+            for(int i=0;i<Farm.FlavorCount;i++)
+                fair&=Math.Abs(f.PackPrice(rules,90,i)-(salted+rules.flavors[i].price)*(i==f.Trend?1.5:1))<1e-9;
+        }
+        check(fair && !seen[0] && seen.Skip(1).All(x=>x),"Moda obejmuje kolejno wszystkie płatne smaki i podnosi cenę o połowę");
+        // Every recipe must pay for its own spices, also outside its day.
+        check(Enumerable.Range(1,4).All(i=>rules.flavors[i].price*5>rules.flavors[i].spice &&
+            rules.flavors[i].price>rules.flavors[i-1].price),"Droższy przepis daje większy zysk");
+
+        f=new Farm{cash=5000,day=1};
+        b=new Business(f,rules);
+        for(int i=0;i<6;i++) b.Purchase(i);
+        b.Purchase(Farm.Consolidator);
+        b.ToggleDock(0);
+        f.Bin(0)=new Batch(5,90,Stage.Packed);
+        f.slots[5].batch=new Batch(5,90,Stage.Packed){flavor=2};
+        check(b.TickDocks(1)!=0 && f.Stock(0).count==5 && f.Stock(0).flavor==0,"Scalacz nie miesza smaków w jednej skrzyni");
+    }
+
+    static void Away(Rules rules, Action<bool,string> check)
+    {
+        var f=new Farm{cash=100,autoRate=2,savedAt=1000};
+        check(f.CollectAway(1000+3600)==0 && f.savedAt==4600,"Bez kuriera i automatu farma nie zarabia sama");
+        f.owns[Farm.Courier]=f.autoCourier=true;
+        check(f.CollectAway(4600+59)==0,"Krótka przerwa nie daje wypłaty");
+        f.savedAt=1000;
+        check(f.CollectAway(1000+3600)==720 && f.cash==820 && f.CollectAway(1000+3600)==0 && f.income==0,
+            "Godzina nieobecności to 10% tempa, wypłacone raz");
+        f.savedAt=1000;
+        check(f.CollectAway(1000+100*3600)==2*3600*2/10,"Wypłata zatrzymuje się po dwóch godzinach");
+        f.savedAt=90000;
+        check(f.CollectAway(1000)==0 && f.savedAt==1000 && f.Valid(),"Cofnięty zegar komputera nic nie daje");
+        f.levels[Farm.NightShift]=8;
+        f.savedAt=1;
+        check(f.CollectAway(1+100*3600)==36000,"Pełna nocna zmiana daje połowę tempa przez dziesięć godzin");
+
+        f=new Farm{cash=30000};
+        var b=new Business(f,rules);
+        for(int i=0;i<18;i++) b.Purchase(i);
+        b.ToggleDock(0);
+        int from=0;
+        for(int step=0;step<8*1200;step++)
+        {
+            if(step==8*600) from=f.cash;
+            b.Tick(.125f);
+            if(step%16==0) b.WorkerAction(b.WorkerTarget());
+            b.TickFieldMachines(.125f,-1);
+            b.TickDocks(.125f);
+            b.TickIntake(.125f);
+            b.TickCourier(.125f);
+        }
+        float real=(f.cash-from)/600f;
+        check(real>0 && Math.Abs(f.autoRate-real)<real*.35f,"Zmierzone tempo odpowiada prawdziwemu zarobkowi linii");
+        float before=f.autoRate;
+        b.ToggleDevice(Farm.Courier);
+        for(int i=0;i<8*600;i++) b.Tick(.125f);
+        check(f.autoRate<before*.05f,"Po zatrzymaniu sprzedaży tempo spada do zera");
+    }
+
+    static void Stars(Rules rules, Action<bool,string> check)
+    {
+        var f=new Farm{earned=5999,stars=2};
+        check(f.StarsAvailable==0,"Za wcześnie na złotego ziemniaka");
+        f.earned=6000*9;
+        var next=f.Successor();
+        check(f.StarsAvailable==3 && next.stars==5 && next.cash==18+300 && next.earned==0 && next.Valid() &&
+            !next.owns.Any(x=>x) && next.sold==0,"Nowa farma zachowuje tylko złote ziemniaki i kapitał startowy");
+        check(Math.Abs(next.PackPrice(rules,80)-8*1.5)<1e-9 && next.OrderReward(0)==27,"Pięć złotych ziemniaków daje +50% do cen i nagród");
+    }
+
+    static void Migration(Rules rules, Action<bool,string> check)
+    {
+        var old=new Farm{version=6,cash=321,sold=40,todaySold=7,day=4};
+        old.owns[0]=true;
+        old.Bin(1)=new Batch(9,92,Stage.Packed);
+        var doc=JsonSerializer.SerializeToNode(old,Options).AsObject();
+        foreach(string name in new[]{"levels","recipes","flavor","order","orderDone","stars","earned","autoRate","savedAt"})
+            if(!doc.Remove(name)) throw new Exception("Brak pola "+name);
+        foreach(var bin in doc["bins"].AsArray()) bin.AsObject().Remove("flavor");
+        var f=doc.Deserialize<Farm>(Options);
+        check(f.Upgrade() && f.version==Farm.SaveVersion && f.cash==321 && f.sold==40 && f.owns[0] &&
+            f.Stock(1).count==9 && f.Stock(1).flavor==0 && f.order==1 && f.orderDone==0 && f.earned==240 &&
+            f.levels.All(x=>x==0) && f.recipes[0] && f.Valid(),"Zapis w formacie 6 zachowuje farmę i zaczyna serię od drugiego zamówienia");
+        check(Reload(f).Upgrade() && f.CollectAway(5000000)==0,"Pierwsze wczytanie starego zapisu nie wypłaca zaległości");
+        old.sold=8;
+        doc["sold"]=8;
+        f=doc.Deserialize<Farm>(Options);
+        check(f.Upgrade() && f.order==0 && f.orderDone==8,"Rozpoczęte pierwsze zamówienie przechodzi do nowej wersji");
+    }
+
+    static void Damage(Action<bool,string> check)
+    {
+        Action<Farm>[] faults={f=>f.levels=null,f=>f.levels[2]=-1,f=>f.recipes[0]=false,f=>f.flavor=3,f=>f.flavor=-1,
+            f=>f.orderDone=12,f=>f.order=-1,f=>f.stars=-1,f=>f.earned=double.NaN,f=>f.autoRate=float.NaN,
+            f=>f.savedAt=-1,f=>f.hand=new Batch(2,90,Stage.Packed){flavor=7},f=>f.hand=new Batch(2,90,Stage.Fried){flavor=1}};
+        check(faults.All(fault=>{ var f=new Farm(); fault(f); return !f.Valid(); }),"Uszkodzone dane rozwoju nie przechodzą walidacji");
+    }
+}

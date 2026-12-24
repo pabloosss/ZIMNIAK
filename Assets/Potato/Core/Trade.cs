@@ -26,7 +26,9 @@ namespace Potato
         public int TickTrade(float dt)
         {
             if(!(dt>0) || float.IsInfinity(dt)) return 0;
-            return SellSurplus(dt) + SellSnack(dt);
+            int money=SellSurplus(dt) + SellSnack(dt);
+            unattended+=money;
+            return money;
         }
 
         bool SaleDue(int id, bool ready, ref float timer, float dt)
@@ -68,7 +70,7 @@ namespace Potato
             bool reserved=f.autoCourier && f.Active(Farm.Pallet) && count%Farm.PalletSize==0;
             if(!SaleDue(Farm.Kiosk,first>=0 && !reserved,ref f.kioskTimer,dt)) return 0;
             ref Batch stock=ref f.Bin(first);
-            int money=f.PackPrice(rules,stock.quality)+2+f.BonusAt(1);
+            int money=(int)Math.Round(f.PackPrice(rules,stock.quality,stock.flavor),MidpointRounding.AwayFromZero)+2+f.BonusAt(1);
             if(--stock.count==0) stock=default;
             if(count==1) f.courierTimer=0;
             RecordSale(money,1);

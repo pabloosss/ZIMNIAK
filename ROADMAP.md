@@ -1,6 +1,6 @@
 # Potato Empire • postęp
 
-Zaznaczenie oznacza implementację w kodzie. Testy uruchomieniowe mają osobną listę. Projekt jest prototypem na PC. Aktualne zasady i cennik opisuje [projekt gry](GAME_DESIGN.md#ulepszenia-w-wersji-015). Wpisy do 0.1.4 przedstawiają historię wcześniejszych wersji.
+Zaznaczenie oznacza implementację w kodzie. Testy uruchomieniowe mają osobną listę. Projekt jest prototypem na PC. Aktualne zasady i cennik opisuje [projekt gry](GAME_DESIGN.md#ulepszenia-w-wersji-016). Wpisy do 0.1.4 przedstawiają historię wcześniejszych wersji.
 
 ## 0.1 • gospodarstwo i garaż
 
@@ -121,11 +121,45 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 - [ ] Wczytać zapis z poprzednimi urządzeniami i sześcioma zajętymi skrzyniami. Zweryfikować zwrot według starych cen, kolejność odbioru zapasów i zachowanie jakości. Zrobić F5 i F9 przed zwolnieniem ostatniej skrzyni. Sprawdzić, że zwrot się nie powtarza.
 - [ ] Sprawdzić wydajność w Profilerze przy dwunastu obsadzonych grządkach, pełnym magazynie i włączonej linii. Sprawdzić czytelność planu zasiewów w buildzie Windows.
 
+## 0.1.6 • rozwój bez końca i nowy wygląd
+
+- [x] Seria rosnących zamówień zamiast jednej premii dziennie.
+- [x] Sześć ulepszeń z poziomami, cztery płatne smaki, moda dnia, zarobek przy wyłączonej grze i nowa farma ze złotymi ziemniakami.
+- [x] Prąd pięć razy tańszy. Pełna linia zużywa 60 gr na paczkę zamiast 3 zł.
+- [x] Napisy na tablicach zasłaniane przez ściany i niewidoczne od tyłu. Łagodniejsze światło, malowany grunt, nowe rośliny, dłonie i narzędzia, zamknięty tył dachu.
+- [x] Wykopane ziemniaki pojawiają się od razu we właściwym miejscu. Komunikaty nie zasłaniają pracy przy blacie ani nagłówka sklepu.
+- [x] Nowy HUD z paskiem zamówienia i animowanym saldem. Ustawienia czułości myszy, głośności i pola widzenia. E zamyka sklep.
+- [x] Format zapisu 7 z migracją formatów 1–6.
+
+### Weryfikacja 0.1.6
+
+- [x] Testy logiki .NET, w tym seria zamówień liczona niezależnie, migracja zapisu w formacie 6 i odrzucanie uszkodzonych danych.
+- [x] Kompilacja skryptów gry poza edytorem z bibliotekami UnityEngine 2021.3.33, bo wersji 2022.3 nie było w publicznym repozytorium pakietów. Skrypty z `Assets/Editor` nie były kompilowane. Kontrola identyfikatorów i odwołań zasobów.
+- [x] Rozgrywka na zastępczej wersji silnika poza Unity: droga od grządki do sprzedaży, losowe klawisze i kliknięcia oraz podgląd ekranów. Światło, cienie i NavMesh mogą w Unity wyglądać lub działać inaczej.
+- [x] Symulacja tempa z uproszczonym graczem, który kupuje, gdy tylko może. Komplet 54 urządzeń po około 35 minutach, pierwszy złoty ziemniak po około 30, osiem po godzinie. Człowiek będzie potrzebował więcej czasu.
+- [x] Porównanie dwóch dób z pełnym wyposażeniem, jak w 0.1.5:
+
+| Grządki | Sprzedane paczki | Sprzedane surowe sztuki | Wynik operacyjny |
+| ---: | ---: | ---: | ---: |
+| 3 | 779 | 0 | 9374 zł |
+| 6 | 1530 | 0 | 20 329 zł |
+| 9 | 2354 | 0 | 32 891 zł |
+| 12 | 2518 | 430 | 36 247 zł |
+
+### Do sprawdzenia w Unity 0.1.6
+
+- [ ] Import projektu, konsola bez błędów, Play i **Potato Empire → Sprawdź scenę podczas gry**.
+- [ ] Napisy na tablicach z przodu, z tyłu i zza ściany. Shader `Sign` nie był jeszcze kompilowany.
+- [ ] Światło i cienie w dzień, wieczorem i w garażu. Ustawienia URP zmienia skrypt przy otwarciu projektu.
+- [ ] Wczytanie własnego zapisu z 0.1.5, zakup poziomu i smaku, nowa farma, wypłata po ponownym uruchomieniu.
+- [ ] Trasa Mai, dźwięk, build Windows i wydajność w Profilerze.
+
 ## 0.2 • mały biznes
 
 - [ ] Wymienne narzędzia, taczka prowadzona przez gracza i ręczne przesypywanie zawartości między pojemnikami.
 - [ ] Nalewanie oleju, temperatura, świeżość, regulacja grubości plastrów i dozowanie przypraw.
-- [ ] Smaki od papryki i cebuli po wasabi i truflę, własne mieszanki oraz receptury.
+- [x] Pierwsze cztery płatne smaki i codzienna moda (0.1.6).
+- [ ] Wasabi, własne mieszanki oraz receptury.
 - [ ] Nazwa, logo, gramatura, projekt paczki, własne ceny, opinie i marketing.
 - [ ] Zmienny popyt i podaż, koszty jednostkowe, marże, podatki i rachunki.
 - [ ] Pogoda, susza, stonka, awarie i inne wydarzenia losowe.

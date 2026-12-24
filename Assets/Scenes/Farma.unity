@@ -45,5 +45,6 @@ MonoBehaviour:
   products: {fileID: 11400000, guid: a95da08076bf4cbe59698a588eca9f05, type: 2}
   recipes: {fileID: 11400000, guid: a8de058208a3bb24c4610f570209aba6, type: 2}
   machines: {fileID: 11400000, guid: 05bdb16f417f990ad8c59aa62a01b22a, type: 2}
+  growth: {fileID: 11400000, guid: 0b76e5496ab7f4cdcecbb5d62d7ca6e9, type: 2}
   paint: {fileID: 2100000, guid: a670918c1ac9056d005999778f4fc4db, type: 2}
   cratePrefab: {fileID: 1000, guid: d8f52c868955470290ac0c97ab79cac5, type: 3}

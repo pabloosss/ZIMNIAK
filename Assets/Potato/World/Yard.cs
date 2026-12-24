@@ -27,7 +27,7 @@ namespace Potato
             root=parent; game=business; f=game.f;
             m=new Models(root,paint);
             set=m.scenery;
-            cargo=new Cargo(m,root);
+            cargo=new Cargo(m,root,game.rules);
             Landscape();
             Garage();
             Field();
@@ -91,25 +91,10 @@ namespace Potato
             RenderSettings.fogMode=FogMode.Linear;
             RenderSettings.fogStartDistance=20;
             RenderSettings.fogEndDistance=77;
-            m.Box(set,0,-.17f,0,180,.32f,180,"9CB84C");
+            m.Box(set,0,-.19f,0,180,.32f,180,"7FA046");
             Wall(0,-.15f,-4.5f,26,.3f,28);
             Ground(new Vector3(-1,-.12f,-5.7f),new Vector3(16,.24f,21.4f),0);
-            m.Box(set,0,-.032f,1,18,.06f,4.3f,"D7AC70");
-            m.Box(set,5,-.029f,-4,4,.06f,11,"D7AC70");
-            // A central lane connects all four plots with the shop, the chute and the garage.
-            m.Box(set,3.25f,-.027f,-8.21f,1.58f,.06f,14.55f,"DBB679");
-            m.Box(set,-1.9f,-.026f,-6.82f,9.12f,.06f,1.08f,"D7AC70");
-            for(int row=0;row<RowCount;row++)
-            {
-                float z=FieldLayout.Z(row*3);
-                m.Box(set,-1.95f,-.025f,z-1.49f,9.15f,.06f,1.12f,"CCA369");
-                m.Box(set,-2.4f,-.028f,z,7.23f,.06f,1.73f,"89A445");
-                for(int s=-1;s<=1;s+=2)
-                {
-                    m.Box(set,-2.4f,-.022f,z+s*.85f,7.24f,.06f,.051f,"B9CB71");
-                    m.Box(set,-2.4f+s*3.59f,-.022f,z,.05f,.06f,1.7f,"B9CB71");
-                }
-            }
+            m.Ground(root,0,-4,46,52,1024,GroundColor);
             for(int j=0;j<90;j++)
             {
                 float x=Random.Range(-8f,8f), z=Random.Range(-1f,3f);
@@ -139,7 +124,10 @@ namespace Potato
                 if(j%3==0)
                 {
                     m.Round(set,x*2,0,z*2,32,Random.Range(8f,25f),30,j%2==0?"658D65":"608377");
-                    m.Round(set,x*1.6f,Random.Range(9f,16f),z*1.6f,14,2,5,"FFFAE3");
+                    float cx=x*1.9f, cz=z*1.9f, cy=Random.Range(19f,27f);
+                    m.Soft(set,cx,cy,cz,13,3.4f,6,"FFFDF4");
+                    m.Soft(set,cx+4.1f,cy+1.1f,cz+.7f,7,4.1f,5,"FFFDF4");
+                    m.Soft(set,cx-3.8f,cy+.6f,cz-.4f,6,3.1f,4.6f,"F6F8F4");
                 }
                 float s=Random.Range(.75f,1.6f);
                 m.Can(set,x,1.3f*s,z,.45f*s,2.6f*s,Wood);
@@ -184,6 +172,48 @@ namespace Potato
                 m.Box(arm,.29f,2.7f,0,.5f,2.2f,.09f,Milk);
             }
         }
+        static float Hash(int x,int y)
+        {
+            unchecked
+            {
+                uint h=(uint)(x*374761393+y*668265263);
+                h=(h^(h>>13))*1274126177;
+                return ((h^(h>>16))&0xffff)/65535f;
+            }
+        }
+        static float Noise(float x,float y)
+        {
+            int i=Mathf.FloorToInt(x), j=Mathf.FloorToInt(y);
+            float u=x-i, v=y-j;
+            u*=u*(3-2*u); v*=v*(3-2*v);
+            return Mathf.Lerp(Mathf.Lerp(Hash(i,j),Hash(i+1,j),u),Mathf.Lerp(Hash(i,j+1),Hash(i+1,j+1),u),v);
+        }
+        static readonly Color grassA=Hex("6F9A3F"), grassB=Hex("93B552"), meadow=Hex("7FA046"),
+            earthA=Hex("A9804F"), earthB=Hex("C6A06B");
+        // Trodden paths with ragged edges. A central lane connects all four plots with
+        // the shop, the chute and the garage.
+        static Color GroundColor(float x,float z)
+        {
+            float Inside(float cx,float cz,float w,float d)
+            {
+                float dx=w*.5f-Mathf.Abs(x-cx), dz=d*.5f-Mathf.Abs(z-cz);
+                return Mathf.Min(dx,dz);
+            }
+            float path=Inside(0,1,18.4f,4.6f);
+            path=Mathf.Max(path,Inside(5.2f,-4,4.6f,11.2f));
+            path=Mathf.Max(path,Inside(3.25f,-8.21f,1.9f,14.8f));
+            path=Mathf.Max(path,Inside(-1.9f,-6.82f,9.4f,1.4f));
+            for(int row=0;row<RowCount;row++)
+                path=Mathf.Max(path,Inside(-1.95f,FieldLayout.Z(row*3)-1.49f,9.4f,1.4f));
+            float fine=Noise(x*7.3f,z*7.3f), broad=Noise(x*.55f+9,z*.55f), grain=Hash(Mathf.FloorToInt(x*23),Mathf.FloorToInt(z*23));
+            var grass=Color.Lerp(grassA,grassB,.55f*broad+.3f*fine+.15f*grain);
+            var earth=Color.Lerp(earthA,earthB,.45f*Noise(x*1.4f,z*1.4f)+.35f*fine+.2f*grain);
+            float ragged=path+(Noise(x*2.6f,z*2.6f)-.5f)*.42f+(fine-.5f)*.16f;
+            var color=Color.Lerp(grass,earth,Mathf.SmoothStep(0,1,ragged/.16f+.5f));
+            // Blend into the plain meadow well before the edge of the sheet.
+            float edge=Mathf.Min(23-Mathf.Abs(x),26-Mathf.Abs(z+4));
+            return Color.Lerp(meadow,color,Mathf.Clamp01(edge/5));
+        }
         void Garage()
         {
             m.Box(set,0,.015f,5.3f,14.8f,.05f,5.2f,"BAA080");
@@ -200,7 +230,12 @@ namespace Potato
                 m.Box(set,3.93f*side,4.57f,5.26f,8.2f,.21f,5.92f,"354E59",-side*13);
                 m.Box(set,3.93f*side,4.57f,2.26f,8.2f,.22f,.18f,Milk,-side*13);
                 for(int j=0;j<18;j++)
-                    m.Box(set,side*(j+.5f)*.4f,3.42f+.5f*(1.9f-j*.092f),2.82f,.41f,1.9f-j*.092f,.14f,Red);
+                {
+                    float peak=1.9f-j*.092f;
+                    m.Box(set,side*(j+.5f)*.4f,3.42f+.5f*peak,2.82f,.41f,peak,.14f,Red);
+                    // The rear gable used to be open to the sky.
+                    m.Box(set,side*(j+.5f)*.4f,3.42f+.5f*peak,7.6f,.41f,peak,.16f,Red);
+                }
                 for(int j=0;j<3;j++)
                 {
                     float x=side*(1+j*2);

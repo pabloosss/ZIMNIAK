@@ -7,15 +7,20 @@ namespace Potato
         public readonly Farm f;
         public readonly Rules rules;
         public Business(Farm farm, Rules definitions) { f = farm; rules = definitions; }
-        void Pay(int amount) { f.cash -= amount; f.expenses += amount; }
-        void Earn(int amount) { f.cash += amount; f.income += amount; }
+        void Pay(int amount) { f.cash -= amount; f.expenses += amount; unattended -= amount; }
+        void Earn(int amount)
+        {
+            f.cash = (int)Math.Min(Farm.MaxCash, (long)f.cash + amount);
+            f.income = (int)Math.Min(Farm.MaxCash, (long)f.income + amount);
+            f.earned += amount;
+        }
 
         public bool Purchase(int i)
         {
             if(i<0 || i>=rules.machines.Length || MissingRequirement(i)!="") return false;
             int cost = rules.machines[i].cost;
             if (f.owns[i] || f.cash < cost || (i < 6 && !f.slots[i].batch.Empty)) return false;
-            Pay(cost);
+            Invest(cost);
             f.owns[i] = true;
             f.disabled[i]=false;
             if(i==Farm.Worker) f.workerToCellar=!f.owns[0] || f.autoIntake;
@@ -39,6 +44,7 @@ namespace Potato
         {
             f.sold += packs;
             f.todaySold += packs;
+            f.AdvanceOrder(packs);
             Earn(money);
         }
 
@@ -131,6 +137,7 @@ namespace Potato
         {
             // Oil, seasoning and film are invoiced on use, even on credit.
             Pay(FinishSupplies(ref batch));
+            if(batch.stage==Stage.Fried) batch.flavor=f.flavor;
             if(batch.stage==Stage.Salted) f.produced+=batch.count;
             batch.done=0;
             batch.stage++;
@@ -149,6 +156,7 @@ namespace Potato
                 f.day++;
                 f.todaySold = f.income = f.expenses = f.produced = f.powerBill = 0;
             }
+            TrackRate(dt);
             f.rest = Math.Max(0, f.rest - dt);
             for (int i = 0; i < f.Area; i++)
             {
@@ -175,12 +183,12 @@ namespace Potato
                     }
                     if (f.owns[i] && s.elapsed >= rules.machines[i].seconds)
                     {
-                        // Only newly processed units draw power. Carry half a złoty
-                        // across batches, station changes, midnight and reloads.
+                        // Only newly processed units draw power. Carry the rest of the last
+                        // złoty across batches, station changes, midnight and reloads.
                         int units=f.energyRemainder+s.batch.count-s.batch.done;
-                        f.energyRemainder=units%2;
-                        f.powerBill+=units/2;
-                        Pay(units/2);
+                        f.energyRemainder=units%f.UnitsPerZloty;
+                        f.powerBill+=units/f.UnitsPerZloty;
+                        Pay(units/f.UnitsPerZloty);
                         Finish(ref s.batch);
                     }
                 }

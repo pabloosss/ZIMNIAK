@@ -27,7 +27,7 @@ namespace Potato
                 droplets[i].gameObject.SetActive(false);
             }
             seedInHand=m.Group(right,"Sadzeniak",new Vector3(-.02f,.06f,.074f));
-            m.Round(seedInHand,0,0,0,.142f,.107f,.118f,"D59244");
+            m.Soft(seedInHand,0,0,0,.142f,.107f,.118f,"D59244");
             m.Box(seedInHand,-.018f,.06f,0,.018f,.054f,.014f,Leaf,23);
             m.Round(seedInHand,.026f,.047f,.006f,.049f,.035f,.023f,"99BA54");
             seedInHand.gameObject.SetActive(false);
@@ -60,7 +60,7 @@ namespace Potato
             // One hand throws six small seed pieces regardless of the number of plots.
             for(int i=0;i<plantingSeeds.Length;i++)
             {
-                plantingSeeds[i]=m.Round(root,0,0,0,.155f,.106f,.123f,"CD8B42");
+                plantingSeeds[i]=m.Soft(root,0,0,0,.155f,.106f,.123f,"CD8B42");
                 plantingSeeds[i].gameObject.SetActive(false);
             }
             for(int i=0;i<3;i++)
@@ -142,7 +142,7 @@ namespace Potato
                 for(int j=0;j<3;j++)
                 {
                     float wet=plot.soil>=Soil.Wet?1:fieldWater[i]?[j]??0;
-                    PaintRow(i,j,plot.soil==Soil.Grass?"94A843":
+                    PaintRow(i,j,plot.soil==Soil.Grass?"8D9A4C":
                         wet>.8f?"493029":wet>.32f?"674231":"966141");
                 }
                 bool irrigation=f.Automated(i) && f.owns[Farm.Sprinkler] && plot.soil==Soil.Wet && plot.growth<.08f;
