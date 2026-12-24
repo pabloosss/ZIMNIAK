@@ -12,7 +12,7 @@ namespace Potato
             surplusTimer>=0 && surplusTimer<3600 && kioskTimer>=0 && kioskTimer<3600;
 
         int TradePrice(int price, int quality) =>
-            Math.Max(Active(Guarantee)?7:2,price) + (quality>=95 && Active(Premium)?1:0);
+            Math.Max(Active(Guarantee) && quality>=80?8:2,price) + (quality>=95 && Active(Premium)?1:0);
     }
 
     public sealed partial class Business
@@ -57,7 +57,7 @@ namespace Potato
         {
             if(!f.Active(Farm.Kiosk)) return 0;
             int first=-1,count=0;
-            for(int i=0;i<Farm.StockCount;i+=2)
+            for(int i=0;i<Farm.StockCount;i++)
             {
                 var batch=f.Stock(i);
                 if(!ReadyToShip(batch)) continue;

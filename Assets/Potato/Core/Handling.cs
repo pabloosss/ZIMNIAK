@@ -19,10 +19,10 @@ namespace Potato
         }
         public static int FlightSteps(float distance,float step) =>
             (int)Math.Ceiling(Math.Max(.50f,Math.Min(.84f,distance/4.4f))/step);
-        public static float X(int i) => i%2==0?6.55f:-6.55f;
-        public static float Z(int i) => 4.52f-(i/2)*1.23f;
+        public static float X(int i) => 6.55f;
+        public static float Z(int i) => 4.52f-i*1.23f;
         public static string BinName(int i) => Names[i];
-        static readonly string[] Names={"A1","B1","A2","B2","A3","B3"};
+        static readonly string[] Names={"S1","S2","S3"};
 
         public static int Crossing(float x0,float y0,float z0,float x1,float y1,float z1)
         {
@@ -52,12 +52,11 @@ namespace Potato
 
     public sealed partial class Business
     {
-        // Only redirect within the bank the player is actually looking at.
+        // Prefer the selected bin. A handoff can use either neighbour, a throw cannot.
         public int DepositDestination(int aim,bool one=false)
         {
             if(!f.IsBin(aim)) return -1;
-            if(CanDeposit(aim,one)) return aim;
-            for(int offset=2;offset<=4;offset+=2)
+            for(int offset=0;offset<Farm.StockCount;offset++)
             {
                 int i=(aim+offset)%Farm.StockCount;
                 if(CanDeposit(i,one)) return i;

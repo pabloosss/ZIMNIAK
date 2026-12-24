@@ -2,15 +2,38 @@
 
 ## Obietnica dla gracza
 
-Gracz poznaje każdą pracę, zanim przekaże ją maszynie. Na początku osobiście pilnuje oleju i przenosi zawartość wiadra. W miarę rozwoju firmy obserwuje to samo przetwarzanie z boku, odbiera paczki i wybiera kolejne wąskie gardło do usunięcia. Pierwszym celem jest udana sprzedaż w ciągu kilku minut. W wersji 0.1.4 gracz może zautomatyzować cały cykl od sadzenia po wysyłkę. Wybiera, które czynności nadal chce wykonywać sam i kiedy bardziej opłaca się poczekać na większą dostawę.
+Gracz poznaje każdą pracę, zanim przekaże ją maszynie. Na początku osobiście pilnuje oleju i przenosi zawartość wiadra. W miarę rozwoju firmy obserwuje to samo przetwarzanie z boku, odbiera paczki i wybiera kolejne wąskie gardło do usunięcia. Pierwszym celem jest udana sprzedaż w ciągu kilku minut. W wersji 0.1.5 gracz może zautomatyzować cały cykl od sadzenia po wysyłkę i zostawić wybrane pola do pracy ręcznej. Wybiera, które czynności nadal chce wykonywać sam i kiedy bardziej opłaca się poczekać na większą dostawę.
 
 ## Świat i pierwsza partia
 
-Małe gospodarstwo mieści trzy grządki, miejsce na trzy kolejne, otwarty garaż, stragan kupca i sklep z komputerem. Wykopanie uwalnia pojedyncze ziemniaki. Każda bulwa ma identyfikator, jakość, położenie, obrót i prędkość. Gracz chwyta ją do prawej ręki, upuszcza, rzuca lub przekłada do wiadra trzymanego lewą ręką. Przytrzymanie E pozwala zebrać kilka sztuk kolejnymi ruchami celownika. Podświetlenie wskazuje wybraną sztukę. Wspomaganie celowania uwzględnia przeszkody.
+Na początku masz jedną działkę z trzema grządkami, otwarty garaż, stragan kupca i sklep z komputerem. Możesz kupić trzy kolejne działki i obsadzić łącznie 12 grządek. Wykopanie uwalnia pojedyncze ziemniaki. Każda bulwa ma identyfikator, jakość, położenie, obrót i prędkość. Gracz chwyta ją do prawej ręki, upuszcza, rzuca lub przekłada do wiadra trzymanego lewą ręką. Przytrzymanie E pozwala zebrać kilka sztuk kolejnymi ruchami celownika. Podświetlenie wskazuje wybraną sztukę. Wspomaganie celowania uwzględnia przeszkody.
 
 Wiadro mieści do 20 sztuk na jednakowym etapie obróbki. Może zawierać ziemniaki z różnych grządek. Jakość partii to średnia ocen bulw zaokrąglona w dół. Z odstawionego wiadra można wybrać konkretną bulwę. Przy rzucie gra wykrywa przecięcie otworu wiadra od góry między krokami fizyki. Pełne wiadro odbija kolejną sztukę. Ziemniak wyrzucony za ogrodzenie wraca na ścieżkę.
 
 ## Pole i narzędzia
+
+### Działki i plan zasiewów
+
+Każde pole ma trzy grządki, wspólny plan zasiewów i własny tryb pracy. Druga działka kosztuje 105 zł w zakładce **Pole**. W zakładce **Pola i logistyka** kolejne działki kosztują 320 i 720 zł. Każda wymaga poprzedniej. Trzecie pole przyspiesza wspólną sadzarkę, kopaczkę i drona o 20%, a czwarte zwiększa tę premię do 40%. Dozownik nawozu zachowuje dotychczasowe tempo.
+
+- **SPRZĘT → Sterowanie → Plan zasiewów** pokazuje odmianę, spodziewany plon i czas wzrostu na każdym polu. Wybór nowej odmiany dotyczy kolejnych nasadzeń. Ziemniaki już rosnące zachowują odmianę i postęp.
+- **R** nad pustą lub przekopaną grządką zmienia odmianę dla całej działki. **F** przełącza tryb **Ręczne** lub **Automatyka**. Oba skróty działają poza wykonywanym gestem, gdy prawa dłoń jest wolna.
+- W trybie ręcznym pole omijają Maja, sadzarka, zraszacze, dozownik nawozu, kopaczka i dron. Wzrost po podlaniu trwa dalej. Tunel i lampy nadal wpływają na tempo wzrostu.
+- Tablica przy polu pokazuje następny zasiew i przewidywany plon. Trzy lampki odpowiadają grządkom od zachodu do wschodu. Niebieska oznacza potrzebę podlania, zielona wzrost, a złota gotowość do zbioru.
+
+### Odmiany
+
+Podane czasy liczą się od podlania. Wartości w tabeli dotyczą uprawy bez ulepszeń.
+
+| Odmiana | Czas | Bez nawozu | Z nawozem za 1 zł | Kiedy ją wybrać |
+| --- | ---: | --- | --- | --- |
+| Złota | 22 s | 4 szt. o jakości 90 | 5 szt. o jakości 100 | Pięć porcji mieści się w jednej opłacie za materiały. |
+| Wczesna | 15 s | 3 szt. o jakości 84 | 4 szt. o jakości 94 | Szybki zbiór, gdy brakuje gotówki lub surowca. |
+| Olbrzym | 34 s | 6 szt. o jakości 87 | 7 szt. o jakości 97 | Więcej sztuk na pojedynczy zbiór Mai za stałą stawkę. |
+
+Pola 1 i 2 zaczynają od Złotej, pole 3 od Wczesnej, a pole 4 od Olbrzyma. **Selekcja bulw** daje 5 punktów jakości bez nawozu albo dodatkową bulwę na nawożonej grządce. W ten sposób Olbrzym może dać osiem ziemniaków. **Tunel szklarniowy** skraca czas wzrostu każdej odmiany do 18/22 wartości bazowej. Między 19 a 7 **lampy nocne** zwiększają tempo o 25%. Przy obu ulepszeniach Złota rośnie przez 14,4 s, jeśli cały wzrost przypada na noc.
+
+### Praca ręczna
 
 Łopatka reaguje na pojedyncze uderzenie. Sadzenie kończy się po puszczeniu przycisku nad bruzdą. Przy podlewaniu kolejne pasy grządki ciemnieją, a trzy wskaźniki pokazują ilość wody. Prowadzenie strumienia na boki przyspiesza pracę. Można też trzymać konewkę w miejscu. W trakcie jednej sesji grządka pamięta częściowe podlanie po odsunięciu celownika. Nawóz rozsypuje się jednym ruchem. Podczas zbiorów gracz wybiera siłę wyrzutu przez czas nacisku i ruch w górę. Lekki ruch trzyma ziemniaki blisko grządki.
 
@@ -18,27 +41,37 @@ Wiadro mieści do 20 sztuk na jednakowym etapie obróbki. Może zawierać ziemni
 
 Zbliżenie na blat pozwala operować myszą bez jednoczesnego obracania kamery. Szczotka ściera plamy ziemi. Obieraczka zdejmuje skórkę pionowymi ruchami. Nóż reaguje na kliknięcia i pracuje rytmicznie przy dłuższym wciśnięciu. Solniczka wymaga naprzemiennych ruchów na boki. Zgrzewarka zamyka paczkę po zwolnieniu nacisku, gdy lampka świeci na zielono. Każde naciśnięcie E zastępuje jeden ruch. Przytrzymanie uruchamia serię. Towar pojawia się na blacie rzędami po pięć. Potrójne uchwyty obsługują do trzech sztuk jednocześnie, więc pięć stanowisk z blatem wymaga przy pełnym wiadrze 35 ruchów zamiast 100. PPM lub Esc przerywa pracę bez utraty ukończonych sztuk. W trakcie częściowej obróbki wyjęcie pojedynczej sztuki jest zablokowane do zakończenia etapu.
 
-Po podlaniu plony rosną 22 sekundy. Normalny zbiór daje cztery porcje o jakości 90. Nawóz podczas wzrostu zwiększa plon do pięciu porcji o jakości 100. Gdy licznik garnka dojdzie do 2 sekund, można wyjąć chipsy. Potrząsanie koszykiem przyspiesza grzanie do początku zielonego pola. Bez termostatu gracz ma cztery sekundy na idealne wyjęcie. Po odejściu od garnka wskaźnik pozostaje na ekranie w widoku FPP. Przed piątą sekundą tracą 25 punktów, od 5 do 9 sekund zachowują pełną jakość, później tracą 55 punktów. Przypalone nadal można sprzedać. Frytkownica pilnuje tego samodzielnie.
+Gdy licznik garnka dojdzie do 2 sekund, można wyjąć chipsy. Potrząsanie koszykiem przyspiesza grzanie do początku zielonego pola. Bez termostatu gracz ma cztery sekundy na idealne wyjęcie. Po odejściu od garnka wskaźnik pozostaje na ekranie w widoku FPP. Przed piątą sekundą tracą 25 punktów, od 5 do 9 sekund zachowują pełną jakość, później tracą 55 punktów. Przypalone nadal można sprzedać. Frytkownica pilnuje tego samodzielnie.
 
 ## Magazyn
 
 Przy polu stoi magazyn na 100 nieobranych ziemniaków. Surowe i umyte mają osobne przegródki i wspólny limit. Przy wsypywaniu gra przenosi tylko tyle sztuk, ile zmieści się w pojemniku. Ze środka można nabrać do 20 sztuk lub wyjąć jedną do dłoni. Magazyn zapamiętuje każdą sztukę i jej ocenę. Widoczna jest górna warstwa, do 42 bulw na komorę. Cały zapas trafia do zapisu.
 
-Sześć opisanych skrzyń w garażu ma wspólne reguły. W jednej skrzyni mieści się do 20 całych bulw na tym samym etapie albo pojedyncza partia po krojeniu lub w trakcie pracy. Jakość po połączeniu ziemniaków jest liczona od nowa z ocen sztuk. Przeniesienie partii zachowuje postęp. Licznik miejsc i nazwa produktu są widoczne na skrzyni.
+W garażu jest **jeden regał po prawej**, z trzema skrzyniami **S1, S2 i S3**. Każda mieści do 20 sztuk. Etykiety nad skrzyniami pokazują produkt i liczbę sztuk. Pięć pasków na froncie wskazuje zapełnienie.
 
-Przy odkładaniu gra sprawdza wskazaną skrzynię i później dwie pozostałe na tym samym regale. Cel widać przed zatwierdzeniem. Gracz może też rzucić pojedynczą bulwę do wybranego pojemnika. Wtedy decyduje przecięcie otworu od góry. Pełny pojemnik albo inny etap obróbki powoduje odbicie. Po rzucie towar nigdy sam nie przeskakuje do sąsiedniej skrzyni.
+| Sterowanie przy skrzyni | Działanie |
+| --- | --- |
+| E lub LPM | Odłożenie partii lub odbiór do pustego wiadra. Z bulwą w dłoni E odkłada ją, a LPM wykonuje rzut. |
+| Q | Odłożenie jednej całej bulwy albo wyjęcie jej do wolnej dłoni. |
+| R | Dobranie zawartości wskazanej skrzyni do zgodnej partii w wiadrze, jeśli zmieści się w całości. |
+| F | Po zakupie pakowarki włączenie lub wstrzymanie odbioru paczek na cały regał. |
 
-Podajnik B1 przesyła surowe, jeszcze nieobrabiane bulwy do wolnej myjki. Podajnik pakowarki odkłada gotową partię do pierwszej wolnej skrzyni A1–A3. Oba działają po zakupie maszyny i włączeniu klawiszem F. Po zapełnieniu odbiornika partia czeka na miejscu. W skupie osobno widać wycenę wiadra oraz wysyłki paczek z regału A. Przycisk F przy kupcu wysyła wszystkie gotowe paczki z A. Każda partia ma własną cenę zależną od jakości. Sprzedaż z wiadra, wysyłka ręczna, kurier i automat z chipsami korzystają z jednego licznika zamówienia.
+Przy odkładaniu gra sprawdza wskazaną skrzynię, potem dwie pozostałe. Podświetlenie pokazuje docelowe miejsce. Gdy brakuje miejsca, gracz zachowuje ładunek. Przy rzucie liczy się otwór konkretnej skrzyni. Jeśli skrzynia jest pełna lub zawiera niezgodny produkt, ziemniak odbije się od obrzeża.
+
+Całe bulwy na tym samym etapie można łączyć. Jakość partii wynika z ocen poszczególnych sztuk. Rozpoczętą partię można w całości odłożyć do pustej skrzyni, a potem dokończyć obróbkę ręcznie lub w maszynie. **Podajnik zwrotny** może zrobić to sam. **Scalacz paczek** dopełnia przy odbiorze z pakowarki skrzynie z paczkami tej samej jakości. Jeśli w skrzyni jest już 18 paczek, z partii pięciu przyjmie dwie. Trzy poczekają w pakowarce na kolejny przeładunek.
+
+W skupie **E** sprzedaje surowe ziemniaki lub gotowe paczki z wiadra. **F** wysyła wszystkie gotowe paczki z trzech skrzyń. Każda partia ma własną cenę zależną od jakości. Ręczna wysyłka, kurier, automat z chipsami i sprzedaż z wiadra korzystają z jednego dziennego licznika sprzedanych paczek.
 
 ## Finanse
 
-Poniższe kwoty obowiązują przed zakupem ulepszeń.
+Poniższe kwoty są stawkami bazowymi. Ulepszenia mogą obniżyć koszty materiałów lub podwyższyć cenę sprzedaży.
 
 | Pozycja | Kwota |
 | --- | ---: |
 | Kapitał początkowy | 18 zł |
 | Sadzeniaki / nawóz | 2 zł / 1 zł |
 | Olej / sól / opakowanie za każde rozpoczęte 5 sztuk | 2 zł / 1 zł / 1 zł |
+| Prąd za każde 2 sztuki obrobione przez automat na jednym stanowisku | 1 zł |
 | Sprzedaż porcji ziemniaków | 2 zł |
 | Bazowa cena paczki | 7 zł |
 | Premia za pierwsze 12 paczek dziennie | 18 zł |
@@ -46,87 +79,97 @@ Poniższe kwoty obowiązują przed zakupem ulepszeń.
 
 Doba trwa osiem minut i zaczyna się o 7 rano. Cena bazowa zmienia się w czterodniowym cyklu o 0, +1, −1 i +2 zł. Jakość od 95 dodaje 2 zł, od 80 dodaje 1 zł, od 60 nie zmienia ceny, niższa odejmuje 3 zł. Komputer pokazuje przepływy gotówki, w tym zakupy inwestycyjne, produkcję i sprzedaż. Koszty przetwarzania naliczane są przy zmianie produktu. Ujemne saldo można odbudować, sprzedając plony albo pomagając przy dostawie w skupie.
 
+Prąd kosztuje tylko wtedy, gdy maszyna wykona obróbkę. Licznik jest wspólny dla całej linii. Nierozliczona połowa złotego przechodzi na następną dobę i pozostaje w zapisie. Gdy automat kończy pracę po graczu, płacisz tylko za sztuki obrobione maszynowo. Po obróbce pięciu sztuk w myjce płacisz 2 zł, a piąta sztuka przechodzi do następnego rozliczenia. Po obróbce tych samych pięciu sztuk w obieraczce dopłacasz 3 zł. Na pełnej linii sześciu automatów koszt wynosi 3 zł na paczkę. Praca ręczna i bezczynne maszyny nie zużywają prądu.
+
+Pierwszego dnia pięć nawożonych ziemniaków odmiany Złota daje po udanej obróbce pięć paczek wartych 45 zł. Sadzenie i nawóz kosztują 3 zł, a materiały 4 zł. Przy ręcznej pracy zysk wynosi 38 zł. Po przejściu przez sześć automatów zostają 23 zł. Oba przykłady zakładają własny zbiór, bez jednorazowych zakupów i premii za dwunastą paczkę.
+
 ## Automatyzacja
 
-Sklep ma dziewięć kategorii po sześć pozycji. Zakładki **Pole**, **Produkcja** i **Rozbudowa** zawierają 18 podstawowych inwestycji. Kolejne sześć kategorii obejmuje 36 ulepszeń z wersji 0.1.4. Osobna zakładka **Sterowanie** pozwala między innymi zmienić cel dostaw Mai i włączyć odbiór paczek z pakowarki. Przycisk **Połącz magazyny** włącza dostępne połączenia magazynu z linią, B1 z myjką i pakowarki z A. Nie zmienia ustawień kuriera ani pracy Mai.
+W sklepie **SPRZĘT** jest dziewięć kategorii po sześć zakupów. Przycisk **Wymaga sprzętu** prowadzi do zakładki z wymaganym zakupem. Stanowisko trzeba opróżnić przed wymianą na automat. W zakładce **Sterowanie** można ustawić pola, trasę Mai, sadzarkę, dozownik nawozu, podajnik z magazynu, odbiór z pakowarki i kuriera. Przycisk **Połącz linię** włącza dostępny podajnik z magazynu przy polu i odbiór z pakowarki na regał. Zachowuje ustawienia Mai i kuriera.
 
-Każdy automat ma jeden bufor na partię do 20 sztuk. Po załadowaniu przetwarza partię przez czas z katalogu, a potem oddaje ją graczowi lub przesuwa przez 1,15 sekundy do następnego automatu. Zajęte stanowisko blokuje poprzednie. Zatrzymanie linii nie usuwa towaru. Przenośniki łączą kolejne stanowiska po zakupie obu urządzeń.
+### Od grządki do garażu
 
-| Inwestycja | Koszt | Efekt |
-| --- | ---: | --- |
-| Zraszacze | 32 zł | Natychmiastowe podlewanie po sadzeniu |
-| Myjka | 45 zł | 3 s, automatyczny odbiór od Mai |
-| Obieraczka | 55 zł | 3,8 s |
-| Krajalnica | 65 zł | 2,4 s |
-| Frytkownica | 95 zł | 6 s, bez ryzyka przypalenia |
-| Dozownik soli | 70 zł | 2 s |
-| Pakowarka | 110 zł | 4 s |
-| Maja | 85 zł | Uprawa i dostawy, dodatkowe 4 zł za zbiór |
-| Druga działka | 75 zł | Trzy dodatkowe grządki |
-| Zbierak do wiadra | 24 zł | Szerszy zasięg przytrzymanego E i krótsza przerwa między sztukami |
-| Potrójne uchwyty | 44 zł | Do 3 porcji na ruch przy blacie |
-| Dozownik nawozu | 65 zł | Nawozi podlewany plon za 1 zł |
-| Magazyn II | 80 zł | 200 miejsc |
-| Sadzarka | 90 zł | Co 2,5 s przekopuje grządkę lub sadzi za 2 zł |
-| Podajnik z magazynu | 115 zł | Po zakupie myjki lub obieraczki pobiera do 20 sztuk na raz |
-| Magazyn III | 165 zł | 400 miejsc po zakupie magazynu II |
-| Napęd linii | 180 zł | Automaty pracują o 50% szybciej, taśmy dwukrotnie szybciej |
-| Stały odbiór paczek | 220 zł | Po 30 s wysyła gotowe paczki z A i księguje sprzedaż |
+Sadzarka i dozownik nawozu zostawiają 6 zł na zbiór. Urządzenia omijają grządkę obsługiwaną przez gracza i sprawdzają miejsce na przewidywany plon. Dozownik najpierw nawozi podlane grządki, na których plon jest najbliżej dojrzałości. Sadzarka i kopaczka rozpoczynają kolejne poszukiwanie od następnej grządki, żeby regularnie obsługiwać także dalsze pola. Kopaczka i sadzarka omijają cel Mai. Kopaczka uwzględnia wolne miejsce w magazynie oraz limit 20 luźnych surowych ziemniaków na polach automatycznych i w pasie do metra wokół ich grządek. Jeśli gracz podniesie bulwę, po którą leciał dron, dron szuka kolejnej.
 
-Sadzarka i dozownik omijają grządkę obsługiwaną ręcznie. Zostawiają 6 zł na zbiór i zatrzymują pracę, gdy zabraknie miejsca na plon. Podajnik uwzględnia rezerwacje taśm. Przytrzymanie Tab pokazuje status sześciu stanowisk, zablokowane odbiory i wartość paczek. Kurier czeka na pierwszą partię. Ręczna wysyłka kasuje odliczanie. Do automatycznej wysyłki prosto z linii potrzebny jest włączony odbiór z pakowarki na A.
+Maja najpierw zbiera dojrzałe plony. Potem zajmuje się podlewaniem i siewem. Dostarcza zbiory do magazynu przy polu lub do wolnej myjki. Po zakupie myjki gracz wybiera priorytet w **Sterowaniu**. Gdy pierwszy cel nie przyjmie całej partii, Maja sprawdza drugi. Przy obu zajętych czeka z ładunkiem. Każda dostawa zwiększa tempo pracy i ruchu o 4,5 punktu procentowego, maksymalnie o 60%. Co trzy dostawy Maja odpoczywa przez 12 sekund.
 
-Maja zbiera najpierw dojrzałe plony, a następnie zajmuje się podlewaniem i siewem. Domyślnie dostarcza do magazynu przy polu. Gdy podajnik jest wyłączony, może zanieść plon wprost do wolnej myjki. W sklepie można przełączyć magazyn na skrzynię B1. Gracz może zawsze przejąć zadanie. Po każdej dostawie rośnie szybkość pracy i ruchu, maksymalnie o 60%. Co trzy dostawy Maja odpoczywa przez 12 sekund. W sklepie można wstrzymać i wznowić pracę. Gracz może wstrzymać kuriera i wybrać moment sprzedaży.
+### Linia i wysyłka
 
-## Ulepszenia w wersji 0.1.4
+Każdy automat obsługuje jedną partię do 20 sztuk. Taśma między sąsiednimi maszynami przewozi ją w 1,15 s. Gdy odbiornik jest zajęty, towar czeka na poprzednim stanowisku. Jeśli część partii została obrobiona ręcznie, automat zaczyna od pozostałych sztuk. **Tab** pokazuje obciążenie stanowisk, zablokowane odbiory i wartość paczek na regale.
 
-Każde z nowych ulepszeń włącza się po zakupie. W sklepie można je osobno wyłączyć i włączyć ponownie bez kolejnej opłaty. Koszt w tabeli jest jednorazowy. Ewentualne opłaty za pracę urządzenia podano w opisie działania.
+Po pierwszych pięciu sztukach każda kolejna rozpoczęta piątka wydłuża pracę automatu o 20% czasu bazowego. Pełne wiadro opłaca się podać razem, gdy jest już zebrane. Małą partię warto uruchomić od razu, gdy pozostałe maszyny czekają.
 
-| Kategoria | Ulepszenie | Cena | Działanie i wymagania |
+| Sztuki w partii | Czas względem bazowego | Myjka bez ulepszeń |
+| --- | ---: | ---: |
+| 1–5 | 100% | 3 s |
+| 6–10 | 120% | 3,60 s |
+| 11–15 | 140% | 4,20 s |
+| 16–20 | 160% | 4,80 s |
+
+Premie do szybkości automatów sumują się względem wartości bazowej. Przykładowo myjka z napędem i dyszami przy pięciu sztukach ma 100% + 25% + 50% tempa bazowego. Przetwarza partię w około 1,71 s. Przy sześciu sztukach premia z dysz spada do 20%, a czas bez premii rośnie do 3,60 s. Mycie trwa wtedy około 2,48 s.
+
+Kurier rozpoczyna odliczanie po pojawieniu się pierwszych paczek na regale. Ręczna wysyłka zeruje odliczanie. Przy 41 paczkach i włączonych paletach można uzyskać 40 zł premii hurtowej za dwie pełne palety. Jeżeli automat z chipsami zdąży sprzedać jedną paczkę z dopłatą 2 zł, pozostałe 40 zostawi aktywnemu kurierowi. Po wstrzymaniu kuriera może sprzedawać dalej. Sprzedaż surowych ziemniaków nie wlicza się do dziennego zamówienia.
+
+## Ulepszenia w wersji 0.1.5
+
+Ceny zakupu są jednorazowe. Czasy automatów produkcyjnych dotyczą partii do pięciu sztuk przed doliczeniem premii. W zakładkach od **Upraw** po **Ekwipunek** można osobno wstrzymywać i wznawiać urządzenia oraz premie. Kupione pola pozostają własnością gracza. Ich automatykę przełącza się w planie zasiewów.
+
+| Kategoria | Zakup | Cena | Działanie i wymagania |
 | --- | --- | ---: | --- |
-| Uprawy | Tunel szklarniowy | 95 zł | Skraca wzrost na obu działkach z 22 do 16 s. |
-| Uprawy | Własne sadzeniaki | 28 zł | Sadzenie kosztuje 1 zł, także u Mai i w sadzarce. |
-| Uprawy | Pług z siewnikiem | 62 zł | Sadzarka przekopuje i obsadza grządkę w jednym przejeździe. Wymaga sadzarki. |
-| Uprawy | Kompostownik | 32 zł | Zwraca 1 zł za co drugą porcję nawozu z automatycznego dozownika. Wymaga dozownika nawozu. |
-| Uprawy | Selekcja odmian | 48 zł | Podnosi jakość plonu bez nawozu z 90 do 95. |
-| Uprawy | Lampy nocne | 135 zł | Od 19 do 7 podwajają tempo wzrostu. W tunelu nocny wzrost trwa 8 s. |
-| Zbiory | Kopaczka polowa | 145 zł | Co 2,5 s wykopuje dojrzały plon. Czeka, jeśli cały zbiór przekroczyłby 20 luźnych bulw na polu lub pojemność magazynu. |
-| Zbiory | Dron zbierający | 175 zł | Co 1,2 s zabiera jedną surową bulwę z grządki do magazynu. Czeka, aż bulwa przestanie się toczyć. |
-| Zbiory | Radar drona | 55 zł | Dron zbiera też bulwy w pasie do 1 m poza grządką. Wymaga drona. |
-| Zbiory | Poczwórny chwytak | 122 zł | Dron zabiera do 4 bulw na lot. Szuka dodatkowych sztuk w promieniu 1,5 m od pierwszej. Wymaga drona. |
-| Zbiory | Taczka dla Mai | 65 zł | Maja porusza się i pracuje o 40% szybciej. Zachowuje stawkę 4 zł za zbiór. Wymaga zatrudnienia Mai. |
-| Zbiory | Termos z kawą | 36 zł | Skraca przerwę po trzech dostawach z 12 do 4 s. Wymaga zatrudnienia Mai. |
-| Moduły | Dysze ciśnieniowe | 56 zł | Myjka pracuje 3 razy szybciej przy partii do 5 bulw, a przy większej o 50% szybciej. Wymaga myjki. |
-| Moduły | Szczotki polerujące | 108 zł | Obieraczka dodaje każdej bulwie 5 punktów jakości, do 100. Wymaga obieraczki. |
-| Moduły | Podwójne ostrza | 64 zł | Krajalnica tnie partie od 10 bulw dwukrotnie szybciej. Wymaga krajalnicy. |
-| Moduły | Filtr oleju | 132 zł | Obniża koszt oleju z 2 do 1 zł za każde rozpoczęte 5 sztuk. Wymaga frytkownicy. |
-| Moduły | Młynek do przypraw | 165 zł | Dozownik soli dodaje partii 15 punktów jakości, do 100. Wymaga dozownika soli. |
-| Moduły | Nawijarka folii | 82 zł | Co trzecia porcja folii jest darmowa. Pakowarka zachowuje ścinki między partiami. Wymaga pakowarki. |
-| Logistyka | Podajnik z regału B | 118 zł | Przenosi całe partie z B2 lub B3 do wolnego automatu dopasowanego do etapu obróbki. |
-| Logistyka | Suwnica buforowa | 96 zł | Gdy kolejny automat jest zajęty lub go brakuje, odkłada gotową partię w wolnej skrzyni B2 lub B3. |
-| Logistyka | Scalacz partii | 76 zł | Łączy zawartość B3 z B2, jeśli etap jest taki sam i razem jest do 20 sztuk. Od krojenia wymaga też równej jakości. |
-| Logistyka | Ramię wysyłkowe | 132 zł | Przenosi paczki z B2 i B3 na A. Przy pełnym A i włączonym odbiorze z pakowarki odkłada je tymczasowo na B2 lub B3. |
-| Logistyka | Robot zastępczy | 98 zł | W 3 s wykonuje jeden brakujący etap między dwoma automatami. Pobiera 3 zł za każde rozpoczęte 5 sztuk oraz koszt materiałów. |
-| Logistyka | Czujniki zatorów | 212 zł | Gdy gotowa partia czeka na taśmę, automat blokujący przejazd podwaja tempo pracy. |
-| Handel | Skup nadwyżek | 120 zł | Co 12 s sprzedaje do 10 surowych ziemniaków z magazynu po 2 zł za sztukę. Zostawia co najmniej 60 surowych. |
-| Handel | Kurier ekspres | 190 zł | Skraca oczekiwanie na odbiór gotowych paczek z A z 30 do 10 s. Wymaga stałego odbioru paczek. |
-| Handel | Złoty certyfikat | 145 zł | Dodaje 1 zł do każdej paczki o jakości co najmniej 95 we wszystkich kanałach sprzedaży. |
-| Handel | Cena gwarantowana | 90 zł | Podnosi cenę każdej paczki do minimum 7 zł po uwzględnieniu jakości i popytu. |
-| Handel | Palety hurtowe | 210 zł | Dodają 20 zł za każde pełne 20 paczek z A w jednej wysyłce ręcznej lub kurierskiej. |
-| Handel | Automat z chipsami | 130 zł | Co 5 s sprzedaje jedną paczkę z A z dopłatą 2 zł. Przy aktywnym kurierze i paletach zachowuje pełne palety do wysyłki. |
+| Pole | Zbierak do wiadra | 24 zł | Poszerza zasięg zbierania z wciśniętym E i skraca przerwę między sztukami. |
+| Pole | Zraszacze | 32 zł | Podlewają obsadzone grządki na polach z włączoną automatyką. |
+| Pole | Druga działka | 105 zł | Odblokowuje grządki 4–6 z własnym planem zasiewów. |
+| Pole | Sadzarka | 125 zł | Co 2,5 s przekopuje grządkę albo sadzi za 2 zł. |
+| Pole | Dozownik nawozu | 78 zł | Co 1 s za 1 zł nawozi podlaną grządkę. Dodaje 1 bulwę i 10 punktów jakości. |
+| Pole | Maja • rolniczka | 120 zł | Uprawia i dostarcza plon. Pobiera 4 zł za zbiór z grządki. |
+| Produkcja | Myjka bębnowa | 45 zł | Myje partię w 3 s. Przyjmuje plon z wiadra, od Mai lub z podajnika. |
+| Produkcja | Obieraczka | 72 zł | Obiera partię w 3,8 s. |
+| Produkcja | Krajalnica | 94 zł | Tnie partię na plasterki w 2,4 s. |
+| Produkcja | Frytkownica | 165 zł | Smaży przez 6 s i zapobiega przypaleniu. |
+| Produkcja | Dozownik soli | 100 zł | Doprawia partię w 2 s. |
+| Produkcja | Pakowarka | 220 zł | Pakuje partię w 4 s. Odbiór paczek na regał włącza się osobno. |
+| Rozbudowa | Potrójne uchwyty | 59 zł | Pozwalają ręcznie obrabiać do 3 porcji jednym ruchem przy blacie. |
+| Rozbudowa | Magazyn II | 110 zł | Zwiększa wspólną pojemność obu komór do 200 sztuk. |
+| Rozbudowa | Magazyn III | 285 zł | Powiększa magazyn do 400 sztuk. Wymaga Magazynu II. |
+| Rozbudowa | Podajnik z magazynu | 145 zł | Co 1,6 s podaje do 20 sztuk do myjki lub obieraczki. Wymaga co najmniej jednej z tych maszyn. |
+| Rozbudowa | Napęd linii | 310 zł | Zwiększa tempo maszyn i taśm o 25%. Przejazd trwa 0,92 s. Wymaga dowolnego automatu produkcyjnego. |
+| Rozbudowa | Stały odbiór paczek | 290 zł | Kurier odbiera paczki z regału po 30 s. |
+| Uprawy | Tunel szklarniowy | 165 zł | Skraca wzrost Złotej z 22 do 18 s, pozostałych odmian proporcjonalnie. |
+| Uprawy | Własne sadzeniaki | 38 zł | Sadzenie kosztuje 1 zł również u Mai i w sadzarce. |
+| Uprawy | Pług z siewnikiem | 175 zł | Sadzarka przekopuje i obsadza grządkę w jednym przejeździe. Wymaga sadzarki. |
+| Uprawy | Kompostownik | 46 zł | Zwraca 1 zł za co drugą porcję z automatycznego dozownika nawozu. Wymaga dozownika. |
+| Uprawy | Selekcja bulw | 225 zł | Daje 5 punktów jakości bez nawozu lub dodatkową bulwę na nawożonej grządce. |
+| Uprawy | Lampy nocne | 155 zł | Od 19 do 7 zwiększają tempo wzrostu o 25%. Działają też w tunelu. |
+| Zbiory | Kopaczka polowa | 245 zł | Co 2,5 s wykopuje dojrzały plon, jeśli zmieści się w całości. |
+| Zbiory | Dron zbierający | 325 zł | Co 1,2 s zabiera jedną surową bulwę z grządki do magazynu. Czeka, aż bulwa przestanie się toczyć. |
+| Zbiory | Radar drona | 42 zł | Zwiększa zasięg zbierania o 1 m wokół grządek. Wymaga drona. |
+| Zbiory | Poczwórny chwytak | 295 zł | Pozwala zabrać do 4 bulw w promieniu 1,5 m od celu na jeden lot. Wymaga drona. |
+| Zbiory | Taczka dla Mai | 85 zł | Przyspiesza pracę i ruch Mai o 40% bez zmiany stawki. Wymaga zatrudnienia Mai. |
+| Zbiory | Termos z kawą | 55 zł | Skraca przerwy z 12 do 4 s. Wymaga zatrudnienia Mai. |
+| Moduły | Dysze ciśnieniowe | 65 zł | Przyspieszają myjkę o 50% przy partii do 5 bulw, przy większej o 20%. Wymagają myjki. |
+| Moduły | Szczotki polerujące | 110 zł | Przyspieszają obieraczkę o 20% i dodają po 5 punktów jakości bulwom obrobionym przez maszynę. Wymagają obieraczki. |
+| Moduły | Podwójne ostrza | 85 zł | Przyspieszają krajalnicę o 20% przy partii do 9 sztuk i o 50% od 10 sztuk. Wymagają krajalnicy. |
+| Moduły | Filtr oleju | 155 zł | Obniża koszt oleju z 2 do 1 zł za każde rozpoczęte 5 sztuk. Wymaga frytkownicy. |
+| Moduły | Młynek do przypraw | 120 zł | Przyspiesza dozownik soli o 25% i dodaje 10 punktów jakości, do 100. Wymaga dozownika soli. |
+| Moduły | Nawijarka folii | 95 zł | Co trzecia porcja folii jest darmowa. Zapas ścinków przechodzi między partiami. Wymaga pakowarki. |
+| Pola i logistyka | Pole 3 • Południe | 320 zł | Grządki 7–9 i osobny plan. Sadzarka, kopaczka i dron pracują o 20% szybciej. Wymaga drugiej działki. |
+| Pola i logistyka | Pole 4 • Za sadem | 720 zł | Grządki 10–12 i osobny plan. Łączna premia szybkości sadzarki, kopaczki i drona rośnie do 40%. Wymaga pola 3. |
+| Pola i logistyka | Scalacz paczek | 165 zł | Dopełnia skrzynie do 20 paczek tej samej jakości. Wymaga pakowarki. Działa przy włączonym odbiorze. |
+| Pola i logistyka | Podajnik zwrotny | 150 zł | Co 0,9 s kieruje partię z regału do pasującego automatu. Taśma ma pierwszeństwo. Wymaga dowolnego automatu produkcyjnego. |
+| Pola i logistyka | Robot liniowy | 235 zł | W 3 s zastępuje jeden brakujący etap między maszynami za 3 zł od każdej rozpoczętej piątki plus materiały. Przyspiesza frytkownicę o 20%. Wymaga frytkownicy lub takiej luki w linii. |
+| Pola i logistyka | Czujniki zatorów | 245 zł | Gdy gotowa partia czeka na taśmę, blokujący ją automat przyspiesza o 35%. Wymagają dwóch sąsiednich automatów. |
+| Handel | Skup nadwyżek | 160 zł | Co 12 s sprzedaje do 10 surowych ziemniaków po 2 zł. Zostawia co najmniej 60 sztuk. |
+| Handel | Kurier ekspres | 255 zł | Skraca czas odbioru z 30 do 10 s. Wymaga stałego odbioru paczek. |
+| Handel | Złoty certyfikat | 280 zł | Dodaje 1 zł za każdą paczkę o jakości co najmniej 95. |
+| Handel | Cena gwarantowana | 105 zł | Zapewnia minimum 8 zł przy jakości od 80. Nie obejmuje przypalonych chipsów. |
+| Handel | Palety hurtowe | 325 zł | Dają 20 zł za każde pełne 20 paczek w jednej ręcznej lub kurierskiej wysyłce z regału. |
+| Handel | Automat z chipsami | 170 zł | Co 5 s sprzedaje jedną paczkę z regału z dopłatą 2 zł. Zachowuje pełne palety dla aktywnego kuriera. |
 | Ekwipunek | Buty terenowe | 28 zł | Przyspieszają chód i bieg o 30%, także z pełnym wiadrem. |
-| Ekwipunek | Chwytak teleskopowy | 52 zł | Zwiększa zasięg chwytu widocznej bulwy z 3,35 do 5,5 m. |
-| Ekwipunek | Krata zsypowa | 82 zł | Wejście na żółtą kratę przed garażem przesypuje surowe lub umyte bulwy z wiadra do magazynu. Nadmiar zostaje w wiadrze. |
-| Ekwipunek | Skaner załadunku | 95 zł | Po 0,7 s celowania ładuje pasującą partię z wiadra do wolnego automatu. Wymaga zakupu dowolnego automatu produkcyjnego. |
-| Ekwipunek | Termostat z koszem | 62 zł | Przy ręcznym smażeniu podnosi kosz w 5. sekundzie i zatrzymuje grzanie do odbioru. Przyspiesza frytkownicę o 20%. |
-| Ekwipunek | Ramię odbiorcze | 135 zł | Po 0,6 s celowania w ostatni automat linii odbiera gotową partię do pustego wiadra. Wymaga zakupu dowolnego automatu produkcyjnego. |
-
-### Współpraca urządzeń
-
-**Od grządki do garażu.** Sadzarka, zraszacze i dozownik przygotowują plon. Kopaczka wyrzuca pojedyncze ziemniaki, które można podnieść przed przylotem drona. Jeżeli gracz zabierze wybraną bulwę, dron szuka kolejnej. Podajnik z magazynu zasila myjkę, a przy zapasie umytych ziemniaków także obieraczkę.
-
-**Ruch na regałach.** B1 pozostaje punktem dostaw Mai i podajnika myjki. Pozostałe urządzenia logistyczne korzystają z B2 i B3. Automaty wykonują jeden przeładunek co 0,75 s. Pierwszeństwo ma kończący pracę robot, potem ramię wysyłkowe, scalacz, podajnik i suwnica. Przy braku miejsca partia czeka. Skaner i ramię odbiorcze wymagają wolnej dłoni i trzymanego wiadra. Ramię odbiorcze zostawia produkt dla następnego automatu lub włączonego odbioru z pakowarki.
-
-**Sprzedaż.** Przy 41 paczkach w A i włączonych paletach kurier może odebrać dwie palety z premią 40 zł. Jeśli najpierw zdąży automat z chipsami, sprzeda jedną paczkę z dopłatą 2 zł i zostawi 40 dla kuriera. Po wstrzymaniu kuriera automat może sprzedawać dalej. Sprzedaż dwunastej paczki w danej dobie daje jednorazową premię 18 zł. Sprzedaż surowych ziemniaków nie wlicza się do zamówienia. Automatyczna sprzedaż omija dłoń, wiadro, pakowarkę i regał B.
+| Ekwipunek | Chwytak teleskopowy | 52 zł | Zwiększa zasięg chwytu widocznego ziemniaka z 3,35 do 5,5 m. |
+| Ekwipunek | Krata zsypowa | 82 zł | Wejście na żółtą kratę przed garażem z wolną prawą dłonią przenosi nieobrane ziemniaki z wiadra do magazynu. Nadmiar zostaje w wiadrze. |
+| Ekwipunek | Skaner załadunku | 60 zł | Po 0,7 s celowania ładuje pasującą partię do wolnego automatu. Wymaga dowolnego automatu produkcyjnego. |
+| Ekwipunek | Termostat z koszem | 62 zł | Podnosi kosz w 5. sekundzie ręcznego smażenia. Przyspiesza frytkownicę o 20%. |
+| Ekwipunek | Ramię odbiorcze | 78 zł | Po 0,6 s celowania odbiera produkt z końca linii do pustego wiadra. Ustępuje taśmie i odbiorowi z pakowarki. Wymaga dowolnego automatu produkcyjnego. |
 
 ## Architektura
 
@@ -135,14 +178,15 @@ Każde z nowych ulepszeń włącza się po zakupie. W sklepie można je osobno w
 - `Ranch` w scenie Farma buduje świat, wiąże zasoby i obsługuje kamerę, sterowanie oraz HUD. `Yard` odpowiada za modele, ścieżki i animacje. Statyczne siatki są łączone według materiału. `PotatoPhysics` przypisuje każdej bulwie obiekt z Rigidbody i SphereCollider aż do krojenia. Luźne sztuki mają aktywną fizykę. W czasie przenoszenia, przy blacie i na taśmach obiekty są kinematyczne. Po krojeniu `Cargo` wyświetla porcje i paczki. Oba rodzaje modeli wracają do swoich pul.
 - `Stroke` rozpoznaje ruchy przy blacie. `Interaction` przełącza kamerę i sterowanie. `Bench` ustawia narzędzia, produkty i efekty. `Foley` odtwarza krótkie odgłosy z Resources/Foley.
 - `SaveGame` zapisuje stan w JSON z plikiem tymczasowym i kopią poprzedniej wersji. Po odtworzeniu świata pracownik ponownie wyznacza cel, a gracz wraca do widoku FPP.
-- Format 5 zachowuje zakupy i ustawienia 54 pozycji, postęp pracy kopaczki i drona, identyfikator celu drona, cykl kompostownika, zapas ścinków folii, stan kosza, pracę robota i zegary sprzedaży. Zachowuje także zawartość obu komór magazynu, sześciu skrzyń, dłoni i wiadra, ruch luźnych ziemniaków, wzrost plonów, postęp obróbki oraz transport na taśmach.
-- Migracja z formatu 4 rozszerza listę zakupów z 18 do 54 miejsc. Zachowuje dotychczasowe urządzenia, trasę Mai, zapasy i zegary. Nowe ulepszenia gracz kupuje osobno. Przy migracji formatów 1–3 gra utrzymuje trasę Mai do B1. Format 1 wymaga nadania identyfikatorów całym bulwom. Format 2 już posiada identyfikatory, a jego skrzynie przechodzą do A1 i B1. Format 3 zachowuje wszystkie sześć skrzyń.
+- Format 6 zapisuje plany czterech pól, odmiany już posadzonych ziemniaków, wzrost i tryby pracy. Zachowuje także zakupy, ustawienia, kolejność obsługi grządek, stan maszyn, nierozliczoną sztukę z licznika prądu, zawartość obu komór i trzech skrzyń, ręce gracza, loty bulw oraz ładunki w transporcie.
+- Przy wczytywaniu formatów 1–5 gra zachowuje dotychczasowe grządki. Dawne nasadzenia stają się Złotą. Format 1 otrzymuje identyfikatory całych bulw, nowsze zachowują zapisane numery. Zawartość starego prawego regału trafia do S1–S3. Partie z usuniętego regału B zajmują wolne skrzynie. Reszta pozostaje w zapisanej kolejce i pojawia się po zwolnieniu miejsca. Wskaźnik przy regale podaje liczbę oczekujących partii.
+- Przy migracji z formatu 5 gra jednorazowo zwraca pieniądze za kupione pozycje 36–39 według starych cen. Podajnik z regału B kosztował 118 zł, suwnica buforowa 96 zł, scalacz partii 76 zł, a ramię wysyłkowe 132 zł. Pełny zwrot wynosi 422 zł. Nowe pozycje pod tymi identyfikatorami pozostają do kupienia. Kolejne wczytania formatu 6 nie powtarzają zwrotu.
 - Zmiana rozmiaru buforów, liczby stanowisk albo działek wymaga nowej wersji formatu zapisu i testu migracji.
 
 ## Inspiracje projektowe
 
 - [Potato Please](https://store.steampowered.com/app/5266240/Potato_Please/) pokazuje przejście od pracy z pojedynczą bulwą do większej skali. U nas zaczyna się od rzutu do wiadra, a kończy wysyłką z trzech skrzyń.
-- [Supermarket Simulator, aktualizacja Restockers](https://store.steampowered.com/news/app/2670630/view/4149576298034368620) pokazuje przydatność etykiet na półkach. Na naszych skrzyniach widać etap i zajętość, a B1 jest punktem dostaw Mai.
+- [Supermarket Simulator, aktualizacja Restockers](https://store.steampowered.com/news/app/2670630/view/4149576298034368620) pokazuje przydatność etykiet na półkach. Nad każdą skrzynią widać etap obróbki i zajętość.
 - [PlateUp!, Smart Grabber](https://wiki.plateupgame.com/appliances/SmartGrabber) pokazuje selektywny transport produktów. Na naszej linii każde połączenie ma z góry określony produkt i warunek odbioru.
 
 ## Kierunek rozwoju

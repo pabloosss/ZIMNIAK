@@ -190,7 +190,7 @@ namespace Potato
                     sound.Store();
                     Notify("Wysłano "+count+" paczek   +"+money+" zł");
                 }
-                else Notify("Brak gotowych paczek w magazynie A");
+                else Notify("Brak gotowych paczek na regale");
                 waitRelease=true;
                 return;
             }

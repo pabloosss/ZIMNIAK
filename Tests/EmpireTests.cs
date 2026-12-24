@@ -39,7 +39,7 @@ static class EmpireTests
 
         for(int i=0;i<18;i++) Require(game.Purchase(i),"Zakup "+i);
         check(f.owns.Length==Farm.EquipmentCount && f.owns.Take(18).All(x=>x) && !f.owns.Skip(18).Any(x=>x) && f.cash==opening-expenses && f.CellarLimit==400 &&
-            f.autoFeed && f.autoPlant && f.autoIntake && f.autoCourier && f.workerToCellar &&
+            f.autoFeed && f.autoPlant && f.autoIntake && f.autoCourier && (f.workerToCellar || game.ToggleDevice(Farm.Worker)) &&
             game.ToggleDock(0) && f.autoPack, "Wszystkie 18 zakupów i automatyczna trasa od pola do kuriera");
 
         // A trip to the next job takes two seconds here. A real NavMesh run is separate.
@@ -47,12 +47,12 @@ static class EmpireTests
         {
             int job=game.WorkerTarget();
             if(job<0) return;
-            Soil soil=job<6?f.plots[job].soil:Soil.Grass;
-            bool rich=job<6 && f.plots[job].enriched;
+            Soil soil=job<f.Area?f.plots[job].soil:Soil.Grass;
+            bool rich=job<f.Area && f.plots[job].enriched;
             Require(game.WorkerAction(job),"Odmowa zadania Mai");
-            if(job==7) delivered++;
+            if(job==Farm.StoreJob) delivered++;
             if(soil==Soil.Dug) sown++;
-            if(job>=6 || soil!=Soil.Ripe) return;
+            if(job>=f.Area || soil!=Soil.Ripe) return;
             crops++;
             Require(f.workerLoad.count==(rich?5:4),"Niezgodny plon po zbiorze");
             foreach(var t in f.workerLoad.items)
@@ -67,7 +67,7 @@ static class EmpireTests
         void Pickup()
         {
             int count=0, amount=0;
-            for(int i=0;i<Farm.StockCount;i+=2)
+            for(int i=0;i<Farm.StockCount;i++)
             {
                 Batch lot=f.Stock(i);
                 if(lot.Empty) continue;
@@ -87,12 +87,13 @@ static class EmpireTests
         void Audit()
         {
             seen.Clear();
-            int units=sales, goods=sales;
+            int units=sales, goods=sales, work=sales*6;
             expenses=investment+2*sown+fertilized+4*crops+soldCosts;
             void Count(Batch lot)
             {
                 if(lot.Empty) return;
                 units+=lot.count;
+                work+=(int)lot.stage*lot.count;
                 if(lot.stage<=Stage.Peeled)
                 {
                     foreach(var t in lot.items)
@@ -114,7 +115,8 @@ static class EmpireTests
             Count(f.washedStock);
             foreach(var slot in f.slots) Count(slot.batch);
             for(int i=0;i<Farm.StockCount;i++) Count(f.Stock(i));
-            Require(f.Valid() && f.hand.Empty && !f.grip.Present && f.loose.Count==0 &&
+            expenses+=work/2;
+            Require(f.energyRemainder==work%2 && f.Valid() && f.hand.Empty && !f.grip.Present && f.loose.Count==0 &&
                 harvested==units && harvested==f.nextId-1 && seen.Count==whole.Count && goods==cut,
                 "Nie zgadza się bilans przed krojeniem lub po nim");
             Require(f.sold==sales && f.todaySold==sales-oldSales && f.produced==packed-oldPacked &&

@@ -5,13 +5,13 @@ namespace Potato
 {
     public sealed partial class Yard
     {
-        readonly MeshRenderer[,] fieldRows=new MeshRenderer[6,3];
-        readonly Transform[] readyBlooms=new Transform[6], soilSpecks=new Transform[6];
+        readonly MeshRenderer[,] fieldRows=new MeshRenderer[Farm.MaxBeds,3];
+        readonly Transform[] readyBlooms=new Transform[Farm.MaxBeds], soilSpecks=new Transform[Farm.MaxBeds];
         readonly Transform[] plantingSeeds=new Transform[6], feedGrains=new Transform[18];
         readonly Transform[] plantingMarks=new Transform[3], droplets=new Transform[9];
-        readonly Irrigation[] fieldWater=new Irrigation[6];
-        readonly Transform[,] mist=new Transform[6,9];
-        readonly Material[,] rowPaint=new Material[6,3];
+        readonly Irrigation[] fieldWater=new Irrigation[Farm.MaxBeds];
+        readonly Transform[,] mist=new Transform[Farm.MaxBeds,9];
+        readonly Material[,] rowPaint=new Material[Farm.MaxBeds,3];
         Transform seedInHand, feedBag;
         int focusBed=-1;
         Soil toolStage, hitStage;
@@ -40,19 +40,15 @@ namespace Potato
             m.Round(feedBag,0,-.035f,-.062f,.059f,.074f,.013f,Gold);
             feedBag.gameObject.SetActive(false);
 
-            for(int i=0;i<6;i++)
+            for(int i=0;i<beds.Length;i++)
             {
                 var t=beds[i].transform;
                 readyBlooms[i]=m.Group(t,"Dojrzałe kwiaty",Vector3.zero);
                 soilSpecks[i]=m.Group(t,"Nawożona ziemia",Vector3.zero);
-                for(int j=0;j<6;j++)
-                {
-                    float x=(j%3-1)*.61f,z=j<3?-.32f:.32f;
-                    m.Round(readyBlooms[i],x+.04f,.59f,z,.084f,.064f,.078f,Gold);
-                    m.Round(readyBlooms[i],x+.123f,.54f,z+.059f,.092f,.084f,.091f,Milk);
-                    m.Round(soilSpecks[i],x-.102f,.122f,z+.187f,.039f,.028f,.037f,"E5C982");
-                    m.Round(soilSpecks[i],x+.106f,.129f,z-.153f,.031f,.029f,.034f,"E5C982");
-                }
+                PlantLayer(readyBlooms[i],Cluster.Pollen,.04f,.59f,0,.084f,.064f,.078f,Gold);
+                PlantLayer(readyBlooms[i],Cluster.Petals,.123f,.54f,.059f,.092f,.084f,.091f,Milk);
+                PlantLayer(soilSpecks[i],Cluster.GrainA,-.102f,.122f,.187f,.039f,.028f,.037f,"E5C982");
+                PlantLayer(soilSpecks[i],Cluster.GrainB,.106f,.129f,-.153f,.031f,.029f,.034f,"E5C982");
                 for(int j=0;j<9;j++)
                 {
                     var drop=mist[i,j]=m.Round(t,0,0,0,.026f,.044f,.026f,"83DBF4");
@@ -60,6 +56,10 @@ namespace Potato
                 }
                 readyBlooms[i].gameObject.SetActive(false);
                 soilSpecks[i].gameObject.SetActive(false);
+            }
+            // One hand throws six small seed pieces regardless of the number of plots.
+            for(int i=0;i<plantingSeeds.Length;i++)
+            {
                 plantingSeeds[i]=m.Round(root,0,0,0,.155f,.106f,.123f,"CD8B42");
                 plantingSeeds[i].gameObject.SetActive(false);
             }
@@ -126,8 +126,8 @@ namespace Potato
             {
                 var plot=f.plots[i];
                 bool ripe=plot.soil==Soil.Ripe;
-                readyBlooms[i].gameObject.SetActive(ripe);
-                soilSpecks[i].gameObject.SetActive(plot.enriched);
+                SetVisible(readyBlooms[i],ripe);
+                SetVisible(soilSpecks[i],plot.enriched);
                 if(ripe)
                 {
                     float wobble=Time.time*3f+i;
@@ -145,7 +145,7 @@ namespace Potato
                     PaintRow(i,j,plot.soil==Soil.Grass?"94A843":
                         wet>.8f?"493029":wet>.32f?"674231":"966141");
                 }
-                bool irrigation=f.owns[Farm.Sprinkler] && plot.soil==Soil.Wet && plot.growth<.08f;
+                bool irrigation=f.Automated(i) && f.owns[Farm.Sprinkler] && plot.soil==Soil.Wet && plot.growth<.08f;
                 if(irrigation) sprinklers[i].Rotate(0,dt*320,0);
                 for(int j=0;j<9;j++)
                 {

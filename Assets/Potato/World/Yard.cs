@@ -17,8 +17,10 @@ namespace Potato
         NavMeshDataInstance instance;
         Transform blades;
         Light sun;
-        public readonly Target[] beds=new Target[6], stations=new Target[6];
-        public Target shop,sale,crate,bucket;
+        const int RowCount=Farm.Rows;
+        internal const float SouthFence=-17f;
+        public readonly Target[] beds=new Target[Farm.MaxBeds], stations=new Target[6];
+        public Target shop,sale,bucket;
 
         public Yard(Transform parent,Business business,Material paint,GameObject cratePrefab)
         {
@@ -64,7 +66,7 @@ namespace Potato
             settings.overrideVoxelSize=true;
             settings.voxelSize=.08f;
             navigation=NavMeshBuilder.BuildNavMeshData(settings,ground,
-                new Bounds(Vector3.zero,new Vector3(24,6,20)),Vector3.zero,Quaternion.identity);
+                new Bounds(new Vector3(0,0,-4.5f),new Vector3(24,6,28)),Vector3.zero,Quaternion.identity);
             if(navigation) instance=NavMesh.AddNavMeshData(navigation);
         }
         public void Dispose()
@@ -72,6 +74,7 @@ namespace Potato
             if(instance.valid) instance.Remove();
             if(navigation) Object.Destroy(navigation);
             if(dirt) Object.Destroy(dirt);
+            foreach(var mesh in clusters) if(mesh) Object.Destroy(mesh);
             m.Dispose();
         }
         void Landscape()
@@ -89,10 +92,24 @@ namespace Potato
             RenderSettings.fogStartDistance=20;
             RenderSettings.fogEndDistance=77;
             m.Box(set,0,-.17f,0,180,.32f,180,"9CB84C");
-            Wall(0,-.15f,0,26,.3f,22);
-            Ground(new Vector3(-1,-.12f,-1.7f),new Vector3(16,.24f,13.4f),0);
+            Wall(0,-.15f,-4.5f,26,.3f,28);
+            Ground(new Vector3(-1,-.12f,-5.7f),new Vector3(16,.24f,21.4f),0);
             m.Box(set,0,-.032f,1,18,.06f,4.3f,"D7AC70");
             m.Box(set,5,-.029f,-4,4,.06f,11,"D7AC70");
+            // A central lane connects all four plots with the shop, the chute and the garage.
+            m.Box(set,3.25f,-.027f,-8.21f,1.58f,.06f,14.55f,"DBB679");
+            m.Box(set,-1.9f,-.026f,-6.82f,9.12f,.06f,1.08f,"D7AC70");
+            for(int row=0;row<RowCount;row++)
+            {
+                float z=FieldLayout.Z(row*3);
+                m.Box(set,-1.95f,-.025f,z-1.49f,9.15f,.06f,1.12f,"CCA369");
+                m.Box(set,-2.4f,-.028f,z,7.23f,.06f,1.73f,"89A445");
+                for(int s=-1;s<=1;s+=2)
+                {
+                    m.Box(set,-2.4f,-.022f,z+s*.85f,7.24f,.06f,.051f,"B9CB71");
+                    m.Box(set,-2.4f+s*3.59f,-.022f,z,.05f,.06f,1.7f,"B9CB71");
+                }
+            }
             for(int j=0;j<90;j++)
             {
                 float x=Random.Range(-8f,8f), z=Random.Range(-1f,3f);
@@ -100,23 +117,25 @@ namespace Potato
             }
             for(int side=-1;side<=1;side+=2)
             {
-                Wall(10*side,1,-1, .2f,2,20);
-                Wall(0,1,-1+side*9,20,2,.2f);
+                const float north=8f, middle=(SouthFence+north)*.5f, length=north-SouthFence;
+                float end=side<0?SouthFence:north;
+                Wall(10*side,1,middle,.2f,2,length);
+                Wall(0,1,end,20,2,.2f);
                 for(int j=-10;j<=10;j+=2)
-                {
-                    m.Box(set,j,.62f,side*9-1,.16f,1.24f,.16f,Wood);
-                    m.Box(set,10*side,.62f,j-1,.16f,1.24f,.16f,Wood);
-                }
+                    m.Box(set,j,.62f,end,.16f,1.24f,.16f,Wood);
+                for(int j=1;j<13;j++)
+                    m.Box(set,10*side,.62f,SouthFence+length*j/13,.16f,1.24f,.16f,Wood);
                 for(int h=0;h<2;h++)
                 {
-                    m.Box(set,0,.4f+h*.48f,side*9-1,20,.14f,.09f,Oak);
-                    m.Box(set,10*side,.4f+h*.48f,-1,.09f,.14f,20,Oak);
+                    m.Box(set,0,.4f+h*.48f,end,20,.14f,.09f,Oak);
+                    m.Box(set,10*side,.4f+h*.48f,middle,.09f,.14f,length,Oak);
                 }
             }
             for(int j=0;j<85;j++)
             {
                 float a=j*2.4f,r=Random.Range(15f,40f);
                 float x=Mathf.Cos(a)*r,z=Mathf.Sin(a)*r;
+                if(z<0 && Mathf.Abs(x)<12) z=Mathf.Min(z,SouthFence-3.6f);
                 if(j%3==0)
                 {
                     m.Round(set,x*2,0,z*2,32,Random.Range(8f,25f),30,j%2==0?"658D65":"608377");
@@ -129,11 +148,29 @@ namespace Potato
             }
             for(int j=0;j<170;j++)
             {
-                float x=Random.Range(-9.8f,9.8f),z=Random.Range(-9.8f,7.8f);
-                if(Mathf.Abs(x)<8 && z>-6.7f || x>2.8f && x<7.2f) continue;
+                float x=Random.Range(-9.8f,9.8f),z=Random.Range(SouthFence+.2f,7.8f);
+                if(x>-7.8f && x<4.2f && z>-15.65f || x>2.8f && x<7.2f && z>-9.55f) continue;
                 m.Box(set,x,.105f,z,.042f,.22f,.04f,Leaf,18);
                 m.Box(set,x+.04f,.084f,z,.042f,.18f,.04f,"678933",-29);
                 if(j%3==0) m.Round(set,x-.03f,.23f,z,.11f,.07f,.11f,j%2==0?Milk:Gold);
+            }
+            // The orchard and tied hay bales beyond the southern fence mark the far end of the farm.
+            for(int j=0;j<6;j++)
+            {
+                float x=5.56f+j*1.78f,z=SouthFence-2.23f-(j%2)*2.1f;
+                m.Can(set,x,.89f,z,.22f,1.78f,Wood);
+                m.Round(set,x,2.1f,z,2.78f,2.41f,2.71f,"629449");
+                m.Round(set,x+.27f,2.75f,z+.14f,2.33f,1.92f,2.42f,Leaf);
+                for(int n=-1;n<=1;n++)
+                    m.Round(set,x+.63f*n,1.92f+.24f*n,z+1.16f,.2f,.21f,.2f,n==0?Gold:Red);
+            }
+            for(int j=0;j<5;j++)
+            {
+                float x=-5+(j<3?j:j-2.5f)*1.41f, y=j<3?.69f:1.88f, z=SouthFence-1.87f;
+                m.Can(set,x,y,z,1.38f,1.35f,"DAA03A").localEulerAngles=Vector3.right*90;
+                m.Can(set,x,y,z+.681f,1.22f,.035f,"F5CB70").localEulerAngles=Vector3.right*90;
+                for(int s=-1;s<=1;s+=2)
+                    m.Can(set,x,y,z+s*.36f,1.405f,.064f,Pine).localEulerAngles=Vector3.right*90;
             }
             m.Can(set,-13,3,14,3.7f,6,Milk);
             m.Round(set,-13,6.1f,14,4.4f,3,4.4f,Red);

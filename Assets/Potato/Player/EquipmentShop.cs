@@ -6,14 +6,14 @@ namespace Potato
     {
         static readonly string[] shopTabs={
             "Pole","Produkcja","Rozbudowa","Uprawy","Zbiory",
-            "Moduły","Logistyka","Handel","Ekwipunek","Sterowanie"
+            "Moduły","Pola i logistyka","Handel","Ekwipunek","Sterowanie"
         };
         static readonly int[][] catalog={
             new[]{Farm.Rake,Farm.Sprinkler,Farm.Land,Farm.Planter,Farm.Feeder,Farm.Worker},
             new[]{0,1,2,3,4,5},
             new[]{Farm.Triple,Farm.SiloII,Farm.SiloIII,Farm.Intake,Farm.Drive,Farm.Courier}
         };
-        static readonly int[] controls={Farm.Planter,Farm.Feeder,Farm.Worker,Farm.Intake,0,5,Farm.Courier};
+        static readonly int[] controls={Farm.Planter,Farm.Feeder,Farm.Worker,Farm.Intake,5,Farm.Courier};
         int shopPage;
 
         static int ItemId(int page,int row) => page<catalog.Length?catalog[page][row]:page*6+row;
@@ -43,8 +43,15 @@ namespace Potato
             if(shopPage==9)
             {
                 for(int i=0;i<controls.Length;i++) DeviceSwitch(controls[i],x,y+i*62);
-                Text(x,y+437,500,35,"Włącz dostępne połączenia magazynu, B1 i regału A.",15,muted);
-                if(Button(x+500,y+437,214,36,"Połącz magazyny",game.CanLinkDocks,true) && game.LinkDocks())
+                Text(x,y+380,490,35,"Połącz magazyn z linią, a pakowarkę z regałem.",15,muted);
+                if(f.owns[Farm.Worker] && Button(x+500,y+429,214,36,f.workerPaused?"Wznów pracę Mai":"Wstrzymaj Maję"))
+                {
+                    f.workerPaused=!f.workerPaused;
+                    sound.Click();
+                    Save(false);
+                }
+                Text(x,y+427,495,39,"R   Zmień odmianę     F   Zmień tryb na grządce",14,muted);
+                if(Button(x+500,y+381,214,36,"Połącz linię",game.CanLinkDocks,true) && game.LinkDocks())
                 {
                     sound.Click();
                     Save(false);
@@ -52,25 +59,29 @@ namespace Potato
                 return;
             }
             int page=shopPage;
+            if(page==1) Text(x,y+456,714,25,"Prąd   1 zł za 2 szt. na stanowisku     •     Każda kolejna piątka dodaje 20% czasu.",14,muted);
             for(int row=0;row<6;row++)
             {
                 int i=ItemId(page,row);
                 var d=rules.machines[i];
                 float top=y+row*77;
-                bool bought=f.owns[i], module=i>=Farm.FirstModule, running=f.Active(i);
+                bool bought=f.owns[i], module=i>=Farm.FirstModule && i!=Farm.LandIII && i!=Farm.LandIV, running=f.Active(i);
                 string need=game.MissingRequirement(i);
                 bool busy=i<6 && !f.slots[i].batch.Empty;
                 bool buy=!bought && !busy && need=="" && f.cash>=d.cost;
                 Fill(x,top,714,72,ink);
                 Fill(x,top,4,72,bought?(running?green:muted):buy?yellow:dark);
                 Text(x+16,top+2,374,27,d.label,18,cream,true);
-                string stats=i<6?(d.seconds/f.MachineRate(i)).ToString("0.#")+" s / partia":
+                string stats=i<6?(d.seconds/f.MachineRate(i,5)).ToString("0.#")+" s / 5 szt.":
+                    i==Farm.Digger || i==Farm.Drone?"co "+(d.seconds/f.FieldRate).ToString("0.#")+" s":
                     i==Farm.Planter || i==Farm.Feeder || i==Farm.Courier?
-                    "co "+(i==Farm.Courier?game.CourierInterval:d.seconds).ToString("0.#")+" s":"";
+                    "co "+(i==Farm.Courier?game.CourierInterval:i==Farm.Planter?d.seconds/f.FieldRate:d.seconds).ToString("0.#")+" s":"";
                 Text(x+375,top+3,151,26,stats,14,muted,true,TextAnchor.MiddleRight);
                 style.wordWrap=true;
                 string description=i==Farm.Planter && f.SeedPrice==1?d.description.Replace("za 2 zł","za 1 zł"):
                     i==Farm.Courier && f.Active(Farm.Express)?d.description.Replace("30 s","10 s"):d.description;
+                if(i==Farm.Digger) description="Wykopuje cały plon, jeśli jest miejsce. Limit 20 luźnych bulw na polach automatycznych.";
+                if(i==Farm.Drone) description="Zabiera surowe bulwy z pola do magazynu. Omija pola ręczne.";
                 Text(x+16,top+28,514,41,description,14,muted);
                 style.wordWrap=false;
                 bool toggle=bought && module, blocked=!bought && need!="";
@@ -101,16 +112,46 @@ namespace Potato
                     Models.Hex("ADFF99"):muted,true,TextAnchor.MiddleCenter);
             }
         }
+        void FieldPlans(float x,float y)
+        {
+            Text(x,y,306,35,"Plan zasiewów",22,cream,true);
+            Text(x,y+34,307,28,"Zmiany od następnego sadzenia",14,muted);
+            for(int r=0;r<Farm.Rows;r++)
+            {
+                float top=y+69+r*113;
+                bool opened=3*r<f.Area;
+                Fill(x,top,308,105,ink);
+                Text(x+12,top+4,138,29,"Pole "+(r+1),17,cream,true);
+                if(!opened)
+                {
+                    int id=r==1?Farm.Land:r==2?Farm.LandIII:Farm.LandIV;
+                    if(Button(x+12,top+43,280,42,"Rozbuduj   •   "+rules.machines[id].cost+" zł"))
+                    { shopPage=PageFor(id); sound.Click(); return; }
+                    continue;
+                }
+                int v=f.plantingPlan[r];
+                if(Button(x+141,top+5,154,29,f.manualField[r]?"Ręczne":"Automatyka",true,!f.manualField[r])
+                    && game.ToggleField(r)) { sound.Click(); Save(false); }
+                for(int j=0;j<Farm.Varieties;j++)
+                    if(Button(x+11+96*j,top+40,92,31,Farm.Cultivar(j),true,v==j) && game.PlanCrop(r,j))
+                    { sound.Click(); Save(false); }
+                int n=Farm.BaseYield(v);
+                float secs=Farm.BaseGrowth(v)*f.GrowthSeconds/Farm.Growth;
+                Text(x+11,top+76,291,24,n+" szt.   •   "+(n+(f.Active(Farm.Selector)?2:1))+
+                    " z nawozem   •   "+secs.ToString("0.#")+" s",14,cream);
+            }
+            Text(x,y+522,306,30,"Tryb ręczny wyłącza pomoc na polu.",14,muted);
+        }
+
         string DeviceLabel(int i)
         {
             switch(i)
             {
                 case Farm.Planter: return !f.autoPlant?"Pauza":game.PlanterReady?"Włączona":"Brak środków lub miejsca";
                 case Farm.Feeder: return !f.autoFeed?"Pauza":game.FeederReady?"Włączony":"Brak środków lub miejsca";
-                case Farm.Worker: return f.workerToCellar?"Magazyn przy polu":"Skrzynia B1";
+                case Farm.Worker: return f.workerToCellar || !f.owns[0]?"Magazyn przy polu":"Najpierw myjka";
                 case Farm.Intake: return f.autoIntake?"Włączony":"Pauza";
-                case 0: return f.autoWash?"Pobiera z B1":"B1 wyłączona";
-                case 5: return f.autoPack?"Odkłada na A":"Odbiór ręczny";
+                case 5: return f.autoPack?"Odbiór na regał":"Odbiór ręczny";
                 case Farm.Courier: return !f.autoCourier?"Pauza":f.courierTimer==0?"Czeka na paczki":
                     "Odbiór za "+Mathf.CeilToInt(game.CourierInterval-f.courierTimer)+" s";
                 default: return "";
@@ -126,17 +167,18 @@ namespace Potato
                 case Farm.Feeder: on=f.autoFeed; break;
                 case Farm.Worker: label="Maja   /   miejsce dostawy"; break;
                 case Farm.Intake: on=f.autoIntake; break;
-                case 0: label="Skrzynia B1 → myjka"; on=f.autoWash; break;
-                case 5: label="Pakowarka → regał A"; on=f.autoPack; break;
-                case Farm.Courier: label="Regał A → kurier"; on=f.autoCourier; break;
+                case 5: label="Pakowarka → regał"; on=f.autoPack; break;
+                case Farm.Courier: label="Regał → kurier"; on=f.autoCourier; break;
             }
             Fill(x,y,714,59,ink);
             Text(x+15,y+9,270,40,label,17,cream,true);
             Text(x+283,y+9,237,40,f.owns[i]?DeviceLabel(i):"Brak urządzenia",15,muted);
             string action=i==Farm.Worker?"Zmień cel":on?"Wstrzymaj":"Włącz";
-            if(Button(x+542,y+10,159,39,f.owns[i]?action:"Kup sprzęt",true,f.owns[i]&&!on))
+            bool needsWasher=i==Farm.Worker && f.owns[i] && !f.owns[0];
+            if(Button(x+542,y+10,159,39,needsWasher?"Kup myjkę":f.owns[i]?action:"Kup sprzęt",true,f.owns[i]&&!on))
             {
-                if(!f.owns[i]) shopPage=PageFor(i);
+                if(needsWasher) shopPage=PageFor(0);
+                else if(!f.owns[i]) shopPage=PageFor(i);
                 else if(game.ToggleDevice(i)) Save(false);
                 sound.Click();
             }

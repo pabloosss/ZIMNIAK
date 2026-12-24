@@ -15,9 +15,12 @@ static class FlowTests
         int investments=rules.machines.Take(9).Sum(m=>m.cost);
         for(int i=0;i<9;i++)
             if(!b.Purchase(i)) throw new Exception("Nieudany zakup maszyny "+i);
-        f.workerToCellar=false; // Legacy B1 route with both dock switches.
-        check(b.ToggleDock(0) && b.ToggleDock(1) && f.cash==opening-investments,
-            "Start pełnej linii z pracownicą i oboma przeładunkami");
+        f.workerToCellar=false;
+        // Reserve 96 spaces with washed goods, so each pass can buffer one harvest.
+        f.washedStock=new Batch(96,90,Stage.Washed);
+        f.Identify(ref f.washedStock);
+        check(b.ToggleDock(0) && !b.ToggleDock(1) && f.cash==opening-investments,
+            "Start pełnej linii z pracownicą i odbiorem paczek");
 
         int step=0, sown=0, crops=0, direct=0, buffered=0, fed=0;
         int shipped=0, revenue=0, expenses=investments, packed=0, bonuses=0;
@@ -42,7 +45,7 @@ static class FlowTests
 
         void Dispatch()
         {
-            int amount=f.Stock(0).count+f.Stock(2).count+f.Stock(4).count;
+            int amount=f.Stock(0).count+f.Stock(2).count+f.Stock(1).count;
             int today=shipped-priorSales;
             bool bonus=today<12 && today+amount>=12;
             // Each harvest is unfertilized. Its grade is 90, adding 1 zł per pack.
@@ -59,7 +62,7 @@ static class FlowTests
         // of the business's payment methods. A batch on a belt still has one owner.
         void Audit()
         {
-            int units=shipped;
+            int units=shipped, work=shipped*6;
             packed=shipped;
             expenses=investments+2*sown+4*crops+4*(shipped/perCrop);
             void Count(Batch batch)
@@ -67,15 +70,18 @@ static class FlowTests
                 if(batch.Empty) return;
                 Require(batch.count==perCrop && batch.quality==90,"Uszkodzona partia");
                 units+=batch.count;
+                work+=batch.count*(int)batch.stage;
                 if(batch.stage>=Stage.Fried) expenses+=2;
                 if(batch.stage>=Stage.Salted) expenses++;
                 if(batch.stage==Stage.Packed) { expenses++; packed+=batch.count; }
             }
             Count(f.workerLoad);
+            Count(f.rawStock);
             for(int i=0;i<Farm.StockCount;i++) Count(f.Stock(i));
             foreach(var slot in f.slots) Count(slot.batch);
-            Require(f.Valid() && f.hand.Empty && !f.grip.Present && f.loose.Count==0 &&
-                units==crops*perCrop && f.sold==shipped && f.nextId==1+units,"Nie zgadza się liczba porcji");
+            expenses+=work/2;
+            Require(f.energyRemainder==work%2 && f.Valid() && f.hand.Empty && !f.grip.Present && f.loose.Count==0 &&
+                units==crops*perCrop && f.sold==shipped && f.nextId==97+units && f.washedStock.count==96,"Nie zgadza się liczba porcji");
             Require(f.cash==opening+revenue-expenses && f.income==revenue-priorRevenue &&
                 f.expenses==expenses-priorExpenses,"Nie zgadza się saldo lub przepływy dnia");
             Require(f.produced==packed-priorPacked && f.todaySold==shipped-priorSales,"Nie zgadza się raport dnia");
@@ -100,21 +106,19 @@ static class FlowTests
                 int job=b.WorkerTarget();
                 if(job>=0)
                 {
-                    if(job==6)
-                    {
-                        if(f.slots[0].batch.Empty) direct++; else buffered++;
-                    }
+                    if(job==Farm.WashJob) direct++;
+                    else if(job==Farm.StoreJob) buffered++;
                     else if(f.plots[job].soil==Soil.Dug) sown++;
                     else if(f.plots[job].soil==Soil.Ripe) crops++;
                     Require(b.WorkerAction(job),"Pracownica nie wykonała dostępnej czynności");
                 }
             }
             int moved=b.TickDocks(dt);
-            if(moved==1) fed++;
+            if(b.FeedCellar(0)>0) fed++;
             if(waitingForRestart && moved==0) { restarts++; waitingForRestart=false; }
             if(!savedBelt && f.slots.Any(s=>s.belt>0)) { Reload(); savedBelt=true; }
 
-            bool blocked=!f.Stock(0).Empty && !f.Stock(2).Empty && !f.Stock(4).Empty && !f.crate.Empty;
+            bool blocked=!f.Stock(0).Empty && !f.Stock(2).Empty && !f.Stock(1).Empty && !f.rawStock.Empty;
             for(int i=0;blocked && i<f.slots.Length;i++) blocked=f.slots[i].Ready(i);
             if(blocked && !drain)
             {
@@ -134,7 +138,7 @@ static class FlowTests
             if(drain && shipped==crops*perCrop) break;
         }
         check(direct>0 && buffered>0 && fed==buffered && f.xp==direct+buffered,
-            "Maja dostarczyła ziemniaki bezpośrednio i przez B1. Każda dostawa trafiła do myjki");
+            "Maja dostarczyła ziemniaki bezpośrednio i przez magazyn przy polu. Każda dostawa trafiła do myjki");
         check(savedBlock && savedBelt && reloads==2,
             "Wczytanie podczas ruchu taśmy i przy pełnych buforach zachowało cały stan");
         check(jams>=20 && restarts==jams,
@@ -143,6 +147,6 @@ static class FlowTests
             "Cztery doby produkcji z uwzględnieniem kosztów, dziennych cen i premii");
         check(crops==direct+buffered && shipped==crops*perCrop && packed==shipped,
             "Po opróżnieniu linii każda zebrana porcja została sprzedana dokładnie raz");
-        Console.WriteLine($"Cykl magazynu • {step+1} kroków, {jams} zatorów, dostawy przez B1 {fed}, sprzedane paczki {shipped}, przychód {revenue} zł, wydatki {expenses} zł, saldo {f.cash} zł.");
+        Console.WriteLine($"Cykl magazynu • {step+1} kroków, {jams} zatorów, dostawy przez magazyn przy polu {fed}, sprzedane paczki {shipped}, przychód {revenue} zł, wydatki {expenses} zł, saldo {f.cash} zł.");
     }
 }

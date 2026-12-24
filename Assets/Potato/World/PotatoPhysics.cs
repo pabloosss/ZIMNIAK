@@ -222,10 +222,10 @@ namespace Potato
                     v.body.velocity=new Vector3(a.x>=f.bucketX?1.38f:-1.38f,1.41f,.42f);
                     sound.Impact(3);
                 }
-                if(Mathf.Abs(a.x)>9.86f || a.z>7.72f || a.z< -9.86f || a.y<-.3f || a.y>7f)
+                if(Mathf.Abs(a.x)>9.86f || a.z>7.72f || a.z<SouthFence+.14f || a.y<-.3f || a.y>7f)
                 {
                     // A throw over the fence returns to the accessible path.
-                    a=new Vector3(Mathf.Clamp(a.x,-6,6),.48f,Mathf.Clamp(a.z,-8,2));
+                    a=new Vector3(Mathf.Clamp(a.x,-6,6),.48f,Mathf.Clamp(a.z,SouthFence+1.72f,2));
                     v.body.position=a;
                     v.body.velocity=Vector3.zero;
                     v.body.angularVelocity=Vector3.zero;

@@ -10,7 +10,7 @@ namespace Potato
         {
             count = 0;
             int money = 0;
-            for (int i = 0; i < Farm.StockCount; i += 2)
+            for (int i = 0; i < Farm.StockCount; i++)
             {
                 Batch batch = f.Stock(i);
                 if (!ReadyToShip(batch)) continue;
@@ -25,7 +25,7 @@ namespace Potato
         {
             int money = DispatchQuote(out int count);
             if (count == 0) return 0;
-            for (int i = 0; i < Farm.StockCount; i += 2)
+            for (int i = 0; i < Farm.StockCount; i++)
                 if (ReadyToShip(f.Stock(i))) f.Bin(i) = default;
             f.courierTimer = f.kioskTimer = 0;
             PalletsSent += Pallets(count);

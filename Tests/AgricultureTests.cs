@@ -39,11 +39,11 @@ public static class AgricultureTests
         check(f.cash==9 && f.expenses==expenses+1 && !f.compostReady && f.plots[0].enriched &&
             f.plots[1].enriched && f.Valid(),"Kompostownik zwraca koszt co drugiej dawki również po wczytaniu");
         f.owns[Farm.Greenhouse]=f.owns[Farm.NightLights]=true;
-        check(f.GrowthSeconds==16,"Tunel skraca wzrost w dzień");
+        check(f.GrowthSeconds==18,"Tunel skraca wzrost w dzień");
         f.time=Farm.Day/2;
-        game.Tick(8);
-        check(f.GrowthSeconds==8 && f.plots[0].soil==Soil.Ripe &&
-            game.ToggleDevice(Farm.NightLights) && f.GrowthSeconds==16 &&
+        game.Tick(14.5f);
+        check(f.GrowthSeconds==14.4f && f.plots[0].soil==Soil.Ripe &&
+            game.ToggleDevice(Farm.NightLights) && f.GrowthSeconds==18 &&
             game.ToggleDevice(Farm.Greenhouse) && f.GrowthSeconds==Farm.Growth,
             "Lampy nocne działają z tunelem i przywracają zwykłe tempo po wyłączeniu");
 
@@ -133,7 +133,7 @@ public static class AgricultureTests
         f.plots[0].soil=Soil.Dug;
         check(f.WorkerPace==1.4f && game.WorkerAction(0) && f.cash==4,"Maja używa taczki i tańszych sadzeniaków");
         f.plots[0].soil=Soil.Ripe;
-        check(game.WorkerAction(0) && game.WorkerAction(7) && f.cash==0 && f.rest==4 && f.Valid(),
+        check(game.WorkerAction(0) && game.WorkerAction(Farm.StoreJob) && f.cash==0 && f.rest==4 && f.Valid(),
             "Po trzeciej dostawie termos skraca przerwę Mai do czterech sekund");
     }
 }

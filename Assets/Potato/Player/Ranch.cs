@@ -51,7 +51,7 @@ namespace Potato
             yard=new Yard(scene,game,paint,cratePrefab);
             var player=new GameObject("Gracz").transform;
             player.SetParent(scene,false);
-            player.position=new Vector3(Mathf.Clamp(f.playerX,-9.4f,9.4f),.09f,Mathf.Clamp(f.playerZ,-9.45f,7));
+            player.position=new Vector3(Mathf.Clamp(f.playerX,-9.4f,9.4f),.09f,Mathf.Clamp(f.playerZ,Yard.SouthFence+.55f,7));
             player.gameObject.layer=2; // Ignore Raycast. Keep the controller out of interaction probes.
             body=player.gameObject.AddComponent<CharacterController>();
             body.height=1.8f; body.radius=.31f; body.center=Vector3.up*.92f;
@@ -89,6 +89,7 @@ namespace Potato
             progress=saveClock=noticeLeft=0;
             canSave=true;
             Open(Panel.Play);
+            if(f.transferQueue.Length>0) Notify("Opróżnij skrzynie, aby odebrać zapasy ze starej farmy");
         }
         void Open(Panel p)
         {
@@ -116,7 +117,7 @@ namespace Potato
             var data=SaveGame.Load();
             if(data==null) { Notify("Brak poprawnego zapisu"); return; }
             Enter(data);
-            Notify("Wczytano gospodarstwo");
+            if(f.transferQueue.Length==0) Notify("Wczytano gospodarstwo");
         }
         void OnApplicationQuit() => Save(false);
         void OnApplicationPause(bool paused) { if(paused) Save(false); }
@@ -194,7 +195,7 @@ namespace Potato
                 float angle=(i%3==0?0:i%3==1?1:-1)*(i<3?19:i<6?33:57);
                 Vector3 dir=Quaternion.AngleAxis(angle,Vector3.up)*body.transform.forward;
                 Vector3 point=origin+dir*distance;
-                if(Mathf.Abs(point.x)>9.48f || point.z< -9.48f || point.z>7) continue;
+                if(Mathf.Abs(point.x)>9.48f || point.z<Yard.SouthFence+.52f || point.z>7) continue;
                 if(Physics.CheckBox(point,new Vector3(.29f,.31f,.29f),Quaternion.identity,
                     Physics.DefaultRaycastLayers,QueryTriggerInteraction.Collide)) continue;
                 if(Physics.SphereCast(origin,.13f,dir,out _,distance,Physics.DefaultRaycastLayers,

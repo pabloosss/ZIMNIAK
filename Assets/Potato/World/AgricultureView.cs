@@ -5,11 +5,11 @@ namespace Potato
 {
     public sealed partial class Yard
     {
-        readonly Transform[] tunnels=new Transform[2], lamps=new Transform[2], seedBins=new Transform[2],
-            compostBins=new Transform[2], qualityFlags=new Transform[2], ploughs=new Transform[6],
-            diggers=new Transform[6], fans=new Transform[4];
-        readonly Light[] growLights=new Light[2];
-        readonly MeshRenderer[] compostMeters=new MeshRenderer[2];
+        readonly Transform[] tunnels=new Transform[RowCount], lamps=new Transform[RowCount], seedBins=new Transform[RowCount],
+            compostBins=new Transform[RowCount], qualityFlags=new Transform[RowCount], ploughs=new Transform[Farm.MaxBeds],
+            diggers=new Transform[Farm.MaxBeds], fans=new Transform[4];
+        readonly Light[] growLights=new Light[RowCount];
+        readonly MeshRenderer[] compostMeters=new MeshRenderer[RowCount];
         static readonly Vector3 DroneHome=new Vector3(-6.62f,2.18f,-5.25f);
         Transform copter, scanner, claws, wheelbarrow, cartWheel, thermos;
         MeshRenderer droneLed;
@@ -24,10 +24,9 @@ namespace Potato
 
         public void BuildAgriculture()
         {
-            // Anchor row equipment to the central plot. The extra row is hidden
-            // by the same parent as its soil until the land is purchased.
-            for(int row=0;row<2;row++) BuildTunnel(row,beds[row*3+1].transform);
-            for(int i=0;i<6;i++) BuildDiggers(i);
+            // Each row of equipment inherits visibility from its central bed.
+            for(int row=0;row<RowCount;row++) BuildTunnel(row,beds[row*3+1].transform);
+            for(int i=0;i<beds.Length;i++) BuildDiggers(i);
             BuildDrone();
             BuildCart();
             AgricultureView(0);
@@ -173,7 +172,7 @@ namespace Potato
             for(int i=0;i<f.Area;i++)
             {
                 SetVisible(ploughs[i],f.Active(Farm.SeedDrill));
-                SetVisible(diggers[i],f.Active(Farm.Digger) && !(working && focusBed==i));
+                SetVisible(diggers[i],f.Automated(i) && f.Active(Farm.Digger) && !(working && focusBed==i));
                 if(!f.Active(Farm.Digger)) continue;
                 float t=forkTime/.57f;
                 float reach=i==lifting?1-Mathf.SmoothStep(0,1,t):i==game.diggingBed?
@@ -229,9 +228,17 @@ namespace Potato
             }
             var p=game.droneTarget;
             Vector3 dest=p==null?DroneHome:new Vector3(p.x,
-                Mathf.Lerp(1.81f,p.y+.35f,Mathf.InverseLerp(.79f,1,f.droneCycle)),p.z);
+                Mathf.Lerp(1.65f,p.y+.35f,Mathf.InverseLerp(.79f,1,f.droneCycle)),p.z);
             dest.y+=Mathf.Sin(Time.time*5)*.032f;
-            copter.position=Vector3.MoveTowards(copter.position,dest,dt*25);
+            if(dt<=0) return;
+            // Keep the grab aligned with the harvest clock on the longest return from the cellar.
+            float speed=7;
+            if(p!=null)
+            {
+                float remaining=(.92f-f.droneCycle)*game.rules.machines[Farm.Drone].seconds/f.FieldRate;
+                speed=Mathf.Max(18,Vector3.Distance(copter.position,dest)/Mathf.Max(dt,remaining));
+            }
+            copter.position=Vector3.MoveTowards(copter.position,dest,dt*speed);
         }
     }
 }

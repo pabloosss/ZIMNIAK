@@ -32,7 +32,7 @@ namespace Potato
             body.gameObject.AddComponent<BoxCollider>();
             m.Box(chute,0,.07f,0,.76f,.14f,.72f,Wood);
             m.Box(chute,0,.92f,-.076f,.64f,.29f,.27f,Tin);
-            m.Sign(chute,"SKUP > 60",0,.92f,-.218f,.094f);
+            m.Sign(chute,"SKUP > "+Farm.RawReserve,0,.92f,-.218f,.094f);
             TradeLamp(Farm.Surplus,m.Box(chute,0,1.09f,-.076f,.58f,.056f,.23f,Leaf));
             sack=m.Group(chute,"Worek",new Vector3(0,.14f,-.155f));
             m.Round(sack,0,.241f,0,.54f,.49f,.411f,Oak);
@@ -60,9 +60,10 @@ namespace Potato
 
             var price=TradeModel(Farm.Guarantee,new Vector3(7.79f,2.309f,2.694f));
             priceTag=m.Group(price,"Gwarancja",Vector3.zero);
-            m.Box(priceTag,0,-.162f,0,.58f,.285f,.057f,Dark);
+            m.Box(priceTag,0,-.176f,0,.65f,.321f,.057f,Dark);
             TradeLamp(Farm.Guarantee,m.Round(priceTag,0,0,-.025f,.076f,.076f,.036f,Leaf));
-            m.Sign(priceTag,"MIN. 7 zł",0,-.167f,-.035f,.09f,Gold);
+            m.Sign(priceTag,"MIN. 8 zł",0,-.119f,-.035f,.098f,Gold);
+            m.Sign(priceTag,"JAKOŚĆ 80+",0,-.24f,-.035f,.078f);
 
             var pallet=TradeModel(Farm.Pallet,new Vector3(8.552f,1.015f,2.691f));
             for(int i=-1;i<=1;i++) m.Box(pallet,i*.222f,.05f,0,.079f,.1f,.441f,Wood);
@@ -71,7 +72,7 @@ namespace Potato
             m.Box(palletLoad,0,.287f,0,.482f,.285f,.409f,Oak);
             for(int s=-1;s<=1;s+=2) m.Box(palletLoad,s*.17f,.29f,0,.049f,.302f,.427f,Milk);
             TradeLamp(Farm.Pallet,m.Box(palletLoad,0,.289f,-.211f,.275f,.184f,.034f,Leaf));
-            m.Sign(palletLoad,"×20",0,.29f,-.234f,.113f);
+            m.Sign(palletLoad,"×"+Farm.PalletSize,0,.29f,-.234f,.113f);
             BuildKiosk();
             TradeView(0);
         }

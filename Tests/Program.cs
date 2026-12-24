@@ -58,11 +58,11 @@ f.hand=default;
 Check(b.OddJob() && !b.OddJob() && f.cash==10,"Zlecenie ratunkowe");
 f.hand=new Batch(4);
 Check(b.Sell() && f.cash==18,"Skup ziemniaków");
-f.cash=1000;
+f.cash=2000;
 for(int i=1;i<9;i++) Check(b.Purchase(i), "Zakup "+i);
 Check(f.Area==6 && b.WorkerAction(0) && b.WorkerAction(0),"Pracownik przygotowuje pole");
 b.Tick(23);
-Check(f.plots[0].soil==Soil.Ripe && b.WorkerAction(0) && b.WorkerAction(6) && f.xp==1,"Zraszacze i dostawa pracownika");
+Check(f.plots[0].soil==Soil.Ripe && b.WorkerAction(0) && b.WorkerAction(Farm.WashJob) && f.xp==1,"Zraszacze i dostawa pracownika");
 b.Tick(3.2f);
 Check(f.slots[0].belt>0 || f.slots[1].batch.count==4,"Przejście na taśmę");
 var copy=JsonSerializer.Deserialize<Farm>(JsonSerializer.Serialize(f,json),json);
@@ -89,8 +89,8 @@ f.workerPaused=true;
 Check(b.WorkerTarget()<0 && !b.WorkerAction(0),"Wstrzymanie pracy");
 f.workerPaused=false;
 f.plots[2].soil=Soil.Ripe;
-Check(b.WorkerAction(2) && b.WorkerAction(6) && b.WorkerTarget()==-1 && f.crate.count==4,"Dostawa i pełna skrzynia");
-Check(b.TakeCrate() && !b.TakeCrate() && b.Sell(),"Odbiór tylko raz");
+Check(b.WorkerAction(2) && b.WorkerAction(Farm.StoreJob) && f.CellarCount==4,"Dostawa do magazynu przy polu");
+Check(b.FromCellar(0)==4 && b.FromCellar(0)==0 && b.Sell(),"Odbiór tylko raz");
 f.hand=new Batch(4,90,Stage.Sliced);
 Check(b.UseStation(3) && !b.Purchase(3),"Wymiana zajętego garnka zablokowana");
 b.Tick(5.5f);
@@ -117,7 +117,7 @@ for(int n=0;n<48000;n++)
         int job=b.WorkerTarget();
         if(job>=0)
         {
-            bool harvest=job<6 && f.plots[job].soil==Soil.Ripe;
+            bool harvest=job<f.Area && f.plots[job].soil==Soil.Ripe;
             if(!b.WorkerAction(job)) throw new Exception("Worker lost target");
             if(harvest) harvested+=4;
         }
@@ -128,17 +128,16 @@ for(int n=0;n<48000;n++)
         paid+=f.Quote(rules);
         if(!b.Sell()) throw new Exception("Cannot sell");
     }
-    if(n%31==0 && !f.crate.Empty && f.slots[0].batch.Empty)
+    if(n%31==0 && !f.rawStock.Empty && f.slots[0].batch.Empty)
     {
-        b.TakeCrate();
-        b.UseStation(0);
+        b.FeedCellar(0);
     }
     if(n%557==0)
     {
         f=JsonSerializer.Deserialize<Farm>(JsonSerializer.Serialize(f,json),json);
         b=new Business(f,rules);
     }
-    if(!f.Valid() || harvested!=f.sold+f.slots.Sum(s=>s.batch.count)+f.workerLoad.count+f.hand.count+f.crate.count)
+    if(!f.Valid() || harvested!=f.sold+f.slots.Sum(s=>s.batch.count)+f.workerLoad.count+f.hand.count+f.CellarCount)
         throw new Exception("Lost lot at tick "+n);
 }
 Check(f.sold>400 && f.xp>100 && f.cash>start && paid>=f.cash-start,"80 minut symulacji bez utraty ani powielenia towaru");
@@ -246,3 +245,4 @@ TradeTests.Run(rules,Check);
 AgricultureTests.Run(rules,Check);
 ModuleTests.Run(rules,Check);
 FactoryTests.Run(rules,Check);
+FarmExpansionTests.Run(rules,Check);

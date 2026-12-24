@@ -8,7 +8,7 @@ namespace Potato
         string CellarBlocked()
         {
             if(f.CellarCount>=f.CellarLimit) return "Magazyn pełny";
-            if(!f.grip.Present && f.hand.done>0) return "Odłóż rozpoczętą partię na regał A lub B";
+            if(!f.grip.Present && f.hand.done>0) return "Odłóż rozpoczętą partię do skrzyni w garażu";
             return "Tutaj trafiają surowe i umyte ziemniaki";
         }
         void CellarInput(bool tap,bool key)
@@ -68,13 +68,13 @@ namespace Potato
                 yard.PourEffect(batch,batch.count,true);
                 if((body.transform.position-yard.CellarMouth(lane)).sqrMagnitude<20) sound.Store();
             }
-            game.TickFactory(dt);
+            game.TickFactory(dt,showDelivery<=0);
             game.TickTrade(dt);
             int income=game.TickCourier(dt,courierPickup);
             if(income>0)
             {
                 sound.Click();
-                Notify("Kurier odebrał paczki z A    +"+income+" zł");
+                Notify("Kurier odebrał paczki    +"+income+" zł");
             }
             int hover=aim && aim.kind==Kind.Cellar?aim.index:-1;
             if(hover>=0 && Offering && game.PreviewDeposit()>0)

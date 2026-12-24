@@ -20,7 +20,7 @@ namespace Potato
     public static class FieldLayout
     {
         public static float X(int i) => -4.8f+2.4f*(i%3);
-        public static float Z(int i) => i<3?-3.65f:-.55f;
+        public static float Z(int i) => i<3?-3.65f:i<6?-.55f:i<9?-10.6f:-13.7f;
     }
 
     public sealed partial class Farm
@@ -41,29 +41,39 @@ namespace Potato
         public bool Upgrade()
         {
             if(version==SaveVersion) return Valid();
-            if(version<1 || version>4 || owns==null) return false;
-            disabled=new bool[EquipmentCount];
-            if(version==4)
+            if(version<1 || version>5 || owns==null || plots==null || slots==null) return false;
+            int expected=version<4?9:version==4?18:EquipmentCount;
+            if(owns.Length!=expected && owns.Length!=EquipmentCount) return false;
+            if(plots.Length!=6 && plots.Length!=MaxBeds) return false;
+            int oldSize=plots.Length;
+            Array.Resize(ref plots,MaxBeds);
+            for(int i=oldSize;i<MaxBeds;i++) plots[i]=new Plot();
+            plantingPlan=new[]{0,0,1,2};
+            manualField=new bool[Rows];
+            Array.Resize(ref owns,EquipmentCount);
+            if(version<5) disabled=new bool[EquipmentCount];
+            if(disabled?.Length!=EquipmentCount) return false;
+            if(version==5)
             {
-                if(owns.Length!=18 && owns.Length!=EquipmentCount) return false;
-                Array.Resize(ref owns,EquipmentCount);
-                version=SaveVersion;
-                return Valid();
+                // Refund the actual purchase prices of the four removed logistics
+                // devices once. Their IDs now refer to land and different machines.
+                int[] prices={118,96,76,132};
+                for(int i=0;i<prices.Length;i++)
+                {
+                    if(owns[36+i]) cash+=prices[i];
+                    owns[36+i]=disabled[36+i]=false;
+                }
             }
-            if(owns.Length!=9 && owns.Length!=EquipmentCount) return false;
-            if(!rawStock.Empty || !washedStock.Empty) return false;
-            if(version<3 && shelves!=null && Array.Exists(shelves,b=>!b.Empty)) return false;
-            if(owns.Length==9) Array.Resize(ref owns,EquipmentCount);
-            // Existing workers keep their B1 route until the player changes it.
-            workerToCellar=false;
+            if(version<4 && (!rawStock.Empty || !washedStock.Empty)) return false;
+            if(version<4 || !owns[0]) workerToCellar=true;
             if(!BaseValid()) return false;
             // Old saves may have left the player, pail or loose crop under the new store.
             bool InStore(float x,float z) => x>Handling.CellarX-1.11f && x<Handling.CellarX+1.02f &&
                 z>Handling.CellarZ(0)-1.12f && z<Handling.CellarZ(1)+1.12f;
-            if(InStore(playerX,playerZ)) playerX=-6.55f;
-            if(!carrying && InStore(bucketX,bucketZ)) bucketX=-6.55f;
-            if(InStore(workerX,workerZ)) workerX=-6.55f;
-            if(loose!=null)
+            if(version<4 && InStore(playerX,playerZ)) playerX=-6.55f;
+            if(version<4 && !carrying && InStore(bucketX,bucketZ)) bucketX=-6.55f;
+            if(version<4 && InStore(workerX,workerZ)) workerX=-6.55f;
+            if(version<4 && loose!=null)
                 foreach(var p in loose) if(p!=null && p.y<1.08f && InStore(p.x,p.z)) p.x=-6.55f;
             if(version==1)
             {
@@ -73,15 +83,16 @@ namespace Potato
                 Identify(ref hand); Identify(ref rack); Identify(ref crate); Identify(ref workerLoad);
                 foreach(var s in slots) Identify(ref s.batch);
             }
-            // v2 preserves each ID in flight. v3 also preserves the four added shelves.
-            if(version<3) shelves=new Batch[StockCount-2];
+            if(!MigrateBins()) return false;
             version=SaveVersion;
             return Valid();
         }
         public bool Valid()
         {
             if(version!=SaveVersion || !BaseValid() || loose==null || nextId<=0 ||
-                shelves?.Length!=StockCount-2 || !EquipmentValid()) return false;
+                bins?.Length!=StockCount || transferQueue==null || transferQueue.Length>3 ||
+                !rack.Empty || !crate.Empty || (shelves!=null && Array.Exists(shelves,b=>!b.Empty)) ||
+                !EquipmentValid() || !FieldsValid()) return false;
             var ids=new HashSet<int>();
             bool Unique(Tuber t) => t.Valid && t.id<nextId && ids.Add(t.id);
             bool Inspect(Batch b)
@@ -100,14 +111,15 @@ namespace Potato
             if(grip.id!=0 && !Unique(grip)) return false;
             foreach(var p in loose)
             {
-                if(p==null || !Unique(p.item) || !(Math.Abs(p.x)<=12 && Math.Abs(p.z)<=12 &&
+                if(p==null || !Unique(p.item) || !(Math.Abs(p.x)<=12 && p.z>=-19 && p.z<=12 &&
                     p.y>=-1 && p.y<=12 && Math.Abs(p.vx)+Math.Abs(p.vy)+Math.Abs(p.vz)<100 &&
                     Math.Abs(p.rx)+Math.Abs(p.ry)+Math.Abs(p.rz)<1200 &&
                     Math.Abs(p.wx)+Math.Abs(p.wy)+Math.Abs(p.wz)<200)) return false;
             }
             foreach(var s in slots) if(!Inspect(s.batch)) return false;
-            foreach(var b in shelves) if(!ValidBatch(b) || !Inspect(b)) return false;
-            return CellarValid(Inspect) && Inspect(hand) && Inspect(rack) && Inspect(crate) && Inspect(workerLoad);
+            foreach(var b in bins) if(!ValidBatch(b) || !Inspect(b)) return false;
+            foreach(var b in transferQueue) if(b.Empty || !ValidBatch(b) || !Inspect(b)) return false;
+            return CellarValid(Inspect) && Inspect(hand) && Inspect(workerLoad);
         }
     }
 
@@ -119,9 +131,11 @@ namespace Potato
             {
                 Tuber t=crop.items[i];
                 float side=(i%2==0?-1:1);
+                float dx=i<4?side*.39f:i==7?.72f:0;
+                float dz=i<4?(i<2?-.23f:.23f):i==5?-.39f:i==6?.39f:0;
                 f.loose.Add(new Loose {
-                    item=t, x=FieldLayout.X(plot)+(i==4?0:side*.39f),
-                    z=FieldLayout.Z(plot)+(i==4?0:(i<2?-.23f:.23f)),y=.33f+.027f*i,
+                    item=t, x=FieldLayout.X(plot)+dx,
+                    z=FieldLayout.Z(plot)+dz,y=.33f+.027f*i,
                     vx=side*.19f,vy=1.47f+(t.id%3)*.14f,vz=((t.id%5)-2)*.10f,
                     wx=side*4, wy=i, wz=side*2
                 });

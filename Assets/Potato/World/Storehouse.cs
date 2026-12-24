@@ -7,11 +7,12 @@ namespace Potato
     {
         public readonly Target[] bins=new Target[Farm.StockCount];
         readonly Cargo.View[] stockViews=System.Array.ConvertAll(new int[Farm.StockCount],_=>new Cargo.View());
-        readonly TextMesh[] tags=new TextMesh[Farm.StockCount], switches=new TextMesh[2];
+        readonly TextMesh[] tags=new TextMesh[Farm.StockCount];
+        TextMesh dockLabel;
         readonly MeshRenderer[,] marks=new MeshRenderer[Farm.StockCount,5];
         readonly MeshRenderer[] strips=new MeshRenderer[Farm.StockCount];
-        readonly Transform[] dockRails=new Transform[2];
-        readonly MeshRenderer[] dockLamps=new MeshRenderer[2];
+        Transform dockRail;
+        MeshRenderer dockLamp;
         readonly int[] binKeys=new int[Farm.StockCount];
         readonly Vector3[] mouths=new Vector3[Farm.StockCount];
         readonly string[] shortLabel={"Surowe","Umyte","Obrane","Plastry","Chipsy","Solone","Paczki"};
@@ -19,6 +20,9 @@ namespace Potato
         int flashBin=-1;
         Vector3 packOrigin;
         Cargo.View passView;
+        readonly Cargo.View incomingPacks=new Cargo.View();
+        Batch packDelivery;
+        int incomingIndex, countAfterDelivery;
         bool intoPail;
         public Vector3 Mouth(int i) => mouths[i];
 
@@ -26,7 +30,6 @@ namespace Potato
         {
             for(int i=0;i<bins.Length;i++)
             {
-                int side=i%2==0?1:-1;
                 Vector3 foot=new Vector3(Handling.X(i),0,Handling.Z(i));
                 mouths[i]=foot+Vector3.up*Handling.Lip;
                 var t=bins[i]=Hit(Kind.Stock,i,foot+Vector3.up*.535f,new Vector3(1.11f,1.1f,1.19f),true);
@@ -43,16 +46,15 @@ namespace Potato
                     Solid(s*.48f,.78f,0,.065f,.2f,1.09f);
                     Solid(0,.78f,s*.51f,1,.2f,.068f);
                 }
-                var facing=Quaternion.Euler(0,side*90,0);
+                var facing=Quaternion.Euler(0,90,0);
                 var frame=m.Group(set,"Skrzynia "+Handling.BinName(i),foot);
                 frame.localRotation=facing;
                 var bin=Object.Instantiate(prefab,frame).transform;
                 bin.localPosition=Vector3.up*.105f;
                 bin.localScale=new Vector3(1,.86f,1);
-                string color=side==1?Pine:Blue;
                 m.Box(frame,0,.07f,0,1.13f,.12f,1.06f,"5A4135");
                 m.Box(frame,0,.69f,0,1,.047f,.92f,"71472E");
-                m.Box(frame,0,.49f,-.524f,1,.435f,.053f,color);
+                m.Box(frame,0,.49f,-.524f,1,.435f,.053f,Pine);
                 m.Box(frame,0,.484f,-.56f,.92f,.33f,.027f,Dark);
                 for(int s=-1;s<=1;s+=2)
                 {
@@ -62,7 +64,11 @@ namespace Potato
                     m.Round(frame,s*.505f,.75f,-.56f,.03f,.03f,.023f,Milk);
                 }
                 m.Sign(frame,Handling.BinName(i),-.296f,.5f,-.585f,.18f,Gold);
-                tags[i]=m.Sign(frame,"",.14f,.51f,-.585f,.094f);
+                m.Sign(frame,"do "+Farm.Capacity+" szt.",.14f,.5f,-.585f,.104f);
+                // Rear labels stay visible above the rim when looking down from the aisle.
+                m.Box(frame,0,1.43f,.50f,1.135f,.42f,.08f,Dark);
+                m.Sign(frame,Handling.BinName(i),-.365f,1.43f,.453f,.166f,Gold);
+                tags[i]=m.Sign(frame,"",.17f,1.43f,.452f,.112f);
                 // Keep both the capacity marks and the rim out of the static mesh merge.
                 var accent=m.Group(root,"Krawędź",foot);
                 accent.localRotation=facing;
@@ -71,33 +77,28 @@ namespace Potato
                 strips[i]=m.Box(accent,0,.892f,-.49f,1.08f,.045f,.058f,Milk).GetComponent<MeshRenderer>();
                 binKeys[i]=-1;
             }
-            crate=bins[1];
-            for(int i=0;i<2;i++)
-            {
-                int side=i==0?1:-1;
-                var t=m.Group(set,"Magazyn",new Vector3(side*6.55f,0,3.29f));
-                t.localRotation=Quaternion.Euler(0,side*90f,0);
-                string accent=i==0?Pine:Blue;
-                m.Box(t,0,.04f,0,3.83f,.077f,1.24f,"805236");
-                for(int sign=-1;sign<=1;sign+=2)
-                    m.Box(t,1.83f*sign,1.13f,.51f,.12f,2.26f,.12f,Wood);
-                m.Box(t,0,2.05f,.51f,3.74f,.43f,.12f,accent);
-                m.Box(t,0,2.31f,.51f,3.87f,.095f,.2f,Gold);
-                m.Sign(t,"MAGAZYN   /   "+(side>0?"A":"B"),0,2.05f,.434f,.273f);
-                // End cap faces the field, visible from spawn.
-                var badge=m.Group(t,"Sekcja",new Vector3(side*1.82f,1.22f,.24f));
-                badge.localRotation=Quaternion.Euler(0,-side*90,0);
-                m.Box(badge,0,0,0,.95f,.49f,.07f,accent);
-                m.Sign(badge,"MAGAZYN",0,0,-.045f,.148f);
-                m.Box(t,-side*1.23f,1.42f,.5f,1.14f,.3f,.097f,Dark);
-                switches[i]=m.Sign(t,"",-side*1.23f,1.42f,.433f,.104f,Gold);
-                var rail=dockRails[i]=m.Group(root,"Podajnik",mouths[i]+Vector3.up*.09f);
-                rail.LookAt(new Vector3(side*5,1.69f,5.92f));
-                m.Box(rail,0,-.13f,1.08f,.51f,.058f,1.85f,Dark);
-                for(int j=0;j<11;j++) m.Box(rail,0,-.08f,.27f+j*.157f,.48f,.043f,.078f,Tin);
-                for(int s=-1;s<=1;s+=2) m.Box(rail,s*.26f,-.06f,1.08f,.04f,.134f,1.87f,Gold);
-                dockLamps[i]=m.Box(rail,0,-.062f,.21f,.54f,.11f,.07f,Gold).GetComponent<MeshRenderer>();
-            }
+            var shelf=m.Group(set,"Magazyn",new Vector3(Handling.X(1),0,Handling.Z(1)));
+            shelf.localRotation=Quaternion.Euler(0,90,0);
+            m.Box(shelf,0,.04f,0,3.83f,.077f,1.24f,"805236");
+            for(int sign=-1;sign<=1;sign+=2)
+                m.Box(shelf,1.83f*sign,1.13f,.51f,.12f,2.26f,.12f,Wood);
+            m.Box(shelf,0,1.43f,.574f,3.68f,.12f,.09f,Wood);
+            m.Box(shelf,0,2.05f,.51f,3.74f,.43f,.12f,Pine);
+            m.Box(shelf,0,2.31f,.51f,3.87f,.095f,.2f,Gold);
+            m.Sign(shelf,"MAGAZYN",-.68f,2.05f,.434f,.273f);
+            m.Box(shelf,1.015f,2.05f,.433f,1.48f,.31f,.044f,Dark);
+            dockLabel=m.Sign(shelf,"",1.015f,2.05f,.399f,.115f,Gold);
+            // End cap faces the field, visible from spawn.
+            var badge=m.Group(shelf,"Od strony pola",new Vector3(1.82f,1.22f,.24f));
+            badge.localRotation=Quaternion.Euler(0,-90,0);
+            m.Box(badge,0,0,0,.95f,.49f,.07f,Pine);
+            m.Sign(badge,"MAGAZYN",0,0,-.045f,.148f);
+            dockRail=m.Group(root,"Odbiór paczek",mouths[0]+Vector3.up*.09f);
+            dockRail.LookAt(new Vector3(5,1.69f,5.92f));
+            m.Box(dockRail,0,-.13f,1.08f,.51f,.058f,1.85f,Dark);
+            for(int j=0;j<11;j++) m.Box(dockRail,0,-.08f,.27f+j*.157f,.48f,.043f,.078f,Tin);
+            for(int j=-1;j<=1;j+=2) m.Box(dockRail,j*.26f,-.06f,1.08f,.04f,.134f,1.87f,Gold);
+            dockLamp=m.Box(dockRail,0,-.062f,.21f,.54f,.11f,.07f,Gold).GetComponent<MeshRenderer>();
         }
 
         public void ShowStock(int hover,int chosen)
@@ -121,20 +122,24 @@ namespace Potato
         {
             flash-=dt;
             passTime=Mathf.Max(0,passTime-dt);
-            for(int i=0;i<2;i++)
-            {
-                bool active=i==0?f.autoPack:f.autoWash;
-                bool bought=f.owns[i==0?5:0];
-                dockRails[i].gameObject.SetActive(bought);
-                dockLamps[i].sharedMaterial=m.Paint(active?"85E78F":Red);
-                string text=!bought?(i==0?"PACZKI":f.workerToCellar?"REZERWA":"DOSTAWY MAI"):active?"AUTO   WŁ.":"AUTO   WYŁ.";
-                if(switches[i].text!=text) switches[i].text=text;
-            }
+            bool bought=f.owns[5];
+            if(dockRail.gameObject.activeSelf!=bought) dockRail.gameObject.SetActive(bought);
+            dockLamp.sharedMaterial=m.Paint(f.autoPack?"85E78F":Red);
+            string text=!bought?"RĘCZNIE":f.autoPack?"ODBIÓR WŁ.":"ODBIÓR WYŁ.";
+            if(dockLabel.text!=text) dockLabel.text=text;
+            // The packer can top up an existing lot. Only the added packets travel.
+            // If a customer has already taken some, show the current stock immediately.
+            bool receiving=passView==incomingPacks && passTime>0 &&
+                f.Stock(incomingIndex).count==countAfterDelivery && f.Stock(incomingIndex).stage==Stage.Packed;
+            cargo.Show(incomingPacks,receiving?packDelivery:default,root,
+                receiving?Travel(mouths[incomingIndex]-Vector3.up*.184f):Vector3.zero,1.32f);
             for(int i=0;i<bins.Length;i++)
             {
+                Batch lot=f.Stock(i);
+                if(receiving && i==incomingIndex) lot.count-=packDelivery.count;
                 Vector3 end=mouths[i]-Vector3.up*.184f;
                 if(passView==stockViews[i] && passTime>0) end=Travel(end);
-                cargo.Show(stockViews[i],f.Stock(i),root,end,1.32f);
+                cargo.Show(stockViews[i],lot,root,end,1.32f);
             }
         }
 
@@ -144,13 +149,19 @@ namespace Potato
             return Vector3.Lerp(packOrigin,end,p)+Vector3.up*(Mathf.Sin(Mathf.PI*p)*.34f);
         }
         // Ownership has already transferred. Animate the same objects into the new container.
-        public void Handoff(int index,Batch moved,bool deposit,bool automatic=false)
+        public void Handoff(int index,Batch moved,bool deposit)
         {
             flash=.52f;
             flashBin=index;
-            Vector3 from=automatic && deposit?new Vector3(5,1.74f,5.96f):
-                deposit?pail.position:mouths[index];
-            TransferEffect(moved,automatic,from,deposit?stockViews[index]:automatic?goods[0]:inHands);
+            TransferEffect(moved,false,deposit?pail.position:mouths[index],deposit?stockViews[index]:inHands);
+        }
+        public void ReceivePacks(int index,Batch moved)
+        {
+            flash=.52f;
+            flashBin=incomingIndex=index;
+            packDelivery=moved;
+            countAfterDelivery=f.Stock(index).count;
+            TransferEffect(moved,true,new Vector3(5,1.74f,5.96f),incomingPacks);
         }
         public void StationTransfer(int i,bool loading)
         {
@@ -211,7 +222,7 @@ namespace Potato
             }
             position.y=Handling.Lip+.02f;
             v.body.position=position;
-            v.body.velocity=new Vector3(bin%2==0?-2.1f:2.1f,1.67f,.14f);
+            v.body.velocity=new Vector3(-2.1f,1.67f,.14f);
             sound.Impact(3);
             return false;
         }

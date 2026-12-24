@@ -101,14 +101,14 @@ static class CellarTests
         check(b.FeedCellar(0) == 20 && b.FeedCellar(0) == 0 && f.rawStock.count == 5 &&
             f.slots[0].batch.quality == 93 && f.slots[0].batch.items[0].id == 6 && f.Valid(),
             "Myjka przyjmuje do 20 surowych sztuk i pozostawia resztę");
-        b.Tick(rules.machines[0].seconds - .05f);
+        b.Tick(b.SecondsLeft(0) - .05f);
         b.Tick(.1f);
         check(b.Reserved(1) && b.FeedCellar(1) == 0 && f.washedStock.count == 16,
             "Podajnik omija obieraczkę zarezerwowaną przez taśmę");
         b.Tick(1.2f);
         check(b.FeedCellar(1) == 0 && b.FeedCellar(0) == 5 && f.slots[1].batch.count == 20 && f.Valid(),
             "Załadunek reszty po opróżnieniu myjki nie nadpisuje obieraczki");
-        b.Tick(rules.machines[1].seconds);
+        b.Tick(b.SecondsLeft(1)+.01f);
         check(b.UseStation(1) && b.FeedCellar(1) == 16 && f.slots[1].batch.stage == Stage.Washed &&
             f.hand.stage == Stage.Peeled && b.ToCellar() == 0 && f.CellarCount == 0 && f.Valid(),
             "Obieraczka pobiera umyte bulwy, obrane pozostają w wiadrze");

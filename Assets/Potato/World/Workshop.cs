@@ -6,9 +6,9 @@ namespace Potato
 {
     public sealed partial class Yard
     {
-        readonly Transform[] plants=new Transform[6], sprinklers=new Transform[6],
+        readonly Transform[] plants=new Transform[Farm.MaxBeds], sprinklers=new Transform[Farm.MaxBeds],
             tools=new Transform[6], motors=new Transform[6], belts=new Transform[5], rotors=new Transform[6];
-        readonly MeshRenderer[] soils=new MeshRenderer[6], indicators=new MeshRenderer[6];
+        readonly MeshRenderer[] soils=new MeshRenderer[Farm.MaxBeds], indicators=new MeshRenderer[6];
         readonly Cargo.View[] goods=System.Array.ConvertAll(new int[6],i=>new Cargo.View());
         readonly Cargo.View inHands=new Cargo.View(), inTransit=new Cargo.View();
         readonly Transform[] steam=new Transform[6];
@@ -17,9 +17,101 @@ namespace Potato
         int goal=-1;
         float task, stride;
 
+        static readonly string[] rowColors={Pine,Blue,"974548","6F568F"};
+        readonly TextMesh[,] varietySigns=new TextMesh[RowCount,2], yieldSigns=new TextMesh[RowCount,2];
+        readonly MeshRenderer[] fieldLights=new MeshRenderer[Farm.MaxBeds];
+        readonly bool[] extraYield=new bool[RowCount];
+        readonly MeshRenderer[] blossoms=new MeshRenderer[Farm.MaxBeds];
+        readonly Transform[] manualBadges=new Transform[RowCount];
+        readonly string[] displayedVariety=new string[RowCount];
+
+        void BuildFieldSign(int row)
+        {
+            var post=m.Group(set,"Pole "+(row+1),new Vector3(2.07f,0,FieldLayout.Z(row*3)));
+            m.Box(post,0,.39f,0,.103f,.78f,.103f,Wood);
+            m.Box(post,0,.84f,0,1.14f,.67f,.086f,Dark);
+            m.Box(post,0,1.054f,0,1.16f,.246f,.099f,rowColors[row]);
+            m.Box(post,0,1.185f,0,1.22f,.054f,.137f,Oak);
+            for(int face=0;face<2;face++)
+            {
+                var panel=m.Group(post,"Oznaczenie",Vector3.zero);
+                panel.localRotation=Quaternion.Euler(0,face*180,0);
+                m.Sign(panel,post.name,0,1.053f,-.054f,.171f);
+                varietySigns[row,face]=m.Sign(panel,"",0,.806f,-.05f,.117f);
+                yieldSigns[row,face]=m.Sign(panel,"",0,.616f,-.05f,.089f,Gold);
+            }
+            var badge=manualBadges[row]=m.Group(root,"Praca ręczna",post.TransformPoint(0,.387f,0));
+            m.Box(badge,0,0,0,.85f,.198f,.119f,Gold);
+            m.Sign(badge,"RĘCZNIE",0,0,-.064f,.122f,Dark);
+            m.Sign(badge,"RĘCZNIE",0,0,.064f,.122f,Dark).transform.localRotation=Quaternion.Euler(0,180,0);
+            // The three lamps follow the beds from west to east. Keep them out of the static merge.
+            for(int j=0;j<3;j++)
+            {
+                Vector3 p=post.TransformPoint((j-1)*.31f,1.246f,0);
+                fieldLights[row*3+j]=m.Round(root,p.x,p.y,p.z,.127f,.104f,.127f,Tin).GetComponent<MeshRenderer>();
+            }
+        }
+
+        void UpdateFieldSigns()
+        {
+            for(int row=0;row<RowCount;row++)
+            {
+                int i=row*3;
+                bool active=i<f.Area;
+                SetVisible(manualBadges[row],active && !f.Automated(i));
+                // The board previews the next planting. Existing plants retain their own variety.
+                string variety=active?Farm.Cultivar(f.plantingPlan[row]):"Do kupienia";
+                bool selected=f.Active(Farm.Selector);
+                if(displayedVariety[row]!=variety || extraYield[row]!=selected)
+                {
+                    displayedVariety[row]=variety;
+                    extraYield[row]=selected;
+                    int count=Farm.BaseYield(f.plantingPlan[row]);
+                    string hint=active?"Plon "+count+"   •   Nawóz "+(count+(selected?2:1)):"Sklep   •   SPRZĘT";
+                    for(int face=0;face<2;face++)
+                    {
+                        varietySigns[row,face].text=active?"Siew   "+variety:variety;
+                        yieldSigns[row,face].text=hint;
+                    }
+                }
+                for(int j=i;j<i+3;j++)
+                {
+                    Soil stage=f.plots[j].soil;
+                    var lamp=m.Paint(!active?Dark:stage==Soil.Ripe?Gold:stage==Soil.Wet?"9BEC6C":
+                        stage==Soil.Planted?"6FDBF8":Tin);
+                    if(fieldLights[j].sharedMaterial!=lamp) fieldLights[j].sharedMaterial=lamp;
+                }
+            }
+        }
+
+        // Each coloured layer of six plants shares a single mesh across the entire farm.
+        enum Cluster { Leaves, Tips, Flowers, Pollen, Petals, GrainA, GrainB }
+        readonly Mesh[] clusters=new Mesh[7];
+        MeshRenderer PlantLayer(Transform parent,Cluster layer,float x,float y,float z,float w,float h,float d,string tint)
+        {
+            var tr=m.Round(parent,x,y,z,1,1,1,tint);
+            var filter=tr.GetComponent<MeshFilter>();
+            int key=(int)layer;
+            if(!clusters[key])
+            {
+                var parts=new CombineInstance[6];
+                for(int j=0;j<parts.Length;j++)
+                {
+                    parts[j].mesh=filter.sharedMesh;
+                    var point=new Vector3((j%3-1)*.61f,0,j<3?-.32f:.32f);
+                    parts[j].transform=Matrix4x4.TRS(point,Quaternion.identity,new Vector3(w,h,d));
+                }
+                clusters[key]=new Mesh {name="Grządka "+layer};
+                clusters[key].CombineMeshes(parts);
+            }
+            filter.sharedMesh=clusters[key];
+            return tr.GetComponent<MeshRenderer>();
+        }
+
         void Field()
         {
-            for(int i=0;i<6;i++)
+            for(int row=0;row<RowCount;row++) BuildFieldSign(row);
+            for(int i=0;i<beds.Length;i++)
             {
                 float x=FieldLayout.X(i),z=FieldLayout.Z(i);
                 beds[i]=Hit(Kind.Plot,i,new Vector3(x,.08f,z),new Vector3(2.06f,.19f,1.53f));
@@ -29,19 +121,17 @@ namespace Potato
                 for(int s=-1;s<=1;s+=2)
                 {
                     m.Box(t,0,.047f,s*.753f,2.1f,.155f,.068f,Oak);
+                    m.Box(t,0,.067f,s*.79f,.59f,.085f,.014f,rowColors[i/3]);
                     m.Box(t,s*1.022f,.047f,0,.068f,.155f,1.45f,Wood);
                 }
                 plants[i]=m.Group(t,"Ziemniaki",Vector3.up*.085f);
                 for(int j=-1;j<=1;j++)
                 {
                     fieldRows[i,j+1]=m.Round(t,j*.61f,.07f,0,.43f,.12f,1.3f,"845132").GetComponent<MeshRenderer>();
-                    for(int s=-1;s<=1;s+=2)
-                    {
-                        m.Round(plants[i],j*.61f,.1f,s*.32f,.46f,.49f,.52f,"488536");
-                        m.Round(plants[i],j*.61f+.1f,.26f,s*.32f,.34f,.36f,.42f,Leaf);
-                        m.Round(plants[i],j*.61f,.39f,s*.32f,.11f,.12f,.1f,Milk);
-                    }
                 }
+                PlantLayer(plants[i],Cluster.Leaves,0,.1f,0,.46f,.49f,.52f,"488536");
+                PlantLayer(plants[i],Cluster.Tips,.1f,.26f,0,.34f,.36f,.42f,Leaf);
+                blossoms[i]=PlantLayer(plants[i],Cluster.Flowers,0,.39f,0,.115f,.12f,.11f,Milk);
                 sprinklers[i]=m.Group(t,"Zraszacz",new Vector3(.9f,.12f,.6f));
                 m.Can(sprinklers[i],0,.23f,0,.049f,.46f,Blue);
                 m.Box(sprinklers[i],0,.47f,0,.23f,.053f,.06f,Gold);
@@ -244,7 +334,7 @@ namespace Potato
             if(!f.owns[Farm.Worker]) return;
             if(!worker.gameObject.activeSelf) worker.gameObject.SetActive(true);
             int next=game.WorkerTarget();
-            Vector3 dest=next==7?new Vector3(-6.55f,0,Handling.CellarZ(0)):next==6?new Vector3(-5.6f,0,3.54f):next<0?worker.position:
+            Vector3 dest=next==Farm.StoreJob?new Vector3(-6.55f,0,Handling.CellarZ(0)):next==Farm.WashJob?new Vector3(-5.6f,0,3.54f):next<0?worker.position:
                 beds[next].transform.position+Vector3.back*1.44f;
             dest.y=0;
             float speed=(1+Mathf.Min(.6f,f.xp*.045f))*f.WorkerPace;
@@ -272,18 +362,17 @@ namespace Potato
             }
             else if(next>=0)
             {
-                var point=next==7?CellarMouth(0):next==6?crate.transform.position:beds[next].transform.position;
+                var point=next==Farm.StoreJob?CellarMouth(0):next==Farm.WashJob?stations[0].transform.position:beds[next].transform.position;
                 point.y=worker.position.y;
                 worker.LookAt(point);
                 task+=delta*speed;
                 if(task>=game.rules.machines[Farm.Worker].seconds)
                 {
                     var load=f.workerLoad;
-                    if(game.WorkerAction(next) && next>=6)
+                    if(game.WorkerAction(next) && next>=Farm.MaxBeds)
                     {
-                        bool toWasher=f.owns[0] && f.slots[0].batch.items==load.items;
-                        if(next==7) PourEffect(load,load.count);
-                        else TransferEffect(load,true,workerPail.position,toWasher?goods[0]:stockViews[1]);
+                        if(next==Farm.StoreJob) PourEffect(load,load.count);
+                        else TransferEffect(load,true,workerPail.position,goods[0]);
                     }
                     task=0;
                 }
@@ -309,14 +398,27 @@ namespace Potato
             RenderSettings.ambientEquatorColor=Color.Lerp(Hex("5B6181"),Hex("FFEAC7"),daylight);
             RenderSettings.ambientGroundColor=Hex("977155");
             blades.Rotate(0,0,delta*16);
-            for(int i=0;i<6;i++)
+            UpdateFieldSigns();
+            for(int i=0;i<beds.Length;i++)
             {
+                SetVisible(beds[i].transform,i<f.Area);
+                if(i>=f.Area) continue;
                 Plot p=f.plots[i];
-                beds[i].gameObject.SetActive(i<f.Area);
-                soils[i].sharedMaterial=m.Paint(p.soil==Soil.Grass?"94A843":p.soil==Soil.Dug?"A16843":p.soil==Soil.Planted?"965434":"5F3927");
-                plants[i].gameObject.SetActive(p.soil>=Soil.Planted);
-                plants[i].localScale=Vector3.one*(.15f+.92f*p.growth);
-                sprinklers[i].gameObject.SetActive(f.owns[Farm.Sprinkler]);
+                var soil=m.Paint(p.soil==Soil.Grass?"94A843":p.soil==Soil.Dug?"A16843":p.soil==Soil.Planted?"965434":"5F3927");
+                if(soils[i].sharedMaterial!=soil) soils[i].sharedMaterial=soil;
+                SetVisible(plants[i],p.soil>=Soil.Planted);
+                if(p.soil>=Soil.Planted)
+                {
+                    int variety=p.variety;
+                    var paint=m.Paint(variety==1?"EDD4FF":variety==2?"CB9AFA":Milk);
+                    if(blossoms[i].sharedMaterial!=paint) blossoms[i].sharedMaterial=paint;
+                    float h=variety==1?.88f:variety==2?1.14f:1;
+                    plants[i].localScale=new Vector3(1,h,1)*(.15f+.92f*p.growth);
+                }
+                SetVisible(sprinklers[i],f.Automated(i) && f.owns[Farm.Sprinkler]);
+            }
+            for(int i=0;i<stations.Length;i++)
+            {
                 tools[i].gameObject.SetActive(!f.owns[i]);
                 motors[i].gameObject.SetActive(f.owns[i]);
                 if(i<5) belts[i].gameObject.SetActive(f.owns[i]&&f.owns[i+1]);

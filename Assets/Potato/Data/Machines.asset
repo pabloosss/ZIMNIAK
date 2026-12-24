@@ -14,56 +14,56 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   items:
   - label: "Myjka bębnowa"
-    description: "Myje plon. Klawiszem F przy regale B włączysz podajnik z B1."
+    description: "Myje plon z wiadra, od Mai lub z podajnika przy polu."
     cost: 45
     seconds: 3
   - label: "Obieraczka"
     description: "Obiera bulwy. Łączy się z myjką."
-    cost: 55
+    cost: 72
     seconds: 3.8
   - label: "Krajalnica"
     description: "Tnie ziemniaki na równe plasterki."
-    cost: 65
+    cost: 94
     seconds: 2.4
   - label: "Frytkownica"
     description: "Pilnuje temperatury i czasu. Koniec przypaleń."
-    cost: 95
+    cost: 165
     seconds: 6
   - label: "Dozownik soli"
     description: "Automatycznie doprawia każdą partię."
-    cost: 70
+    cost: 100
     seconds: 2
   - label: "Pakowarka"
-    description: "Pakuje chipsy. Klawiszem F przy regale A włączysz odbiór paczek."
-    cost: 110
+    description: "Pakuje chipsy. Klawiszem F przy regale włączysz odbiór paczek."
+    cost: 220
     seconds: 4
   - label: "Zraszacze"
-    description: "Podlewają wszystkie obsadzone grządki."
+    description: "Podlewają obsadzone grządki na polach z włączoną automatyką."
     cost: 32
     seconds: 1
   - label: "Maja • rolniczka"
-    description: "Uprawia i dostarcza zbiory. 4 zł za zbiór."
-    cost: 85
+    description: "Uprawia i zbiera za 4 zł od zbioru. Dostarcza plon do magazynu lub myjki."
+    cost: 120
     seconds: 1.8
   - label: "Druga działka"
-    description: "Powiększa pole z 3 do 6 grządek."
-    cost: 75
+    description: "Dodatkowe trzy grządki z oddzielnym wyborem odmiany i trybu pracy."
+    cost: 105
     seconds: 1
   - label: "Sadzarka"
-    description: "Co 2,5 s przekopuje grządkę lub sadzi za 2 zł. Zostawia rezerwę 6 zł."
-    cost: 90
+    description: "Przekopuje lub sadzi za 2 zł. Zostawia 6 zł na zbiór."
+    cost: 125
     seconds: 2.5
   - label: "Dozownik nawozu"
-    description: "Nawozi podlane grządki za 1 zł. Daje piątą bulwę i jakość 100."
-    cost: 65
+    description: "Za 1 zł nawozi podlane grządki. Dodaje 1 bulwę i 10 pkt jakości."
+    cost: 78
     seconds: 1
   - label: "Magazyn II"
     description: "Zwiększa wspólne miejsce na surowe i umyte ziemniaki do 200 szt."
-    cost: 80
+    cost: 110
     seconds: 1
   - label: "Magazyn III"
     description: "Druga nadstawka zwiększa pojemność magazynu do 400 szt."
-    cost: 165
+    cost: 285
     seconds: 1
   - label: "Zbierak do wiadra"
     description: "Przytrzymaj E. Szerszy chwyt zbierze także bulwy obok celownika."
@@ -71,152 +71,155 @@ MonoBehaviour:
     seconds: 1
   - label: "Potrójne uchwyty"
     description: "Przy każdym ręcznym ruchu obrabiasz do 3 sztuk naraz."
-    cost: 44
+    cost: 59
     seconds: 1
   - label: "Podajnik z magazynu"
     description: "Kieruje do 20 szt. do wolnej myjki lub obieraczki według rodzaju."
-    cost: 115
+    cost: 145
     seconds: 1.6
   - label: "Napęd linii"
-    description: "Automaty pracują o 50% szybciej, taśmy między nimi dwa razy szybciej."
-    cost: 180
+    description: "Zwiększa tempo maszyn i taśm o 25%. Bonusy maszyn sumują się."
+    cost: 310
     seconds: 1
   - label: "Stały odbiór paczek"
-    description: "Kurier automatycznie sprzedaje gotowe paczki z A co 30 s."
-    cost: 220
+    description: "Kurier sprzedaje gotowe paczki z regału co 30 s."
+    cost: 290
     seconds: 30
   - label: "Tunel szklarniowy"
-    description: "Skraca wzrost na wszystkich grządkach z 22 do 16 s."
-    cost: 95
+    description: "Złota dojrzewa w 18 zamiast 22 s. Inne odmiany zyskują tyle samo procent."
+    cost: 165
     seconds: 1
   - label: "Własne sadzeniaki"
     description: "Każde sadzenie kosztuje tylko 1 zł, również u Mai i w sadzarce."
-    cost: 28
+    cost: 38
     seconds: 1
   - label: "Pług z siewnikiem"
     description: "Sadzarka przekopuje i obsadza grządkę w jednym przejeździe."
-    cost: 62
+    cost: 175
     seconds: 1
     requires: 10
   - label: "Kompostownik"
     description: "Zwraca 1 zł za co drugą porcję z automatycznego dozownika nawozu."
-    cost: 32
+    cost: 46
     seconds: 1
     requires: 11
-  - label: "Selekcja odmian"
-    description: "Podnosi jakość plonu bez nawozu z 90 do 95."
-    cost: 48
+  - label: "Selekcja bulw"
+    description: "Bez nawozu +5 pkt jakości. Na nawożonej grządce dodatkowa bulwa."
+    cost: 225
     seconds: 1
   - label: "Lampy nocne"
-    description: "Od 19 do 7 wzrost jest dwa razy szybszy. Działają też w tunelu."
-    cost: 135
+    description: "Od 19 do 7 wzrost jest o 25% szybszy. Współpracują z tunelem."
+    cost: 155
     seconds: 1
   - label: "Kopaczka polowa"
-    description: "Co 2,5 s wykopuje dojrzały plon. Zatrzymuje się przy 20 bulwach na polu lub braku miejsca."
-    cost: 145
+    description: "Wykopuje plon co 2,5 s. Zostawia miejsce na cały zbiór. Limit 20 luźnych na polu."
+    cost: 245
     seconds: 2.5
   - label: "Dron zbierający"
-    description: "Co 1,2 s zabiera z grządki jedną surową bulwę prosto do magazynu."
-    cost: 175
+    description: "Co 1,2 s zabiera jedną surową bulwę z pola do magazynu. Omija pola ręczne."
+    cost: 325
     seconds: 1.2
   - label: "Radar drona"
     description: "Dron dostrzega też ziemniaki do metra poza grządką."
-    cost: 55
+    cost: 42
     seconds: 1
     requires: 26
   - label: "Poczwórny chwytak"
     description: "Dron zabiera do 4 sąsiednich bulw w jednym locie."
-    cost: 122
+    cost: 295
     seconds: 1
     requires: 26
   - label: "Taczka dla Mai"
     description: "Maja pracuje o 40% szybciej. Stawka za zbiór pozostaje bez zmian."
-    cost: 65
+    cost: 85
     seconds: 1
     requires: 8
   - label: "Termos z kawą"
     description: "Po trzech dostawach Maja odpoczywa 4 s zamiast 12 s."
-    cost: 36
+    cost: 55
     seconds: 1
     requires: 8
   - label: "Dysze ciśnieniowe"
-    description: "Myjka myje do 5 bulw 3 razy szybciej, większe partie o 50% szybciej."
-    cost: 56
+    description: "Myjka przyspiesza o 50% przy partii do 5 bulw, a przy większej o 20%."
+    cost: 65
     seconds: 1
     requires: 1
   - label: "Szczotki polerujące"
-    description: "Obieraczka podnosi jakość każdej bulwy o 5 pkt, do 100."
-    cost: 108
+    description: "Obieraczka działa o 20% szybciej i dodaje 5 pkt jakości obrabianym bulwom, do 100."
+    cost: 110
     seconds: 1
     requires: 2
   - label: "Podwójne ostrza"
-    description: "Krajalnica tnie partie od 10 bulw dwa razy szybciej."
-    cost: 64
+    description: "Krajalnica przyspiesza o 20% przy małej partii i o 50% od 10 bulw."
+    cost: 85
     seconds: 1
     requires: 3
   - label: "Filtr oleju"
     description: "Frytkownica odzyskuje połowę oleju. Koszt spada z 2 do 1 zł za każde rozpoczęte 5 szt."
-    cost: 132
+    cost: 155
     seconds: 1
     requires: 4
   - label: "Młynek do przypraw"
-    description: "Dozownik wciera przyprawy. Dodaje 15 pkt jakości, maksymalnie do 100."
-    cost: 165
+    description: "Dozownik soli działa o 25% szybciej i dodaje 10 pkt jakości, maksymalnie do 100."
+    cost: 120
     seconds: 1
     requires: 5
   - label: "Nawijarka folii"
     description: "Pakowarka zbiera ścinki. Co trzecia porcja folii jest darmowa, także między partiami."
-    cost: 82
+    cost: 95
     seconds: 1
     requires: 6
-  - label: "Podajnik z regału B"
-    description: "Z B2 i B3 kieruje całe partie do wolnego automatu według etapu obróbki."
-    cost: 118
-    seconds: 0.75
-  - label: "Suwnica buforowa"
-    description: "Gdy kolejny automat jest zajęty lub go brak, odkłada wynik na wolne B2 lub B3."
-    cost: 96
-    seconds: 0.75
-  - label: "Scalacz partii"
-    description: "Łączy B3 z B2 do 20 szt. na tym samym etapie. Chipsy muszą mieć równą jakość."
-    cost: 76
-    seconds: 0.75
-  - label: "Ramię wysyłkowe"
-    description: "Paczki z B2/B3 trafiają na A do wysyłki. Gdy A jest pełne, odbiór z pakowarki używa B2/B3."
-    cost: 132
-    seconds: 0.75
-  - label: "Robot zastępczy"
-    description: "Zastępuje brakujący automat między dwoma. 3 zł za każde zaczęte 5 szt. plus materiały."
-    cost: 98
+  - label: "Pole 3 • Południe"
+    description: "Grządki 7–9 i osobny plan zasiewów. Sadzarka, kopaczka i dron +20% tempa."
+    cost: 320
+    seconds: 1
+    requires: 9
+  - label: "Pole 4 • Za sadem"
+    description: "Grządki 10–12. Sadzarka, kopaczka i dron mają łącznie +40% tempa."
+    cost: 720
+    seconds: 1
+    requires: 37
+  - label: "Scalacz paczek"
+    description: "Przy odbiorze z pakowarki dopełnia skrzynie do 20 paczek tej samej jakości."
+    cost: 165
+    seconds: 0.7
+    requires: 6
+  - label: "Podajnik zwrotny"
+    description: "Wznawia obróbkę partii ze skrzyń w pasującym automacie. Taśma ma pierwszeństwo."
+    cost: 150
+    seconds: 0.9
+  - label: "Robot liniowy"
+    description: "Uzupełnia lukę między maszynami za 3 zł/5 szt. i materiały. Frytkownica +20% tempa."
+    cost: 235
     seconds: 3
   - label: "Czujniki zatorów"
-    description: "Gdy gotowa partia czeka na taśmę, blokujący ją automat pracuje dwa razy szybciej."
-    cost: 212
+    description: "Gdy partia czeka na taśmę, sąsiedni automat blokujący przejazd przyspiesza o 35%."
+    cost: 245
     seconds: 1
   - label: "Skup nadwyżek"
     description: "Co 12 s sprzedaje do 10 surowych z magazynu. Zostawia 60."
-    cost: 120
+    cost: 160
     seconds: 12
   - label: "Kurier ekspres"
-    description: "Kurier odbiera gotowe paczki z A co 10 s zamiast co 30 s."
-    cost: 190
+    description: "Kurier zabiera gotowe paczki z regału co 10 s zamiast co 30 s."
+    cost: 255
     seconds: 10
     requires: 18
   - label: "Złoty certyfikat"
     description: "+1 zł za każdą sprzedaną paczkę o jakości co najmniej 95."
-    cost: 145
+    cost: 280
     seconds: 1
   - label: "Cena gwarantowana"
-    description: "Każda paczka warta co najmniej 7 zł, nawet przy słabym popycie."
-    cost: 90
+    description: "Cena co najmniej 8 zł przy jakości od 80. Nie obejmuje przypalonych chipsów."
+    cost: 105
     seconds: 1
   - label: "Palety hurtowe"
-    description: "+20 zł za każde pełne 20 paczek z A w jednej wysyłce."
-    cost: 210
+    description: "+20 zł za każde pełne 20 paczek z regału w jednej wysyłce."
+    cost: 325
     seconds: 1
   - label: "Automat z chipsami"
-    description: "Co 5 s sprzedaje 1 paczkę z A (+2 zł). Zostawia pełne palety kurierowi."
-    cost: 130
+    description: "Co 5 s sprzedaje paczkę z regału (+2 zł). Pełne palety zostawia kurierowi."
+    cost: 170
     seconds: 5
   - label: "Buty terenowe"
     description: "Chodzisz i biegasz o 30% szybciej, także z pełnym wiadrem."
@@ -232,7 +235,7 @@ MonoBehaviour:
     seconds: 1
   - label: "Skaner załadunku"
     description: "Wyceluj w wolny automat na 0,7 s. Skaner załaduje pasującą partię z wiadra."
-    cost: 95
+    cost: 60
     seconds: 0.7
   - label: "Termostat z koszem"
     description: "Sam podnosi kosz w złotym momencie. Frytkownica działa o 20% szybciej."
@@ -240,5 +243,5 @@ MonoBehaviour:
     seconds: 1
   - label: "Ramię odbiorcze"
     description: "Wyceluj na 0,6 s w koniec linii. Ramię poda gotowy produkt do pustego wiadra."
-    cost: 135
+    cost: 78
     seconds: 0.6

@@ -14,14 +14,12 @@ namespace Potato
             progress=0;
             if(Input.GetKeyDown(KeyCode.F))
             {
-                bool pack=bin%2==0;
-                if(game.ToggleDock(bin%2))
+                if(game.ToggleDock(0))
                 {
-                    bool active=pack?f.autoPack:f.autoWash;
                     sound.Click();
-                    Notify((pack?"Pakowarka → magazyn A":"B1 → myjka")+(active?"   Włączono":"   Wyłączono"));
+                    Notify(f.autoPack?"Włączono odbiór paczek":"Wstrzymano odbiór paczek");
                 }
-                else Notify(pack?"Najpierw kup pakowarkę":"Najpierw kup myjkę");
+                else Notify("Najpierw kup pakowarkę");
                 return;
             }
             bool one=Input.GetKeyDown(KeyCode.Q), take=Input.GetKeyDown(KeyCode.R);
@@ -36,7 +34,7 @@ namespace Potato
                 {
                     if(one && !f.grip.Present && (f.hand.stage>Stage.Peeled || f.hand.done>0))
                         Notify("Ten produkt odłóż w całości klawiszem E");
-                    else Notify(game.DepositDestination(bin^1)>=0?"Brak miejsca. Podejdź do drugiego regału":"Brak miejsca na tę partię. Opróżnij skrzynię.");
+                    else Notify("Brak miejsca na tę partię. Opróżnij skrzynię.");
                     return;
                 }
                 var before=f.hand;
@@ -46,7 +44,7 @@ namespace Potato
                     {items=new[]{before.items[before.count-1]}};
                 if(game.Deposit(target,one))
                 {
-                    if(target==1) showDelivery=.42f;
+                    showDelivery=.42f;
                     yard.Handoff(target,before,true);
                     sound.Store();
                     Notify(Handling.BinName(target)+"   +"+before.count+"   "+ProductName(before));
@@ -62,6 +60,7 @@ namespace Potato
                     return;
                 }
                 if(one) before=new Batch(1,f.grip.grade,f.grip.stage){items=new[]{f.grip}};
+                showDelivery=.42f;
                 yard.Handoff(bin,before,false);
                 sound.Bucket(before.count);
                 Notify(Handling.BinName(bin)+"   Odebrano "+before.count+" szt.");
@@ -75,8 +74,7 @@ namespace Potato
             int moved=showDelivery>0?-1:game.TickDocks(dt);
             if(moved>=0)
             {
-                bool packs=moved!=1;
-                yard.Handoff(moved,packs?f.Stock(moved):f.slots[0].batch,packs,true);
+                yard.ReceivePacks(moved,game.PacksMoved);
                 if((body.transform.position-yard.Mouth(moved)).sqrMagnitude<25) sound.Store();
             }
             int bin=aim && aim.kind==Kind.Stock?aim.index:-1;
@@ -89,8 +87,10 @@ namespace Potato
             int i=aim.index;
             Batch b=f.Stock(i);
             float x=cx-236, y=cy+48;
-            Fill(x,y,472,131,dark);
-            Fill(x,y,5,131,stockHighlight>=0?yellow:Models.Hex("F98765"));
+            int waiting=f.transferQueue.Length;
+            float panelHeight=waiting>0?158:131;
+            Fill(x,y,472,panelHeight,dark);
+            Fill(x,y,5,panelHeight,stockHighlight>=0?yellow:Models.Hex("F98765"));
             Text(x+21,y+6,334,30,Handling.BinName(i)+"   /   "+ProductName(b),18,cream,true);
             Text(x+345,y+6,103,30,b.count+" / "+Farm.Capacity,18,muted,true,TextAnchor.MiddleRight);
             float step=430f/Farm.Capacity;
@@ -110,13 +110,11 @@ namespace Potato
             if(Offering && game.CanRetrieve(i)) next+="      R   Dobierz z "+Handling.BinName(i);
             if(!b.Empty) next+="      Jakość "+b.quality;
             Text(x+21,y+77,436,24,next,14,cream);
-            bool pack=i%2==0;
-            string mode=pack?"Pakowarka → A1, A2, A3":"B1 → myjka";
-            bool enabled=pack?f.autoPack:f.autoWash;
-            string detail=f.owns[pack?5:0]?"F   "+(enabled?"Wyłącz":"Włącz")+" automat   •   "+mode:
-                pack?"Podajnik dostępny po zakupie pakowarki":f.workerToCellar?
-                    "Duży magazyn na nieobrane stoi przy polu":"Maja dostarcza zbiory do B1 lub do myjki";
+            string detail=f.owns[5]?"F   "+(f.autoPack?"Wstrzymaj":"Włącz")+" odbiór paczek z pakowarki":
+                "Automatyczny odbiór paczek po zakupie pakowarki";
             Text(x+21,y+99,442,26,detail,14,muted);
+            if(waiting>0)
+                Text(x+21,y+125,442,25,"Partie ze starej farmy   "+waiting+"    •    Zwolnij skrzynię",14,yellow,true);
         }
     }
 }

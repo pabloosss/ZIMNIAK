@@ -45,7 +45,7 @@ namespace Potato.Editor
                     foreach(float distance in new[]{.65f,1.35f,2.4f,3.1f})
                     foreach(float offset in new[]{-.36f,.36f})
                     {
-                        var start=end+new Vector3(!bulk && bin%2==0?-distance:distance,.48f,offset);
+                        var start=end+new Vector3(bulk?distance:-distance,.48f,offset);
                         TestFlight(physics,body,bin,start,end,bulk);
                         count++;
                     }

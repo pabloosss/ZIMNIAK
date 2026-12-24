@@ -14,13 +14,15 @@ namespace Potato
         public bool Active(int id) => id>=0 && id<EquipmentCount && owns[id] && !disabled[id];
         public bool autoIntake, autoCourier, workerToCellar=true;
         public float intakeTimer, courierTimer;
+        public int energyRemainder, powerBill;
         public int StrokeSize => owns[Triple]?3:1;
-        public float Power => owns[Drive]?1.5f:1;
-        public float BeltTime => owns[Drive]?.575f:1.15f;
+        public float Power => owns[Drive]?1.25f:1;
+        public float BeltTime => owns[Drive]?.92f:1.15f;
 
         bool EquipmentValid() =>
+            energyRemainder>=0 && energyRemainder<=1 && powerBill>=0 &&
             (!owns[SiloIII] || owns[SiloII]) && (!autoIntake || owns[Intake]) &&
-            (!autoCourier || owns[Courier]) && (!autoPack || owns[5]) && (!autoWash || owns[0]) &&
+            (!autoCourier || owns[Courier]) && (!autoPack || owns[5]) &&
             intakeTimer>=0 && intakeTimer<3600 && courierTimer>=0 && courierTimer<3600 &&
             disabled?.Length==EquipmentCount && (!basketRaised || (!owns[3] && !slots[3].batch.Empty &&
                 slots[3].batch.stage==Stage.Sliced && slots[3].elapsed==Perfect)) &&
@@ -36,7 +38,14 @@ namespace Potato
             if(need>=0 && !f.owns[need]) return rules.machines[need].label;
             switch(id)
             {
-                case Farm.AutoLoad: case Farm.AutoUnload:
+                case Farm.FlowSensor:
+                    for(int i=0;i<5;i++) if(f.owns[i] && f.owns[i+1]) return "";
+                    return "Dwa sąsiednie automaty";
+                case Farm.Bypass:
+                    if(f.owns[3]) return "";
+                    for(int i=0;i<4;i++) if(f.owns[i] && !f.owns[i+1] && f.owns[i+2]) return "";
+                    return "Frytkownica lub luka";
+                case Farm.ShelfLoader: case Farm.AutoLoad: case Farm.AutoUnload:
                     if(Array.IndexOf(f.owns,true,0,6)<0) return "Kup automat";
                     break;
                 case Farm.SiloIII: if(!f.owns[Farm.SiloII]) return "Magazyn II"; break;
@@ -46,14 +55,13 @@ namespace Potato
             return "";
         }
 
-        public bool CanLinkDocks => (f.owns[0] && !f.autoWash) || (f.owns[5] && !f.autoPack) ||
+        public bool CanLinkDocks => (f.owns[5] && !f.autoPack) ||
             (f.owns[Farm.Intake] && !f.autoIntake);
 
         // A single action for material flow. Do not start paid work or sales here.
         public bool LinkDocks()
         {
             if(!CanLinkDocks) return false;
-            if(f.owns[0]) f.autoWash=true;
             if(f.owns[5]) f.autoPack=true;
             if(f.owns[Farm.Intake]) f.autoIntake=true;
             return true;
@@ -62,6 +70,7 @@ namespace Potato
         public bool ToggleDevice(int id)
         {
             if(id<0 || id>=Farm.EquipmentCount || !f.owns[id]) return false;
+            if(id==Farm.LandIII || id==Farm.LandIV) return false;
             if(id>=Farm.FirstModule)
             {
                 f.disabled[id]=!f.disabled[id];
@@ -73,8 +82,7 @@ namespace Potato
                 case Farm.Feeder: f.autoFeed=!f.autoFeed; break;
                 case Farm.Intake: f.autoIntake=!f.autoIntake; break;
                 case Farm.Courier: f.autoCourier=!f.autoCourier; break;
-                case Farm.Worker: f.workerToCellar=!f.workerToCellar; break;
-                case 0: return ToggleDock(1);
+                case Farm.Worker: if(!f.owns[0]) return false; f.workerToCellar=!f.workerToCellar; break;
                 case 5: return ToggleDock(0);
                 default: return false;
             }
@@ -107,6 +115,12 @@ namespace Potato
             return Dispatch();
         }
 
-        public float SecondsLeft(int i) => Math.Max(0,rules.machines[i].seconds-f.slots[i].elapsed)/f.MachineRate(i);
+        // Elapsed is work at base speed, so a saved partial cycle keeps its progress.
+        public float CycleRate(int i)
+        {
+            int extra=Math.Max(0,(f.slots[i].batch.count-1)/5);
+            return f.MachineRate(i)/(1+.20f*extra);
+        }
+        public float SecondsLeft(int i) => Math.Max(0,rules.machines[i].seconds-f.slots[i].elapsed)/CycleRate(i);
     }
 }

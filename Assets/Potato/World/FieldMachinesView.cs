@@ -5,9 +5,9 @@ namespace Potato
 {
     public sealed partial class Yard
     {
-        readonly Transform[] planters=new Transform[6], carriages=new Transform[6], tines=new Transform[6];
-        readonly Transform[] feeders=new Transform[6], spreaders=new Transform[6];
-        readonly MeshRenderer[] planterLeds=new MeshRenderer[6], feederLeds=new MeshRenderer[6];
+        readonly Transform[] planters=new Transform[Farm.MaxBeds], carriages=new Transform[Farm.MaxBeds], tines=new Transform[Farm.MaxBeds];
+        readonly Transform[] feeders=new Transform[Farm.MaxBeds], spreaders=new Transform[Farm.MaxBeds];
+        readonly MeshRenderer[] planterLeds=new MeshRenderer[Farm.MaxBeds], feederLeds=new MeshRenderer[Farm.MaxBeds];
         readonly Transform[] seedDrops=new Transform[6], soilDrops=new Transform[6], pellets=new Transform[18];
         int seedBed=-1, doseBed=-1;
         bool cultivating;
@@ -66,21 +66,24 @@ namespace Potato
 
         public void FieldMachinesView(float dt)
         {
-            if(game.plantedBed>=0)
+            if(dt>0 && game.plantedBed>=0)
             {
                 seedBed=game.plantedBed;
                 cultivating=game.tilling;
                 seedTime=0;
             }
-            if(game.fedBed>=0)
+            if(dt>0 && game.fedBed>=0)
             {
                 doseBed=game.fedBed;
                 doseTime=0;
             }
             for(int i=0;i<f.Area;i++)
             {
-                SetFieldLamp(planters[i],planterLeds[i],f.owns[Farm.Planter],f.autoPlant,game.PlanterReady);
-                SetFieldLamp(feeders[i],feederLeds[i],f.owns[Farm.Feeder],f.autoFeed,game.FeederReady);
+                bool auto=f.Automated(i);
+                SetFieldLamp(planters[i],planterLeds[i],auto && f.owns[Farm.Planter],f.autoPlant,
+                    game.PlanterReady && game.CanStoreCrop(f.YieldFor(i,false)));
+                SetFieldLamp(feeders[i],feederLeds[i],auto && f.owns[Farm.Feeder],f.autoFeed,
+                    game.FeederReady && game.CanStoreCrop(f.YieldFor(i,true)));
             }
             if(seedBed>=0) PlanterMotion(dt);
             if(doseBed>=0) FeederMotion(dt);

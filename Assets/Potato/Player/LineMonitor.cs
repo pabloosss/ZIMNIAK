@@ -30,8 +30,8 @@ namespace Potato
                 else if(slot.Ready(i))
                 {
                     bool blocked=i<5?f.owns[i+1] && !f.slots[i+1].batch.Empty:
-                        f.autoPack && !f.Stock(0).Empty && !f.Stock(2).Empty && !f.Stock(4).Empty;
-                    status=blocked?(i==5?"Regał A pełny":"Czeka na odbiór"):"Gotowe";
+                        game.PackBlocked;
+                    status=blocked?(i==5?"Regał pełny":"Czeka na odbiór"):"Gotowe";
                     color=blocked?yellow:ready;
                     fraction=1;
                 }
@@ -54,7 +54,7 @@ namespace Potato
             }
             int quote=game.DispatchQuote(out int count);
             Text(x+17,y+285,305,28,"Surowe   "+f.rawStock.count+"       Umyte   "+f.washedStock.count,15,cream,true);
-            Text(x+17,y+313,305,28,"Regał A   •   "+count+" pacz.    +"+quote+" zł",15,yellow,true);
+            Text(x+17,y+313,305,28,"Regał   •   "+count+" pacz.    +"+quote+" zł",15,yellow,true);
             Text(x+17,y+348,305,29,LineAdvice(),14,muted,true);
             if(!extended) return;
             Fill(x+17,y+387,302,2,green);
@@ -66,8 +66,9 @@ namespace Potato
         }
         string LineAdvice()
         {
+            if(f.transferQueue.Length>0) return "Odblokuj skrzynię dla starych zapasów";
             if(f.Active(Farm.Digger) && f.loose.Count>=16 && !f.Active(Farm.Drone)) return "Zbierz bulwy lub uruchom drona";
-            if((f.autoCourier || f.Active(Farm.Kiosk)) && f.owns[5] && !f.autoPack) return "Włącz odbiór z pakowarki na A";
+            if((f.autoCourier || f.Active(Farm.Kiosk)) && f.owns[5] && !f.autoPack) return "Włącz odbiór z pakowarki";
             if(f.CellarCount>=f.CellarLimit) return "Zwolnij miejsce w magazynie";
             if(f.autoIntake && f.washedStock.count>0 && !f.owns[1]) return "Umyte bulwy czekają na obieranie";
             if(f.owns[Farm.Intake] && !f.autoIntake) return "Podajnik z magazynu wstrzymany";

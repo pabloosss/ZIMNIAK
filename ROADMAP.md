@@ -1,6 +1,6 @@
 # Potato Empire • postęp
 
-Zaznaczenie oznacza implementację w kodzie. Testy uruchomieniowe mają osobną listę. Projekt jest prototypem na PC.
+Zaznaczenie oznacza implementację w kodzie. Testy uruchomieniowe mają osobną listę. Projekt jest prototypem na PC. Aktualne zasady i cennik opisuje [projekt gry](GAME_DESIGN.md#ulepszenia-w-wersji-015). Wpisy do 0.1.4 przedstawiają historię wcześniejszych wersji.
 
 ## 0.1 • gospodarstwo i garaż
 
@@ -67,7 +67,7 @@ Zaznaczenie oznacza implementację w kodzie. Testy uruchomieniowe mają osobną 
 
 ## 0.1.4 • od sadzenia do wysyłki
 
-Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zakładka **Sterowanie** służy do obsługi podstawowych urządzeń. Każde z [36 nowych ulepszeń](GAME_DESIGN.md#ulepszenia-w-wersji-014) ma własny przełącznik przy nazwie.
+Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zakładka **Sterowanie** służy do obsługi podstawowych urządzeń. W tej wersji każde z 36 nowych ulepszeń otrzymało własny przełącznik.
 
 - [x] **Uprawy.** Tunel i lampy skracają wzrost. Sadzeniaki i kompost obniżają koszty, selekcja podnosi jakość, a pług pozwala sadzarce wykonać dwa zadania jednym przejazdem.
 - [x] **Zbiory.** Kopaczka wykopuje pojedyncze bulwy. Dron może dostać radar i poczwórny chwytak. Taczka przyspiesza pracę Mai, termos skraca przerwy.
@@ -85,9 +85,41 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 - [x] Testy rozładunku przez zsyp, priorytetów skanera i ramienia, termostatu, skrótu **Połącz magazyny** oraz migracji z wersji 0.1.3.
 - [ ] W Play sprawdzić każdą zakładkę sklepu, wymagania zakupów, widoczność przełączników i oznaczenia wyłączonych urządzeń.
 - [ ] W Play przejąć bulwę przed dronem, zapełnić magazyn i zwolnić miejsce. Sprawdzić reakcję kopaczki i drona, trasę Mai i działanie kraty z częściowo pełnym magazynem.
-- [ ] Przy włączonym odbiorze z pakowarki zapełnić A, sprawdzić odkładanie na B2 i B3, wysłać paczki i obserwować powrót zapasu na A. Potem powtórzyć sprzedaż przy wyłączonych automatach.
 - [ ] Sprawdzić w Unity odczyt starego zapisu oraz F5 i F9 podczas lotu drona, pracy robota, odliczania kuriera i oczekiwania na odbiór podniesionego kosza.
 - [ ] Zmierzyć wydajność w Profilerze przy wszystkich zakupach, pełnym magazynie i luźnych ziemniakach na polu. Obejrzeć modele oraz animacje w gotowym buildzie Windows.
+
+## 0.1.5 • większa farma i jeden regał
+
+- [x] Rozbudowa z jednej do czterech działek po trzy grządki. Południe i pole za sadem mają własne tablice i ścieżki. Zakup trzeciego i czwartego pola przyspiesza obsługę sadzarki, kopaczki i drona.
+- [x] Plan zasiewów w zakładce **Sterowanie**. Złota, Wczesna i Olbrzym różnią się czasem wzrostu, liczbą bulw i jakością. **R** na wolnej grządce wybiera odmianę dla kolejnych nasadzeń. **F** zmienia tryb całej działki.
+- [x] Osobne sterowanie pomocą maszyn i Mai na każdym polu. Sadzarka i kopaczka obsługują grządki po kolei. Dron omija pola ręczne.
+- [x] Jeden regał w garażu z trzema skrzyniami S1–S3, wspólnym odbiorem paczek, etykietami produktów i podświetleniem celu. Maja dostarcza do magazynu przy polu lub do myjki.
+- [x] Scalacz dopełnia skrzynie paczkami o równej jakości. Podajnik zwrotny oddaje partię do odpowiedniego automatu z zachowaniem postępu. Przenośniki mają pierwszeństwo.
+- [x] Zmienione ceny i warunki zakupów. Premie automatów sumują się. Wielkość partii wpływa na czas obróbki. Wspólny licznik opłat za prąd obejmuje tylko produkty obrabiane maszynowo. Gwarancja 8 zł działa od jakości 80.
+- [x] Format zapisu 6 z migracją formatów 1–5. Stare partie czekają na wolne miejsce w zapisanej kolejce. Usunięte urządzenia z wersji 0.1.4 dają jednorazowy zwrot do 422 zł.
+
+### Weryfikacja 0.1.5
+
+- [x] Kompilacja skryptów gry i testu fizyki z bibliotekami UnityEngine 2022.3.62 poza edytorem. Kontrola identyfikatorów i odwołań zasobów.
+- [x] Symulacja migracji pełnych sześciu skrzyń, 100 ziemniaków przy polu, czterech wycofanych zakupów oraz wczytania gry w trakcie odbierania kolejki.
+- [x] Porównanie dwóch dób z tą samą odmianą Złota i pełnym wyposażeniem poza dodatkowymi gruntami. Maja jest wstrzymana. Test .NET ustawia wykopane ziemniaki w spoczynku na grządce przed zbiorem drona. Wynik obejmuje sprzedaż, zużyte materiały i prąd, pomija jednorazowe inwestycje.
+
+| Grządki | Sprzedane paczki | Sprzedane surowe sztuki | Wynik operacyjny |
+| ---: | ---: | ---: | ---: |
+| 3 | 779 | 0 | 5336 zł |
+| 6 | 1530 | 0 | 10 970 zł |
+| 9 | 2354 | 0 | 17 616 zł |
+| 12 | 2518 | 430 | 19 996 zł |
+
+### Do sprawdzenia w Unity
+
+- [ ] Uruchomić scenę Farma i wybrać **Potato Empire → Sprawdź scenę podczas gry**. Skontrolować trafienia do wszystkich trzech skrzyń i obu komór magazynu ziemniaków. Sprawdzić drogę Mai od ostatniej grządki do magazynu.
+- [ ] Otworzyć działki po kolei. Obejrzeć tablice i lampki od strony garażu oraz od strony sadu. Zmienić plan po zasadzeniu jednej grządki. Sprawdzić, czy obecna uprawa kończy wzrost bez zmiany odmiany, a dwie następne dostają nowe sadzeniaki.
+- [ ] Przełączyć jedno pole na tryb ręczny przy włączonych wszystkich urządzeniach. Porównać pracę zraszaczy, Mai, drona i kopaczki na sąsiednich polach. Wykonać ręczny zbiór Olbrzyma z nawozem i selekcją bulw.
+- [ ] Zapełnić skrzynie i włączyć odbiór z pakowarki. Przy 18 paczkach w skrzyni skierować do niej 5 paczek tej samej jakości. Obejrzeć transfer dwóch sztuk, następnie zwolnić miejsce na trzy pozostałe. Powtórzyć dla różnych jakości.
+- [ ] Przerwać obieranie partii, odłożyć ją na regał i włączyć podajnik zwrotny. Sprawdzić czas pozostałej pracy, opłatę za prąd i zatrzymanie przed zarezerwowaną taśmą. Porównać czasy partii z 5, 6 i 20 sztuk.
+- [ ] Wczytać zapis z poprzednimi urządzeniami i sześcioma zajętymi skrzyniami. Zweryfikować zwrot według starych cen, kolejność odbioru zapasów i zachowanie jakości. Zrobić F5 i F9 przed zwolnieniem ostatniej skrzyni. Sprawdzić, że zwrot się nie powtarza.
+- [ ] Sprawdzić wydajność w Profilerze przy dwunastu obsadzonych grządkach, pełnym magazynie i włączonej linii. Sprawdzić czytelność planu zasiewów w buildzie Windows.
 
 ## 0.2 • mały biznes
 

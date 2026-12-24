@@ -20,9 +20,9 @@ static class ModuleTests
         foreach(string name in new[]{"disabled","droneCycle","digCycle","factoryDelay","droneTargetId","filmScraps",
             "compostReady","robotCycle","basketRaised","surplusTimer","kioskTimer"}) doc.Remove(name);
         var f=doc.Deserialize<Farm>(json);
-        check(f.Upgrade() && f.Upgrade() && f.version==5 && f.owns.Length==54 && f.disabled.Length==54 &&
+        check(f.Upgrade() && f.Upgrade() && f.version==Farm.SaveVersion && f.owns.Length==54 && f.disabled.Length==54 &&
             !f.disabled.Any(x=>x) && f.owns[7] && f.owns[17] && !f.owns.Skip(18).Any(x=>x) &&
-            f.autoCourier && f.courierTimer==8 && !f.workerToCellar && f.cash==71 && f.rack.count==16 &&
+            f.autoCourier && f.courierTimer==8 && f.workerToCellar && f.cash==71 && f.Stock(0).count==16 &&
             f.rawStock.items[91].id==92 && f.washedStock.items[7].id==100 && f.Valid(),
             "Migracja 0.1.3 zachowuje 100 ID, kuriera, trasę Mai, gotówkę i ładunek na A");
         f.disabled=new bool[53];
@@ -36,12 +36,12 @@ static class ModuleTests
         check(rules.machines.Select(x=>x.label).Distinct().Count()==54 &&
             Enumerable.Range(0,54).All(i=>g.Purchase(i) && !g.Purchase(i) && f.Active(i) && f.Valid()) &&
             f.cash==25000-rules.machines.Sum(m=>m.cost),"54 różne zakupy, każdy opłacony dokładnie raz");
-        check(f.WalkRate==1.3f && f.PickupReach==5.5f && Enumerable.Range(18,36).All(i=>g.ToggleDevice(i)) &&
+        check(f.WalkRate==1.3f && f.PickupReach==5.5f && Enumerable.Range(18,36).Where(i=>i!=Farm.LandIII && i!=Farm.LandIV).All(i=>g.ToggleDevice(i)) &&
             f.WalkRate==1 && f.PickupReach==3.35f,"Buty i chwytak reagują na włączenie i pauzę");
         f=Restore(f);
         g=new Business(f,rules);
-        check(f.Valid() && Enumerable.Range(18,36).All(i=>!f.Active(i) && f.owns[i] && g.ToggleDevice(i) &&
-            f.Active(i)) && f.Valid(),"Zapis pauzy i wznowienie wszystkich 36 modułów bez ponownego zakupu");
+        check(f.Valid() && Enumerable.Range(18,36).Where(i=>i!=Farm.LandIII && i!=Farm.LandIV).All(i=>!f.Active(i) && f.owns[i] && g.ToggleDevice(i) &&
+            f.Active(i)) && f.Valid(),"Zapis pauzy i wznowienie 34 modułów bez ponownego zakupu");
 
         f=new Farm{cash=700,rawStock=new Batch(97),hand=new Batch(20,96,Stage.Washed)};
         f.Identify(ref f.rawStock); f.Identify(ref f.hand);
@@ -63,7 +63,7 @@ static class ModuleTests
             !g.TickScan(0,.5f) && g.ScanProgress>.6f && !g.TickScan(-1,.1f) && g.ScanProgress==0 &&
             !g.TickScan(0,.3f) && g.TickScan(0,.41f) && g.Loading && f.hand.Empty &&
             f.slots[0].batch.items[5].id==6 && !g.TickScan(0,1),"Skaner wymaga ciągłego celowania i wolnej maszyny");
-        g.Tick(4);
+        g.Tick(4.1f);
         check(!g.TickScan(0,.5f) && g.TickScan(0,.11f) && !g.Loading && f.hand.stage==Stage.Washed &&
             f.hand.count==6 && f.Valid(),"Ramię odbiera gotową partię z końca linii");
         f.hand=new Batch(2);
@@ -100,7 +100,7 @@ static class ModuleTests
         int spent=f.cash;
         g.ToggleDevice(Farm.Courier);
         g.ToggleDevice(Farm.Intake);
-        check(g.LinkDocks() && f.autoPack && f.autoWash && f.autoIntake && !f.autoCourier &&
+        check(g.LinkDocks() && f.autoPack && !f.autoWash && f.autoIntake && !f.autoCourier &&
             !g.LinkDocks() && f.cash==spent,"Skrót połączeń włącza transport bez wznawiania kuriera");
         g.ToggleDevice(Farm.Courier);
         int rawSold=0, dug=0, gathered=0, sent=0, kiosk=0, peak=0, reloads=0;
@@ -136,7 +136,7 @@ static class ModuleTests
             if(g.TickCourier(dt)>0) sent++;
             int total=f.loose.Count+f.CellarCount+f.sold+rawSold+f.workerLoad.count;
             foreach(var slot in f.slots) total+=slot.batch.count;
-            for(int i=0;i<6;i++) total+=f.Stock(i).count;
+            for(int i=0;i<Farm.StockCount;i++) total+=f.Stock(i).count;
             if(total!=f.nextId-1 || !f.Valid() || peak>20) throw new Exception("Bilans jednostek w kroku "+tick);
         }
         check(reloads==2 && peak>=16 && peak<=20 && dug>10 && gathered>100 && f.xp==0,

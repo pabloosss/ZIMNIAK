@@ -72,7 +72,7 @@ public static class FieldMachineTests
             game.Tick(.25f);
             game.TickFieldMachines(.25f,-1);
         }
-        check(f.expenses==18 && f.plots.All(p=>p.enriched) && f.plots[0].soil==Soil.Ripe &&
+        check(f.expenses==18 && f.plots.Take(f.Area).All(p=>p.enriched) && f.plots[0].soil==Soil.Ripe &&
             game.Field(0) && f.loose.Count==5 && f.loose.All(item=>item.item.grade==100),
             "Druga działka korzysta z automatów. Dojrzały plon daje pięć osobnych sztuk jakości 100");
         f.feedCycle=float.NaN;

@@ -6,13 +6,14 @@ namespace Potato
     public sealed partial class Yard
     {
         readonly Transform[] modules=new Transform[6], moduleParts=new Transform[6],
-            rackArms=new Transform[3], rackJoints=new Transform[3], sensors=new Transform[6];
-        readonly MeshRenderer[] moduleLights=new MeshRenderer[6], rackLights=new MeshRenderer[3],
+            rackArms=new Transform[2], rackJoints=new Transform[2], sensors=new Transform[6];
+        readonly MeshRenderer[] moduleLights=new MeshRenderer[6], rackLights=new MeshRenderer[2],
             sensorLights=new MeshRenderer[6], filmMarks=new MeshRenderer[2];
-        readonly int[] rackDevices={Farm.ShelfLoader,Farm.Consolidator,Farm.DispatchArm};
-        Transform jets, bridgeRail, bridgeHead, craneRail, craneHook;
-        MeshRenderer bridgeLight, craneLight;
-        float factoryPulse, craneStart;
+        readonly int[] rackDevices={Farm.Consolidator,Farm.ShelfLoader};
+        Transform jets, bridgeRail, bridgeHead;
+        MeshRenderer bridgeLight;
+        float factoryPulse, mergePulse;
+        int seenMerges;
         int lastFactoryAction=-1;
 
         public void BuildFactory()
@@ -82,19 +83,7 @@ namespace Potato
                 m.Can(sensor,0,.254f,0,.107f,.029f,Tin);
             }
             BuildRackArms();
-            // The rails are staggered in depth so the two trolleys can pass each other.
-            craneRail=m.Group(root,"Suwnica buforowa",new Vector3(0,3.16f,5.84f));
-            m.Box(craneRail,0,0,0,12.76f,.096f,.183f,Tin);
-            m.Box(craneRail,0,.046f,-.098f,12.76f,.042f,.027f,Gold);
-            for(int s=-1;s<=1;s+=2) m.Box(craneRail,6.21f*s,.38f,0,.095f,.8f,.118f,Tin);
-            craneHook=m.Group(craneRail,"Hak",Vector3.zero);
-            m.Box(craneHook,0,0,0,.49f,.265f,.328f,Gold);
-            craneLight=m.Box(craneHook,0,0,-.17f,.36f,.063f,.028f,Milk).GetComponent<MeshRenderer>();
-            m.Can(craneHook,0,-.223f,0,.051f,.262f,Dark);
-            m.Box(craneHook,0,-.36f,0,.39f,.061f,.134f,Gold);
-            for(int s=-1;s<=1;s+=2) m.Box(craneHook,s*.148f,-.414f,0,.048f,.159f,.117f,Tin,-s*28);
-
-            bridgeRail=m.Group(root,"Robot zastępczy",new Vector3(0,2.88f,6.49f));
+            bridgeRail=m.Group(root,"Robot liniowy",new Vector3(0,2.88f,6.49f));
             m.Box(bridgeRail,0,0,0,6.72f,.123f,.154f,Blue);
             for(int s=-1;s<=1;s+=2) m.Box(bridgeRail,s*3.23f,-.479f,0,.101f,.958f,.125f,Tin);
             bridgeHead=m.Group(bridgeRail,"Ramię robota",Vector3.zero);
@@ -108,18 +97,17 @@ namespace Potato
 
         void BuildRackArms()
         {
-            string[] labels={"PODAJNIK","B3 + B2","WYSYŁKA"};
+            string[] labels={"SCALACZ","POWRÓT"};
             for(int j=0;j<rackDevices.Length;j++)
             {
-                int side=j==2?1:-1;
-                var frame=rackArms[j]=m.Group(root,labels[j],new Vector3(side*6.982f,1.475f,j==1?2.06f:3.29f));
-                frame.localEulerAngles=Vector3.up*side*90;
+                var frame=rackArms[j]=m.Group(root,labels[j],new Vector3(Handling.X(j)+.48f,2.7f,Handling.Z(j)));
+                frame.localEulerAngles=Vector3.up*90;
                 m.Box(frame,0,0,0,.907f,.248f,.116f,Dark);
                 m.Sign(frame,labels[j],-.063f,0,-.066f,.113f);
                 rackLights[j]=m.Round(frame,.35f,0,-.068f,.084f,.084f,.051f,Gold).GetComponent<MeshRenderer>();
-                for(int s=-1;s<=1;s+=2) m.Box(frame,s*.385f,.237f,0,.072f,.435f,.086f,Tin);
+                for(int s=-1;s<=1;s+=2) m.Box(frame,s*.385f,-.213f,0,.072f,.277f,.086f,Tin);
                 var joint=rackJoints[j]=m.Group(frame,"Chwytak",new Vector3(0,-.149f,0));
-                string accent=j==0?Blue:j==1?Gold:Pine;
+                string accent=j==0?Gold:Pine;
                 m.Box(joint,0,0,-.123f,.081f,.074f,.303f,Tin);
                 m.Box(joint,0,0,-.281f,.38f,.067f,.096f,accent);
                 for(int s=-1;s<=1;s+=2)
@@ -133,14 +121,13 @@ namespace Potato
             lastFactoryAction=game.factoryEvent;
             factoryPulse=.72f;
             Vector3 start=from<Business.FirstBin?new Vector3(-5+2*from,1.7f,5.92f):Mouth(from-Business.FirstBin);
-            if(lastFactoryAction==Farm.FactoryCrane) craneStart=start.x;
-            if(to>=Business.FirstBin || from>=Business.FirstBin)
+            if(from>=Business.FirstBin)
             {
-                flashBin=(to>=Business.FirstBin?to:from)-Business.FirstBin;
+                flashBin=from-Business.FirstBin;
                 flash=.52f;
             }
-            TransferEffect(game.factoryLoad,true,start,to<Business.FirstBin?goods[to]:stockViews[to-Business.FirstBin]);
-            if(game.factoryLoad.items==null || lastFactoryAction==Farm.Consolidator) return;
+            TransferEffect(game.factoryLoad,true,start,goods[to]);
+            if(game.factoryLoad.items==null) return;
             // Keep individual tubers above the other trays while the grabber crosses the line.
             foreach(var item in game.factoryLoad.items)
                 if(bodies.TryGetValue(item.id,out var v)) v.arc=lastFactoryAction==Farm.Bypass?.58f:1.04f;
@@ -150,6 +137,12 @@ namespace Potato
         {
             factoryPulse=Mathf.Max(0,factoryPulse-dt);
             if(dt>0 && game.factoryEvent>=0) FactoryTransfer();
+            if(seenMerges!=game.mergedLoads)
+            {
+                seenMerges=game.mergedLoads;
+                mergePulse=.68f;
+            }
+            mergePulse=Mathf.Max(0,mergePulse-dt);
             float pulse=Mathf.Sin(factoryPulse*Mathf.PI/.72f);
             for(int i=0;i<6;i++)
             {
@@ -163,7 +156,7 @@ namespace Potato
                 modules[i].gameObject.SetActive(f.owns[id]);
                 if(!f.owns[id]) continue;
                 var slot=f.slots[i];
-                bool run=f.Active(id) && !slot.batch.Empty && !slot.Ready(i) && (i!=2 || slot.batch.count>=10);
+                bool run=f.Active(id) && !slot.batch.Empty && !slot.Ready(i);
                 moduleLights[i].sharedMaterial=m.Paint(!f.Active(id)?Red:run?"94F869":Gold);
                 if(i==0) jets.gameObject.SetActive(run);
                 if(i==5)
@@ -181,19 +174,21 @@ namespace Potato
                 int id=rackDevices[j];
                 rackArms[j].gameObject.SetActive(f.owns[id]);
                 if(!f.owns[id]) continue;
-                float swing=lastFactoryAction==id?pulse:0;
+                float swing=id==Farm.Consolidator?Mathf.Sin(mergePulse*Mathf.PI/.68f):
+                    lastFactoryAction==id?pulse:0;
                 rackJoints[j].localEulerAngles=new Vector3(-22*swing,(j==1?67:-55)*swing,0);
-                rackLights[j].sharedMaterial=m.Paint(!f.Active(id)?Red:swing>0?Milk:"90ED7D");
+                bool working=f.Active(id) && (id!=Farm.Consolidator || f.autoPack);
+                rackLights[j].sharedMaterial=m.Paint(!working?Red:swing>0?Milk:"90ED7D");
             }
-            craneRail.gameObject.SetActive(f.owns[Farm.FactoryCrane]);
-            float ride=lastFactoryAction==Farm.FactoryCrane?factoryPulse/.72f:0;
-            craneHook.localPosition=Vector3.right*Mathf.SmoothStep(-6,craneStart,ride);
-            craneLight.sharedMaterial=m.Paint(!f.Active(Farm.FactoryCrane)?Red:ride>0?Milk:Pine);
             bridgeRail.gameObject.SetActive(f.owns[Farm.Bypass]);
-            int gap=game.robotStation;
+            if(!f.owns[Farm.Bypass]) return;
+            bool assisting=game.robotStation<0 && f.Active(Farm.Bypass) && f.owns[3] &&
+                !f.slots[3].batch.Empty && !f.slots[3].Ready(3);
+            int gap=assisting?3:game.robotStation;
+            float cycle=assisting?Mathf.Repeat(f.slots[3].elapsed,1):f.robotCycle;
             float target=gap<0?bridgeHead.localPosition.x:-5+2*gap;
             float x=Mathf.MoveTowards(bridgeHead.localPosition.x,target,dt*6);
-            bridgeHead.localPosition=new Vector3(x,gap<0?0:-.16f*Mathf.Sin(f.robotCycle*Mathf.PI),0);
+            bridgeHead.localPosition=new Vector3(x,gap<0?0:-.16f*Mathf.Sin(cycle*Mathf.PI),0);
             bridgeLight.sharedMaterial=m.Paint(!f.Active(Farm.Bypass)?Red:gap<0?Gold:"9BEC6C");
         }
     }

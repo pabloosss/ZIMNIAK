@@ -4,23 +4,45 @@ namespace Potato
 {
     public sealed partial class Farm
     {
-        public const int StockCount = 6;
-        public const int SaveVersion = 5;
+        public const int StockCount=3, SaveVersion=6;
+        public Batch[] bins=new Batch[StockCount];
+        public Batch[] transferQueue=Array.Empty<Batch>();
+        // Versions 1-5 stored alternating A/B bins as rack, crate and shelves.
+        public Batch[] shelves=new Batch[4];
 
-        // The original two bins remain the only owners of their contents.
-        // Old saves and the worker still refer to rack and crate directly.
-        public Batch[] shelves = new Batch[StockCount - 2];
+        public Batch Stock(int index) => IsBin(index)?bins[index]:default;
+        internal bool IsBin(int index) => index>=0 && index<StockCount && bins?.Length==StockCount;
+        internal ref Batch Bin(int index) => ref bins[index];
 
-        public Batch Stock(int index) => IsBin(index) ? Bin(index) : default;
-
-        internal bool IsBin(int index) => index >= 0 && index < StockCount &&
-            (index < 2 || shelves?.Length == StockCount - 2);
-
-        internal ref Batch Bin(int index)
+        // Only migration may enqueue lots. A full destination defers the next lot,
+        // keeping a partly processed batch intact even if all three crates are full.
+        internal void RestoreTransfers()
         {
-            if (index == 0) return ref rack;
-            if (index == 1) return ref crate;
-            return ref shelves[index - 2];
+            if(transferQueue.Length==0) return;
+            int restored=0;
+            for(int i=0;i<StockCount && restored<transferQueue.Length;i++)
+                if(bins[i].Empty) bins[i]=transferQueue[restored++];
+            if(restored==0) return;
+            Array.Copy(transferQueue,restored,transferQueue,0,transferQueue.Length-restored);
+            Array.Resize(ref transferQueue,transferQueue.Length-restored);
+        }
+
+        bool MigrateBins()
+        {
+            if(version<3)
+            {
+                if(shelves!=null && Array.Exists(shelves,b=>!b.Empty)) return false;
+                shelves=new Batch[4];
+            }
+            if(shelves?.Length!=4 || (bins!=null && Array.Exists(bins,b=>!b.Empty)) ||
+                (transferQueue!=null && transferQueue.Length!=0)) return false;
+            bins=new[]{rack,shelves[0],shelves[2]};
+            transferQueue=Array.FindAll(new[]{crate,shelves[1],shelves[3]},b=>!b.Empty);
+            rack=crate=default;
+            shelves=Array.Empty<Batch>();
+            autoWash=false;
+            RestoreTransfers();
+            return true;
         }
     }
 

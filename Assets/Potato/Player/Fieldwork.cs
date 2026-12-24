@@ -4,7 +4,7 @@ namespace Potato
 {
     public sealed partial class Ranch
     {
-        readonly Irrigation[] watering = System.Array.ConvertAll(new int[6], _ => new Irrigation());
+        readonly Irrigation[] watering = System.Array.ConvertAll(new int[Farm.MaxBeds], _ => new Irrigation());
         Farm wateringOwner;
         int workingBed = -1;
         Soil engagedStage;
@@ -31,7 +31,7 @@ namespace Potato
                 case Soil.Dug: return f.cash < f.SeedPrice ? "Brakuje pieniędzy na sadzeniaki" :
                     active ? "Puść, żeby zasadzić" : "Posadź ziemniaki   −"+f.SeedPrice+" zł";
                 case Soil.Planted: return active ? "Przesuwaj strumień po grządce" : "Przytrzymaj, żeby podlać";
-                case Soil.Wet: return p.enriched ? "Nawożone   •   5 ziemniaków" :
+                case Soil.Wet: return p.enriched ? "Nawożone   •   "+f.YieldFor(i,true)+" szt." :
                     f.cash < 1 ? "Ziemniaki rosną" : "Rozsyp nawóz   −1 zł";
                 default: return active ? "Puść, żeby wyrwać plon" : "Podważ i puść";
             }
@@ -74,6 +74,23 @@ namespace Potato
             progress = 0;
             var p = f.plots[i];
             if (p.soil != Soil.Planted) watering[i].Clear();
+            if (workingBed<0 && !pressed && !tap && !waitRelease)
+            {
+                int row=i/3;
+                if (Input.GetKeyDown(KeyCode.F) && game.ToggleField(row))
+                {
+                    sound.Click();
+                    Save(false);
+                    Notify("Pole "+(row+1)+(f.Automated(i)?"   •   Dopuszczono maszyny i Maję":"   •   Praca ręczna"));
+                }
+                else if (p.soil<=Soil.Dug && Input.GetKeyDown(KeyCode.R) &&
+                    game.PlanCrop(row,(f.plantingPlan[row]+1)%Farm.Varieties))
+                {
+                    sound.Click();
+                    Save(false);
+                    Notify("Pole "+(row+1)+"   •   Kolejny wysiew   "+f.VarietyName(i));
+                }
+            }
             if (workingBed >= 0 && (workingBed != i || engagedStage != p.soil))
             {
                 // A worker or a sprinkler may have changed the bed during a gesture.
@@ -149,7 +166,17 @@ namespace Potato
             float y = cy + 56;
             bool available = p.soil == Soil.Dug ? f.cash >= f.SeedPrice :
                 p.soil != Soil.Wet || (!p.enriched && f.cash >= 1);
-            Fill(cx-196,y,392,73,dark);
+            bool shortcuts=workingBed<0;
+            Fill(cx-196,y,392,shortcuts?129:99,dark);
+            if(shortcuts)
+            {
+                Fill(cx-196,y+99,392,30,ink);
+                Text(cx-180,y+99,185,29,f.Automated(i)?"F   Wyłącz automatykę":"F   Włącz automatykę",14,yellow,true);
+                if(p.soil<=Soil.Dug) Text(cx+5,y+99,185,29,"R   Zmień odmianę",14,cream,true);
+            }
+            int crop=f.CropSize(i);
+            Text(cx-180,y+68,363,27,"Pole "+(i/3+1)+"   •   "+f.VarietyName(i)+"   •   "+crop+
+                " szt.   •   jakość "+f.GradeFor(i,p.enriched),14,muted,true);
             if (available)
             {
                 Fill(cx-182,y+11,73,25,yellow);
@@ -172,13 +199,13 @@ namespace Potato
                 case Soil.Grass: hint="Jedno uderzenie łopatką"; break;
                 case Soil.Dug: hint=available ? "Wyceluj w bruzdę i zwolnij przycisk" : "Pomóż w skupie za 10 zł"; break;
                 case Soil.Wet:
-                    hint="Do zbioru   "+Mathf.CeilToInt((1-p.growth)*f.GrowthSeconds)+" s"+
-                        (available?"      Nawóz daje dodatkową bulwę":"");
-                    Fill(cx-196,y+70,392*p.growth,3,green);
+                    hint="Do zbioru   "+Mathf.CeilToInt((1-p.growth)*f.GrowthFor(i))+" s"+
+                        (available?"      Z nawozem   "+f.YieldFor(i,true)+" szt.":"");
+                    Fill(cx-196,y+96,392*p.growth,3,green);
                     break;
                 default:
                     hint="Ruch w górę podbije ziemniaki mocniej";
-                    if (workingBed == i) Fill(cx-196,y+70,392*lift,3,yellow);
+                    if (workingBed == i) Fill(cx-196,y+96,392*lift,3,yellow);
                     break;
             }
             Text(cx-180,y+38,365,25,hint,15,muted);

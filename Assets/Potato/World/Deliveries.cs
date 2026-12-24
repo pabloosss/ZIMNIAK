@@ -5,9 +5,9 @@ namespace Potato
 {
     public sealed partial class Yard
     {
-        readonly Batch[] freight=new Batch[4];
-        readonly Cargo.View[] parcels=System.Array.ConvertAll(new int[4],_=>new Cargo.View());
-        readonly float[] travelTime=new float[4];
+        readonly Batch[] freight=new Batch[Farm.StockCount+1];
+        readonly Cargo.View[] parcels=System.Array.ConvertAll(new int[Farm.StockCount+1],_=>new Cargo.View());
+        readonly float[] travelTime=new float[Farm.StockCount+1];
         Vector3 counterOrigin;
         Transform scaleNeedle;
         TextMesh receipt;
@@ -16,7 +16,7 @@ namespace Potato
 
         void MarketDetails()
         {
-            // Short roller ramp along the back of the A bins, terminating at the scale.
+            // Short roller ramp along the back of the bins, terminating at the scale.
             m.Box(set,7.23f,.914f,3.15f,.34f,.074f,3.27f,Dark);
             for(int j=0;j<21;j++) m.Box(set,7.23f,.964f,1.61f+j*.153f,.34f,.048f,.09f,Tin);
             for(int i=-1;i<=1;i+=2)
@@ -40,9 +40,9 @@ namespace Potato
         }
         public void ShowShipment()
         {
-            for(int i=0;i<3;i++)
+            for(int i=0;i<Farm.StockCount;i++)
             {
-                Batch lot=f.Stock(i*2);
+                Batch lot=f.Stock(i);
                 if(lot.Empty || lot.stage!=Stage.Packed || lot.done!=0) continue;
                 freight[i]=lot;
                 travelTime[i]=.001f;
@@ -50,9 +50,9 @@ namespace Potato
         }
         public void ShowSale(Batch batch)
         {
-            freight[3]=batch;
+            freight[Farm.StockCount]=batch;
             counterOrigin=pail.position;
-            travelTime[3]=.001f;
+            travelTime[Farm.StockCount]=.001f;
         }
         void DeliveryVisual(float dt)
         {
@@ -62,15 +62,15 @@ namespace Potato
             if(amount!=previousAmount || count!=previousCount)
             {
                 previousAmount=amount; previousCount=count;
-                receipt.text=count==0?"MAGAZYN A   /   BRAK PACZEK":"A    "+count+" szt.    +"+amount+" zł";
+                receipt.text=count==0?"BRAK PACZEK":"WYSYŁKA   "+count+" szt.    +"+amount+" zł";
             }
-            for(int j=0;j<4;j++)
+            for(int j=0;j<freight.Length;j++)
             {
                 if(travelTime[j]<=0) continue;
                 travelTime[j]+=dt;
                 float t=travelTime[j];
                 Vector3 p;
-                if(j==3)
+                if(j==Farm.StockCount)
                 {
                     float u=Mathf.Clamp01(t/.34f);
                     p=Vector3.Lerp(counterOrigin,end,u)+Vector3.up*(Mathf.Sin(Mathf.PI*u)*.27f);
@@ -78,7 +78,7 @@ namespace Potato
                 }
                 else
                 {
-                    Vector3 start=mouths[2*j],mid=new Vector3(7.23f,1.035f,start.z),edge=new Vector3(7.23f,1.035f,1.58f);
+                    Vector3 start=mouths[j],mid=new Vector3(7.23f,1.035f,start.z),edge=new Vector3(7.23f,1.035f,1.58f);
                     float u=Mathf.Clamp01(t/.27f),length=Vector3.Distance(mid,edge)/3.35f;
                     p=Vector3.Lerp(start,mid,u)+Vector3.up*(Mathf.Sin(u*Mathf.PI)*.21f);
                     if(t>.27f) p=Vector3.Lerp(mid,edge,Mathf.Clamp01((t-.27f)/length));
@@ -93,7 +93,7 @@ namespace Potato
                     freight[j]=default;
                 }
                 cargo.Show(parcels[j],freight[j],root,p,.81f);
-                if(j==3 && !freight[j].Empty && freight[j].stage==Stage.Raw)
+                if(j==Farm.StockCount && !freight[j].Empty && freight[j].stage==Stage.Raw)
                     DisplayBatch(freight[j],root,p+Vector3.up*.067f);
             }
             scaleNeedle.localEulerAngles=Vector3.forward*(50-100*Mathf.Sin(stamp*8.98f));

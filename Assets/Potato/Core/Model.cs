@@ -34,9 +34,10 @@ namespace Potato
     [Serializable] public class Plot
     {
         public Soil soil;
+        public int variety;
         public float growth;
         public bool enriched;
-        public void Clear() { soil = Soil.Grass; growth = 0; enriched = false; }
+        public void Clear() { soil = Soil.Grass; growth = 0; enriched = false; variety=0; }
     }
 
     // An empty batch has count == 0. Value semantics allow atomic hand-offs.
@@ -67,9 +68,8 @@ namespace Potato
         public bool carrying = true, workerPaused;
         public bool[] owns = new bool[EquipmentCount];
         public Batch hand, crate, workerLoad, rack;
-        public Plot[] plots = Array.ConvertAll(new int[6], _ => new Plot());
+        public Plot[] plots = Array.ConvertAll(new int[MaxBeds], _ => new Plot());
         public Slot[] slots = Array.ConvertAll(new int[6], _ => new Slot());
-        public int Area => owns[Land] ? 6 : 3;
         static readonly int[] Market={0,1,-1,2};
         public int Demand => Market[(day - 1) % 4];
         public int BonusAt(int count) => todaySold < 12 && todaySold + count >= 12 ? 18 : 0;
@@ -88,7 +88,7 @@ namespace Potato
         }
         bool BaseValid()
         {
-            if (owns?.Length != EquipmentCount || slots?.Length != 6 || plots?.Length != 6) return false;
+            if (owns?.Length != EquipmentCount || slots?.Length != 6 || plots?.Length != MaxBeds) return false;
             for (int i=0; i<6; i++)
             {
                 Slot s=slots[i];
@@ -97,10 +97,10 @@ namespace Potato
                     ((int)s.batch.stage!=i && !s.Ready(i)))) return false;
                 if(s.belt>0 && (i==5 || !s.Ready(i) || !owns[i+1])) return false;
             }
-            return Math.Abs(playerX)<=11 && Math.Abs(playerZ)<=11 && Math.Abs(pitch)<=90 &&
-                Math.Abs(workerX)<=11 && Math.Abs(workerZ)<=11 && Math.Abs(bucketX)<=11 && Math.Abs(bucketZ)<=11 &&
+            return Math.Abs(playerX)<=11 && playerZ>=-18 && playerZ<=11 && Math.Abs(pitch)<=90 &&
+                Math.Abs(workerX)<=11 && workerZ>=-18 && workerZ<=11 && Math.Abs(bucketX)<=11 && bucketZ>=-18 && bucketZ<=11 &&
                 day > 0 && time >= 0 && time < Day &&
-                Array.TrueForAll(plots, p => p != null && (int)p.soil >= 0 && (int)p.soil <= 4) &&
+                Array.TrueForAll(plots, p => p != null && (int)p.soil >= 0 && (int)p.soil <= 4 && p.variety>=0 && p.variety<Varieties && p.growth>=0 && p.growth<=1) &&
                 Array.TrueForAll(slots, s => s != null && ValidBatch(s.batch)) &&
                 ValidBatch(hand) && ValidBatch(crate) && ValidBatch(workerLoad) && ValidBatch(rack);
         }

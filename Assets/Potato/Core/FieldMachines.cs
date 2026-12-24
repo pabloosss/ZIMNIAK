@@ -20,8 +20,8 @@ namespace Potato
         internal int plantedBed = -1, fedBed = -1;
         internal bool tilling;
         const int HarvestReserve = 6;
-        internal bool PlanterReady => f.cash >= HarvestReserve + f.SeedPrice && f.CellarLimit - f.CellarCount >= 4;
-        internal bool FeederReady => f.cash >= HarvestReserve + 1 && f.CellarLimit - f.CellarCount >= 5;
+        internal bool PlanterReady => f.cash >= HarvestReserve + f.SeedPrice && f.CellarLimit - f.CellarCount >= 3;
+        internal bool FeederReady => f.cash >= HarvestReserve + 1 && f.CellarLimit - f.CellarCount >= 4;
 
         public void TickFieldMachines(float dt, int workingBed)
         {
@@ -35,7 +35,8 @@ namespace Potato
                 for (int i = 0; i < f.Area; i++)
                 {
                     Plot p = f.plots[i];
-                    if (i == workingBed || p.soil != Soil.Wet || p.enriched) continue;
+                    if (!f.Automated(i) || i == workingBed || p.soil != Soil.Wet || p.enriched ||
+                        !CanStoreCrop(f.YieldFor(i,true))) continue;
                     if (next < 0 || p.growth > f.plots[next].growth) next = i;
                 }
                 if (next >= 0 && Cycle(ref f.feedCycle, dt, Farm.Feeder) && Field(next))
@@ -53,18 +54,20 @@ namespace Potato
             // opening a new row and leave watering to the player, worker or sprinklers.
             if (!f.autoPlant || !f.owns[Farm.Planter] || !PlanterReady) return;
             int bed = -1, workerBed = WorkerTarget();
-            for (int i = 0; i < f.Area; i++)
+            for (int n = 0; n < f.Area; n++)
             {
-                if (i == workingBed || i == workerBed) continue;
+                int i=(n+f.nextPlant)%f.Area;
+                if (!f.Automated(i) || i == workingBed || i == workerBed || !CanStoreCrop(f.YieldFor(i,false))) continue;
                 Soil soil = f.plots[i].soil;
                 if (soil == Soil.Dug) { bed = i; break; }
                 if (bed < 0 && soil == Soil.Grass) bed = i;
             }
-            if (bed < 0 || !Cycle(ref f.plantCycle, dt, Farm.Planter)) return;
+            if (bed < 0 || !Cycle(ref f.plantCycle, dt*f.FieldRate, Farm.Planter)) return;
             tilling = f.plots[bed].soil == Soil.Grass;
             if (!Field(bed)) return;
             plantedBed = bed;
             if (tilling && f.Active(Farm.SeedDrill) && Field(bed)) tilling = false;
+            if(!tilling) f.nextPlant=(bed+1)%f.Area;
         }
 
         bool Cycle(ref float progress, float dt, int machine)
