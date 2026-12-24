@@ -41,7 +41,16 @@ namespace Potato
         public bool Upgrade()
         {
             if(version==SaveVersion) return Valid();
-            if(version<1 || version>3 || owns==null || (owns.Length!=9 && owns.Length!=EquipmentCount)) return false;
+            if(version<1 || version>4 || owns==null) return false;
+            disabled=new bool[EquipmentCount];
+            if(version==4)
+            {
+                if(owns.Length!=18 && owns.Length!=EquipmentCount) return false;
+                Array.Resize(ref owns,EquipmentCount);
+                version=SaveVersion;
+                return Valid();
+            }
+            if(owns.Length!=9 && owns.Length!=EquipmentCount) return false;
             if(!rawStock.Empty || !washedStock.Empty) return false;
             if(version<3 && shelves!=null && Array.Exists(shelves,b=>!b.Empty)) return false;
             if(owns.Length==9) Array.Resize(ref owns,EquipmentCount);

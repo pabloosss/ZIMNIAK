@@ -72,6 +72,19 @@ namespace Potato.Editor
                 restored.CellarCount==100 && restored.CellarLimit==100 && restored.Stock(5).stage==Stage.Packed && restored.Stock(5).count==5 && restored.cash==37 && restored.hand.count==4 && restored.hand.done==2 &&
                 restored.grip.id==sample.grip.id && restored.loose.Count==1 && restored.loose[0].vz==3 &&
                 restored.slots[0].batch.count==5 && restored.workerLoad.count==5,"Uszkodzony zapis");
+            restored.version=4;
+            Array.Resize(ref restored.owns,18);
+            restored.disabled=null;
+            var migrated=JsonUtility.FromJson<Farm>(JsonUtility.ToJson(restored));
+            Require(migrated.Upgrade() && migrated.owns.Length==Farm.EquipmentCount &&
+                migrated.owns[0] && migrated.CellarCount==100,"Migracja 0.1.3");
+            migrated.owns[Farm.Drone]=true;
+            migrated.owns[Farm.Digger]=true;
+            migrated.disabled[Farm.Digger]=true;
+            migrated.digCycle=.75f;
+            var modules=JsonUtility.FromJson<Farm>(JsonUtility.ToJson(migrated));
+            Require(modules.Valid() && modules.Active(Farm.Drone) && !modules.Active(Farm.Digger) &&
+                modules.digCycle==.75f,"Ustawienia automatów");
             int flightCount=ThrowCheck.Run(actors);
             Debug.Log("Potato Empire • URP, FPP, interakcje, NavMesh, zapis JSON i rzuty do skrzyń i magazynu ("+flightCount+") działają.");
         }

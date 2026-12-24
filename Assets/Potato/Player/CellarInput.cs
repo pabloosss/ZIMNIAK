@@ -68,6 +68,8 @@ namespace Potato
                 yard.PourEffect(batch,batch.count,true);
                 if((body.transform.position-yard.CellarMouth(lane)).sqrMagnitude<20) sound.Store();
             }
+            game.TickFactory(dt);
+            game.TickTrade(dt);
             int income=game.TickCourier(dt,courierPickup);
             if(income>0)
             {

@@ -67,9 +67,11 @@ namespace Potato
             if(f.owns[3]) return;
             Slot pan=f.slots[3];
             bool hot=!pan.batch.Empty;
+            bool bubbles=hot && !f.basketRaised;
+            float lifted=f.basketRaised?Mathf.Max(.21f,basketHeight):basketHeight;
             float t=pan.elapsed;
             float side=shake*.091f;
-            strainer.localPosition=new Vector3(side,.392f+basketHeight+Mathf.Abs(side)*.4f,0);
+            strainer.localPosition=new Vector3(side,.392f+lifted+Mathf.Abs(side)*.4f,0);
             strainer.localRotation=Quaternion.Euler(0,shake*9,panRoll);
             for(int i=0;i<5;i++)
             {
@@ -79,8 +81,8 @@ namespace Potato
             for(int j=0;j<foam.Length;j++)
             {
                 var tr=foam[j];
-                if(tr.gameObject.activeSelf!=hot) tr.gameObject.SetActive(hot);
-                if(!hot) continue;
+                if(tr.gameObject.activeSelf!=bubbles) tr.gameObject.SetActive(bubbles);
+                if(!bubbles) continue;
                 float angle=j*2.39f+t*.3f;
                 float p=Mathf.Repeat(Time.time*(2+j%3)+j*.17f,1);
                 float r=.25f+.065f*Mathf.Sin(j*2.31f);
@@ -93,7 +95,7 @@ namespace Potato
             if(!view.shape) return;
             Transform batch=view.shape;
             float wobble=hot?.012f*Mathf.Sin(16*t):0;
-            batch.position=FryCenter+new Vector3(side,wobble+basketHeight+Mathf.Abs(side)*.39f,0);
+            batch.position=FryCenter+new Vector3(side,wobble+lifted+Mathf.Abs(side)*.39f,0);
             batch.rotation=strainer.rotation;
             float pour=hot?Mathf.Clamp01(t/.34f):1;
             if(pour<1)

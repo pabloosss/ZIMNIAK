@@ -3,7 +3,7 @@ using System;
 namespace Potato
 {
     [Serializable] public class Product { public string label; public int price; }
-    [Serializable] public class Machine { public string label, description; public int cost; public float seconds; }
+    [Serializable] public class Machine { public string label, description; public int cost, requires; public float seconds; }
     [Serializable] public class Recipe { public string station, verb; public float seconds; }
 
     public sealed class Rules
@@ -21,6 +21,10 @@ namespace Potato
                 Array.Exists(m, x => x.cost <= 0 || x.seconds <= 0) ||
                 Array.Exists(r, x => x.seconds <= 0))
                 throw new ArgumentException("Niekompletny katalog gospodarstwa");
+            // requires is one-based. Every prerequisite must precede the purchase.
+            for(int i=0;i<m.Length;i++)
+                if(m[i].requires<0 || m[i].requires>i)
+                    throw new ArgumentException("Błędne wymaganie zakupu "+i);
         }
     }
 
@@ -80,7 +84,7 @@ namespace Potato
         {
             int price = rules.products[6].price + Demand + (quality >= 95 ? 2 :
                         quality >= 80 ? 1 : quality >= 60 ? 0 : -3);
-            return Math.Max(2, price);
+            return TradePrice(price,quality);
         }
         bool BaseValid()
         {

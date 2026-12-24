@@ -28,8 +28,8 @@ namespace Potato
             switch (p.soil)
             {
                 case Soil.Grass: return "Przekop ziemię";
-                case Soil.Dug: return f.cash < 2 ? "Brakuje pieniędzy na sadzeniaki" :
-                    active ? "Puść, żeby zasadzić" : "Posadź ziemniaki   −2 zł";
+                case Soil.Dug: return f.cash < f.SeedPrice ? "Brakuje pieniędzy na sadzeniaki" :
+                    active ? "Puść, żeby zasadzić" : "Posadź ziemniaki   −"+f.SeedPrice+" zł";
                 case Soil.Planted: return active ? "Przesuwaj strumień po grządce" : "Przytrzymaj, żeby podlać";
                 case Soil.Wet: return p.enriched ? "Nawożone   •   5 ziemniaków" :
                     f.cash < 1 ? "Ziemniaki rosną" : "Rozsyp nawóz   −1 zł";
@@ -83,7 +83,7 @@ namespace Potato
             furrow = BedAim(i);
             if (workingBed < 0 && tap && !waitRelease)
             {
-                if (p.soil == Soil.Dug && f.cash < 2) Notify("Sadzeniaki kosztują 2 zł. W skupie czeka zlecenie.");
+                if (p.soil == Soil.Dug && f.cash < f.SeedPrice) Notify("Sadzeniaki kosztują "+f.SeedPrice+" zł. W skupie czeka zlecenie.");
                 else if (p.soil != Soil.Wet || (!p.enriched && f.cash >= 1))
                 {
                     workingBed = i;
@@ -147,7 +147,7 @@ namespace Potato
             int i = workingBed>=0?workingBed:aim.index;
             var p = f.plots[i];
             float y = cy + 56;
-            bool available = p.soil == Soil.Dug ? f.cash >= 2 :
+            bool available = p.soil == Soil.Dug ? f.cash >= f.SeedPrice :
                 p.soil != Soil.Wet || (!p.enriched && f.cash >= 1);
             Fill(cx-196,y,392,73,dark);
             if (available)
@@ -172,7 +172,7 @@ namespace Potato
                 case Soil.Grass: hint="Jedno uderzenie łopatką"; break;
                 case Soil.Dug: hint=available ? "Wyceluj w bruzdę i zwolnij przycisk" : "Pomóż w skupie za 10 zł"; break;
                 case Soil.Wet:
-                    hint="Do zbioru   "+Mathf.CeilToInt((1-p.growth)*Farm.Growth)+" s"+
+                    hint="Do zbioru   "+Mathf.CeilToInt((1-p.growth)*f.GrowthSeconds)+" s"+
                         (available?"      Nawóz daje dodatkową bulwę":"");
                     Fill(cx-196,y+70,392*p.growth,3,green);
                     break;

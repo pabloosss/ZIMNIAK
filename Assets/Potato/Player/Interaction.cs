@@ -22,18 +22,19 @@ namespace Potato
             Ray ray=new Ray(eye.transform.position,eye.transform.forward);
             Target normal=null;
             bool sweeping=f.owns[Farm.Rake] && Input.GetKey(KeyCode.E) && f.carrying && !f.grip.Present;
-            float radius=sweeping?.65f:.14f,limit=Reach;
-            if(Physics.Raycast(ray,out RaycastHit hit,Reach,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Collide))
+            float radius=sweeping?.65f:.14f,limit=f.PickupReach;
+            if(Physics.Raycast(ray,out RaycastHit hit,limit,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Collide))
             {
                 normal=hit.collider.GetComponent<Target>();
+                if(hit.distance>Reach && normal && normal.kind!=Kind.Potato) normal=null;
                 if(normal && (normal.kind==Kind.Potato || normal.kind==Kind.Bucket)) return normal;
                 if(normal && (normal.kind==Kind.Stock || normal.kind==Kind.Cellar))
                 {
-                    if(!f.grip.Present && Physics.Raycast(ray,out var front,Reach,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)
+                    if(!f.grip.Present && Physics.Raycast(ray,out var front,limit,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)
                         && front.collider.TryGetComponent<Target>(out var loose) && loose.kind==Kind.Potato) return loose;
                     return normal;
                 }
-                if(hit.collider.isTrigger && Physics.Raycast(ray,out var solid,Reach,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
+                if(hit.collider.isTrigger && Physics.Raycast(ray,out var solid,limit,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
                 {
                     var item=solid.collider.GetComponent<Target>();
                     if(item && item.kind==Kind.Potato) return item;
@@ -55,7 +56,7 @@ namespace Potato
                 if(loose==null || sweeping && !game.Fits(loose.item)) continue;
                 Vector3 v=t.transform.position-ray.origin;
                 float miss=Vector3.Cross(v,ray.direction).magnitude;
-                if(miss>=best || v.magnitude>Reach) continue;
+                if(miss>=best || v.magnitude>f.PickupReach) continue;
                 if(Physics.Raycast(ray.origin,v,out var blocker,v.magnitude,Physics.DefaultRaycastLayers,
                     QueryTriggerInteraction.Ignore) && blocker.collider!=nearAim[i].collider) continue;
                 normal=t; best=miss;
@@ -139,16 +140,38 @@ namespace Potato
             Vector3 move=new Vector3((Input.GetKey(KeyCode.D)?1:0)-(Input.GetKey(KeyCode.A)?1:0),0,
                 (Input.GetKey(KeyCode.W)?1:0)-(Input.GetKey(KeyCode.S)?1:0));
             float speed=Input.GetKey(KeyCode.LeftShift)?6.1f:3.85f;
-            body.Move((body.transform.TransformDirection(move.normalized)*speed-Vector3.up*6)*dt);
+            body.Move((body.transform.TransformDirection(move.normalized)*speed*f.WalkRate-Vector3.up*6)*dt);
             f.playerX=body.transform.position.x; f.playerZ=body.transform.position.z;
             aim=PointAt();
             yard.ClearSelection();
             bucketPick=aim && aim.kind==Kind.Bucket?
                 yard.SelectFromPail(new Ray(eye.transform.position,eye.transform.forward)):0;
-            Interact(dt);
+            if(!Assist(dt)) Interact(dt);
             yard.Animate(aim,progress,move.sqrMagnitude>0);
             yard.FieldMotion(dt);
         }
+        bool Assist(float dt)
+        {
+            var before=f.hand;
+            int moved=game.CrossGrate(f.playerX,f.playerZ);
+            if(moved>0)
+            {
+                yard.PourEffect(before,moved);
+                sound.Store();
+                Notify("Zsyp   +"+moved+" szt.    •    Magazyn "+f.CellarCount+" / "+f.CellarLimit);
+                intakeHold=.55f;
+            }
+            bool manual=Input.GetKey(KeyCode.E) || Input.GetMouseButton(0) ||
+                Input.GetMouseButton(1) || Input.GetKey(KeyCode.Q);
+            int i=aim && aim.kind==Kind.Station && !manual?aim.index:-1;
+            if(!game.TickScan(i,dt)) return false;
+            yard.StationTransfer(i,game.Loading);
+            sound.Click();
+            progress=0;
+            waitRelease=true;
+            return true;
+        }
+
         void Interact(float dt)
         {
             bool key=Input.GetKeyDown(KeyCode.E), tap=Input.GetMouseButtonDown(0);

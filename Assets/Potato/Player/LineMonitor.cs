@@ -9,7 +9,8 @@ namespace Potato
             // Keep the crosshair and pan timer visible while inspecting the line.
             float x=24, y=112;
             Color ready=Models.Hex("ADFF99");
-            Fill(x,y,336,392,dark);
+            bool extended=f.owns[Farm.Drone] || f.owns[Farm.Digger] || f.owns[Farm.Kiosk] || f.owns[Farm.Surplus];
+            Fill(x,y,336,extended?472:392,dark);
             Text(x+17,y+6,302,29,"LINIA PRODUKCYJNA",14,yellow,true);
             for(int i=0;i<6;i++)
             {
@@ -37,7 +38,7 @@ namespace Potato
                 else if(!f.owns[i])
                 {
                     fraction=Mathf.Clamp01(slot.elapsed/Farm.Perfect);
-                    status=slot.elapsed<Farm.Perfect?"Smażenie":slot.elapsed>Farm.Burn?"Przypalone":"Wyjmij teraz";
+                    status=f.basketRaised?"Kosz podniesiony":slot.elapsed<Farm.Perfect?"Smażenie":slot.elapsed>Farm.Burn?"Przypalone":"Wyjmij teraz";
                     color=slot.elapsed>Farm.Burn?Models.Hex("F98765"):fraction>=1?ready:yellow;
                 }
                 else
@@ -55,10 +56,18 @@ namespace Potato
             Text(x+17,y+285,305,28,"Surowe   "+f.rawStock.count+"       Umyte   "+f.washedStock.count,15,cream,true);
             Text(x+17,y+313,305,28,"Regał A   •   "+count+" pacz.    +"+quote+" zł",15,yellow,true);
             Text(x+17,y+348,305,29,LineAdvice(),14,muted,true);
+            if(!extended) return;
+            Fill(x+17,y+387,302,2,green);
+            string Status(int id,bool running) => !f.owns[id]?"brak":!f.Active(id)?"pauza":running?"praca":"czeka";
+            Text(x+17,y+395,307,27,"Kopaczka   "+Status(Farm.Digger,game.diggingBed>=0)+
+                "       Dron   "+Status(Farm.Drone,game.droneTarget!=null),14,cream,true);
+            Text(x+17,y+425,307,27,"Skup   "+Status(Farm.Surplus,f.surplusTimer>0)+
+                "       Automat   "+Status(Farm.Kiosk,f.kioskTimer>0),14,cream,true);
         }
         string LineAdvice()
         {
-            if(f.owns[Farm.Courier] && f.autoCourier && f.owns[5] && !f.autoPack) return "Włącz odbiór z pakowarki na A";
+            if(f.Active(Farm.Digger) && f.loose.Count>=16 && !f.Active(Farm.Drone)) return "Zbierz bulwy lub uruchom drona";
+            if((f.autoCourier || f.Active(Farm.Kiosk)) && f.owns[5] && !f.autoPack) return "Włącz odbiór z pakowarki na A";
             if(f.CellarCount>=f.CellarLimit) return "Zwolnij miejsce w magazynie";
             if(f.autoIntake && f.washedStock.count>0 && !f.owns[1]) return "Umyte bulwy czekają na obieranie";
             if(f.owns[Farm.Intake] && !f.autoIntake) return "Podajnik z magazynu wstrzymany";

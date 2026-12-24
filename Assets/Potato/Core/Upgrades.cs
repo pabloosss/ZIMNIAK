@@ -6,7 +6,12 @@ namespace Potato
     {
         // IDs are append-only. The first nine belong to the original catalog.
         public const int Planter=9, Feeder=10, SiloII=11, SiloIII=12, Rake=13,
-            Triple=14, Intake=15, Drive=16, Courier=17, EquipmentCount=18;
+            Triple=14, Intake=15, Drive=16, Courier=17, EquipmentCount=54;
+        public const int FirstModule=18;
+        // A new game starts without purchases. Modules activate on purchase and can
+        // be suspended without discarding timers, inventory or previous upgrades.
+        public bool[] disabled=new bool[EquipmentCount];
+        public bool Active(int id) => id>=0 && id<EquipmentCount && owns[id] && !disabled[id];
         public bool autoIntake, autoCourier, workerToCellar=true;
         public float intakeTimer, courierTimer;
         public int StrokeSize => owns[Triple]?3:1;
@@ -17,15 +22,23 @@ namespace Potato
             (!owns[SiloIII] || owns[SiloII]) && (!autoIntake || owns[Intake]) &&
             (!autoCourier || owns[Courier]) && (!autoPack || owns[5]) && (!autoWash || owns[0]) &&
             intakeTimer>=0 && intakeTimer<3600 && courierTimer>=0 && courierTimer<3600 &&
-            FieldMachinesValid();
+            disabled?.Length==EquipmentCount && (!basketRaised || (!owns[3] && !slots[3].batch.Empty &&
+                slots[3].batch.stage==Stage.Sliced && slots[3].elapsed==Perfect)) &&
+            FieldMachinesValid() && AgricultureValid() && FactoryValid() && TradeValid();
     }
 
     public sealed partial class Business
     {
         public string MissingRequirement(int id)
         {
+            if(id<0 || id>=Farm.EquipmentCount) return "Brak pozycji";
+            int need=rules.machines[id].requires-1;
+            if(need>=0 && !f.owns[need]) return rules.machines[need].label;
             switch(id)
             {
+                case Farm.AutoLoad: case Farm.AutoUnload:
+                    if(Array.IndexOf(f.owns,true,0,6)<0) return "Kup automat";
+                    break;
                 case Farm.SiloIII: if(!f.owns[Farm.SiloII]) return "Magazyn II"; break;
                 case Farm.Intake: if(!f.owns[0] && !f.owns[1]) return "Myjka lub obieraczka"; break;
                 case Farm.Drive: if(Array.IndexOf(f.owns,true,0,6)<0) return "Kup automat"; break;
@@ -33,9 +46,27 @@ namespace Potato
             return "";
         }
 
+        public bool CanLinkDocks => (f.owns[0] && !f.autoWash) || (f.owns[5] && !f.autoPack) ||
+            (f.owns[Farm.Intake] && !f.autoIntake);
+
+        // A single action for material flow. Do not start paid work or sales here.
+        public bool LinkDocks()
+        {
+            if(!CanLinkDocks) return false;
+            if(f.owns[0]) f.autoWash=true;
+            if(f.owns[5]) f.autoPack=true;
+            if(f.owns[Farm.Intake]) f.autoIntake=true;
+            return true;
+        }
+
         public bool ToggleDevice(int id)
         {
             if(id<0 || id>=Farm.EquipmentCount || !f.owns[id]) return false;
+            if(id>=Farm.FirstModule)
+            {
+                f.disabled[id]=!f.disabled[id];
+                return true;
+            }
             switch(id)
             {
                 case Farm.Planter: f.autoPlant=!f.autoPlant; break;
@@ -71,11 +102,11 @@ namespace Potato
             if(!(dt>0) || !f.autoCourier || !f.owns[Farm.Courier]) return 0;
             if(DispatchQuote(out _)==0) { f.courierTimer=0; return 0; }
             f.courierTimer+=dt;
-            if(f.courierTimer<rules.machines[Farm.Courier].seconds) return 0;
+            if(f.courierTimer<CourierInterval) return 0;
             beforePickup?.Invoke();
             return Dispatch();
         }
 
-        public float SecondsLeft(int i) => Math.Max(0,rules.machines[i].seconds-f.slots[i].elapsed)/f.Power;
+        public float SecondsLeft(int i) => Math.Max(0,rules.machines[i].seconds-f.slots[i].elapsed)/f.MachineRate(i);
     }
 }

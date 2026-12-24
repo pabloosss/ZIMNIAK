@@ -13,7 +13,7 @@ static class EmpireTests
         var f=new Farm { cash=opening };
         var game=new Business(f,rules);
         var json=new JsonSerializerOptions { IncludeFields=true, IgnoreReadOnlyProperties=true };
-        int investment=rules.machines.Sum(m=>m.cost);
+        int investment=rules.machines.Take(18).Sum(m=>m.cost);
         int expenses=investment, sales=0, income=0, soldCosts=0;
         int step=0, day=1, oldSales=0, oldIncome=0, oldExpenses=0, oldPacked=0, packed=0;
         int crops=0, delivered=0, sown=0, fertilized=0, intakes=0, pickups=0, saved=0, peak=0;
@@ -37,8 +37,8 @@ static class EmpireTests
             saved++;
         }
 
-        for(int i=0;i<rules.machines.Length;i++) Require(game.Purchase(i),"Zakup "+i);
-        check(f.owns.Length==18 && f.owns.All(x=>x) && f.cash==opening-expenses && f.CellarLimit==400 &&
+        for(int i=0;i<18;i++) Require(game.Purchase(i),"Zakup "+i);
+        check(f.owns.Length==Farm.EquipmentCount && f.owns.Take(18).All(x=>x) && !f.owns.Skip(18).Any(x=>x) && f.cash==opening-expenses && f.CellarLimit==400 &&
             f.autoFeed && f.autoPlant && f.autoIntake && f.autoCourier && f.workerToCellar &&
             game.ToggleDock(0) && f.autoPack, "Wszystkie 18 zakupów i automatyczna trasa od pola do kuriera");
 

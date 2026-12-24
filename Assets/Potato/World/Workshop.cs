@@ -198,7 +198,7 @@ namespace Potato
             for(int i=0;i<steam.Length;i++)
             {
                 Slot pan=f.slots[3];
-                bool hot=!pan.batch.Empty && !pan.Ready(3);
+                bool hot=!f.basketRaised && !pan.batch.Empty && !pan.Ready(3);
                 steam[i].gameObject.SetActive(hot);
                 if(!hot) continue;
                 float t=Mathf.Repeat(pan.elapsed*1.35f+i*.167f,1);
@@ -247,7 +247,7 @@ namespace Potato
             Vector3 dest=next==7?new Vector3(-6.55f,0,Handling.CellarZ(0)):next==6?new Vector3(-5.6f,0,3.54f):next<0?worker.position:
                 beds[next].transform.position+Vector3.back*1.44f;
             dest.y=0;
-            float speed=1+Mathf.Min(.6f,f.xp*.045f);
+            float speed=(1+Mathf.Min(.6f,f.xp*.045f))*f.WorkerPace;
             bool nav=agent && agent.isOnNavMesh;
             if(next!=goal)
             {
@@ -298,6 +298,7 @@ namespace Potato
         public void Refresh(Camera cam,float delta)
         {
             AnimateDirt(delta);
+            FactoryView(delta);
             float phase=(f.time/Farm.Day+.14f)*Mathf.PI*2;
             float daylight=Mathf.Clamp01(.48f+.75f*Mathf.Sin(phase));
             sun.transform.rotation=Quaternion.Euler(22+daylight*31, -42+f.time*.23f,0);
@@ -321,7 +322,7 @@ namespace Potato
                 if(i<5) belts[i].gameObject.SetActive(f.owns[i]&&f.owns[i+1]);
                 var slot=f.slots[i];
                 bool busy=!slot.batch.Empty && !slot.Ready(i);
-                if(busy) rotors[i].Rotate(0,0,220*f.Power*delta);
+                if(busy) rotors[i].Rotate(0,0,220*f.MachineRate(i)*delta);
                 indicators[i].sharedMaterial=m.Paint(busy?Gold:slot.batch.Empty?Pine:"9BEC6C");
                 float h=f.owns[i]?1.7f:1.425f;
                 float bob=busy?.028f*Mathf.Sin(Time.time*12):0;

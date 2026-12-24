@@ -75,6 +75,7 @@ namespace Potato
             string title=t<Farm.Perfect?"Jeszcze "+(Farm.Perfect-t).ToString("0.0")+" s":
                 ready?"Złociste!   E / LPM   Wyjmij":"Przypalone   •   wyjmij z oleju";
             if(!panFocus && ready) title="Wróć do garnka i wyjmij chipsy!";
+            if(f.basketRaised) title=panFocus?"Kosz podniesiony    •    E / LPM   Odbierz":"Termostat   •   chipsy czekają";
             Fill(cx-205,y,410,panFocus?100:67,dark);
             Text(cx-190,y+4,380,32,title,19,ready?good:cream,true,TextAnchor.MiddleCenter);
             Fill(cx-181,y+43,362,9,Models.Hex("C44832"));

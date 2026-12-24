@@ -4,7 +4,10 @@ namespace Potato
 {
     public sealed partial class Ranch
     {
-        static readonly string[] shopTabs={"Pole i zbiór","Produkcja","Rozbudowa","Automatyzacja"};
+        static readonly string[] shopTabs={
+            "Pole","Produkcja","Rozbudowa","Uprawy","Zbiory",
+            "Moduły","Logistyka","Handel","Ekwipunek","Sterowanie"
+        };
         static readonly int[][] catalog={
             new[]{Farm.Rake,Farm.Sprinkler,Farm.Land,Farm.Planter,Farm.Feeder,Farm.Worker},
             new[]{0,1,2,3,4,5},
@@ -13,46 +16,89 @@ namespace Potato
         static readonly int[] controls={Farm.Planter,Farm.Feeder,Farm.Worker,Farm.Intake,0,5,Farm.Courier};
         int shopPage;
 
+        static int ItemId(int page,int row) => page<catalog.Length?catalog[page][row]:page*6+row;
+        static int PageFor(int id)
+        {
+            if(id>=Farm.FirstModule) return id/6;
+            for(int i=0;i<catalog.Length;i++) if(System.Array.IndexOf(catalog[i],id)>=0) return i;
+            return 1;
+        }
+        int OwnedCount()
+        {
+            int n=0;
+            foreach(bool bought in f.owns) if(bought) n++;
+            return n;
+        }
         void ShopItems(float x,float y)
         {
             for(int i=0;i<shopTabs.Length;i++)
-                if(Button(x+180*i,y,174,42,shopTabs[i],true,shopPage==i)) { shopPage=i; sound.Click(); }
-            y+=52;
-            if(shopPage==3)
             {
-                for(int i=0;i<controls.Length;i++) DeviceSwitch(controls[i],x,y+i*65);
-                Text(x,y+456,717,28,"Wyłączone urządzenia zachowują zapasy. Pracę Mai wstrzymasz po prawej.",14,muted);
-                return;
+                float left=x+144*(i%5), top=y+39*(i/5);
+                if(Button(left,top,138,33,shopTabs[i],true,shopPage==i)) { shopPage=i; sound.Click(); }
+                if(i==9) continue;
+                for(int r=0;r<6;r++)
+                    Fill(left+23*r,top+31,22,3,f.owns[ItemId(i,r)]?Models.Hex("ADFF99"):ink);
             }
-            int[] ids=catalog[shopPage];
-            for(int row=0;row<ids.Length;row++)
+            y+=84;
+            if(shopPage==9)
             {
-                int i=ids[row];
-                var d=rules.machines[i];
-                float top=y+row*79;
-                bool bought=f.owns[i];
-                string need=game.MissingRequirement(i);
-                bool busy=i<6&&!f.slots[i].batch.Empty;
-                bool buy=!bought && !busy && need=="" && f.cash>=d.cost;
-                Fill(x,top,714,73,ink);
-                Fill(x,top,4,73,bought?green:buy?yellow:dark);
-                Text(x+16,top+5,415,28,d.label,18,cream,true);
-                string stats=i<6?(d.seconds/f.Power).ToString("0.#")+" s / partia":
-                    i==Farm.Planter || i==Farm.Feeder || i==Farm.Courier?"co "+d.seconds.ToString("0.#")+" s":"";
-                Text(x+394,top+6,133,26,stats,14,muted,true,TextAnchor.MiddleRight);
-                Text(x+16,top+34,535,32,d.description,14,muted);
-                string label=bought?"Kupiono":busy?"Zajęte":d.cost+" zł";
-                if(Button(x+553,top+9,148,37,label,buy,true) && game.Purchase(i))
+                for(int i=0;i<controls.Length;i++) DeviceSwitch(controls[i],x,y+i*62);
+                Text(x,y+437,500,35,"Włącz dostępne połączenia magazynu, B1 i regału A.",15,muted);
+                if(Button(x+500,y+437,214,36,"Połącz magazyny",game.CanLinkDocks,true) && game.LinkDocks())
                 {
-                    sound.Store();
-                    yard.Refresh(eye,0);
-                    yard.UpdateCellar(-1);
-                    yard.FieldMachinesView(0);
-                    Notify("Kupiono   •   "+d.label);
+                    sound.Click();
                     Save(false);
                 }
-                string hint=bought?DeviceLabel(i):need!=""?need:f.cash<d.cost?"Brak "+(d.cost-f.cash)+" zł":"";
-                Text(x+537,top+45,179,25,hint,13,bought?Models.Hex("ADFF99"):muted,true,TextAnchor.MiddleCenter);
+                return;
+            }
+            int page=shopPage;
+            for(int row=0;row<6;row++)
+            {
+                int i=ItemId(page,row);
+                var d=rules.machines[i];
+                float top=y+row*77;
+                bool bought=f.owns[i], module=i>=Farm.FirstModule, running=f.Active(i);
+                string need=game.MissingRequirement(i);
+                bool busy=i<6 && !f.slots[i].batch.Empty;
+                bool buy=!bought && !busy && need=="" && f.cash>=d.cost;
+                Fill(x,top,714,72,ink);
+                Fill(x,top,4,72,bought?(running?green:muted):buy?yellow:dark);
+                Text(x+16,top+2,374,27,d.label,18,cream,true);
+                string stats=i<6?(d.seconds/f.MachineRate(i)).ToString("0.#")+" s / partia":
+                    i==Farm.Planter || i==Farm.Feeder || i==Farm.Courier?
+                    "co "+(i==Farm.Courier?game.CourierInterval:d.seconds).ToString("0.#")+" s":"";
+                Text(x+375,top+3,151,26,stats,14,muted,true,TextAnchor.MiddleRight);
+                style.wordWrap=true;
+                string description=i==Farm.Planter && f.SeedPrice==1?d.description.Replace("za 2 zł","za 1 zł"):
+                    i==Farm.Courier && f.Active(Farm.Express)?d.description.Replace("30 s","10 s"):d.description;
+                Text(x+16,top+28,514,41,description,14,muted);
+                style.wordWrap=false;
+                bool toggle=bought && module, blocked=!bought && need!="";
+                string label=toggle?(running?"Wstrzymaj":"Włącz"):bought?"Kupiono":busy?"Zajęte":
+                    blocked?"Wymaga sprzętu":d.cost+" zł";
+                if(blocked && stats=="") Text(x+379,top+3,147,26,d.cost+" zł",14,muted,true,TextAnchor.MiddleRight);
+                if(Button(x+538,top+7,168,36,label,buy || toggle || blocked,buy || toggle && !running))
+                {
+                    if(blocked)
+                    {
+                        shopPage=PageFor(d.requires>0?d.requires-1:i==Farm.SiloIII?Farm.SiloII:0);
+                        sound.Click();
+                        return;
+                    }
+                    if(toggle?game.ToggleDevice(i):game.Purchase(i))
+                    {
+                        if(toggle) sound.Click(); else sound.Store();
+                        yard.Refresh(eye,0);
+                        yard.UpdateCellar(-1);
+                        UpdateEquipment(0);
+                        if(!toggle) Notify("Kupiono   •   "+d.label);
+                        Save(false);
+                    }
+                }
+                string hint=toggle?(running?"Aktywne":"Wstrzymano"):bought?DeviceLabel(i):
+                    blocked?need:busy?"Opróżnij stanowisko":f.cash<d.cost?"Brak "+(d.cost-f.cash)+" zł":"";
+                Text(x+530,top+44,184,25,hint,hint.Length>22?12:13,bought && running?
+                    Models.Hex("ADFF99"):muted,true,TextAnchor.MiddleCenter);
             }
         }
         string DeviceLabel(int i)
@@ -66,7 +112,7 @@ namespace Potato
                 case 0: return f.autoWash?"Pobiera z B1":"B1 wyłączona";
                 case 5: return f.autoPack?"Odkłada na A":"Odbiór ręczny";
                 case Farm.Courier: return !f.autoCourier?"Pauza":f.courierTimer==0?"Czeka na paczki":
-                    "Odbiór za "+Mathf.CeilToInt(rules.machines[i].seconds-f.courierTimer)+" s";
+                    "Odbiór za "+Mathf.CeilToInt(game.CourierInterval-f.courierTimer)+" s";
                 default: return "";
             }
         }
@@ -90,7 +136,7 @@ namespace Potato
             string action=i==Farm.Worker?"Zmień cel":on?"Wstrzymaj":"Włącz";
             if(Button(x+542,y+10,159,39,f.owns[i]?action:"Kup sprzęt",true,f.owns[i]&&!on))
             {
-                if(!f.owns[i]) shopPage=System.Array.FindIndex(catalog,ids=>System.Array.IndexOf(ids,i)>=0);
+                if(!f.owns[i]) shopPage=PageFor(i);
                 else if(game.ToggleDevice(i)) Save(false);
                 sound.Click();
             }

@@ -20,7 +20,7 @@ namespace Potato
         internal int plantedBed = -1, fedBed = -1;
         internal bool tilling;
         const int HarvestReserve = 6;
-        internal bool PlanterReady => f.cash >= HarvestReserve + 2 && f.CellarLimit - f.CellarCount >= 4;
+        internal bool PlanterReady => f.cash >= HarvestReserve + f.SeedPrice && f.CellarLimit - f.CellarCount >= 4;
         internal bool FeederReady => f.cash >= HarvestReserve + 1 && f.CellarLimit - f.CellarCount >= 5;
 
         public void TickFieldMachines(float dt, int workingBed)
@@ -39,23 +39,32 @@ namespace Potato
                     if (next < 0 || p.growth > f.plots[next].growth) next = i;
                 }
                 if (next >= 0 && Cycle(ref f.feedCycle, dt, Farm.Feeder) && Field(next))
+                {
                     fedBed = next;
+                    if (f.Active(Farm.Composter))
+                    {
+                        if (f.compostReady) Pay(-1);
+                        f.compostReady = !f.compostReady;
+                    }
+                }
             }
 
             // Check the budget again after the feeder's payment. Finish dug beds before
             // opening a new row and leave watering to the player, worker or sprinklers.
             if (!f.autoPlant || !f.owns[Farm.Planter] || !PlanterReady) return;
-            int bed = -1;
+            int bed = -1, workerBed = WorkerTarget();
             for (int i = 0; i < f.Area; i++)
             {
-                if (i == workingBed) continue;
+                if (i == workingBed || i == workerBed) continue;
                 Soil soil = f.plots[i].soil;
                 if (soil == Soil.Dug) { bed = i; break; }
                 if (bed < 0 && soil == Soil.Grass) bed = i;
             }
             if (bed < 0 || !Cycle(ref f.plantCycle, dt, Farm.Planter)) return;
             tilling = f.plots[bed].soil == Soil.Grass;
-            if (Field(bed)) plantedBed = bed;
+            if (!Field(bed)) return;
+            plantedBed = bed;
+            if (tilling && f.Active(Farm.SeedDrill) && Field(bed)) tilling = false;
         }
 
         bool Cycle(ref float progress, float dt, int machine)

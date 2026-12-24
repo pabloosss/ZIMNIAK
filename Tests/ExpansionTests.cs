@@ -22,7 +22,7 @@ static class ExpansionTests
         foreach(string name in new[]{"rawStock","washedStock","autoFeed","autoPlant","autoIntake","autoCourier",
             "intakeTimer","courierTimer","plantCycle","feedCycle","workerToCellar"}) doc.Remove(name);
         var f=doc.Deserialize<Farm>(options);
-        check(f.Upgrade() && f.Upgrade() && f.Valid() && f.version==4 && f.owns.Length==18 && f.autoPack &&
+        check(f.Upgrade() && f.Upgrade() && f.Valid() && f.version==Farm.SaveVersion && f.owns.Length==Farm.EquipmentCount && f.autoPack &&
             f.autoWash && f.owns[7] && !f.workerToCellar && !f.autoCourier && f.CellarLimit==100 && f.CellarCount==0,
             "Migracja 0.1.2 zachowuje zakupy, przełączniki i starą trasę B1");
         check(f.cash==71 && f.Stock(3).done==3 && f.Stock(3).items[4].id==5 && f.Stock(4).count==5 &&
@@ -82,7 +82,7 @@ static class ExpansionTests
 
         f=new Farm{cash=3000};
         var b=new Business(f,rules);
-        check(!b.Purchase(-1) && !b.Purchase(18) && !b.Purchase(Farm.Drive) && !b.Purchase(Farm.Intake) &&
+        check(!b.Purchase(-1) && !b.Purchase(Farm.EquipmentCount) && !b.Purchase(Farm.Drive) && !b.Purchase(Farm.Intake) &&
             !b.Purchase(Farm.SiloIII) && f.cash==3000,"Wymagania ulepszeń bez pobierania opłaty");
         check(b.Purchase(Farm.SiloII) && b.Purchase(Farm.SiloIII) && !b.Purchase(Farm.SiloII) &&
             f.CellarLimit==400 && b.Purchase(Farm.Rake) && b.Purchase(Farm.Worker),"Kolejne nadstawki, zbierak i pracownica");

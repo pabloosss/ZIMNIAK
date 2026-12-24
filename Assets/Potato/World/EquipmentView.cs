@@ -110,7 +110,7 @@ namespace Potato
             dispatchCart.position=new Vector3(8.63f,0,3.83f+run*2.7f);
             pickupBeacon.sharedMaterial=m.Paint(cartTime>0 && Mathf.Sin(Time.time*16)>0?Milk:f.autoCourier?Gold:Red);
             int seconds=!f.autoCourier?-1:f.courierTimer==0?0:
-                Mathf.CeilToInt(game.rules.machines[Farm.Courier].seconds-f.courierTimer);
+                Mathf.CeilToInt(game.CourierInterval-f.courierTimer);
             if(seconds==previousPickup) return;
             previousPickup=seconds;
             dispatchText.text=seconds<0?"PAUZA":seconds==0?"CZEKA":seconds+" s";

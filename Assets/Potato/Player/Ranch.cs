@@ -66,6 +66,10 @@ namespace Potato
             yard.Hands(eye.transform);
             yard.InitFieldwork();
             yard.BuildFieldMachines();
+            yard.BuildAgriculture();
+            yard.BuildFactory();
+            yard.BuildTrade();
+            yard.BuildAssistance();
             yard.MakeRake();
             courierPickup=yard.CourierDeparture;
             intakeHold=0;
@@ -77,7 +81,7 @@ namespace Potato
             gainTime=pickDelay=0;
             stockHighlight=-1; showDelivery=0;
             yard.ShowStock(-1,-1);
-            yard.FieldMachinesView(0);
+            UpdateEquipment(0);
             yard.Refresh(eye,0);
             yard.Animate(null,0,false);
             yard.DrawTubers(false,null);
@@ -89,6 +93,7 @@ namespace Potato
         void Open(Panel p)
         {
             CancelField();
+            game.TickScan(-1,0);
             panel=p;
             progress=0;
             waitRelease=true;
@@ -154,15 +159,24 @@ namespace Potato
             else if(atBench) Perform(dt);
             else Explore(dt);
             game.TickFieldMachines(dt,workingBed);
-            yard.FieldMachinesView(dt);
+            game.TickAgriculture(dt,workingBed);
             StockTick(dt);
             AutomationTick(dt);
             yard.Refresh(eye,dt);
+            UpdateEquipment(dt);
             yard.DrawTubers(atBench,aim);
-            bool hot=!f.slots[3].batch.Empty && !f.slots[3].Ready(3);
+            bool hot=!f.basketRaised && !f.slots[3].batch.Empty && !f.slots[3].Ready(3);
             sound.Sizzle(hot?Mathf.Clamp01(1-Vector3.Distance(eye.transform.position,yard.stations[3].transform.position)/7):0);
             saveClock+=dt;
             if(saveClock>45) Save(false);
+        }
+
+        void UpdateEquipment(float dt)
+        {
+            yard.FieldMachinesView(dt);
+            yard.AgricultureView(dt);
+            yard.TradeView(dt);
+            yard.AssistanceView(dt,panel==Panel.Play && !atBench && !panFocus?aim:null);
         }
 
         void Drop()
@@ -243,6 +257,7 @@ namespace Potato
                         if(!f.hand.Empty) return ("Zwolnij wiadro w magazynie",0);
                         if(i==3 && !f.owns[i])
                         {
+                            if(f.basketRaised) return ("Odbierz z podniesionego kosza",.12f);
                             if(s.elapsed<2) return ("Smażenie w toku",0);
                             return (s.elapsed<Farm.Perfect?"Wyjmij wcześniej":s.elapsed>Farm.Burn?"Wyjmij przypalone chipsy":"Wyjmij teraz!",.12f);
                         }

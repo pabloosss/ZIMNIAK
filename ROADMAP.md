@@ -65,9 +65,33 @@ Zaznaczenie oznacza implementację w kodzie. Testy uruchomieniowe mają osobną 
 - [ ] W Play sprawdzić 64 rzuty PhysX z menu, ergonomię wiadra, Tab, zbliżenia i czytelność sklepu.
 - [ ] Sprawdzić drogę Mai do obu celów, zapis Unity podczas dostawy, widoczność transportu i wydajność przy pełnym magazynie.
 
+## 0.1.4 • od sadzenia do wysyłki
+
+Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zakładka **Sterowanie** służy do obsługi podstawowych urządzeń. Każde z [36 nowych ulepszeń](GAME_DESIGN.md#ulepszenia-w-wersji-014) ma własny przełącznik przy nazwie.
+
+- [x] **Uprawy.** Tunel i lampy skracają wzrost. Sadzeniaki i kompost obniżają koszty, selekcja podnosi jakość, a pług pozwala sadzarce wykonać dwa zadania jednym przejazdem.
+- [x] **Zbiory.** Kopaczka wykopuje pojedyncze bulwy. Dron może dostać radar i poczwórny chwytak. Taczka przyspiesza pracę Mai, termos skraca przerwy.
+- [x] **Moduły.** Każdy z sześciu automatów otrzymał własne ulepszenie. Zmienia ono szybkość, jakość produktu lub zużycie materiałów.
+- [x] **Logistyka.** B2 i B3 służą do przechowywania, łączenia i ponownego podawania partii. Ramię przenosi paczki na A, robot uzupełnia brakujący etap między maszynami, a czujniki przyspieszają automat blokujący taśmę.
+- [x] **Handel.** Skup odbiera nadwyżki ponad 60 surowych ziemniaków. Ekspres, automat z chipsami, premia za pełne palety, certyfikat i gwarancja ceny zmieniają opłacalność wysyłek.
+- [x] **Ekwipunek.** Buty, chwytak teleskopowy, krata zsypowa, skaner załadunku, termostat z koszem i ramię odbiorcze ułatwiają pracę przy ręcznej obsłudze linii.
+- [x] **Zapis.** Format 5 obsługuje migrację formatów 1–4, pamięta przełączniki, postęp pracy nowych urządzeń i rozliczenia materiałów.
+
+### Weryfikacja 0.1.4
+
+- [x] Kompilacja skryptów wykonawczych C# z bibliotekami UnityEngine poza edytorem.
+- [x] Testy logiki .NET dla wysyłek, w tym częściowa sprzedaż nadwyżek, rezerwa dla kuriera, jednokrotne przyznanie premii i wznowienie po zapisie.
+- [x] Trzy doby symulacji .NET bez Mai, z przerwą drona, dwoma odczytami zapisu i kontrolą liczby sztuk co krok. Zebrano 2414 ziemniaków, sprzedano 2345 paczek. Test symuluje spoczynek bulw na grządce. Loty i kolizje wymagają osobnej próby w Unity.
+- [x] Testy rozładunku przez zsyp, priorytetów skanera i ramienia, termostatu, skrótu **Połącz magazyny** oraz migracji z wersji 0.1.3.
+- [ ] W Play sprawdzić każdą zakładkę sklepu, wymagania zakupów, widoczność przełączników i oznaczenia wyłączonych urządzeń.
+- [ ] W Play przejąć bulwę przed dronem, zapełnić magazyn i zwolnić miejsce. Sprawdzić reakcję kopaczki i drona, trasę Mai i działanie kraty z częściowo pełnym magazynem.
+- [ ] Przy włączonym odbiorze z pakowarki zapełnić A, sprawdzić odkładanie na B2 i B3, wysłać paczki i obserwować powrót zapasu na A. Potem powtórzyć sprzedaż przy wyłączonych automatach.
+- [ ] Sprawdzić w Unity odczyt starego zapisu oraz F5 i F9 podczas lotu drona, pracy robota, odliczania kuriera i oczekiwania na odbiór podniesionego kosza.
+- [ ] Zmierzyć wydajność w Profilerze przy wszystkich zakupach, pełnym magazynie i luźnych ziemniakach na polu. Obejrzeć modele oraz animacje w gotowym buildzie Windows.
+
 ## 0.2 • mały biznes
 
-- [ ] Wymienne narzędzia, kopaczka, taczka i ręczne przesypywanie zawartości pojemników.
+- [ ] Wymienne narzędzia, taczka prowadzona przez gracza i ręczne przesypywanie zawartości między pojemnikami.
 - [ ] Nalewanie oleju, temperatura, świeżość, regulacja grubości plastrów i dozowanie przypraw.
 - [ ] Smaki od papryki i cebuli po wasabi i truflę, własne mieszanki oraz receptury.
 - [ ] Nazwa, logo, gramatura, projekt paczki, własne ceny, opinie i marketing.
@@ -79,8 +103,8 @@ Zaznaczenie oznacza implementację w kodzie. Testy uruchomieniowe mają osobną 
 
 - [ ] Traktor, kombajn, dostawczak i wózek widłowy z możliwością prowadzenia.
 - [ ] Hala, obracanie i przenoszenie maszyn, budowanie własnych połączeń.
-- [ ] Prędkości taśm, rozdzielacze, łączniki, sortowniki, magazyny, czujniki, energia i naprawy.
-- [ ] Kartony, palety, kontrola jakości, magazynowanie i wysyłka.
+- [ ] Indywidualne prędkości taśm, rozdzielacze, łączniki, sortowniki, magazyny, programowalne czujniki, energia i naprawy.
+- [ ] Fizyczne układanie kartonów na paletach, kontrola jakości i załadunek ciężarówek.
 - [ ] Role operatora, pakowacza, zbieracza, magazyniera, mechanika i kierowcy.
 - [ ] Cechy postaci, harmonogramy, podwyżki i odejścia.
 

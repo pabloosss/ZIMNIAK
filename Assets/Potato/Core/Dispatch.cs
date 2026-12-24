@@ -4,6 +4,8 @@ namespace Potato
     {
         static bool ReadyToShip(Batch batch) => !batch.Empty && batch.stage == Stage.Packed && batch.done == 0;
 
+        int Pallets(int count) => f.Active(Farm.Pallet) ? count / Farm.PalletSize : 0;
+
         public int DispatchQuote(out int count)
         {
             count = 0;
@@ -16,7 +18,7 @@ namespace Potato
                 money += f.PackPrice(rules, batch.quality) * batch.count;
             }
             // The daily order is a single threshold across all bins and hand sales.
-            return money + f.BonusAt(count);
+            return money + f.BonusAt(count) + 20 * Pallets(count);
         }
 
         public int Dispatch()
@@ -25,7 +27,8 @@ namespace Potato
             if (count == 0) return 0;
             for (int i = 0; i < Farm.StockCount; i += 2)
                 if (ReadyToShip(f.Stock(i))) f.Bin(i) = default;
-            f.courierTimer=0;
+            f.courierTimer = f.kioskTimer = 0;
+            PalletsSent += Pallets(count);
             RecordSale(money, count);
             return money;
         }

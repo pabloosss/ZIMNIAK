@@ -17,6 +17,7 @@ namespace Potato
             if (f.owns[i] || f.cash < cost || (i < 6 && !f.slots[i].batch.Empty)) return false;
             Pay(cost);
             f.owns[i] = true;
+            f.disabled[i]=false;
             if(i==Farm.Worker) f.workerToCellar=true;
             if(i==Farm.Planter) f.autoPlant=true;
             if(i==Farm.Feeder) f.autoFeed=true;
@@ -56,8 +57,8 @@ namespace Potato
             {
                 case Soil.Grass: p.soil = Soil.Dug; break;
                 case Soil.Dug:
-                    if (f.cash < (employee ? 6 : 2)) return false;
-                    Pay(2);
+                    if (f.cash < (employee ? 4+f.SeedPrice : f.SeedPrice)) return false;
+                    Pay(f.SeedPrice);
                     p.soil = Soil.Planted;
                     break;
                 case Soil.Planted: p.soil = Soil.Wet; break;
@@ -67,7 +68,7 @@ namespace Potato
                     p.enriched = true;
                     break;
                 case Soil.Ripe:
-                    Batch crop = p.enriched ? new Batch(5, 100) : new Batch(4);
+                    Batch crop = p.enriched ? new Batch(5, 100) : new Batch(4,f.CropGrade);
                     f.Identify(ref crop);
                     if (employee)
                     {
@@ -106,6 +107,7 @@ namespace Potato
                     int loss = slot.elapsed < Farm.Perfect ? 25 : slot.elapsed > Farm.Burn ? 55 : 0;
                     slot.batch.quality -= loss;
                     Finish(ref slot.batch);
+                    f.basketRaised=false;
                 }
                 if (!slot.Ready(i)) return false;
                 Transfer(ref slot.batch, ref f.hand);
@@ -130,10 +132,8 @@ namespace Potato
         void Finish(ref Batch batch)
         {
             // Oil, seasoning and film are invoiced on use, even on credit.
-            int supplies=(batch.count+4)/5;
-            if (batch.stage == Stage.Sliced) Pay(2*supplies);
-            if (batch.stage == Stage.Fried) Pay(supplies);
-            if (batch.stage == Stage.Salted) { Pay(supplies); f.produced += batch.count; }
+            Pay(FinishSupplies(ref batch));
+            if(batch.stage==Stage.Salted) f.produced+=batch.count;
             batch.done=0;
             batch.stage++;
             if(batch.stage>Stage.Peeled) batch.items=null;
@@ -156,7 +156,7 @@ namespace Potato
                 var p = f.plots[i];
                 if (p.soil == Soil.Planted && f.owns[Farm.Sprinkler]) p.soil = Soil.Wet;
                 if (p.soil != Soil.Wet) continue;
-                p.growth = Math.Min(1, p.growth + dt / Farm.Growth);
+                p.growth = Math.Min(1, p.growth + dt / f.GrowthSeconds);
                 if (p.growth >= 1) p.soil = Soil.Ripe;
             }
             // Downstream first. Never advance one lot through multiple stages in a tick.
@@ -166,7 +166,14 @@ namespace Potato
                 if (s.batch.Empty) continue;
                 if (!s.Ready(i))
                 {
-                    s.elapsed += f.owns[i]?dt*f.Power:dt;
+                    float prior=s.elapsed;
+                    s.elapsed += f.owns[i]?dt*f.MachineRate(i):dt;
+                    if(i==3 && !f.owns[i])
+                    {
+                        if(f.Active(Farm.Thermostat) && prior<=Farm.Perfect && s.elapsed>=Farm.Perfect)
+                            f.basketRaised=true;
+                        if(f.basketRaised) s.elapsed=Farm.Perfect;
+                    }
                     if (f.owns[i] && s.elapsed >= rules.machines[i].seconds) Finish(ref s.batch);
                 }
                 if (i == 5 || !s.Ready(i) || !f.owns[i+1]) continue;
@@ -198,7 +205,7 @@ namespace Potato
             {
                 Soil soil = f.plots[i].soil;
                 if ((soil == Soil.Planted && !f.owns[Farm.Sprinkler]) ||
-                    (f.cash >= 6 && (soil == Soil.Dug || soil == Soil.Grass))) return i;
+                    (f.cash >= 4+f.SeedPrice && (soil == Soil.Dug || soil == Soil.Grass))) return i;
             }
             return -1;
         }
@@ -213,7 +220,7 @@ namespace Potato
             else if (f.owns[0] && f.slots[0].batch.Empty) Transfer(ref f.workerLoad, ref f.slots[0].batch);
             else Transfer(ref f.workerLoad, ref f.crate);
             f.xp++;
-            if (f.xp % 3 == 0) f.rest = 12;
+            if (f.xp % 3 == 0) f.rest = f.BreakSeconds;
             return true;
         }
     }

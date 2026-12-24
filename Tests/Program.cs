@@ -242,3 +242,7 @@ CellarTests.Run(rules,Check);
 FieldMachineTests.Run(rules,Check);
 EmpireTests.Run(rules,Check);
 ExpansionTests.Run(rules,Check);
+TradeTests.Run(rules,Check);
+AgricultureTests.Run(rules,Check);
+ModuleTests.Run(rules,Check);
+FactoryTests.Run(rules,Check);

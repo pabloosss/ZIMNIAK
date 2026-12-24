@@ -1,8 +1,10 @@
-# Potato Empire 0.1.3
+# Potato Empire 0.1.4
 
 Jednoosobowy symulator gospodarstwa i produkcji chipsów. Zaczynasz z wiadrem, trzema grządkami i 18 zł. Pierwszą partię przygotowujesz w garażu. Później możesz przekazać uprawę Mai i połączyć sześć maszyn w linię.
 
 **Wiadro mieści 20 sztuk.** Duży magazyn na lewo od grządek ma od początku **100 miejsc** na nieobrane ziemniaki. Dwie nadstawki powiększą go do 200, a potem 400 sztuk. Przytrzymaj **Tab**, żeby sprawdzić, które maszyny pracują, gdzie stoi produkcja i ile warte są paczki na regale A.
+
+**Wersja 0.1.4** dodaje 36 ulepszeń. W sklepie znajdziesz teraz **54 zakupy**. Możesz zostać przy ręcznym smażeniu i dokupić termostat albo powierzyć drogę od grządki do wysyłki maszynom. [Zobacz ceny i działanie wszystkich nowych ulepszeń](GAME_DESIGN.md#ulepszenia-w-wersji-014).
 
 ## Uruchomienie na PC
 
@@ -84,16 +86,25 @@ W **SKUPIE** wybierz **E** dla zawartości wiadra lub **F** dla wszystkich gotow
 
 ## Ulepszenia i automatyzacja
 
-W sklepie **SPRZĘT** wybierz zakładkę **Pole i zbiór**, **Produkcja** albo **Rozbudowa**. Czwarta zakładka **Automatyzacja** pozwala przełączać urządzenia i zmienić cel dostaw Mai.
+W **SPRZĘCIE** masz dziewięć zakładek po sześć pozycji. Zielone kreski pod nazwą zakładki oznaczają zakupione pozycje. Kliknij **Wymaga sprzętu**, żeby przejść do odpowiedniej kategorii. Nowe ulepszenia włączają się po zakupie. Przyciski **Wstrzymaj** i **Włącz** obok każdej z 36 nowych pozycji pozwalają zmienić ustawienie bez ponownego zakupu.
 
-- Zbierak za 24 zł ułatwia szybkie zbieranie z przytrzymanym E. Potrójne uchwyty za 44 zł skracają pracę przy blatach.
-- Sadzarka, zraszacze i dozownik nawozu przygotowują plony. Maja zbiera je i dostarcza do magazynu.
-- Podajnik wysyła surowe do myjki, a umyte do obieraczki. Napęd przyspiesza automaty i taśmy.
-- Aby sprzedawać bez biegania do skupu, kup stały odbiór i włącz **Pakowarka → regał A**. Kurier zabierze paczki 30 sekund po pojawieniu się pierwszej partii. Możesz wstrzymać odbiór albo wcześniej wysłać towar ręcznie.
+### Pierwsze zakupy
+
+- **Szybszy zbiór.** Zbierak za 24 zł poszerza obszar zbierania z wciśniętym E. Chwytak teleskopowy za 52 zł pozwala sięgnąć do 5,5 m. Po zakupie kraty zsypowej przejdź z wiadrem przez żółty zsyp przed garażem. Miej wolną prawą dłoń. Ziemniaki, które się nie zmieszczą, zostaną w wiadrze.
+- **Praca w garażu.** Potrójne uchwyty za 44 zł pozwalają obrabiać do trzech sztuk jednym ruchem. Termostat za 62 zł podnosi kosz w odpowiednim momencie. Możesz odejść od garnka, a potem odebrać chipsy.
+- **Obsługa maszyn.** Po zakupie skanera wyceluj na 0,7 s w wolny automat z pasującą partią w wiadrze. Ramię odbiorcze oddaje produkt po 0,6 s celowania w ostatnią maszynę z pustym wiadrem. Oba działania można przerwać, odwracając wzrok.
+
+### Linia od grządki do sprzedaży
+
+1. W zakładce **Pole** kup sadzarkę i zraszacze. Dozownik nawozu daje piątą bulwę. W **Uprawach** znajdziesz m.in. pług z siewnikiem i tunel szklarniowy.
+2. Do zbierania zatrudnij Maję albo kup **kopaczkę i drona** w zakładce **Zbiory**. Kopaczka wykopuje plon, dron przenosi pojedyncze bulwy do magazynu. Radar zwiększa zasięg, a poczwórny chwytak pozwala zabrać do czterech sztuk naraz.
+3. W **Produkcji** kup sześć automatów. W **Rozbudowie** dodaj podajnik z magazynu i stały odbiór paczek. W **Sterowaniu** wybierz **Połącz magazyny**. Skrót włącza dostępne połączenia magazynu z linią, B1 z myjką oraz pakowarki z A. Stan kuriera pozostaje bez zmian.
+4. Kurier zabierze paczki 30 sekund po pojawieniu się pierwszej partii. Ekspres skraca ten czas do 10 sekund. W **Handlu** możesz też uruchomić automat z chipsami lub skup nadwyżek, który zostawia 60 surowych sztuk w magazynie.
+5. Przytrzymaj **Tab**, żeby sprawdzić, gdzie stoi produkcja. W **Modułach** ulepsz konkretną maszynę. W **Logistyce** kup suwnicę i podajnik do buforowania partii na B2 i B3. Robot zastępczy odpłatnie uzupełni jeden brakujący etap między dwoma automatami.
 
 ## Zapis
 
-Format 4 odczytuje zapisy z wersji 0.1, 0.1.1 i 0.1.2. Zatrudniona wcześniej Maja zachowuje trasę B1 do chwili zmiany w sklepie. Stara prawa skrzynia odpowiada A1, a lewa B1. Zapis lokalny to `farma-v1.json` w katalogu Unity `Application.persistentDataPath`. Gra trzyma poprzednią kopię z rozszerzeniem `.bak`. Autozapis działa co 45 sekund gry, po zakupie i przy zamykaniu.
+Format 5 odczytuje zapisy z wersji 0.1–0.1.3. Zachowuje zakupy, zapasy, postęp pracy i trasę Mai. Przy wczytywaniu wersji starszych niż 0.1.3 Maja nadal dostarcza do B1 do chwili zmiany w sklepie. Stara prawa skrzynia odpowiada A1, a lewa B1. Zapis lokalny to `farma-v1.json` w katalogu Unity `Application.persistentDataPath`. Gra trzyma poprzednią kopię z rozszerzeniem `.bak`. Autozapis działa co 45 sekund gry, po zakupie i przy zamykaniu.
 
 ## Sprawdzenie projektu
 
