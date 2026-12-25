@@ -73,13 +73,14 @@ static class GrowthTests
         var f=new Farm {workshop=true,steps=6,land=3,cash=119};
         var b=new Business(f,rules);
         check(!b.Raise(-1) && !b.Raise(Farm.LevelCount) && !b.Raise(Farm.Brand) && f.cash==119,"Poziom bez pieniędzy lub poza listą");
-        f.cash=120+170;
-        check(b.LevelCost(0)==120 && b.Raise(0) && b.LevelCost(0)==170 && b.Raise(0) && f.cash==0 &&
-            f.expenses==290 && f.levels[0]==2,"Każdy kolejny poziom kosztuje więcej");
+        f.cash=120+175;
+        check(b.LevelCost(0)==120 && b.Raise(0) && b.LevelCost(0)==175 && b.Raise(0) && f.cash==0 &&
+            f.expenses==295 && f.levels[0]==2,"Każdy kolejny poziom kosztuje więcej");
         check(Math.Abs(f.PackPrice(rules,80)-6*1.16)<1e-9 && f.LotPrice(rules,new Batch(5,80,Stage.Packed))==35,
             "Marka podnosi cenę, a grosze zaokrągla się dopiero dla całej partii");
         for(int i=0;i<Farm.LevelCount;i++)
         {
+            if(Farm.BundledLevel(i)) continue;
             while(f.levels[i]<rules.levels[i].max)
             {
                 f.cash=Farm.MaxCash;
@@ -88,7 +89,7 @@ static class GrowthTests
             f.cash=Farm.MaxCash;
             if(b.Raise(i) || f.cash!=Farm.MaxCash) throw new Exception("Poziom ponad limit "+i);
         }
-        check(f.Valid() && Reload(f).levels.SequenceEqual(rules.levels.Select(l=>l.max)),"Maksymalne poziomy przechodzą przez zapis");
+        check(f.Valid() && Reload(f).levels.SequenceEqual(rules.levels.Select((l,i)=>Farm.BundledLevel(i)?0:l.max)),"Maksymalne poziomy przechodzą przez zapis");
 
         f=new Farm {workshop=true,steps=6,land=3,cash=1000};
         b=new Business(f,rules);
@@ -107,8 +108,8 @@ static class GrowthTests
         f.hand=new Batch(19);
         b.PourIn();
         b.Tick(20);
-        check(f.powerBill==1 && f.energyRemainder==9 && b.Raise(Farm.Grid) && f.UnitsPerZloty==15 && f.Valid(),
-            "Oszczędny prąd zachowuje poprawny licznik");
+        check(f.powerBill==1 && f.energyRemainder==9 && !b.Raise(Farm.Grid) && b.Purchase(Farm.Thermostat) && f.UnitsPerZloty==15 && f.Valid(),
+            "Oszczędne maszyny zachowują poprawny licznik");
         f.cash=Farm.MaxCash;
         f.hand=new Batch(20,100,Stage.Packed);
         check(b.Sell() && f.cash==Farm.MaxCash && f.Valid(),"Saldo zatrzymuje się na limicie zamiast się przekręcić");
@@ -148,11 +149,10 @@ static class GrowthTests
 
         f=new Farm {workshop=true,steps=6,land=3,cash=5000,day=1};
         b=new Business(f,rules);
-        for(int i=0;i<6;i++) b.Purchase(i);
-        b.ToggleDock(0);
-        f.Bin(0)=new Batch(5,90,Stage.Packed);
-        f.outCount=5; f.outGrades=450; f.outFlavor=2;
-        check(b.TickDocks(1)!=0 && f.Stock(0).count==5 && f.Stock(0).flavor==0,"Pakowarka nie miesza smaków w jednej skrzyni");
+        f.recipes[2]=true;
+        f.Put(new Batch(5,90,Stage.Packed));
+        f.Put(new Batch(4,90,Stage.Packed) {flavor=2});
+        check(f.DepotKinds==2 && f.Stored()==5 && f.Stored(2)==4 && f.Valid(),"Skrzynia liczy każdy smak osobno");
     }
 
     static void Away(Rules rules, Action<bool,string> check)
@@ -175,15 +175,13 @@ static class GrowthTests
         f=new Farm {workshop=true,steps=6,land=6,cash=30000};
         var b=new Business(f,rules);
         for(int i=0;i<18;i++) b.Purchase(i);
-        b.ToggleDock(0);
+        b.Purchase(Farm.Tools);
         int from=0;
         for(int step=0;step<8*1200;step++)
         {
             if(step==8*600) from=f.cash;
             b.Tick(.125f);
             if(step%16==0) b.WorkerAction(b.WorkerTarget());
-            b.TickFieldMachines(.125f,-1);
-            b.TickDocks(.125f);
             b.TickIntake(.125f);
             b.TickCourier(.125f);
         }
@@ -210,14 +208,14 @@ static class GrowthTests
     {
         var old=new Farm {workshop=true,steps=6,land=3,version=6,cash=321,sold=40,todaySold=7,day=4};
         old.owns[0]=true;
-        old.Bin(1)=new Batch(9,92,Stage.Packed);
+        old.bins=new[]{default,new Batch(9,92,Stage.Packed),default};
         var doc=JsonSerializer.SerializeToNode(old,Options).AsObject();
         foreach(string name in new[]{"levels","recipes","flavor","order","orderDone","stars","earned","autoRate","savedAt"})
             if(!doc.Remove(name)) throw new Exception("Brak pola "+name);
         foreach(var bin in doc["bins"].AsArray()) bin.AsObject().Remove("flavor");
         var f=doc.Deserialize<Farm>(Options);
         check(f.Upgrade() && f.version==Farm.SaveVersion && f.cash==321 && f.sold==40 && f.owns[0] &&
-            f.Stock(1).count==9 && f.Stock(1).flavor==0 && f.order==1 && f.orderDone==0 && f.earned==240 &&
+            f.Stored()==9 && f.outFlavor==0 && f.order==1 && f.orderDone==0 && f.earned==240 &&
             f.levels.All(x=>x==0) && f.recipes[0] && f.Valid(),"Zapis w formacie 6 zachowuje farmę i zaczyna serię od drugiego zamówienia");
         check(Reload(f).Upgrade() && f.CollectAway(5000000)==0,"Pierwsze wczytanie starego zapisu nie wypłaca zaległości");
         old.sold=8;
@@ -232,7 +230,7 @@ static class GrowthTests
             f=>f.orderDone=12,f=>f.order=-1,f=>f.stars=-1,f=>f.earned=double.NaN,f=>f.autoRate=float.NaN,
             f=>f.savedAt=-1,f=>f.land=0,f=>f.land=31,f=>f.mission=-1,f=>f.mission=Campaign.Count+1,f=>f.extra=null,
             f=>f.extra[0]=1,f=>f.owns[Farm.Boots]=(f.extra[Farm.Boots]=-1)<0,f=>f.owns[16]=true,f=>f.plots[3].soil=Soil.Wet,f=>f.hand=new Batch(2,90,Stage.Packed){flavor=7},f=>f.hand=new Batch(2,90,Stage.Fried){flavor=1},
-            f=>f.hopper=5,f=>f.outCount=101,f=>f.momentum=float.NaN,f=>f.work=null,f=>f.groszy=100,f=>f.line=null,
+            f=>f.hopper=5,f=>f.outCount=251,f=>f.momentum=float.NaN,f=>f.work=null,f=>f.groszy=100,f=>f.line=null,
             f=>f.line.Add(new Row {count=1,quality=90,at=3}),f=>f.line.Add(new Row {count=9,quality=90}),
             f=>{ f.line.Add(new Row {count=1,quality=90,at=.5f}); f.line.Add(new Row {count=1,quality=90,at=.45f}); }};
         check(faults.All(fault=>{ var f=new Farm {workshop=true,steps=6,land=3}; fault(f); return !f.Valid(); }),"Uszkodzone dane rozwoju nie przechodzą walidacji");

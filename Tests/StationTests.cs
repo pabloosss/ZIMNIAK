@@ -71,19 +71,20 @@ static class StationTests
         f.steps=5;
         check(b.ChooseFlavor(1) && f.Valid(),"Solniczka otwiera smaki");
 
-        // Goods of every kind on the shelf, in the van and with the employees.
+        // Goods of every kind in the chest, in the van and with the employees.
         f=new Farm {cash=200000,workshop=true,steps=3,land=3};
         b=new Business(f,rules);
-        f.bins[0]=new Batch(30,96,Stage.Washed);
-        f.bins[1]=new Batch(12,90,Stage.Sliced);
+        f.Put(new Batch(30,96,Stage.Washed));
+        f.Put(new Batch(12,90,Stage.Sliced));
         f.hand=new Batch(8,90,Stage.Washed);
-        check(f.Valid() && b.CanDeposit(0) && !b.CanDeposit(1) && b.Deposit(0) && f.Stock(0).count==38 && f.Stock(0).items==null && f.GoodsStored==50,"Regał trzyma każdy towar w osobnej skrzyni");
-        double worth=Math.Round(f.GoodsPrice(rules,f.Stock(0).stage,f.Stock(0).quality)*f.Stock(0).count,MidpointRounding.AwayFromZero)+Math.Round(f.GoodsPrice(rules,f.Stock(1).stage,f.Stock(1).quality)*f.Stock(1).count,MidpointRounding.AwayFromZero);
+        check(f.Valid() && b.PutGoods()==8 && f.Stored(0,Stage.Washed)==38 && f.DepotCount==50,"Skrzynia trzyma każdy towar osobno");
+        int kind=f.DepotLot(0).quality;
+        double worth=Math.Round(f.GoodsPrice(rules,f.DepotLot(0).stage,f.DepotLot(0).quality)*f.DepotLot(0).count,MidpointRounding.AwayFromZero)+Math.Round(f.GoodsPrice(rules,f.DepotLot(1).stage,f.DepotLot(1).quality)*f.DepotLot(1).count,MidpointRounding.AwayFromZero);
         check(b.DispatchQuote(out int all)==(int)worth && all==50 && f.BonusAt(all)>0,"Wysyłka liczy różne towary, ale premia za zamówienie należy się tylko za paczki");
         b.Purchase(Farm.Driver);
         for(int i=0;i<20 && f.TruckFree>0;i++) b.TickDriver(.6f);
         double town=f.truckValue;
-        check(f.truckHalf==f.TruckLoad && f.truckPacks==0 && f.Valid() && Restore(f).Valid() && Math.Abs(town-1.2*f.GoodsPrice(rules,Stage.Washed,f.Stock(0).quality)*f.TruckLoad)<1e-6,"Kierowca wozi też towar przed pakowaniem");
+        check(f.truckHalf==f.TruckLoad && f.truckPacks==0 && f.Valid() && Restore(f).Valid() && Math.Abs(town-1.2*f.GoodsPrice(rules,Stage.Washed,kind)*f.TruckLoad)<1e-6,"Kierowca wozi też towar przed pakowaniem");
         int shipped=f.goodsSold, load=f.TruckLoad;
         for(int i=0;i<200 && b.TownSales==0;i++) b.TickDriver(.5f);
         check(b.TownSales==1 && f.goodsSold==shipped+load && f.sold==0 && f.orderDone==0,"Sprzedaż w mieście nie zalicza zamówienia na paczki");
@@ -91,11 +92,11 @@ static class StationTests
         // Fields added in format 14 are missing from older saves.
         var old=new Farm {version=13,workshop=true,land=6,cash=77,hopper=3,hopperGrades=270,outCount=5,outGrades=450};
         old.line.Add(new Row {stage=Stage.Washed,count=2,quality=90,at=4});
-        old.bins[1]=new Batch(9,90,Stage.Packed);
+        old.bins=new[]{default,new Batch(9,90,Stage.Packed),default};
         var doc=JsonSerializer.SerializeToNode(old,Options).AsObject();
         foreach(string name in new[]{"steps","outStage","goodsSold","played","truckHalf"}) doc.Remove(name);
         f=doc.Deserialize<Farm>(Options);
-        check(f.steps==0 && f.Upgrade() && f.steps==6 && f.FullLine && f.Outbox.stage==Stage.Packed && f.OnLine==10 && f.cash==77 && f.version==Farm.SaveVersion && f.Stock(1).count==9,
+        check(f.steps==0 && f.Upgrade() && f.steps==6 && f.FullLine && f.Outbox.stage==Stage.Packed && f.OnLine==19 && f.cash==77 && f.version==Farm.SaveVersion && f.Stored()==14,
             "Zapis w formacie 13 zachowuje całą linię i towar");
         old=new Farm {version=13,land=4,cash=12,dug=20,rawSold=20,fed=3};
         doc=JsonSerializer.SerializeToNode(old,Options).AsObject();
@@ -103,7 +104,7 @@ static class StationTests
         f=doc.Deserialize<Farm>(Options);
         check(f.Upgrade() && f.steps==0 && !f.workshop && Campaign.At(f.mission).id==Farm.Rake,"Zapis sprzed otwarcia garażu dalej zaczyna od ziemniaków");
         var broken=new Action<Farm>[] {
-            x => x.steps=7, x => x.steps=0, x => x.workshop=false, x => x.goodsSold=-1, x => x.played=double.NaN, x => x.truckHalf=-1, x => x.outStage=0,
+            x => x.steps=7, x => x.steps=0, x => x.workshop=false, x => x.goodsSold=-1, x => x.played=double.NaN, x => x.truckHalf=-1, x => x.outStage=-1,
             x => x.line.Add(new Row {stage=Stage.Peeled,count=2,quality=90,at=5}), x => x.owns[1]=true, x => x.sold=4, x => x.flavor=1
         };
         bool refused=broken.All(spoil =>
@@ -119,7 +120,7 @@ static class StationTests
         f=Farm.Showcase(rules);
         bool sound=f.Valid();
         b=new Business(f,rules);
-        for(int k=0;k<1200;k++) { b.Tick(.05f); b.TickIntake(.05f); b.TickDocks(.05f); b.TickTrade(.05f); }
+        for(int k=0;k<1200;k++) { b.Tick(.05f); b.TickIntake(.05f); b.TickTrade(.05f); }
         check(sound && f.Valid() && f.produced>=50 && f.FullLine,"Farma za ekranem tytułowym jest poprawna i pracuje");
     }
 }

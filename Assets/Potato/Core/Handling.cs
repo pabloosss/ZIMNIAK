@@ -7,15 +7,13 @@ namespace Potato
     {
         public const float Lip=.94f, BucketLip=.37f, Drag=.21f, Radius=.079f;
         public const float CellarX=-7.93f, CellarLip=1.08f;
-        public static float CellarZ(int lane) => -2.72f+1.62f*lane;
-        public static int CellarCrossing(float x0,float y0,float z0,float x1,float y1,float z1)
+        public const float CellarZ=-1.91f, CellarW=1.26f, CellarD=2.9f;      // One wide crate for the whole crop.
+        public static bool CellarCrossing(float x0,float y0,float z0,float x1,float y1,float z1)
         {
-            if(y0<=CellarLip || y1>CellarLip) return -1;
+            if(y0<=CellarLip || y1>CellarLip) return false;
             float t=(CellarLip-y0)/(y1-y0);
             float x=x0+(x1-x0)*t,z=z0+(z1-z0)*t;
-            if(Math.Abs(x-CellarX)>.57f) return -1;
-            for(int i=0;i<2;i++) if(Math.Abs(z-CellarZ(i))<.645f) return i;
-            return -1;
+            return Math.Abs(x-CellarX)<CellarW/2-.06f && Math.Abs(z-CellarZ)<CellarD/2-.06f;
         }
         // The belt runs from left to right along the back of the garage.
         public const float BeltStart=-5.75f, HopperX=-6.38f, HopperLip=1.33f, OutboxX=6.36f, LineZ=5.9f;
@@ -37,19 +35,17 @@ namespace Potato
         }
         public static int FlightSteps(float distance,float step) =>
             (int)Math.Ceiling(Math.Max(.50f,Math.Min(.84f,distance/4.4f))/step);
-        public static float X(int i) => 6.55f;
-        public static float Z(int i) => 4.52f-i*1.23f;
-        public static string BinName(int i) => Names[i];
-        static readonly string[] Names={"S1","S2","S3"};
-
-        public static int Crossing(float x0,float y0,float z0,float x1,float y1,float z1)
+        // The chest of goods stands under the end of the belt.
+        // It grows towards the yard with every level.
+        public const float DepotX=6.58f, DepotW=1.24f, DepotNorth=6.45f;
+        public static float DepotLength(int rank) => 2f+.106f*rank;
+        public static float DepotZ(int rank) => DepotNorth-DepotLength(rank)/2;
+        public static bool DepotCrossing(int rank,float x0,float y0,float z0,float x1,float y1,float z1)
         {
-            if(y0<=Lip || y1>Lip) return -1;
+            if(y0<=Lip || y1>Lip) return false;
             float t=(y0-Lip)/(y0-y1);
             float x=x0+(x1-x0)*t,z=z0+(z1-z0)*t;
-            for(int i=0;i<Farm.StockCount;i++)
-                if(Math.Abs(x-X(i))<=.435f && Math.Abs(z-Z(i))<=.46f) return i;
-            return -1;
+            return Math.Abs(x-DepotX)<DepotW/2-.06f && Math.Abs(z-DepotZ(rank))<DepotLength(rank)/2-.06f;
         }
 
         // Semi-implicit Euler with linear damping, identical step count on all frame rates.
@@ -65,21 +61,6 @@ namespace Potato
                 displacement+=gravitySpeed*step;
             }
             return (distance-displacement)/Math.Max(.0001f,contribution);
-        }
-    }
-
-    public sealed partial class Business
-    {
-        // Prefer the selected bin. A handoff can use either neighbour, a throw cannot.
-        public int DepositDestination(int aim,bool one=false)
-        {
-            if(!f.IsBin(aim)) return -1;
-            for(int offset=0;offset<Farm.StockCount;offset++)
-            {
-                int i=(aim+offset)%Farm.StockCount;
-                if(CanDeposit(i,one)) return i;
-            }
-            return -1;
         }
     }
 }

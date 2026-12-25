@@ -19,7 +19,7 @@ namespace Potato
             else
             {
                 Open(Panel.Store);
-                shopPage=TownPage;
+                ShowPage(TownPage);
             }
         }
         void Ship(int slot)
@@ -33,12 +33,19 @@ namespace Potato
             Save(false);
         }
 
+        const float CardWidth=(LeftWidth-2*Gap)/3, CardHeight=262;
         void TownItems(float x,float y)
         {
-            for(int i=0;i<Farm.ContractCount;i++) OfferCard(i,CardX(x,i),CardY(y,0));
-            float top=CardY(y,3);
-            Text(x+4,top-2,656,26,"Klient płaci po zebraniu całej dostawy. Paczki wysyłasz z wiadra i regału.",14,soft);
-            for(int n=0;n<catalog[TownPage].Length;n++) if(Listed(catalog[TownPage][n]) && Cell(catalog[TownPage][n],x+n*338,top+32)) return;
+            PageTitle(x,y,TownPage,"Miasto zamawia","Płaci po zebraniu całej dostawy. Paczki wysyłasz ze skrzyni i z wiadra.");
+            for(int i=0;i<Farm.ContractCount;i++) OfferCard(i,x+i*(CardWidth+Gap),y+46);
+            y+=320;
+            Sheet(x,y,LeftWidth,200,sheet,line);
+            Heading(Farm.Fame,x+16,y+12,"Zaufanie miasta");
+            Text(x+24,y+64,240,30,"Wykonane umowy",16,soft,true);
+            Text(x+24,y+92,240,60,f.contractsDone.ToString(),44,bark,true);
+            Text(x+284,y+64,240,30,"Dopłata do cen",16,soft,true);
+            Text(x+284,y+92,240,60,"+"+Mathf.RoundToInt((float)(f.ContractFactor(0)-1)*100)+"%",44,green,true);
+            Paragraph(x+544,y+60,LeftWidth-568,110,"Większa oferta to dopłata wyższa o kolejne 10%. Paczki z umów liczą się też do zwykłego zamówienia.",15,soft);
         }
         void OfferCard(int slot,float x,float y)
         {
@@ -76,46 +83,42 @@ namespace Potato
             Bar(x+14,y+96,222,18,(float)f.peels/Farm.PeelLimit,yellow);
             Paragraph(x,y+136,250,64,"Każdy obrany ziemniak zostawia jedną obierkę. Beczka stoi w garażu, obok leja.",14,soft);
             if(Button(x,y+204,250,42,"Oddaj rolnikowi",game.PeelValue>0,true,(int)Icon.Coin) && game.SellPeels()) { sound.Store(); Save(false); }
-            if(f.owns[Farm.Starch]) FleetRow(Farm.Starch,x,y+256,f.peels>=Farm.PeelBag?"Płaci "+f.StarchPrice+" zł za 10 szt.":"Czeka na obierki");
-            Divider(x,y+344);
-            Heading(Farm.Fame,x,y+354,"Miasto");
-            Row(x,y+398,"Wykonane umowy",f.contractsDone.ToString(),bark);
-            Row(x,y+424,"Dopłata do cen","+"+Mathf.RoundToInt((float)(f.ContractFactor(0)-1)*100)+"%",bark);
-            Paragraph(x,y+456,250,86,"Większa oferta to dopłata wyższa o kolejne 10%. Paczki z umów liczą się też do zwykłego zamówienia.",14,soft);
+            Divider(x,y+266);
+            Paragraph(x,y+278,250,110,f.owns[Farm.Starch]?"Skrobiarnia sama skupuje obierki: "+f.StarchPrice+" zł za 10 szt.":"Skrobiarnia z działu Sprzedaż zrobi to za Ciebie i zapłaci więcej.",15,soft);
         }
 
-        void FleetPanel(float x,float y)
+        void FleetBoard(float x,float y)
         {
-            Heading(Farm.Drone,x,y,"Eskadra");
-            Text(x+120,y,130,38,"szybkość +"+10*f.Rank(Farm.Station)+"%",14,soft,true,TextAnchor.MiddleRight);
+            const float w=LeftWidth/2-Gap/2, h=220;
+            Sheet(x,y,w,h,sheet,line);
+            Heading(Farm.Drone,x+16,y+10,"Co teraz robią");
             int n=0;
-            foreach(int id in flyers) if(Unlocked(id)) FleetRow(id,x,y+46+n++*88,FleetState(id));
-            Divider(x,y+406);
-            Heading((int)Icon.Beetle,x,y+416,"Stonka");
-            Row(x,y+460,"Przegnana",f.brushed+" szt.",bark);
+            foreach(int id in catalog[DronePage])
+            {
+                if(!Unlocked(id)) continue;
+                float top=y+58+n++*52;
+                Symbol(id,x+16,top,40);
+                Text(x+66,top-2,w-80,24,rules.machines[id].label,15.5f,bark,true);
+                Text(x+66,top+19,w-80,22,f.owns[id]?DeviceLabel(id):"Do kupienia",14,f.Active(id)?green:soft,true);
+            }
+            x+=w+Gap;
+            Sheet(x,y,w,h,sheet,line);
+            Heading((int)Icon.Beetle,x+16,y+10,"Stonka");
             int swarms=f.Swarms;
-            Row(x,y+486,"Zaatakowane grządki",swarms.ToString(),swarms>0?brick:bark);
-            Text(x,y+516,250,40,!f.PestsAround?"Pojawi się przy dwóch polach":"Każdy owad zjada jednego ziemniaka",13.5f,soft);
+            Text(x+18,y+60,w-150,30,"Zaatakowane grządki",16,soft,true);
+            Text(x+w-130,y+60,112,30,swarms.ToString(),22,swarms>0?brick:bark,true,TextAnchor.MiddleRight);
+            Text(x+18,y+96,w-150,30,"Przegnane chrząszcze",16,soft,true);
+            Text(x+w-130,y+96,112,30,f.brushed.ToString(),22,bark,true,TextAnchor.MiddleRight);
+            Paragraph(x+18,y+140,w-36,60,!f.PestsAround?"Pojawi się przy dwóch polach.":"Każdy owad zjada jednego ziemniaka. Przegonisz go ręką, rolnik i dron strażnik też to potrafią.",14.5f,soft);
         }
         string FleetState(int id)
         {
             switch(id)
             {
                 case Farm.Drone: return "W powietrzu "+game.FlyingDrones+" z "+f.Collectors;
-                case Farm.Rain: return game.rainBed>=0?"Podlewa pole "+(game.rainBed/3+1):"Czeka na uprawy";
                 case Farm.Guard: return game.guardBed>=0?"Goni stonkę":"Patroluje pola";
                 default: return game.cargoSlot>=0?"Wozi do: "+Farm.Clients[f.contracts[game.cargoSlot].client]:"Brak paczek na umowy";
             }
-        }
-        void FleetRow(int id,float x,float y,string state)
-        {
-            bool owned=f.owns[id], on=f.Active(id);
-            Sheet(x,y,250,80,sheet,line);
-            Paint.Box(x+8,y+11,54,56,owned?tabTints[PageFor(id)]:Hex("D9CDB8"),9);
-            Paint.Symbol(id,x+11,y+15,48,owned?Color.white:new Color(1,1,1,.5f));
-            Text(x+70,y+9,owned?110:176,28,rules.machines[id].label,15.5f,bark,true);
-            Paragraph(x+70,y+35,owned?110:172,40,!owned?"Do kupienia":on?state:"Pauza",12.5f,owned && on?Hex("3F7F24"):soft);
-            if(owned && Toggle(x+184,y+25,on) && game.ToggleDevice(id)) { sound.Click(); Save(false); }
         }
     }
 }

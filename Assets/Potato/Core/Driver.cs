@@ -21,7 +21,7 @@ namespace Potato
         public int TruckFree => TruckLoad-TruckCount;
         public bool TruckHome => truckTrip==0;
         public bool DriverTakes(Goods what) => Active(Driver) && (truckGoods==0 || truckGoods==(int)what);
-        // Somebody other than the player sells what lies on the shelf.
+        // Somebody other than the player sells what lies in the chest.
         public bool GoodsCollected => autoCourier || Active(Kiosk) || DriverTakes(Goods.Products) || PeopleAt(Post.Stall)>0;
 
         bool DriverValid() =>
@@ -98,22 +98,14 @@ namespace Potato
         // Goods go first, because they bring more. One place is served at a time.
         void LoadTruck()
         {
-            if(f.DriverTakes(Farm.Goods.Products))
+            for(int i=0;i<f.DepotKinds;i++)
             {
-                // Without a motor on the packer the driver walks up to the end of the belt.
-                if(!f.autoPack && f.outCount>0) { Stow(TakeOut(Math.Min(f.outCount,f.TruckFree))); return; }
-                for(int i=0;i<Farm.StockCount;i++)
-                {
-                    ref Batch bin=ref f.Bin(i);
-                    int count=ReadyToShip(bin)?Math.Min(f.TruckFree,Spare(bin)):0;
-                    if(count<=0) continue;
-                    var packs=new Batch(count,bin.quality,bin.stage) {flavor=bin.flavor};
-                    bin.count-=count;
-                    if(bin.count==0) bin=default;
-                    if(DispatchQuote(out _)==0) f.courierTimer=0;
-                    Stow(packs);
-                    return;
-                }
+                if(!f.DriverTakes(f.DepotLot(i).stage==Stage.Raw?Farm.Goods.Potatoes:Farm.Goods.Products)) continue;
+                int count=Math.Min(f.TruckFree,Spare(i));
+                if(count<=0) continue;
+                Stow(f.TakeLot(i,count));
+                if(f.DepotCount==0) f.courierTimer=0;
+                return;
             }
             int extra=f.rawStock.count-f.RawKept;
             if(!f.DriverTakes(Farm.Goods.Potatoes) || extra<=0 || !Intact(f.rawStock) || f.rawStock.stage!=Stage.Raw) return;
@@ -122,12 +114,11 @@ namespace Potato
             Stow(crop);
         }
         // The cargo drone serves contracts, which pay even more. Leave it one flight.
-        int Spare(Batch lot)
+        int Spare(int kind)
         {
+            var lot=f.DepotLot(kind);
             if(!IsPacks(lot) || !f.Active(Farm.Cargo) || !Array.Exists(f.contracts,c => !c.Empty && c.flavor==lot.flavor)) return lot.count;
-            int total=0;
-            for(int i=0;i<Farm.StockCount;i++) if(IsPacks(f.Stock(i)) && f.Stock(i).flavor==lot.flavor) total+=f.Stock(i).count;
-            return Math.Min(lot.count,total-Math.Min(Farm.Capacity,f.CargoLoad));
+            return Math.Max(0,lot.count-Math.Min(Farm.Capacity,f.CargoLoad));
         }
         void Stow(Batch goods)
         {

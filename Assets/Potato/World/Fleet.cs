@@ -14,14 +14,13 @@ namespace Potato
             public Vector3 home, leave, goal;
             public float trip, span;
         }
-        const int RainPad=Farm.MaxCollectors, GuardPad=RainPad+1, CargoPad=RainPad+2, Pads=RainPad+3;
+        const int GuardPad=Farm.MaxCollectors, CargoPad=GuardPad+1, Pads=GuardPad+2, RadarRank=5;
         const float DeckHeight=1.95f;
         static readonly Vector3 Deck=new Vector3(DroneDeck.X,0,DroneDeck.Z);
-        static readonly string[] shells={Milk,"FFE2A6","CDE8D5","F3C9B4","D6DCF0","8FD3F2","E8604A","FFC247"};
+        static readonly string[] shells={Milk,"FFE2A6","CDE8D5","F3C9B4","D6DCF0","E8604A","FFC247"};
         readonly Copter[] fleet=new Copter[Pads];
-        readonly Transform[] nets=new Transform[RainPad];
-        Transform deck, dish, radarArm, rain, parcel;
-        readonly Transform[] drops=new Transform[6];
+        readonly Transform[] nets=new Transform[Farm.MaxCollectors];
+        Transform deck, dish, radarArm, parcel;
         int seenCargo;
 
         void BuildFleet()
@@ -42,10 +41,10 @@ namespace Potato
             {
                 var pad=Pad(i)-Deck;
                 m.Can(deck,pad.x,DeckHeight+.005f,pad.z,.78f,.02f,"54483F");
-                m.Can(deck,pad.x,DeckHeight+.012f,pad.z,.6f,.02f,i<RainPad?Gold:i==RainPad?"4FB4E0":i==GuardPad?Red:Pine);
+                m.Can(deck,pad.x,DeckHeight+.012f,pad.z,.6f,.02f,i<GuardPad?Gold:i==GuardPad?Red:Pine);
                 m.Can(deck,pad.x,DeckHeight+.019f,pad.z,.46f,.02f,"54483F");
             }
-            // The mast grows into a radar with the first level of the station.
+            // The mast grows into a radar once the collectors are fast.
             dish=m.Group(deck,"Radar",new Vector3(-1.02f,DeckHeight,1.9f));
             m.Can(dish,0,.6f,0,.09f,1.3f,Tin);
             radarArm=m.Group(dish,"Antena",Vector3.up*1.28f);
@@ -61,8 +60,8 @@ namespace Potato
         Copter BuildCopter(int i)
         {
             var d=new Copter {home=Pad(i)};
-            var body=d.body=m.Group(root,i<RainPad?"Dron zbieracz "+(i+1):i==RainPad?"Dron deszczowy":i==GuardPad?"Dron strażnik":"Dron dostawczy",d.home);
-            float size=i==CargoPad?1.28f:i<RainPad?1:1.1f;
+            var body=d.body=m.Group(root,i<GuardPad?"Dron zbieracz "+(i+1):i==GuardPad?"Dron strażnik":"Dron dostawczy",d.home);
+            float size=i==CargoPad?1.28f:i<GuardPad?1:1.1f;
             m.Round(body,0,.047f,0,.42f*size,.231f,.36f*size,shells[i]);
             m.Can(body,0,-.045f,0,.32f*size,.11f,i==GuardPad?Dark:Pine);
             m.Can(body,0,-.114f,0,.21f*size,.058f,Dark);
@@ -75,20 +74,13 @@ namespace Potato
                 m.Box(arm,0,.04f,.197f*size,.053f,.049f,.27f*size,Tin);
                 m.Can(arm,0,.055f,.322f*size,.088f,.1f,Dark);
                 d.fans[j]=m.Box(arm,0,.114f,.322f*size,.35f*size,.016f,.038f,j%2==0?Gold:Milk);
-                if(i>=RainPad) continue;
+                if(i>=GuardPad) continue;
                 var hook=m.Group(d.tool,"Pazur",Vector3.zero);
                 hook.localEulerAngles=arm.localEulerAngles;
                 m.Box(hook,0,-.085f,.133f,.03f,.199f,.045f,Gold).localEulerAngles=Vector3.left*16;
                 m.Box(hook,0,-.19f,.113f,.031f,.033f,.112f,Dark);
             }
-            if(i<RainPad) nets[i]=m.Piece(d.tool,heap.GetComponent<MeshFilter>().sharedMesh,m.Paint("C4803A"),Vector3.down*.26f);
-            else if(i==RainPad)
-            {
-                m.Can(d.tool,0,-.05f,0,.34f,.2f,"4FB4E0");
-                m.Can(d.tool,0,-.17f,0,.46f,.035f,Tin);
-                rain=m.Group(body,"Deszcz",Vector3.zero);
-                for(int j=0;j<drops.Length;j++) drops[j]=m.Round(rain,0,0,0,.045f,.15f,.045f,"8FDCF5");
-            }
+            if(i<GuardPad) nets[i]=m.Piece(d.tool,heap.GetComponent<MeshFilter>().sharedMesh,m.Paint("C4803A"),Vector3.down*.26f);
             else if(i==GuardPad)
             {
                 // A pair of eyes and a horn to scare beetles away.
@@ -112,15 +104,15 @@ namespace Potato
         public void FleetView(float dt)
         {
             SetVisible(deck,f.AnyDrone);
-            SetVisible(dish,f.owns[Farm.Station]);
-            if(f.owns[Farm.Station]) radarArm.Rotate(0,dt*(50+10*f.Rank(Farm.Station)),0);
+            bool radar=f.Rank(Farm.Drone)>=RadarRank;
+            SetVisible(dish,radar);
+            if(radar) radarArm.Rotate(0,dt*(20+10*f.Rank(Farm.Drone)),0);
             for(int i=0;i<Farm.MaxCollectors;i++)
             {
                 bool owned=i<f.Collectors;
                 SetVisible(fleet[i].body,owned);
                 if(owned) Collector(i,dt);
             }
-            RainFlight(dt);
             GuardFlight(dt);
             CargoFlight(dt);
         }
@@ -169,7 +161,7 @@ namespace Potato
                     int basket=game.droneDrop[i];
                     if(basket>=0) PourIntoBasket(d.body.position+Vector3.down*.3f,basket,game.droneDropped[i]);
                     else if(basket==Business.ToStall) Toss(d.body.position+Vector3.down*.3f,stallTop,game.droneDropped[i]);
-                    else { Toss(d.body.position+Vector3.down*.3f,CellarMouth(i%2),game.droneDropped[i]); sound.Store(); }
+                    else { Toss(d.body.position+Vector3.down*.3f,CellarMouth+new Vector3(0,0,i%2-.5f),game.droneDropped[i]); sound.Store(); }
                 }
             }
             // Drones cruise at different heights, so they never pass through each other.
@@ -190,26 +182,6 @@ namespace Potato
             SetVisible(nets[i],bag>0);
             float full=(float)bag/f.DroneLoad;
             if(bag>0) nets[i].localScale=new Vector3(.34f+.16f*full,.34f+.3f*full,.34f+.16f*full);
-        }
-
-        void RainFlight(float dt)
-        {
-            var d=fleet[RainPad];
-            int bed=game.rainBed;
-            bool work=Awake(RainPad,Farm.Rain,dt,bed>=0);
-            if(work)
-            {
-                if(bed<0) Fly(d,d.home,dt,5);
-                else Fly(d,beds[bed].transform.position+new Vector3(Mathf.Sin(Time.time*1.7f)*.5f,1.75f,Mathf.Cos(Time.time*1.3f)*.2f),dt,14);
-            }
-            bool pouring=work && bed>=0 && (d.body.position-beds[bed].transform.position).sqrMagnitude<4.6f;
-            SetVisible(rain,pouring);
-            if(!pouring) return;
-            for(int j=0;j<drops.Length;j++)
-            {
-                float t=Mathf.Repeat(Time.time*1.9f+j*.37f,1);
-                drops[j].localPosition=new Vector3(Mathf.Cos(j*2.4f)*(.13f+.25f*t),-.3f-1.2f*t,Mathf.Sin(j*2.4f)*(.13f+.25f*t));
-            }
         }
 
         void GuardFlight(float dt)
@@ -239,7 +211,7 @@ namespace Potato
             bool loaded=d.trip>trip*.5f;
             SetVisible(parcel,work && loaded);
             if(!work) { d.trip=0; return; }
-            var shelf=new Vector3(Handling.X(0),2.25f,1.05f);
+            var shelf=new Vector3(6.2f,1.8f,2.2f);
             if(d.trip<=0) { Fly(d,game.cargoSlot>=0?shelf+Vector3.up*(.05f*Mathf.Sin(Time.time*3)):d.home,dt,7); return; }
             // Out to the town over the road, then back for the next packs.
             d.trip=Mathf.Max(0,d.trip-dt);

@@ -63,10 +63,11 @@ namespace Potato
 
         public bool LitterAt(int bed) => Littered(bed);
         bool Fits(int load,int bed) => load==0 || load+f.CropSize(bed)<=f.BarrowSize(bed);
+        bool FreeBed(int i,int hire,int maja) => i!=playerBed && i!=maja && !BedTaken(i,hire);
         // What a farmer does next: a bed, or a place to empty the barrow. Whoever starts a bed finishes it.
         int Chore(int load,int from,int now,int hire,int maja)
         {
-            bool Free(int i) => i!=playerBed && i!=maja && i!=diggingBed && !BedTaken(i,hire);
+            bool Free(int i) => FreeBed(i,hire,maja);
             bool Wants(int i,out int rank) => BedNeedsWork(i,out rank) && (rank<Pickup || Fits(load,i));
             if(now>=0 && now<f.Area && Free(now) && Wants(now,out _)) return now;
             if(load>0 && from>=0 && !Fits(load,from)) return UnloadTarget(load,from,hire);
@@ -136,6 +137,7 @@ namespace Potato
             {
                 var crop=new Batch(f.CropSize(i),f.GradeFor(i,p.enriched));
                 Harvested(crop.count);
+                LeaveSome(i,crop.count,crop.quality);
                 f.staffLoad[hire]+=crop.count;
                 f.staffGrades[hire]+=crop.count*crop.quality;
                 filledAt[hire]=i;

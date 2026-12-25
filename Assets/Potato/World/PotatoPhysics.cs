@@ -205,7 +205,7 @@ namespace Potato
                 if(CatchCellar(p,v,ref a)) continue;
                 if(CatchHopper(p,v,ref a)) continue;
                 if(CatchBasket(p,v,ref a)) continue;
-                if(CatchStock(p,v,ref a)) continue;
+                if(CatchDepot(p,v,ref a)) continue;
                 if(!f.carrying && Business.ThroughRim(p.x-f.bucketX,p.y-Handling.BucketLip,p.z-f.bucketZ,
                     a.x-f.bucketX,a.y-Handling.BucketLip,a.z-f.bucketZ))
                 {
@@ -249,7 +249,6 @@ namespace Potato
             if(f.grip.Present)
                 Place(f.grip,GripPosition,right.rotation);
             DisplayBatch(f.hand,pail,Vector3.zero,true);
-            RestingStock();
             RestingCellar();
             retired.Clear();
             foreach(var pair in bodies) if(pair.Value.frame!=frame) retired.Add(pair.Key);

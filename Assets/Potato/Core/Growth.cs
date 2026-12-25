@@ -97,11 +97,10 @@ namespace Potato
         }
         public bool Raise(int i)
         {
-            if(i<0 || i>=Farm.LevelCount || f.steps<Farm.LevelStep(i) || f.levels[i]>=rules.levels[i].max || f.cash<LevelCost(i)) return false;
+            if(i<0 || i>=Farm.LevelCount || Farm.BundledLevel(i) || f.steps<Farm.LevelStep(i) || f.levels[i]>=rules.levels[i].max || f.cash<LevelCost(i)) return false;
             Invest(LevelCost(i));
             f.levels[i]++;
-            // Cheaper power must not leave more than a full złoty on the meter.
-            f.energyRemainder=Math.Min(f.energyRemainder,f.UnitsPerZloty-1);
+            f.Bundle();
             return true;
         }
         // Buys the recipe first, then selects it for the next batches.
@@ -128,7 +127,7 @@ namespace Potato
             rateClock+=dt;
             if(rateClock<60) return;
             float rate=f.SellsAlone?(float)Math.Max(0,unattended/rateClock):0;
-            f.autoRate+=(rate-f.autoRate)*(rate<f.autoRate && f.SellsAlone?.15f:.4f);
+            f.autoRate+=(rate-f.autoRate)*(rate<f.autoRate && f.SellsAlone?.25f:.4f);
             rateClock=0;
             unattended=0;
         }

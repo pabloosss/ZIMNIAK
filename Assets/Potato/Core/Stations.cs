@@ -26,7 +26,7 @@ namespace Potato
                 case Starch: return 2;
                 case Thermostat: return 4;
                 case Premium: case Pallet: case Kiosk: case Cargo: case Fame: return Machines;
-                case Triple: case Intake: case Courier: case Width: case Rack: case Depot: case Guard:
+                case Triple: case Intake: case Courier: case Width: case Depot: case Guard:
                 case Bartek: case Kasia: return 1;   // The store keeper and the belt operator
                 default: return 0;
             }
@@ -41,7 +41,7 @@ namespace Potato
             for(int i=0;i<LevelCount;i++) if(levels[i]>0 && steps<LevelStep(i)) return false;
             if(steps<SaltStep && (flavor!=0 || Array.FindLastIndex(recipes,on => on)>0)) return false;
             return (FullLine || sold==0) && (workshop || OnLine==0 && goodsSold==0) &&
-                outStage>=0 && outStage<=Machines && (outCount==0 || outStage>0 && outStage<=steps);
+                outStage>=0 && outStage<=Machines && (outCount==0 || outStage<=steps);
         }
 
         // The buying station pays for every kind of goods. Packets have a price of their own,
@@ -84,6 +84,7 @@ namespace Potato
             // The first machine needs potatoes, so Maja starts to bring them straight to the hopper.
             if(!f.workshop) f.workerToCellar=f.autoIntake || f.owns[Farm.Lane];
             f.workshop=true;
+            f.Bundle();
             return true;
         }
         // How much more one potato brings once the next machine stands, costs included.

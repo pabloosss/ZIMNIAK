@@ -5,12 +5,12 @@ namespace Potato
     public sealed partial class Farm
     {
         // IDs are append-only. The first nine belong to the original catalog.
-        public const int Planter=9, Feeder=10, Silo=11, Rake=13,
+        public const int Silo=11, Rake=13,
             Triple=14, Intake=15, Courier=17, EquipmentCount=75;
         public const int FirstModule=18;
         // Purchases withdrawn in 0.1.9 and their last prices, refunded once on migration.
         // Fields are now sold bed by bed, so their entries only mark the ID as taken.
-        static readonly int[,] retired={{OldField2,0},{OldSilo3,0},{16,310},{19,38},{20,175},{21,46},{22,225},{23,155},
+        static readonly int[,] retired={{OldField2,0},{OldSilo3,0},{OldFeeder,0},{OldDigger,0},{OldRain,0},{OldStation,0},{OldRack,0},{16,310},{19,38},{20,175},{21,46},{22,225},{23,155},
             {26,42},{27,295},{28,85},{29,55},{30,65},{31,110},{32,85},{33,155},{34,120},{35,95},{OldField3,0},{OldField4,0},
             {38,165},{39,150},{40,235},{41,245},{43,255},{45,105},{49,52},{50,82},{51,60},{53,78}};
         static int RetiredRow(int id)
@@ -46,10 +46,10 @@ namespace Potato
         bool EquipmentValid() =>
             energyRemainder>=0 && MissionsValid() && GrowthValid() && StationsValid() && energyRemainder<UnitsPerZloty && powerBill>=0 &&
             ExtraValid() && (!autoIntake || owns[Intake]) &&
-            (!autoCourier || owns[Courier]) && (!autoPack || owns[5]) &&
+            (!autoCourier || owns[Courier]) &&
             intakeTimer>=0 && intakeTimer<3600 && courierTimer>=0 && courierTimer<3600 &&
             disabled?.Length==EquipmentCount && !basketRaised && LineValid() &&
-            FieldMachinesValid() && AgricultureValid() && TradeValid() &&
+            DronesValid() && TradeValid() &&
             PestsValid() && LaneValid() && ChronicleValid() && ContractsValid() && PeelsValid() && DriverValid() && StaffValid();
     }
 
@@ -59,12 +59,12 @@ namespace Potato
         {
             if(id<0 || id>=Farm.EquipmentCount) return "Brak pozycji";
             if(Farm.Retired(id)) return "Wycofane";
+            if(Farm.Bundled(id)) return "W zestawie";
             int need=Farm.StepNeeded(id);
-            if(f.steps<need) return need==1?"Przetwórnia":rules.recipes[need-1].station;
+            if(f.steps<need) return need==1?"Garaż":rules.recipes[need-1].station;
             switch(id)
             {
-                case Farm.Squad: case Farm.Station: if(!f.owns[Farm.Drone]) return "Dron zbieracz"; break;
-                case Farm.Truck: if(!f.owns[Farm.Driver]) return "Kierowca"; break;
+                case Farm.Tools: if(!f.HasFarmers) return "Rolnik"; break;
                 // Another field on the belt makes sense only when there is one.
                 case Farm.Lane: if(f.owns[id] && !Maxed(id) && f.Linked>=f.Fields) return "Pole "+(f.Linked+1); break;
             }
@@ -84,18 +84,7 @@ namespace Potato
             if(id<0 || id>=Farm.EquipmentCount || !f.owns[id] || Maxed(id) || MissingRequirement(id)!="" || f.cash<PriceOf(id)) return false;
             Invest(PriceOf(id));
             f.extra[id]++;
-            return true;
-        }
-
-        public bool CanLinkDocks => (f.owns[5] && !f.autoPack) ||
-            (f.owns[Farm.Intake] && !f.autoIntake);
-
-        // A single action for material flow. Do not start paid work or sales here.
-        public bool LinkDocks()
-        {
-            if(!CanLinkDocks) return false;
-            if(f.owns[5]) f.autoPack=true;
-            if(f.owns[Farm.Intake]) f.autoIntake=true;
+            f.Bundle();
             return true;
         }
 
@@ -109,12 +98,9 @@ namespace Potato
             }
             switch(id)
             {
-                case Farm.Planter: f.autoPlant=!f.autoPlant; break;
-                case Farm.Feeder: f.autoFeed=!f.autoFeed; break;
                 case Farm.Intake: f.autoIntake=!f.autoIntake; break;
                 case Farm.Courier: f.autoCourier=!f.autoCourier; break;
                 case Farm.Worker: if(!f.workshop) return false; f.workerToCellar=!f.workerToCellar; break;
-                case 5: return ToggleDock(0);
                 default: return false;
             }
             return true;

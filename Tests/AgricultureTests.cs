@@ -17,19 +17,14 @@ public static class AgricultureTests
 
     public static void Run(Rules rules, Action<bool,string> check)
     {
-        float dig=rules.machines[Farm.Digger].seconds;
         var f=new Farm {workshop=true,steps=6,land=3,cash=0};
         var game=new Business(f,rules);
-        f.owns[Farm.Digger]=f.owns[Farm.Drone]=true;
-        f.plots[0].soil=f.plots[1].soil=Soil.Ripe;
-        game.TickAgriculture(dig,0);
-        check(f.plots[0].soil==Soil.Ripe && f.plots[1].soil==Soil.Grass && f.loose.Count==4 &&
-            f.loose.All(p=>p.item.grade==90 && p.vy>0 && p.wx!=0) && f.Valid() && f.cash==0,
-            "Kopaczka omija gracza i wyrzuca cztery niezależne bulwy");
-        game.ToggleDevice(Farm.Digger);
-        game.TickAgriculture(dig,-1);
-        check(f.loose.Count==4 && f.rawStock.Empty && f.plots[0].soil==Soil.Ripe,
-            "Dron czeka na lądowanie, wyłączona kopaczka zostawia plon");
+        f.owns[Farm.Drone]=true;
+        f.plots[1].soil=Soil.Ripe;
+        game.Field(1);
+        check(f.loose.Count==4 && f.loose.All(p=>p.item.grade==90 && p.vy>0 && p.wx!=0) && f.Valid() && f.cash==0,"Ręczny zbiór wyrzuca cztery niezależne bulwy");
+        game.TickAgriculture(.05f,-1);
+        check(f.DroneCrop==0 && game.droneTarget[0]==null,"Dron czeka, aż ziemniaki spadną na ziemię");
         Settle(f);
         // Ticks until something happens, or for ten seconds.
         void Fly(Func<bool> until,int bed=-1) { for(int i=0;i<200 && !until();i++) game.TickAgriculture(.05f,bed); }
@@ -54,18 +49,15 @@ public static class AgricultureTests
             "Dron znajduje ziemniaki na stosie, na ścieżce i w kącie farmy, a garaż zostawia graczowi");
 
         f=new Farm {workshop=true,steps=6,land=3};
-        f.owns[Farm.Digger]=true;
         game=new Business(f,rules);
-        for(int i=0;i<12;i++)
+        for(int i=0;i<8;i++)
         {
             f.plots[0].soil=Soil.Ripe;
             f.plots[0].enriched=true;
-            game.TickAgriculture(dig,-1);
+            game.Field(0);
         }
-        check(f.loose.Count==40 && f.plots[0].soil==Soil.Ripe && f.Valid(),
-            "Przy czterdziestu sztukach na ziemi kopaczka wstrzymuje pracę");
+        f.plots[0].soil=Soil.Ripe;
         f.owns[Farm.Drone]=true;
-        f.disabled[Farm.Digger]=true;
         f.extra[Farm.Drone]=3;
         Settle(f);
         f.rawStock=new Batch(f.CellarLimit-12);
@@ -77,16 +69,6 @@ public static class AgricultureTests
         check(f.CellarCount==f.CellarLimit-2 && f.rawSold==sold+10 && f.Valid(),"Przy pełnym magazynie dron oddaje ładunek w skupie, zamiast stać");
         f.droneBag[0]=-1;
         check(!f.Valid(),"Uszkodzony ładunek drona unieważnia zapis");
-
-        f=new Farm {workshop=true,steps=6,land=3,cash=40};
-        game=new Business(f,rules);
-        f.owns[Farm.Worker]=f.owns[Farm.Digger]=true;
-        f.plots[0].soil=f.plots[1].soil=Soil.Ripe;
-        int workerBed=game.WorkerTarget();
-        game.TickAgriculture(dig,-1);
-        check(workerBed==0 && game.WorkerTarget()==workerBed && f.plots[1].soil==Soil.Grass &&
-            f.loose.Count==4 && game.WorkerAction(workerBed) && f.workerLoad.count==4 && f.Valid(),
-            "Kopaczka omija cel Mai, pracownica i automat zbierają dwa osobne plony");
 
         f=new Farm {workshop=true,steps=6,land=3,cash=3};
         game=new Business(f,rules);

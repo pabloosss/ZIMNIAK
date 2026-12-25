@@ -53,28 +53,6 @@ namespace Potato
             if(!BuyCard(i)) return;
             Purchased(i);
         }
-        // Everything that lies at the end of the belt, and the price of more room.
-        void DepotHud((string label,float duration) action,float cx,float cy)
-        {
-            int kinds=f.DepotKinds, shown=Mathf.Min(kinds,4);
-            float h=142+(kinds>1?30*((shown+1)/2):0), x=cx-240, y=cy+52, fill=(float)f.DepotCount/f.DepotLimit;
-            Card(x,y,480,h,dark);
-            Symbol(Icon.Crate,x+9,y+8,54);
-            Text(x+72,y+7,250,30,"Magazyn towarów",19,cream,true);
-            Text(x+286,y+7,180,30,f.DepotCount+" / "+f.DepotLimit,19,yellow,true,TextAnchor.MiddleRight);
-            Bar(x+72,y+42,394,14,fill,fill>=1?bad:good);
-            float top=y+70;
-            if(kinds>1)
-                for(int i=0;i<shown;i++)
-                {
-                    var lot=f.DepotLot(i);
-                    float left=x+16+i%2*228, row=top+i/2*30;
-                    Symbol(Icon.Raw+(int)lot.stage,left,row,26);
-                    Text(left+32,row,190,26,ProductName(lot)+"   × "+lot.count,14,i==0?cream:muted,true);
-                }
-            Prompt(x+12,y+h-72,456,30,(action.duration>0?"E / LPM   ":"")+action.label,17,action.duration>0?cream:muted,true);
-            Offer(Farm.Depot,"Powiększ",x+12,y+h-40,456);
-        }
         void Offer(int key,string verb,float x,float y,float w)
         {
             if(game.Maxed(key)) { Text(x,y,w,28,"Najwyższy poziom",15,muted,true,TextAnchor.MiddleCenter); return; }
@@ -116,38 +94,26 @@ namespace Potato
         (string label,float duration) BasketLabel(int field)
         {
             int put=game.PreviewLoad(field);
-            if(put>0) return ("Wsyp do kosza   × "+put+"   •   taśma zawiezie je do magazynu",.01f);
+            if(put>0) return ("Wsyp do kosza   × "+put+"   •   taśma zawiezie je do skrzyni",.01f);
             return (f.BasketRoom(field)==0?"Kosz jest pełny   •   "+Farm.BasketLimit+" szt.":
                 "Kosz pola "+(field+1)+"   "+f.baskets[field]+" / "+Farm.BasketLimit+"   •   przynieś ziemniaki",0);
         }
-        void TakePacks()
+        (string label,float duration) HopperLabel()
         {
-            int count=game.TakePacks();
-            if(count==0) return;
-            yard.CollectPacks();
-            sound.Bucket(count);
-        }
-        (string label,float duration) LineEnd(Kind kind)
-        {
-            if(kind==Kind.Hopper)
-            {
-                int put=game.PreviewPour();
-                if(put>0) return ("Wsyp ziemniaki do leja   × "+put,.01f);
-                return (f.HopperFree<=0?"Lej jest pełny   •   "+f.hopper+" szt.":
-                    !f.hand.Empty && f.hand.stage!=Stage.Raw?"Do leja trafiają tylko surowe ziemniaki":
-                    "Lej   "+f.hopper+" / "+f.HopperLimit+"   •   przynieś surowe ziemniaki",0);
-            }
-            var take=game.PreviewGoods();
-            if(!take.Empty) return ("Zabierz   "+ProductName(take)+"   × "+take.count,.01f);
-            return (f.outCount==0?"Tutaj trafia gotowy towar":!f.carrying?"Podnieś wiadro, żeby zabrać towar":f.hand.count>=f.PailLimit?"Wiadro jest pełne":"Najpierw opróżnij wiadro",0);
+            int put=game.PreviewPour();
+            if(put>0) return ("Wsyp ziemniaki do leja   × "+put,.01f);
+            return (f.HopperFree<=0?"Lej jest pełny   •   "+f.hopper+" szt.":
+                !f.hand.Empty && f.hand.stage!=Stage.Raw?"Do leja trafiają tylko surowe ziemniaki":
+                "Lej   "+f.hopper+" / "+f.HopperLimit+"   •   przynieś surowe ziemniaki",0);
         }
 
         // What the line needs from the player right now.
         (Target focus,string title) LineJob()
         {
             if(!f.workshop) return (null,"");
+            // Nobody else sells: the goods wait for the player.
             bool idle=f.OnLine==f.DepotCount, load=f.DepotCount>=f.PailLimit;
-            if(f.outCount>0 && !f.autoPack && !f.DriverTakes(Farm.Goods.Products) && (idle || load || f.OutBlocked)) return (yard.outbox,"Zabierz gotowy towar   × "+Mathf.Min(f.outCount,f.PailLimit));
+            if(f.DepotCount>0 && !f.GoodsCollected && (idle || load || f.OutBlocked)) return (yard.sale,"Sprzedaj towar ze skrzyni   × "+f.DepotCount);
             // A jam holds everything behind it, so it goes first. Then the longest queue,
             // where rows still on their way count a little less.
             int best=game.Bottleneck();
@@ -227,7 +193,7 @@ namespace Potato
             MotorOffer(i,x+12,y+130,456);
             int ahead=game.Bottleneck();
             bool full=f.Full(i);
-            Prompt(x+12,y+100,456,30,full && i==f.steps-1?"Magazyn towarów jest pełny. Zabierz towar":
+            Prompt(x+12,y+100,456,30,full && i==f.steps-1?"Skrzynia na towary jest pełna. Sprzedaj towar":
                 full?"Nie ma miejsca. Zakręć teraz: "+rules.recipes[i+1].station:ahead>i && !f.owns[ahead]?"Dalej jest zator. Zakręć: "+rules.recipes[ahead].station:queue==0 && !crank.running?i==0?"Wsyp surowe ziemniaki do leja po lewej":"Poprzednia maszyna musi najpierw coś podać":
                 "LPM   Klikaj w zielonym polu      albo przytrzymaj",15,muted,true);
         }

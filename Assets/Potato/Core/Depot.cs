@@ -10,11 +10,11 @@ namespace Potato
         public int stage, flavor, count, grades;
     }
 
-    // The store at the end of the belt. It takes every kind of goods, so a new machine or
-    // a new flavour never stops the line. The oldest kind lies in front and leaves first.
+    // One big chest for everything that is for sale. The belt fills it, the player can throw in
+    // whatever they carry, and everybody who sells takes from it, the oldest kind first.
     public sealed partial class Farm
     {
-        public const int Depot=71, DepotSize=100;
+        public const int Depot=71, DepotSize=250;
         public List<Lot> outMore=new List<Lot>();         // The other kinds, the oldest first.
 
         public int DepotLimit => DepotSize*(1+Rank(Depot));
@@ -35,7 +35,7 @@ namespace Potato
             var lot=outMore[kind-1];
             return new Batch(lot.count,lot.grades/lot.count,(Stage)lot.stage) {flavor=lot.flavor};
         }
-        int FindLot(int stage,int flavor)
+        internal int FindLot(int stage,int flavor)
         {
             for(int i=0;i<DepotKinds;i++)
             {
@@ -58,25 +58,33 @@ namespace Potato
                 outMore[i-1]=lot;
             }
         }
-        // Puts the chosen kind in front of all the others.
-        internal void BringForward(int kind)
+        public int DepotFree => DepotLimit-DepotCount;
+        // Takes up to this many pieces of one kind out of the chest.
+        internal Batch TakeLot(int kind,int most)
         {
-            if(kind<=0) return;
-            var lot=outMore[kind-1];
-            outMore.RemoveAt(kind-1);
-            if(outCount>0) outMore.Insert(0,new Lot {stage=outStage,flavor=outFlavor,count=outCount,grades=outGrades});
-            outStage=lot.stage; outFlavor=lot.flavor; outCount=lot.count; outGrades=lot.grades;
+            var lot=kind==0?new Lot {stage=outStage,flavor=outFlavor,count=outCount,grades=outGrades}:outMore[kind-1];
+            int count=Math.Min(most,lot.count);
+            var taken=new Batch(count,Business.Share(ref lot.grades,lot.count,count),(Stage)lot.stage) {flavor=lot.flavor};
+            lot.count-=count;
+            if(kind>0)
+            {
+                if(lot.count>0) outMore[kind-1]=lot; else outMore.RemoveAt(kind-1);
+                return taken;
+            }
+            if(lot.count==0 && outMore.Count>0) { lot=outMore[0]; outMore.RemoveAt(0); }
+            outStage=lot.stage; outFlavor=lot.flavor; outCount=lot.count; outGrades=lot.count==0?0:lot.grades;
+            return taken;
         }
 
         bool DepotValid()
         {
-            if(outMore==null || outMore.Count>Machines+FlavorCount*2 || outCount<0 || outCount==0 && outMore.Count>0 ||
+            if(outMore==null || outMore.Count>1+Machines+FlavorCount*2 || outCount<0 || outCount==0 && outMore.Count>0 ||
                 outGrades<0 || outGrades>100L*outCount || outFlavor<0 || outFlavor>=FlavorCount) return false;
             long sum=outCount;
             for(int i=0;i<outMore.Count;i++)
             {
                 var lot=outMore[i];
-                if(lot.stage<1 || lot.stage>steps || lot.flavor<0 || lot.flavor>=FlavorCount || lot.flavor>0 && lot.stage<(int)Stage.Salted ||
+                if(lot.stage<0 || lot.stage>steps || lot.flavor<0 || lot.flavor>=FlavorCount || lot.flavor>0 && lot.stage<(int)Stage.Salted ||
                     lot.count<1 || lot.grades<0 || lot.grades>100L*lot.count || FindLot(lot.stage,lot.flavor)!=i+1) return false;
                 sum+=lot.count;
             }
@@ -86,38 +94,63 @@ namespace Potato
 
     public sealed partial class Business
     {
-        // Which kind the player would take now: more of what lies in the pail, or the one in front.
-        int WantedLot => f.hand.Empty?f.outCount>0?0:-1:FindGoods(f.hand);
-        int FindGoods(Batch like)
+        // How many pieces of this kind the player would take now. The pail holds one kind at a time.
+        public int PreviewTake(int kind)
         {
-            for(int i=0;i<f.DepotKinds;i++) if(Alike(f.DepotLot(i),like)) return i;
-            return -1;
-        }
-        public Batch PreviewGoods()
-        {
-            int kind=!f.carrying || f.grip.Present?-1:WantedLot;
-            if(kind<0) return default;
+            if(kind<0 || kind>=f.DepotKinds || !f.carrying || f.grip.Present) return 0;
             var lot=f.DepotLot(kind);
-            lot.count=Math.Min(lot.count,f.PailLimit-f.hand.count);
-            return lot.count>0?lot:default;
+            if(!f.hand.Empty && (!Alike(f.hand,lot) || f.hand.done!=0)) return 0;
+            return Math.Max(0,Math.Min(lot.count,f.PailLimit-f.hand.count));
         }
-        // The first kind that still has room on the shelf, or -1.
-        int ShelfLot()
+        public int TakeGoods(int kind)
         {
-            for(int i=0;i<f.DepotKinds;i++) if(PackDestination(f.DepotLot(i))>=0) return i;
-            return -1;
+            int count=PreviewTake(kind);
+            if(count==0) return 0;
+            var lot=f.TakeLot(kind,count);
+            if(lot.stage==Stage.Raw)
+            {
+                var crop=Numbered(count,lot.quality*count);
+                Move(ref crop,ref f.hand,false);
+            }
+            else AddPacks(ref f.hand,lot);
+            return count;
         }
-        // Moves up to this many pieces to the shelf and returns the crate that took them.
-        int ToShelf(int most)
+        // Everything from the pail, or the single potato in hand.
+        public int PreviewPut()
         {
-            int kind=ShelfLot();
-            if(kind<0) return -1;
-            f.BringForward(kind);
-            int bin=PackDestination(f.Outbox);
-            ref Batch stock=ref f.Bin(bin);
-            PacksMoved=TakeOut(Math.Min(most,Math.Min(f.outCount,f.RackLimit-stock.count)));
-            AddPacks(ref stock,PacksMoved);
-            return bin;
+            if(!f.workshop) return 0;
+            if(f.grip.Present) return Math.Min(1,f.DepotFree);
+            return f.carrying && !f.hand.Empty && f.hand.done==0?Math.Max(0,Math.Min(f.hand.count,f.DepotFree)):0;
+        }
+        public int PutGoods()
+        {
+            int count=PreviewPut();
+            if(count==0) return 0;
+            if(f.grip.Present)
+            {
+                f.Store(0,0,1,f.grip.grade);
+                f.grip=default;
+                return 1;
+            }
+            Batch part=default;
+            if(f.hand.stage==Stage.Raw) Pour(ref f.hand,ref part,count);
+            else
+            {
+                part=f.hand;
+                part.count=count;
+                f.hand.count-=count;
+                if(f.hand.count==0) f.hand=default;
+            }
+            f.Store((int)part.stage,part.flavor,count,GradesOf(part));
+            return count;
+        }
+        public bool CatchInDepot(int id)
+        {
+            var p=Find(id);
+            if(!f.workshop || p==null || !p.item.Valid || p.item.stage!=Stage.Raw || f.DepotFree<1) return false;
+            f.Store(0,0,1,p.item.grade);
+            f.loose.Remove(p);
+            return true;
         }
     }
 }

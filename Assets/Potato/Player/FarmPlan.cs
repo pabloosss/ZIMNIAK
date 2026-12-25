@@ -28,13 +28,15 @@ namespace Potato
             foreach(var item in unlocks) if(item.Key!=LandCard && RankOf(item.Key)>0) shopChapter=Mathf.Max(shopChapter,item.Value);
             tips=game.Tips(m => { int key=TipKey(m); return key<0 || Listed(key); });
         }
-        void BuyTip(int i)
+        bool BuyTip(int i)
         {
-            if(i>=tips.Count) return;
+            if(i>=tips.Count) return false;
             var m=tips[i].buy;
-            if(f.cash<game.PriceOf(m)) { Notify("Brakuje "+Zl(game.PriceOf(m)-f.cash)+"   •   "+TipTitle(m)); return; }
-            if(m.goal==Goal.Workshop || m.goal==Goal.Station) { BuyStation(); return; }
-            if(game.Buy(m)) Purchased(MissionKey(m));
+            if(f.cash<game.PriceOf(m)) { Notify("Brakuje "+Zl(game.PriceOf(m)-f.cash)+"   •   "+TipTitle(m)); return false; }
+            if(m.goal==Goal.Workshop || m.goal==Goal.Station) return BuyStation();
+            if(!game.Buy(m)) return false;
+            Purchased(MissionKey(m));
+            return true;
         }
         void TipKeys()
         {
@@ -76,7 +78,7 @@ namespace Potato
             Stage(LandCard,"Pole",PerMinute(game.grown.PerMinute),"rośnie "+busy+" z "+f.Area,(float)busy/f.Area,
                 f.PeopleAt(Post.Field)+(f.owns[Farm.Worker] && !f.workerPaused?1:0));
             if(lane) Stage(Farm.Lane,"Taśma",f.InTransit+" szt.","pola "+Mathf.Min(f.Linked,f.Fields)+" z "+f.Fields,(float)f.InTransit/(Farm.BasketLimit*Mathf.Max(1,f.Linked)),0);
-            Stage((int)Icon.Crate,"Magazyn",f.CellarCount+" / "+f.CellarLimit,f.workshop?"w leju "+f.hopper+" / "+f.HopperLimit:"ziemniaki do sprzedania",
+            Stage(Farm.Silo,"Plony",f.CellarCount+" / "+f.CellarLimit,f.workshop?"w leju "+f.hopper+" / "+f.HopperLimit:"ziemniaki do sprzedania",
                 (float)f.CellarCount/f.CellarLimit,f.PeopleAt(Post.Store));
             if(f.workshop)
             {
@@ -85,7 +87,7 @@ namespace Potato
                 for(int i=0;i<Farm.Machines;i++) if(f.owns[i]) motors++;
                 Stage(Farm.Width,lane?"Maszyny":"Taśma",PerMinute(game.packed.PerMinute),speed>0?"może "+PerMinute(speed*60):"silniki "+motors+" z "+f.steps,
                     speed>0?(float)game.packed.PerMinute/(speed*60):(float)motors/f.steps,f.PeopleAt(Post.Belt));
-                Stage(Farm.Rack,"Regał",f.GoodsStored+" / "+3*f.RackLimit,"z taśmy "+f.DepotCount+" / "+f.DepotLimit,(float)f.GoodsStored/(3*f.RackLimit),0);
+                Stage(Farm.Depot,"Towary",f.DepotCount+" / "+f.DepotLimit,f.DepotKinds<2?"czeka na sprzedaż":f.DepotKinds+(f.DepotKinds<5?" rodzaje":" rodzajów"),(float)f.DepotCount/f.DepotLimit,0);
             }
             double made=f.workshop?game.packed.PerMinute:game.grown.PerMinute;
             Stage((int)Icon.Coin,"Sprzedaż",PerMinute(game.shipped.PerMinute),"+"+Zl(game.earning.PerMinute)+" / min",
@@ -130,7 +132,6 @@ namespace Potato
                 Member(Farm.HireId(i),First(Farm.HireId(i)),StaffState(i),f.Working(i) && game.staffJob[i]>=0);
             Member(Farm.Driver,"Kierowca",DriverState(),f.Active(Farm.Driver) && (f.TruckCount>0 || !f.TruckHome));
             Member(Farm.Drone,f.Collectors>1?"Drony × "+f.Collectors:"Dron",FlyerState(Farm.Drone),game.FlyingDrones>0);
-            Member(Farm.Digger,"Kopaczka",!f.Active(Farm.Digger)?"Pauza":game.diggingBed>=0?"Kopie":"Czeka na plony",game.diggingBed>=0);
             Member(Farm.Courier,"Kurier",DeviceLabel(Farm.Courier),f.autoCourier && f.courierTimer>0);
             Member(Farm.Kiosk,"Automat",!f.Active(Farm.Kiosk)?"Pauza":f.kioskTimer>0?"Sprzedaje":"Czeka na towar",f.kioskTimer>0);
             if(n==0) return 0;

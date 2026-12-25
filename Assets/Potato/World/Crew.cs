@@ -166,7 +166,7 @@ namespace Potato
             bool half=f.shifts[i]>=.45f;
             if(job<0 && f.Working(i) && f.PostOf(i)==Post.Field) job=Round(i);
             if(job<0) return (Resting(i),Resting(i)+Vector3.back,false);
-            var crates=new Vector3(-6.45f,0,Handling.CellarZ(1));
+            var crates=new Vector3(-6.45f,0,Handling.CellarZ+.7f);
             switch(game.staffAt[i])
             {
                 case Post.Field:
@@ -176,7 +176,7 @@ namespace Potato
                     float x=Handling.BeltStart+Farm.Gate(job);
                     return (new Vector3(x+.66f,0,4.72f),new Vector3(x,0,Handling.LineZ),false);
                 case Post.Store:
-                    var store=(crates,new Vector3(Handling.CellarX,0,Handling.CellarZ(1)),false);
+                    var store=(crates,new Vector3(Handling.CellarX,0,Handling.CellarZ+.7f),false);
                     if(job==Business.FillHopper) return half?(new Vector3(-5.6f,0,4.5f),new Vector3(Handling.HopperX,0,Handling.LineZ),true):store;
                     if(job==Business.SellSpare) return half?(customer,stallTop,true):store;
                     if(job==Business.SellBags) return half?(customer,stallTop,true):(new Vector3(-6.05f,0,3.7f),barrelModel.position,false);
@@ -187,8 +187,7 @@ namespace Potato
                         var at=new Vector3(lost.x,0,lost.z);
                         return (at+Vector3.back*.35f,at,false);
                     }
-                    return half?(new Vector3(5.45f,0,Handling.Z(1)),new Vector3(Handling.X(1),0,Handling.Z(1)),true):
-                        (new Vector3(5.5f,0,4.75f),new Vector3(Handling.OutboxX,0,Handling.LineZ),false);
+                    return store;
                 default: return (new Vector3(9.72f,0,1.35f),new Vector3(7,0,1.35f),false);
             }
         }
@@ -218,7 +217,7 @@ namespace Potato
                 p.armR.localEulerAngles=Vector3.right*(busy?-28+Mathf.Sin(p.work)*32:walking?Mathf.Sin(p.stride)*20:0);
                 SetVisible(p.load,place.carries);
                 if(game.staffDropped[i]>0) PourOut(BarrowTop(p.barrow),game.staffDrop[i],game.staffDropped[i]);
-                BarrowView(p.barrow,f.Working(i) && game.staffAt[i]==Post.Field,f.staffLoad[i],f.BarrowSize(0),walking,dt);
+                BarrowView(p.barrow,f.Working(i) && game.staffAt[i]==Post.Field,f.staffLoad[i],f.BarrowSize(0),walking,busy && game.staffAt[i]==Post.Field && game.staffJob[i]<Farm.MaxBeds,dt);
             }
         }
     }

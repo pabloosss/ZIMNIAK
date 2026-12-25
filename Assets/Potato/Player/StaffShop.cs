@@ -7,9 +7,8 @@ namespace Potato
     public sealed partial class Ranch
     {
         const float StaffWidth=308, StaffHeight=171;
-        static readonly string[] postNames={"Pole","Taśma","Magazyn","Stoisko"};
-        static readonly string[] postWork={"sadzi, podlewa, nawozi, zbiera","przyspiesza zapchaną maszynę","nosi towar, sprzedaje nadwyżkę","sprzedaje z regału"};
-        static readonly Color button=Hex("8A6A48"), green=Hex("3F7F24");
+        static readonly string[] postNames={"Pole","Taśma","Noszenie","Stoisko"};
+        static readonly string[] postWork={"sadzi, podlewa, nawozi, zbiera","przyspiesza zapchaną maszynę","dosypuje do leja, wozi nadwyżkę","sprzedaje towar ze skrzyni"};
 
         static readonly int[] order={1,4,5,6,0,2,3};
 
@@ -20,16 +19,20 @@ namespace Potato
             if(panel!=Panel.Play && panel!=Panel.Store) return;
             if(!PageOpen(StaffPage)) { Notify("Pracownicy pojawią się w rozdziale "+(opensWith[StaffPage]+1)); return; }
             if(panel==Panel.Play) Open(Panel.Store);
-            shopPage=StaffPage;
+            ShowPage(StaffPage);
         }
         void StaffItems(float x,float y)
         {
-            // One wide sheet: the seam between the two papers would run through the cards.
-            Paint.Box(x+654,y-2,46,577,Hex("F7E6C2"),0);
-            PageTitle(x,y);
-            Text(x+500,y+2,200,34,"Płace dzisiaj: "+Zl(f.wagesToday),16,bark,true,TextAnchor.MiddleRight);
+            // A column on the right with everything that concerns the whole team.
+            float side=x+3*(StaffWidth+11)-3, wide=1142-3*(StaffWidth+11);
+            Sheet(side,y,wide,PageHeight,sheet,line,3);
+            Symbol(Farm.Worker,side+wide/2-38,y+12,76);
+            Text(side+10,y+90,wide-20,28,"Twoi ludzie",20,bark,true,TextAnchor.MiddleCenter);
+            Text(side+12,y+128,wide-24,20,"Płace dzisiaj",14,soft,true,TextAnchor.MiddleCenter);
+            Text(side+12,y+148,wide-24,32,Zl(f.wagesToday),24,bark,true,TextAnchor.MiddleCenter);
+            Paragraph(side+14,y+250,wide-28,250,"Rolnicy robią wszystko na grządkach: sadzą, podlewają, nawożą i zbierają. Kto nie ma nic do roboty na swoim miejscu, idzie im pomóc.\n\nGwiazdka pokazuje, w czym kto jest najlepszy: pracuje tam o połowę szybciej.\n\nNarzędzia rolników kupisz w dziale Pole.",14,soft);
             bool rest=!AnyoneWorking;
-            if(Button(x+716,y-2,230,38,rest?"Wszyscy do pracy":"Przerwa dla wszystkich",AnyoneHired,rest?leaf:button))
+            if(Button(side+12,y+192,wide-24,42,rest?"Do pracy!":"Przerwa",AnyoneHired,rest?leaf:button))
             {
                 if(f.owns[Farm.Worker]) f.workerPaused=!rest;
                 for(int i=0;i<Farm.Hires;i++) if(f.owns[Farm.HireId(i)]) f.disabled[Farm.HireId(i)]=!rest;
@@ -37,7 +40,7 @@ namespace Potato
                 sound.Click();
                 Save(false);
             }
-            Vector2 At(int n) => new Vector2(x+n%3*(StaffWidth+11),y+46+n/3*(StaffHeight+8));
+            Vector2 At(int n) => new Vector2(x+n%3*(StaffWidth+11),y+n/3*(StaffHeight+4));
             MajaCard(At(0));
             // The farmers first, then everyone around the belt and the goods.
             for(int i=0;i<Farm.Hires;i++) HireCard(order[i],At(i+1));
@@ -59,7 +62,10 @@ namespace Potato
             float x=at.x, y=at.y;
             bool owned=f.owns[id], wanted=IsGoal(id);
             Sheet(x,y,StaffWidth,StaffHeight,sheet,wanted?yellow:line,wanted?4:2.6f);
-            Tile(id,x+9,y+9,56,StaffPage,!owned && !Unlocked(id));
+            bool faded=!owned && !Unlocked(id);
+            Paint.Box(x+9,y+9,56,56,line,10);
+            Paint.Box(x+11,y+11,52,52,faded?Hex("D9CDB8"):Color.Lerp(tabTints[StaffPage],cream,.4f),8);
+            Paint.Symbol(id,x+11,y+11,52,faded?new Color(1,1,1,.45f):Color.white);
             string full=rules.machines[id].label;
             int comma=full.IndexOf(',');
             Text(x+74,y+5,owned?164:224,27,(comma<0?full:full.Substring(0,comma))+(owned?"":", "+role),owned?18:16.5f,bark,true);
@@ -135,8 +141,8 @@ namespace Potato
                 default: return job<0?"Czeka na towar":"Sprzedaje w skupie";
             }
         }
-        static readonly string[] storeWork={"Dosypuje do leja","Nosi towar na regał","Oddaje obierki","Sprzedaje nadwyżkę ziemniaków","Zbiera rozsypane ziemniaki"};
-        string FieldWork(int job) => job<Farm.MaxBeds?BedWork(job):job==Farm.SellJob?"Magazyn pełny, wiezie do skupu":"Wiezie plon";
+        static readonly string[] storeWork={"Dosypuje do leja","Oddaje obierki","Sprzedaje nadwyżkę ziemniaków","Zbiera rozsypane ziemniaki"};
+        string FieldWork(int job) => job<Farm.MaxBeds?BedWork(job):job==Farm.SellJob?"Skrzynia pełna, wiezie do skupu":"Wiezie plon";
         // What a farmer is doing at a bed, in one or two words.
         string BedWork(int bed)
         {
@@ -159,11 +165,11 @@ namespace Potato
             Break(Farm.Worker,at,!f.workerPaused);
             float x=at.x+10, y=at.y+72;
             Text(x+2,y,82,29,"Nosi plon:",13.5f,bark,true);
-            if(!f.workshop) Text(x+84,y,200,29,"do magazynu przy polu",13.5f,soft,true);
+            if(!f.workshop) Text(x+84,y,200,29,"do skrzyni na plony",13.5f,soft,true);
             else
                 for(int i=0;i<2;i++)
-                    if(Choice(x+84+i*103,y,100,i>0?"Lej":f.Active(Farm.Lane)?"Kosz":"Magazyn",f.workerToCellar==(i==0)) && game.ToggleDevice(Farm.Worker)) { sound.Click(); Save(false); }
-            Text(x+2,y+31,286,20,"sadzi, podlewa, nawozi, zbiera, dostawy: "+f.xp,12.5f,green,true);
+                    if(Choice(x+84+i*103,y,100,i>0?"Lej":f.Active(Farm.Lane)?"Na taśmę":"Skrzynia",f.workerToCellar==(i==0)) && game.ToggleDevice(Farm.Worker)) { sound.Click(); Save(false); }
+            Text(x+2,y+31,286,20,"sadzi, podlewa, nawozi, zbiera",12.5f,green,true);
             Training(Farm.Worker,at,Effect(Farm.Worker,f.Rank(Farm.Worker)),Effect(Farm.Worker,f.Rank(Farm.Worker)+1));
         }
         void DriverCard(Vector2 at)
@@ -174,7 +180,8 @@ namespace Potato
             for(int i=0;i<goodsNames.Length;i++)
                 if(Choice(x+i*97,y,94,goodsNames[i],f.truckGoods==i) && game.ChooseGoods(i)) { sound.Click(); Save(false); }
             Text(x+2,y+31,286,20,"w mieście sprzedaje o 20% drożej niż skup",12.5f,soft,true);
-            Training(Farm.Driver,at,Effect(Farm.Driver,f.Rank(Farm.Driver)),Effect(Farm.Driver,f.Rank(Farm.Driver)+1));
+            Training(Farm.Driver,at,Load(0),Load(1));
+            string Load(int more) => Effect(Farm.Driver,f.Rank(Farm.Driver)+more).Split(',')[0];
         }
     }
 }

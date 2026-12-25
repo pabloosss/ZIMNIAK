@@ -60,9 +60,9 @@ namespace Potato
         {
             if(!f.Active(Farm.Kiosk)) return 0;
             int first=-1,count=0;
-            for(int i=0;i<Farm.StockCount;i++)
+            for(int i=0;i<f.DepotKinds;i++)
             {
-                var batch=f.Stock(i);
+                var batch=f.DepotLot(i);
                 if(!ReadyToShip(batch)) continue;
                 if(first<0) first=i;
                 count+=batch.count;
@@ -70,11 +70,9 @@ namespace Potato
             // Reserve complete pallets only while a courier is actually collecting.
             bool reserved=f.autoCourier && f.owns[Farm.Pallet] && count%Farm.PalletSize==0;
             if(!SaleDue(first>=0 && !reserved,ref f.kioskTimer,dt,rules.machines[Farm.Kiosk].seconds/f.LevelRate(Farm.Kiosk))) return 0;
-            ref Batch stock=ref f.Bin(first);
-            int money=(int)Math.Round(f.GoodsPrice(rules,stock.stage,stock.quality,stock.flavor),MidpointRounding.AwayFromZero)+2+(IsPacks(stock)?f.BonusAt(1):0);
-            var piece=new Batch(1,stock.quality,stock.stage);
-            if(--stock.count==0) stock=default;
-            if(count==1) f.courierTimer=0;
+            var piece=f.TakeLot(first,1);
+            int money=(int)Math.Round(f.GoodsPrice(rules,piece.stage,piece.quality,piece.flavor),MidpointRounding.AwayFromZero)+2+(IsPacks(piece)?f.BonusAt(1):0);
+            if(f.DepotCount==0) f.courierTimer=0;
             RecordSale(money,piece);
             KioskSales++;
             return money;

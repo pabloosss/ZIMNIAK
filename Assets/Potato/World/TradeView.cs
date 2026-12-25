@@ -28,7 +28,7 @@ namespace Potato
 
         public void BuildTrade()
         {
-            var chute=TradeModel(Farm.Surplus,new Vector3(Handling.CellarX,0,Handling.CellarZ(0)-1.21f),-90);
+            var chute=TradeModel(Farm.Surplus,new Vector3(Handling.CellarX,0,Handling.CellarZ-2.02f),-90);
             var body=m.Box(chute,0,.54f,.19f,.73f,1.08f,.3f,Pine);
             body.gameObject.AddComponent<BoxCollider>();
             m.Box(chute,0,.07f,0,.76f,.14f,.72f,Wood);

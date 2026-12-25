@@ -23,9 +23,10 @@ static class DroneTests
         var f=Open();
         var g=new Business(f,rules);
         f.cash=Farm.MaxCash;
-        check(!g.Purchase(Farm.Squad) && !g.Purchase(Farm.Station) && g.MissingRequirement(Farm.Squad)=="Dron zbieracz" &&
-            g.Purchase(Farm.Drone) && g.Purchase(Farm.Squad) && g.Improve(Farm.Squad) && f.Collectors==3,
-            "Eskadra i stacja wymagają pierwszego drona, a każdy poziom dodaje jednego zbieracza");
+        check(!g.Purchase(Farm.Squad) &&
+            g.Purchase(Farm.Drone) && f.Collectors==1 && g.Improve(Farm.Drone) && f.Collectors==2 && g.Improve(Farm.Drone) && f.Collectors==2 && g.Improve(Farm.Drone) && f.Collectors==3,
+            "Co dwa poziomy przybywa zbieracz");
+        f.extra[Farm.Drone]=0;
         for(int i=0;i<5;i++) f.loose.Add(new Loose {item=new Tuber {id=f.nextId++,grade=90},x=FieldLayout.X(0)+i*.1f,y=.24f,z=FieldLayout.Z(0)});
         for(int i=0;i<5;i++) f.loose[i].x=FieldLayout.X(i<2?0:i<4?1:2)+(i%2)*.1f;
         g.TickAgriculture(.05f,-1);
@@ -44,20 +45,10 @@ static class DroneTests
         check(!f.Valid(),"Jakość bez ziemniaków w ładunku nie przechodzi kontroli");
 
         f=Open(); g=new Business(f,rules);
-        f.owns[Farm.Drone]=f.owns[Farm.Station]=true;
-        f.extra[Farm.Station]=9;
-        check(Math.Abs(f.DroneRate-2)<.001f,"Stacja na poziomie 10 podwaja szybkość dronów");
-
-        f=Open(); g=new Business(f,rules);
-        f.owns[Farm.Rain]=true; f.extra[Farm.Rain]=1;
-        f.plots[0]=new Plot {soil=Soil.Wet,growth=.6f};
-        f.plots[1]=new Plot {soil=Soil.Wet,growth=.2f};
-        g.TickDrones(rules.machines[Farm.Rain].seconds);
-        check(Math.Abs(f.plots[1].growth-.32f)<.001f && f.plots[0].growth==.6f && g.rainedBed==1,
-            "Dron deszczowy na poziomie 2 dodaje 12% wzrostu najmłodszej grządce");
-        g.ToggleDevice(Farm.Rain);
-        g.TickDrones(60);
-        check(Math.Abs(f.plots[1].growth-.32f)<.001f && f.Valid(),"Wyłączony dron deszczowy nie lata");
+        f.owns[Farm.Drone]=true;
+        float slow=f.DroneRate;
+        f.extra[Farm.Drone]=9;
+        check(Math.Abs(f.DroneRate/slow-1.45f)<.001f,"Drony z każdym poziomem latają też trochę szybciej");
     }
 
     static void Beetles(Rules rules, Action<bool,string> check)
@@ -99,13 +90,13 @@ static class DroneTests
         check(f.contracts.All(c=>c.size>0 && c.flavor==0) && f.contracts.Select(c=>c.client).Distinct().Count()==3 &&
             f.contracts[0].size==6 && f.contracts[2].size==12 && f.Valid(),"Trzech różnych klientów, każdy chce smaku, który znasz");
         int reward=g.ContractReward(0);
-        f.bins[1]=new Batch(4,60,Stage.Packed);
+        f.Put(new Batch(4,60,Stage.Packed));
         f.hand=new Batch(5,60,Stage.Packed);
         double market=f.PackPrice(rules,90)*6;
         int cash=f.cash;
         check(reward>market && g.PacksFor(0)==6 && g.ShipContract(0) && f.cash==cash+reward && f.contractsDone==1 && f.sold==6 && f.orderDone==6 &&
-            f.hand.Empty && f.Stock(1).count==3 && f.contracts[0].size==8 && f.contracts[0].done==0 && f.Valid(),
-            "Paczki z wiadra i regału zamykają umowę drożej niż w skupie, a nadwyżka zostaje");
+            f.hand.Empty && f.Stored()==3 && f.contracts[0].size==8 && f.contracts[0].done==0 && f.Valid(),
+            "Paczki z wiadra i skrzyni zamykają umowę drożej niż w skupie, a nadwyżka zostaje");
         g.ShipContract(0);
         check(f.contracts[0].done==3 && Restore(f).contracts[0].done==3,"Częściowa dostawa czeka na resztę także po wczytaniu");
         int refund=g.ContractRefund(0);
@@ -122,12 +113,12 @@ static class DroneTests
         g.TickContracts(1);
         f.owns[Farm.Cargo]=true;
         f.owns[Farm.Courier]=f.autoCourier=true;
-        f.bins[0]=new Batch(5,90,Stage.Packed);
+        f.Put(new Batch(5,90,Stage.Packed));
         g.TickDrones(rules.machines[Farm.Cargo].seconds);
-        check(f.contracts[0].done==3 && f.Stock(0).count==2 && g.CargoFlights==1,"Dron dostawczy zabiera trzy paczki na poziomie 1");
-        f.bins[0].flavor=1; f.recipes[1]=true;
+        check(f.contracts[0].done==3 && f.Stored()==2 && g.CargoFlights==1,"Dron dostawczy zabiera trzy paczki na poziomie 1");
+        f.outFlavor=1; f.recipes[1]=true;
         g.TickDrones(60);
-        check(f.Stock(0).count==2 && g.CargoFlights==1 && f.Valid(),"Paczki o innym smaku zostają na regale");
+        check(f.Stored(1)==2 && g.CargoFlights==1 && f.Valid(),"Paczki o innym smaku zostają w skrzyni");
         f.contracts[0].flavor=3;
         check(!f.Valid(),"Umowa na nieznany przepis unieważnia zapis");
     }

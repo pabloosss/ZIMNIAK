@@ -8,12 +8,11 @@ namespace Potato
         public const int Varieties=3;
         public int[] plantingPlan=new int[Rows];
         public bool[] manualField=new bool[Rows];
-        public int nextPlant,nextDig;
         // Beds are bought one at a time. Three beds make up a field with a common plan.
         public int land=1;
         public int Area => land;
         public int Fields => (land+2)/3;
-        // Field machines get faster with every field, so a larger farm never outgrows them.
+        // Drones get faster with every field, so a larger farm never outgrows them.
         public float FieldRate => 1+.25f*(Fields-1);
         public bool Automated(int i) => !manualField[i/3];
         public static string Cultivar(int v) => v==1?"Wczesna":v==2?"Olbrzym":"Złota";
@@ -32,8 +31,7 @@ namespace Potato
 
         bool FieldsValid() => plantingPlan?.Length==Rows && manualField?.Length==Rows &&
             Array.TrueForAll(plantingPlan,v=>v>=0 && v<Varieties) &&
-            land>=1 && land<=MaxBeds && Array.FindLastIndex(plots,p => p.soil!=Soil.Grass)<land &&
-            nextDig>=0 && nextDig<Area && nextPlant>=0 && nextPlant<Area;
+            land>=1 && land<=MaxBeds && Array.FindLastIndex(plots,p => p.soil!=Soil.Grass)<land;
     }
 
     public sealed partial class Business

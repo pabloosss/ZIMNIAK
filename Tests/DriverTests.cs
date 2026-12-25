@@ -20,15 +20,16 @@ static class DriverTests
             for(float t=0;t<seconds;t+=dt) sum+=g.TickDriver(dt);
             return sum;
         }
-        check(!g.Purchase(Farm.Truck) && !g.SendTruck() && !g.ChooseGoods(1) && Drive(5)==0 && f.Valid(),"Bez kierowcy auto nie jeździ, a szybszego nie można kupić");
+        check(!g.Purchase(Farm.Truck) && !g.SendTruck() && !g.ChooseGoods(1) && Drive(5)==0 && f.Valid(),"Bez kierowcy auto nie jeździ, a jego części nie można kupić osobno");
         check(g.Purchase(Farm.Driver) && f.SellsAlone && Drive(60)==0 && f.TruckHome && f.truckWait==0,"Bez towaru kierowca czeka na miejscu");
 
         // Packets straight from the belt, then the shelf. Good quality adds to the price.
         f.outCount=5; f.outGrades=500;
-        f.bins[1]=new Batch(4,80,Stage.Packed);
-        double worth=1.2*(5*f.PackPrice(rules,100)+4*f.PackPrice(rules,80));
+        f.recipes[1]=true;
+        f.Put(new Batch(4,80,Stage.Packed) {flavor=1});
+        double worth=1.2*(5*f.PackPrice(rules,100)+4*f.PackPrice(rules,80,1));
         Drive(1.2f);
-        check(f.truckPacks==9 && f.outCount==0 && f.Stock(1).Empty && Math.Abs(f.truckValue-worth)<.001 && f.TruckHome && f.Valid(),"Kierowca zabiera paczki z taśmy i z regału");
+        check(f.truckPacks==9 && f.DepotCount==0 && Math.Abs(f.truckValue-worth)<.001 && f.TruckHome && f.Valid(),"Kierowca zabiera paczki każdego smaku ze skrzyni");
         int cash=f.cash, bonus=f.BonusAt(9), sale=Drive(12+g.TripTime/2+.3f);
         check(sale==(int)Math.Round(worth)+bonus && f.cash==cash+sale && f.sold==9 && f.TruckCount==0 && f.truckValue==0 && f.orderDone==8 && !f.TruckHome && f.Valid(),
             "Miasto płaci 120% ceny, a paczki liczą się do zamówienia");
@@ -53,20 +54,20 @@ static class DriverTests
         Drive(1);
         check(f.truckRaw==15 && f.rawStock.count==Farm.RawReserve && Math.Abs(f.truckValue-1.2*15*f.RawPrice(rules,90))<.001 && f.Valid(),"Ziemniaki ponad zapas dla linii też jadą do miasta");
         g.ChooseGoods((int)Farm.Goods.Potatoes);
-        f.bins[0]=new Batch(5,90,Stage.Packed);
+        f.Put(new Batch(5,90,Stage.Packed));
         Drive(12+g.TripTime+1);
-        check(f.rawSold==raw+15 && f.Stock(0).count==5 && f.sold==12,"Tylko ziemniaki: paczki zostają na regale");
-        f.bins[0]=default;
+        check(f.rawSold==raw+15 && f.Stored()==5 && f.sold==12,"Tylko ziemniaki: paczki zostają w skrzyni");
+        f.Clear();
         g.ChooseGoods(0);
 
         // Levels.
         f.cash=100000;
         float slow=g.TripTime;
-        check(g.Improve(Farm.Driver) && f.TruckLoad==30 && g.Purchase(Farm.Truck) && Math.Abs(g.TripTime-slow/1.15f)<.001f,"Poziomy zwiększają ładunek i skracają kurs");
-        f.bins[0]=new Batch(20,90,Stage.Packed); f.bins[1]=new Batch(20,90,Stage.Packed);
+        check(g.Improve(Farm.Driver) && f.TruckLoad==30 && f.Rank(Farm.Truck)==1 && Math.Abs(g.TripTime-slow/1.15f)<.001f,"Poziomy zwiększają ładunek i skracają kurs");
+        f.Put(new Batch(40,90,Stage.Packed));
         Drive(1.2f);
-        check(!f.TruckHome && f.truckPacks==30 && f.Stock(1).count==10 && f.Valid(),"Pełne auto rusza od razu, a reszta czeka");
-        check(g.Purchase(Farm.Courier) && g.TickCourier(g.CourierInterval+.1f)>0 && f.Stock(1).Empty && f.truckPacks==30,"Kurier zabiera to, co zostało na regale");
+        check(!f.TruckHome && f.truckPacks==30 && f.Stored()==10 && f.Valid(),"Pełne auto rusza od razu, a reszta czeka");
+        check(g.Purchase(Farm.Courier) && g.TickCourier(g.CourierInterval+.1f)>0 && f.DepotCount==0 && f.truckPacks==30,"Kurier zabiera to, co zostało w skrzyni");
         Drive(g.TripTime+1);
 
         // The pail.
@@ -79,9 +80,9 @@ static class DriverTests
         // Contracts pay more, so the cargo drone keeps its share.
         g.TickContracts(.1f);
         f.owns[Farm.Cargo]=true;
-        f.bins[0]=new Batch(10,90,Stage.Packed) {flavor=f.contracts[0].flavor};
+        f.Put(new Batch(10,90,Stage.Packed) {flavor=f.contracts[0].flavor});
         Drive(2);
-        check(f.truckPacks==7 && f.Stock(0).count==3,"Kierowca zostawia dronowi paczki na umowę");
+        check(f.truckPacks==7 && f.DepotCount==3,"Kierowca zostawia dronowi paczki na umowę");
 
         // A new field farm can use the driver before the chip line is open.
         var early=new Farm {cash=500,rawStock=new Batch(30)};

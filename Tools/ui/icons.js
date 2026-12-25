@@ -81,8 +81,8 @@ const equipment=[
  p('M22 22H74L62 52H34Z',gold)+at(38,20,.5,-10,potato())+at(56,18,.5,14,potato())+l('M22 22H74')+r(42,50,12,20,3,steelD)+l('M16 58H80',O,8)+l('M16 58H80',red,3.5)+c(20,72,14,dark)+dot(20,72,5,gold)+c(76,72,14,dark)+dot(76,72,5,gold)+at(48,83,.36,0,potato()),
  // 10 fertilizer
  p('M22 26C30 22 66 22 74 26C68 36 82 62 78 84C60 92 36 92 18 84C14 62 28 36 22 26Z',cream)+p('M24 28L18 14L34 18L48 12L62 18L78 14L72 28Z','#efdcae')+l('M24 30H72',red,5)+at(42,76,1.25,0,lf())+dot(30,64,2.6,soil)+dot(66,74,2.6,soil)+dot(33,76,2.6,soil),
- // 11 silo II
- at(48,66,1.15,0,crate())+at(48,28,1.15,0,crate('#d79a5a'))+at(34,8,.4,0,potato())+at(52,6,.42,20,potato())+txt(48,60,34,'2'),
+ // 11 the crate for the crop
+ [[26,42,.5,-14],[48,38,.56,10],[70,42,.5,-6],[37,33,.5,18],[59,32,.5,-10],[48,25,.46,4]].map(([x,y,s,a],n)=>at(x,y,s,a,potato(...(n%2?['#eebd76','#cf9348']:[])))).join('')+r(7,46,82,40,4,wood)+l('M9 59H87M9 73H87',woodD,3)+r(7,46,12,40,3,'#e0a765')+r(77,46,12,40,3,'#e0a765')+r(4,42,88,9,4,steel),
  // 12 silo III
  at(27,70,.88,0,crate())+at(70,70,.88,0,crate())+at(48,38,.88,0,crate('#d79a5a'))+at(38,20,.42,0,potato())+at(56,19,.42,20,potato())+txt(48,70,34,'3'),
  // 13 scoop
@@ -202,7 +202,7 @@ const equipment=[
  // 70 belt from the field
  l('M20 36V88M76 36V88',O,9)+l('M20 36V88M76 36V88',steelD,4)+r(4,28,88,14,7,dark)+[14,32,50,68,83].map(x=>c(x,35,3.6,steel)).join('')+at(24,17,.62,-12,potato())+at(50,15,.62,8,potato('#eebd76','#cf9348'))+at(76,17,.62,-6,potato())+p('M30 60H66L60 88H36Z',wood)+l('M33 70H63M35 79H61',woodD,3)+at(41,57,.42,-10,potato())+at(56,57,.42,14,potato('#eebd76','#cf9348')),
  // 71 store of goods at the end of the belt
- r(8,6,80,16,5,dark)+r(10,18,8,72,3,teal)+r(78,18,8,72,3,teal)+[42,66,90].map(y=>r(12,y-6,72,6,2,gold)).join('')+[[32,24],[62,24],[32,48],[62,48],[32,72]].map(([x,y],n)=>at(x,y+3,.3,0,bag([gold,red,teal,gold,red][n]))+r(x-13,y+2,26,11,2,n%2?'#d79a5a':wood)).join('')+at(64,74,1,-90,arrowR(leaf)),
+ p('M12 8H84V44H12Z','#d9b27a')+l('M13 20H83M13 32H83','#b98a52',3)+r(9,4,78,8,3,teal)+r(26,15,44,20,3,dark)+l('M33 25H56',gold,5)+[[24,red],[40,gold],[56,red],[72,teal]].map(([x,k],n)=>at(x,46,.4,n%2?10:-10,bag(k))).join('')+r(8,54,80,34,4,teal)+l('M10 65H86M10 76H86',tealD,3)+r(8,54,10,34,3,steel)+r(78,54,10,34,3,steel)+r(5,50,86,9,4,gold),
  // 72 to 74 more farmers
  person('#3f6fa8','#e8ae84','#2e221c',straw('#e2b455'),at(78,74,.85,0,sprout())),
  person('#d9733b','#f4c6a0','#d9a441',straw('#eac36a'),at(76,76,.72,0,potato()),1),

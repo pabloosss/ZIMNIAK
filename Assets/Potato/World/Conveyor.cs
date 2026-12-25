@@ -156,7 +156,7 @@ namespace Potato
         // Carries potatoes from the store by the field straight into the hopper.
         Vector3 Lift(float t)
         {
-            Vector3 from=CellarMouth(0)+Vector3.up*.1f, to=new Vector3(Handling.HopperX,1.72f,BeltZ-.42f);
+            Vector3 from=CellarMouth+new Vector3(0,.1f,1), to=new Vector3(Handling.HopperX,1.72f,BeltZ-.42f);
             return Vector3.Lerp(from,to,t)+Vector3.up*(.86f*Mathf.Sin(Mathf.PI*t));
         }
         void BuildElevator()
@@ -310,7 +310,7 @@ namespace Potato
             }
             Falling(dt);
             HopperView(dt);
-            DepotView(dt);
+            DepotView();
             ElevatorView();
             Sparks(dt);
             int boost=Mathf.RoundToInt(30*f.momentum);
@@ -334,7 +334,7 @@ namespace Potato
             int layer=((game.Fed-f.line.Count+i)%4+4)%4;
             return dense*edge*layer*(row.stage<=Stage.Peeled?.095f:row.stage==Stage.Salted || row.stage==Stage.Fried || row.stage==Stage.Sliced?.07f:.08f);
         }
-        // Goods that have just left the belt drop onto the lift of the store.
+        // Goods that have just left the belt drop into the chest.
         void Falling(float dt)
         {
             if(game.Delivered!=seenDelivered)
@@ -356,7 +356,6 @@ namespace Potato
                 Dress(v,fallen[i]);
                 v.root.localPosition=Vector3.Lerp(OnBelt(Farm.Length),DepotDrop,t)+Vector3.up*(.16f*Mathf.Sin(t*Mathf.PI*.9f));
                 v.root.localRotation=Quaternion.Euler(0,0,-150*t);
-                if(fallTime[i]<=0) DepotLanded();
             }
         }
         void HopperView(float dt)
@@ -419,11 +418,6 @@ namespace Potato
         {
             hopperKnock=1;
             Toss(from,new Vector3(Handling.HopperX,1.2f,BeltZ),count);
-        }
-        // Goods fly from the shelves into the bucket.
-        public void CollectPacks()
-        {
-            TransferEffect(f.hand,false,new Vector3(5.8f,1.5f,5.4f),inHands);
         }
         bool CatchHopper(Loose p,Bulb v,ref Vector3 position)
         {

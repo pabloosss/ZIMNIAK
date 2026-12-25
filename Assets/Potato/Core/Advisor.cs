@@ -73,15 +73,15 @@ namespace Potato
         Choke FindChoke()
         {
             if(!f.workshop) return f.CellarCount>=f.CellarLimit?Choke.Shelf:Choke.Field;
-            if(f.OutBlocked || PackBlocked) return Choke.Shelf;
+            if(f.OutBlocked) return Choke.Shelf;
             if(Bottleneck()>=0 || f.CellarCount>=f.CellarLimit) return Choke.Belt;
             if(f.hopper>0) return Choke.None;
             return f.rawStock.count>=f.RowSize?Choke.Hopper:Choke.Field;
         }
 
-        static readonly int[] morePotatoes={Farm.Sprinkler,Farm.Worker,Farm.Olek,Farm.Franek,Farm.Zosia,Farm.Staszek,Farm.Planter,Farm.Digger,Farm.Drone,Farm.Feeder,Farm.Greenhouse,Farm.Squad},
+        static readonly int[] morePotatoes={Farm.Sprinkler,Farm.Worker,Farm.Olek,Farm.Franek,Farm.Zosia,Farm.Staszek,Farm.Tools,Farm.Drone},
             moreFeed={Farm.Bartek,Farm.Intake}, moreSpeed={Farm.Width,Farm.Kasia},
-            moreSales={Farm.Driver,Farm.Hania,Farm.Depot,Farm.Rack,Farm.Courier,Farm.Truck,Farm.Kiosk};
+            moreSales={Farm.Driver,Farm.Hania,Farm.Depot,Farm.Courier,Farm.Kiosk};
         Predicate<Mission> offered;   // What the shop shows. Null means everything.
         Mission NextLevel(int id) => MissingRequirement(id)!="" || Maxed(id)?null:new Mission(0,Goal.Buy,id,f.Rank(id)+1,"");
         Mission Cheapest(params Mission[] list)
@@ -123,8 +123,8 @@ namespace Potato
             var rest=new List<Mission>();
             if(f.land<Farm.MaxBeds) rest.Add(new Mission(0,Goal.Land,0,f.land+1,""));
             for(int i=0;i<Farm.LevelCount;i++)
-                if(f.levels[i]<rules.levels[i].max && f.levels[i]>0) rest.Add(new Mission(0,Goal.Raise,i,f.levels[i]+1,""));
-            for(int i=0;i<Farm.EquipmentCount;i++) if(!Farm.Retired(i) && f.owns[i] && !Outdated(i)) rest.Add(NextLevel(i));
+                if(f.levels[i]<rules.levels[i].max && f.levels[i]>0 && !Farm.BundledLevel(i)) rest.Add(new Mission(0,Goal.Raise,i,f.levels[i]+1,""));
+            for(int i=0;i<Farm.EquipmentCount;i++) if(Farm.ForSale(i) && f.owns[i] && !Outdated(i)) rest.Add(NextLevel(i));
             rest.RemoveAll(m => m==null || shown!=null && !shown(m));
             rest.Sort((a,b) => PriceOf(a).CompareTo(PriceOf(b)));
             foreach(var m in rest) Add(m,"Najtańsze ulepszenie");

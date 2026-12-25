@@ -25,7 +25,7 @@ namespace Potato
                 if(PrizeInSight(ray)) return yard.prize;
                 if(hit.distance>Reach && normal && normal.kind!=Kind.Potato) normal=null;
                 if(normal && (normal.kind==Kind.Potato || normal.kind==Kind.Bucket)) return normal;
-                if(normal && (normal.kind==Kind.Stock || normal.kind==Kind.Cellar))
+                if(normal && (normal.kind==Kind.Outbox || normal.kind==Kind.Cellar))
                 {
                     if(!f.grip.Present && Physics.Raycast(ray,out var front,limit,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore)
                         && front.collider.TryGetComponent<Target>(out var loose) && loose.kind==Kind.Potato) return loose;
@@ -72,9 +72,9 @@ namespace Potato
         }
         string FitError() =>
             f.hand.count>=f.PailLimit?"Wiadro jest pełne":"W wiadrze jest inny produkt";
-        bool AimedThrow => aim && (aim.kind==Kind.Stock || aim.kind==Kind.Cellar || aim.kind==Kind.Hopper || aim.kind==Kind.Basket || aim.kind==Kind.Bucket && !f.carrying);
+        bool AimedThrow => aim && (aim.kind==Kind.Outbox || aim.kind==Kind.Cellar || aim.kind==Kind.Hopper || aim.kind==Kind.Basket || aim.kind==Kind.Bucket && !f.carrying);
         bool ClearToCatch => aim.kind==Kind.Cellar?game.PreviewDeposit()>0:aim.kind==Kind.Hopper?game.PreviewPour()>0:aim.kind==Kind.Basket?game.PreviewLoad(aim.index)>0:
-            aim.kind==Kind.Stock?game.CanDeposit(aim.index):game.Fits(f.grip);
+            aim.kind==Kind.Outbox?game.PreviewPut()>0:game.Fits(f.grip);
         int Launch(bool toss,out Vector3 pos,out Vector3 vel)
         {
             Transform cam=eye.transform;
@@ -87,10 +87,10 @@ namespace Potato
             vel=toss?dir*6.6f+Vector3.up*1.35f:dir*.6f;
             if(toss && AimedThrow)
             {
-                Vector3 target=aim.kind==Kind.Cellar?yard.CellarMouth(aim.index):
+                Vector3 target=aim.kind==Kind.Cellar?yard.CellarMouth:
                     aim.kind==Kind.Basket?yard.BasketMouth(aim.index):
                     aim.kind==Kind.Hopper?new Vector3(Handling.HopperX,Handling.HopperLip,Handling.LineZ):
-                    aim.kind==Kind.Stock?yard.Mouth(aim.index):new Vector3(f.bucketX,Handling.BucketLip,f.bucketZ);
+                    aim.kind==Kind.Outbox?yard.DepotMouth:new Vector3(f.bucketX,Handling.BucketLip,f.bucketZ);
                 Vector3 delta=target-pos;
                 float step=Time.fixedDeltaTime;
                 int steps=Handling.FlightSteps(delta.magnitude,step);
@@ -168,7 +168,7 @@ namespace Potato
                     sound.Store();
                     Notify((f.order>orders?"Zamówienie zrealizowane!   ":"")+"Wysłano "+count+" szt.   +"+Zl(money));
                 }
-                else Notify("Regał jest pusty");
+                else Notify("Skrzynia na towary jest pusta");
                 waitRelease=true;
                 return;
             }
@@ -182,9 +182,9 @@ namespace Potato
                 CellarInput(tap,key);
                 return;
             }
-            if(aim && aim.kind==Kind.Stock && !secondary)
+            if(aim && aim.kind==Kind.Outbox && f.workshop && !secondary)
             {
-                StockInput(tap,key);
+                DepotInput(tap,key);
                 return;
             }
             if(f.grip.Present)

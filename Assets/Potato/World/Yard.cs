@@ -31,8 +31,8 @@ namespace Potato
             Garage();
             Field();
             Trade(cratePrefab);
-            // Three crates, the end of the belt, the pail, one delivery on its way and four parcels.
-            cargo.Reserve(f.workshop?f.Made:Stage.Washed,10);
+            // The pail, a delivery on its way and the parcels.
+            cargo.Reserve(f.workshop?f.Made:Stage.Washed,5);
             BuildConveyor();
             BuildMachines();
             BuildCellar();
@@ -203,7 +203,7 @@ namespace Potato
                 for(int s=-1;s<=1;s+=2) m.Box(t,s*(i==0?.62f:1.2f),1.68f,.36f,.09f,1.4f,.12f,Wood);
                 for(int j=-4;j<=4;j++) m.Box(t,j*.33f,2.46f,0,.331f,.16f,1.85f,j%2==0?color:Milk);
                 m.Box(t,0,2.16f,-.79f,2.61f,.48f,.1f,color);
-                m.Sign(t,i==0?"SPRZĘT":"SKUP",0,2.16f,-.86f,.36f);
+                m.Sign(t,i==0?"SKLEP":"SKUP",0,2.16f,-.86f,.36f);
                 m.Sign(t,i==0?"SKLEP":"SPRZEDAŻ",0,.48f,-.56f,.23f);
                 if(i==0)
                 {
@@ -221,7 +221,8 @@ namespace Potato
                     m.Can(t,-.46f,1.2f,0,.54f,.07f,Milk);
                 }
             }
-            Storage(cratePrefab);
+            // A crate of samples beside the stall.
+            Object.Instantiate(cratePrefab,m.Group(set,"Skrzynka na pokaz",new Vector3(8.5f,0,3.3f))).transform.localScale=new Vector3(.8f,.7f,.8f);
             MarketDetails();
         }
     }

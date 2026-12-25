@@ -247,7 +247,7 @@ namespace Potato
                 pail.localPosition=f.carrying?pail.localRotation*new Vector3(0,-.218f,.01f):Vector3.up*.065f;
             }
             Vector3 inPail=Vector3.up*.063f;
-            if(intoPail && passTime>0) inPail=pail.InverseTransformPoint(Travel(pail.TransformPoint(inPail)));
+            if(passTime>0) inPail=pail.InverseTransformPoint(Arc(packOrigin,pail.TransformPoint(inPail),passTime));
             var held=f.hand;
             held.count=Mathf.Min(held.count,Farm.Capacity);
             cargo.Show(inHands,held,pail,inPail,.87f);
@@ -329,7 +329,7 @@ namespace Potato
             unit.localEulerAngles=Vector3.right*(task>0?18+Mathf.Sin(task*9)*13:0);
             legL.localEulerAngles=Vector3.right*(walking?Mathf.Sin(stride)*28:0);
             legR.localEulerAngles=-legL.localEulerAngles;
-            BarrowView(majaBarrow,true,f.workerLoad.count,f.BarrowSize(0),walking,delta);
+            BarrowView(majaBarrow,true,f.workerLoad.count,f.BarrowSize(0),walking,next>=0 && next<Farm.MaxBeds,delta);
             f.workerX=worker.position.x; f.workerZ=worker.position.z;
         }
         public void Refresh(Camera cam,float delta)
@@ -364,7 +364,7 @@ namespace Potato
             ExtrasView(delta);
             GateView(delta);
             LandSignView();
-            StockVisuals(delta);
+            PassView(delta);
         }
     }
 }

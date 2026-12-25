@@ -197,29 +197,13 @@ namespace Potato
             return true;
         }
 
-        public int PreviewPacks() => PreviewGoods().count;
-        public int TakePacks()
-        {
-            int count=PreviewPacks();
-            if(count==0) return 0;
-            f.BringForward(WantedLot);
-            AddPacks(ref f.hand,TakeOut(count));
-            return count;
-        }
         // Average grade of a part. The remainder of the division stays with the rest of the pile,
         // but never lifts it above the best grade.
-        static int Share(ref int grades,int total,int count)
+        internal static int Share(ref int grades,int total,int count)
         {
             int quality=grades/total;
             grades=Math.Min(100*(total-count),grades-quality*count);
             return quality;
-        }
-        Batch TakeOut(int count)
-        {
-            var packs=new Batch(count,Share(ref f.outGrades,f.outCount,count),(Stage)f.outStage) {flavor=f.outFlavor};
-            f.outCount-=count;
-            if(f.outCount==0 && f.outMore.Count>0) f.BringForward(1);
-            return packs;
         }
         // Goods of one kind share a crate whatever their quality. The average is kept.
         static void AddPacks(ref Batch target,Batch packs)
