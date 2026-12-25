@@ -33,7 +33,7 @@ namespace Potato
             float x=gainX*width,y=gainY*height-76-39*(1-gainTime/.67f);
             Card(x-66,y,132,38,dark);
             Symbol(Icon.Raw,x-60,y+4,29);
-            Text(x-26,y,86,37,"+"+collected+"   "+f.hand.count+" / "+Farm.Capacity,16,yellow,true,TextAnchor.MiddleCenter);
+            Text(x-26,y,86,37,"+"+collected+"   "+f.hand.count+" / "+f.PailLimit,16,yellow,true,TextAnchor.MiddleCenter);
         }
     }
 }

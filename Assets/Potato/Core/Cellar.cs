@@ -44,7 +44,7 @@ namespace Potato
             if (f.grip.Present || f.rawStock.Empty) return 0;
             if (single) return 1;
             if (!f.carrying || (!f.hand.Empty && (!Intact(f.hand) || f.hand.stage != Stage.Raw))) return 0;
-            return Math.Min(Farm.Capacity - f.hand.count, f.rawStock.count);
+            return Math.Min(f.PailLimit - f.hand.count, f.rawStock.count);
         }
 
         public int FromCellar(bool single = false)

@@ -1,6 +1,6 @@
 # Potato Empire • postęp
 
-Zaznaczenie oznacza implementację w kodzie. Testy uruchomieniowe mają osobną listę. Projekt jest prototypem na PC. Aktualne zasady i cennik opisuje [projekt gry](GAME_DESIGN.md#ulepszenia-w-wersji-040). Wpisy do 0.1.4 przedstawiają historię wcześniejszych wersji.
+Zaznaczenie oznacza implementację w kodzie. Testy uruchomieniowe mają osobną listę. Projekt jest prototypem na PC. Aktualne zasady i cennik opisuje [projekt gry](GAME_DESIGN.md#ulepszenia-w-wersji-050). Wpisy do 0.1.4 przedstawiają historię wcześniejszych wersji.
 
 ## 0.1 • gospodarstwo i garaż
 
@@ -264,6 +264,29 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 - [x] Przy pełnym magazynie drony czekają na pomoście, aż zwolni się 10 miejsc, zamiast latać tam i z powrotem po jedną sztukę.
 - [x] Lot ma ograniczoną prędkość.
 - [ ] Sprawdzić w Play na farmie z 30 grządkami.
+
+## 0.5.0 • pracownicy, prostszy sklep i plan farmy
+
+- [x] Sklep od nowa: strona Polecane z trzema zakupami i powodem, dziewięć zakładek zamiast jedenastu, jedno zdanie i jedna liczba przy każdym ulepszeniu. Zakładki i ulepszenia pojawiają się z kampanią.
+- [x] Włączniki urządzeń przeniesione do miejsc, w których się je kupuje. Osobna zakładka Sterowanie usunięta.
+- [x] Czworo nowych pracowników: Bartek, Olek, Kasia i Hania. Cztery prace do wyboru, ulubiona praca, szkolenia, płaca za zadanie.
+- [x] Okno zarządzania pracownikami pod klawiszem K, razem z Mają i kierowcą.
+- [x] Postacie pracowników na farmie, każda w innym ubraniu.
+- [x] Większe wiadro: od 20 do 100 sztuk.
+- [x] Dron zbieracz zbiera z całego obejścia, kosztuje 420 zł zamiast 2 000 zł i pojawia się w rozdziale 4.
+- [x] Plan pod Tabem: droga ziemniaka z tempem z ostatniej minuty, najsłabsze miejsce, stan pracowników i zakupy klawiszami 1, 2 i 3.
+- [x] Format zapisu 13 z migracją i testem zapisu 0.4. Kampania ma 74 kroki.
+
+### Weryfikacja 0.5.0
+
+- [x] Testy logiki .NET, w tym praca na każdym stanowisku, brak pieniędzy na płace, duże wiadro, zbieranie z podwórka i zakupy z planu.
+- [x] Kompilacja skryptów gry i edytora poza Unity, przejście gry w silniku zastępczym i losowe klikanie bez błędów.
+- [x] Podgląd wszystkich zakładek, planu i postaci poza Unity.
+- [x] Symulacja tempa: najdłuższa przerwa między zakupami 4,6 minuty, wszystkie grządki po 2 godzinach i 35 minutach.
+- [ ] W Unity sprawdzić trasy pracowników między garażem, magazynem, polami i skupem oraz to, czy nie zasłaniają maszyn.
+- [ ] W Unity sprawdzić sklep i plan przy 16:9 i 16:10, z prawdziwą czcionką.
+- [ ] W Unity zmierzyć płynność z pięcioma dronami, wszystkimi pracownikami i 30 grządkami.
+- [ ] Ocenić tempo końcówki. Od drugiej godziny zarobek rośnie bardzo szybko.
 
 ## 0.4.1 • płynna gra
 

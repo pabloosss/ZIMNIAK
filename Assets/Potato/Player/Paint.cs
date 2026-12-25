@@ -16,7 +16,7 @@ namespace Potato
     // They are scaled here instead of through GUI.matrix, so text stays sharp at every resolution.
     static class Paint
     {
-        const int Columns=10, Rows=11;
+        const int Columns=10, Rows=12;
         static readonly Texture2D[] art=new Texture2D[3];
         static readonly GUIContent content=new GUIContent();
         static GUIStyle regular,bold;

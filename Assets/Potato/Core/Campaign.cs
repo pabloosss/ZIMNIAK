@@ -31,6 +31,7 @@ namespace Potato
 
             new Mission(1,Goal.Buy,Farm.Sprinkler,1,"Koniec z konewką. Zraszacze same podlewają każdą grządkę."),
             new Mission(1,Goal.Land,0,5,"Więcej ziemi to więcej ziemniaków z jednego obchodu."),
+            new Mission(1,Goal.Buy,Farm.Pail,1,"Trzydzieści ziemniaków zamiast dwudziestu na jeden kurs."),
             new Mission(1,Goal.Buy,Farm.Boots,1,"Mniej czasu na chodzenie między polem a skupem."),
             new Mission(1,Goal.Raise,Farm.Compost,1,"Każda grządka da o jednego ziemniaka więcej."),
             new Mission(1,Goal.Workshop,0,1,"Paczka chipsów jest warta kilka razy więcej niż ziemniak."),
@@ -48,6 +49,8 @@ namespace Potato
             new Mission(3,Goal.Buy,1,1,"Dwie maszyny z głowy. Obrane ziemniaki same dojadą do krajalnicy."),
             new Mission(3,Goal.Buy,2,1,"Pół taśmy pracuje już bez Ciebie."),
             new Mission(3,Goal.Buy,Farm.Driver,1,"Sam zabiera paczki z taśmy i regału. W mieście dostaje o 20% więcej niż w skupie."),
+            new Mission(3,Goal.Buy,Farm.Drone,1,"Zbiera ziemniaki rozsypane obok grządek i w całym obejściu, prosto do magazynu."),
+            new Mission(3,Goal.Buy,Farm.FirstHire,1,"Dosypuje ziemniaki do leja i odkłada paczki na regał. Klawisz K otwiera okno pracowników."),
             new Mission(3,Goal.Buy,Farm.Worker,1,"Maja sama sadzi, zbiera i nosi plon do magazynu."),
             new Mission(3,Goal.Buy,3,1,"Chipsy same wypływają z oleju."),
             new Mission(3,Goal.Buy,4,1,"Została już tylko jedna korba."),
@@ -57,12 +60,12 @@ namespace Potato
             new Mission(3,Goal.Buy,Farm.Courier,1,"Zabiera to, czego nie zdąży zawieźć kierowca. Po zwykłej cenie, ale cały regał naraz."),
 
             new Mission(4,Goal.Land,0,9,"Linia przerobi więcej, niż daje obecne pole."),
+            new Mission(4,Goal.Buy,Farm.FirstHire+1,1,"Druga para rąk na polu. W oknie pracowników (K) możesz go przenieść gdzie indziej."),
             new Mission(4,Goal.Buy,Farm.Planter,1,"Kopie i sadzi na wszystkich polach."),
             new Mission(4,Goal.Buy,Farm.Feeder,1,"Lepsza jakość i większy plon bez chodzenia z nawozem."),
             new Mission(4,Goal.Recipe,1,1,"Paczki o smaku papryki są droższe."),
             new Mission(4,Goal.Contract,0,1,"Miasto płaci więcej niż skup. Oferty wiszą na tablicy MIASTO i w sklepie.",60),
             new Mission(4,Goal.Buy,Farm.Digger,1,"Wykopuje dojrzałe ziemniaki za Ciebie."),
-            new Mission(4,Goal.Buy,Farm.Drone,1,"Zabiera wykopane ziemniaki prosto do magazynu."),
             new Mission(4,Goal.Buy,Farm.Silo,1,"Nadmiar plonu poczeka na linię zamiast blokować pole."),
             new Mission(4,Goal.Buy,Farm.Thermostat,1,"Każda paczka kosztuje mniej oleju."),
             new Mission(4,Goal.Buy,Farm.Truck,1,"Kierowca szybciej wraca po następny towar."),
@@ -70,6 +73,7 @@ namespace Potato
 
             new Mission(5,Goal.Buy,Farm.Guard,1,"Sam przepędza stonkę ze wszystkich pól."),
             new Mission(5,Goal.Buy,Farm.Squad,1,"Drugi zbieracz lata obok pierwszego."),
+            new Mission(5,Goal.Buy,Farm.FirstHire+2,1,"Staje przy maszynie, na którą czeka taśma, i ją przyspiesza."),
             new Mission(5,Goal.Buy,Farm.Starch,1,"Przerabia obierki na skrobię i sam ją sprzedaje."),
             new Mission(5,Goal.Buy,Farm.Rain,1,"Lata nad polem i przyspiesza najmłodsze grządki."),
             new Mission(5,Goal.Buy,Farm.Cargo,1,"Wozi paczki z regału do klientów w mieście."),
@@ -80,6 +84,7 @@ namespace Potato
             new Mission(6,Goal.Buy,3,3,"Frytkownica jest najwolniejsza. Klawisz Tab pokaże wąskie gardło."),
             new Mission(6,Goal.Buy,Farm.Width,3,"Pięć ziemniaków w rzędzie przyspiesza wszystkie maszyny naraz."),
             new Mission(6,Goal.Buy,Farm.Greenhouse,1,"Pod dachem ziemniaki rosną szybciej."),
+            new Mission(6,Goal.Buy,Farm.FirstHire+3,1,"Sprzedaje z regału w Twoim skupie, także wtedy, gdy kierowca jest w drodze."),
             new Mission(6,Goal.Buy,Farm.Kiosk,1,"Sprzedaje pojedyncze paczki o 2 zł drożej."),
             new Mission(6,Goal.Buy,Farm.Drone,3,"Trzy ziemniaki w jednym locie."),
             new Mission(6,Goal.Buy,Farm.Squad,2,"Trzy zbieracze sprzątną pole w kilka chwil."),
@@ -197,7 +202,7 @@ namespace Potato
             for(int i=0;i<Farm.FlavorCount;i++)
                 if(!f.recipes[i]) Offer(Goal.Recipe,i,1,rules.flavors[i].cost,"Droższe paczki.");
             for(int i=0;i<Farm.EquipmentCount;i++)
-                if(!Farm.Retired(i) && MissingRequirement(i)=="" && !Maxed(i)) Offer(Goal.Buy,i,f.Rank(i)+1,PriceOf(i),"Najtańsze ulepszenie, jakie zostało.");
+                if(!Farm.Retired(i) && !Outdated(i) && MissingRequirement(i)=="" && !Maxed(i)) Offer(Goal.Buy,i,f.Rank(i)+1,PriceOf(i),"Najtańsze ulepszenie, jakie zostało.");
             for(int i=0;i<Farm.LevelCount;i++)
                 if(f.levels[i]<rules.levels[i].max) Offer(Goal.Raise,i,f.levels[i]+1,LevelCost(i),"Najtańsze ulepszenie, jakie zostało.");
             return m;

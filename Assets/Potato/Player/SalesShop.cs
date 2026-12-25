@@ -15,7 +15,8 @@ namespace Potato
         void SalesPanel(float x,float y)
         {
             Heading(Farm.Driver,x,y,"Kto sprzedaje za Ciebie");
-            for(int i=0;i<sellers.Length;i++) SellerRow(sellers[i],sellerRules[i],x,y+44+i*82);
+            int n=0;
+            for(int i=0;i<sellers.Length;i++) if(Unlocked(sellers[i])) SellerRow(sellers[i],sellerRules[i],x,y+44+n++*82);
             Divider(x,y+460);
             if(!f.owns[Farm.Driver])
             {

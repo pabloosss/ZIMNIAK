@@ -102,6 +102,7 @@ namespace Potato
             shownCash=-1;
             starConfirm=false;
             goalNow=game.Advice();
+            RefreshTips();
             goalClock=goalPop=0;
             aim=last=null;
             progress=saveClock=noticeLeft=0;
@@ -123,9 +124,8 @@ namespace Potato
             if(p==Panel.Store && panel==Panel.Play)
             {
                 goalNow=game.Advice();
-                int page=MissionPage(goalNow);
-                if(!PageOpen(shopPage)) shopPage=FieldPage;
-                if(page>=0 && GoalAffordable) shopPage=page;
+                RefreshTips();
+                shopPage=TopPage;
             }
             panel=p;
             progress=0;
@@ -190,10 +190,12 @@ namespace Potato
                 return;
             }
             if(Input.GetKeyDown(KeyCode.P)) { Pause(!paused); return; }
+            if(Input.GetKeyDown(KeyCode.K)) { StaffWindow(); return; }
             bool playing=panel==Panel.Play;
             if(playing && Input.GetKeyDown(KeyCode.F9)) { Load(); return; }
             if(playing && Input.GetKeyDown(KeyCode.F5)) Save(true);
             if(paused) return;
+            if(playing) TipKeys();
             float dt=Mathf.Min(.1f,Time.deltaTime);
             gainTime-=dt;
             WatchMissions(dt);
@@ -204,6 +206,7 @@ namespace Potato
             else yard.Animate(null,0,false);
             game.TickFieldMachines(dt,workingBed);
             game.TickAgriculture(dt,workingBed);
+            game.TickStaff(dt,workingBed);
             StockTick(dt);
             AutomationTick(dt);
             yard.Refresh(eye,dt);

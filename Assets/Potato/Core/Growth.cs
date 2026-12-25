@@ -59,7 +59,7 @@ namespace Potato
 
         public float AwayShare => .10f+.05f*levels[NightShift];
         public int AwayLimit => 3600*(2+levels[NightShift]);
-        public bool SellsAlone => (autoCourier && owns[Courier]) || Active(Kiosk) || Active(Surplus) || Active(Driver);
+        public bool SellsAlone => (autoCourier && owns[Courier]) || Active(Kiosk) || Active(Surplus) || Active(Driver) || PeopleAt(Post.Stall)>0;
         // Moves the clock as well, so the same absence is never paid twice.
         public int CollectAway(long now)
         {

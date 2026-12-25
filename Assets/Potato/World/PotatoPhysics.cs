@@ -142,7 +142,9 @@ namespace Potato
         void DisplayBatch(Batch b,Transform holder,Vector3 offset,bool inPail=false)
         {
             if(b.Empty || b.stage>Stage.Peeled) return;
-            for(int i=0;i<b.count;i++)
+            // A larger pail is fuller only on paper. More than three layers would stick out of it.
+            int shown=inPail?Mathf.Min(b.count,Farm.Capacity):b.count;
+            for(int i=0;i<shown;i++)
             {
                 var t=b.items[i];
                 if(i<b.done) t.stage++;
