@@ -36,12 +36,9 @@ namespace Potato
         void TownItems(float x,float y)
         {
             for(int i=0;i<Farm.ContractCount;i++) OfferCard(i,CardX(x,i),CardY(y,0));
-            for(int n=0;n<catalog[TownPage].Length;n++) if(Item(catalog[TownPage][n],CardX(x,n),CardY(y,3))) return;
-            float nx=CardX(x,2), ny=CardY(y,3);
-            Paint.Box(nx,ny,CardWidth,CardHeight,new Color(.7f,.5f,.25f,.16f),12);
-            Symbol(Farm.Cargo,nx+CardWidth/2-46,ny+16,92);
-            Text(nx+10,ny+110,CardWidth-20,28,"Jak to działa",17,bark,true,TextAnchor.MiddleCenter);
-            Paragraph(nx+14,ny+140,CardWidth-28,116,"Klient płaci po zebraniu całej dostawy. Wyślij paczki z wiadra i regału albo kup drona dostawczego.",14,soft,TextAnchor.UpperCenter);
+            float top=CardY(y,3);
+            Text(x+4,top-2,656,26,"Klient płaci po zebraniu całej dostawy. Paczki wysyłasz z wiadra i regału.",14,soft);
+            for(int n=0;n<catalog[TownPage].Length;n++) if(Listed(catalog[TownPage][n]) && Cell(catalog[TownPage][n],x+n*338,top+32)) return;
         }
         void OfferCard(int slot,float x,float y)
         {
@@ -91,7 +88,8 @@ namespace Potato
         {
             Heading(Farm.Drone,x,y,"Eskadra");
             Text(x+120,y,130,38,"szybkość +"+10*f.Rank(Farm.Station)+"%",14,soft,true,TextAnchor.MiddleRight);
-            for(int i=0;i<flyers.Length;i++) FleetRow(flyers[i],x,y+46+i*88,FleetState(flyers[i]));
+            int n=0;
+            foreach(int id in flyers) if(Unlocked(id)) FleetRow(id,x,y+46+n++*88,FleetState(id));
             Divider(x,y+406);
             Heading((int)Icon.Beetle,x,y+416,"Stonka");
             Row(x,y+460,"Przegnana",f.brushed+" szt.",bark);

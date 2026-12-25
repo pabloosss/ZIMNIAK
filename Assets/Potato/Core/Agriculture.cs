@@ -18,6 +18,7 @@ namespace Potato
 
     public sealed partial class Business
     {
+        const float GarageDoor=2.4f;
         internal int diggingBed=-1, dugBed=-1;
 
         // Measure from the edge of the physical bed. Machines also reach one metre
@@ -47,7 +48,10 @@ namespace Potato
             if(p.item.stage!=Stage.Raw || p.y<0 || p.y>.34f ||
                 p.vx*p.vx+p.vy*p.vy+p.vz*p.vz>.09f) return false;
             if(workingBed>=0 && OnBed(p,workingBed,.1f)) return false;
-            return OnMachineField(p,1);
+            // The garage belongs to the player. Outside, potatoes wait only around a manual field.
+            if(p.z>GarageDoor && Math.Abs(p.x)<7.5f) return false;
+            for(int i=0;i<f.Area;i++) if(!f.Automated(i) && OnBed(p,i,1)) return false;
+            return true;
         }
 
         public void TickAgriculture(float dt,int workingBed)
@@ -71,7 +75,7 @@ namespace Potato
             {
                 int i=(n+f.nextDig)%f.Area;
                 var plot=f.plots[i];
-                if(!f.Automated(i) || i==workingBed || i==workerBed || plot.soil!=Soil.Ripe || space<f.CropSize(i)) continue;
+                if(!f.Automated(i) || i==workingBed || i==workerBed || BedTaken(i) || plot.soil!=Soil.Ripe || space<f.CropSize(i)) continue;
                 diggingBed=i;
                 if(Cycle(ref f.digCycle,dt*f.FieldRate*f.LevelRate(Farm.Digger),Farm.Digger) && Field(i))
                 {

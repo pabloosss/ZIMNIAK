@@ -109,7 +109,7 @@ namespace Potato
             if(slot<0 || slot>=Farm.ContractCount || PacksFor(slot)==0) return false;
             // A finished offer is replaced at once, so watch the counter.
             int done=f.contractsDone, flavor=f.contracts[slot].flavor;
-            if(f.carrying && ReadyToShip(f.hand) && f.hand.flavor==flavor) Deliver(slot,ref f.hand,Farm.Capacity);
+            if(f.carrying && ReadyToShip(f.hand) && f.hand.flavor==flavor) Deliver(slot,ref f.hand,f.hand.count);
             for(int bin=BinFor(slot);bin>=0 && f.contractsDone==done;bin=BinFor(slot))
                 Deliver(slot,ref f.Bin(bin),Farm.Capacity);
             return true;

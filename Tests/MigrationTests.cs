@@ -106,7 +106,7 @@ static class MigrationTests
         check(f.owns.Length==54 && f.Upgrade() && f.Upgrade() && f.Valid() && f.version==Farm.SaveVersion && f.cash==500 && f.land==9 && f.Rank(Farm.Drone)==3 &&
             f.Collectors==1 && !f.owns[Farm.Squad] && !f.Active(Farm.Digger) && f.plots[4].growth==.5f && f.order==4 && f.recipes[1],
             "Zapis 0.1.9 zachowuje zakupy, poziomy i uprawy, a nowe pozycje katalogu są puste");
-        check(Campaign.At(f.mission).goal==Goal.Peels,"Kampania zapisu 0.1.9 wraca do pierwszego nowego kroku");
+        check(Campaign.At(f.mission).id==Farm.Pail,"Kampania zapisu 0.1.9 wraca do pierwszego nowego kroku");
 
         // Format 10: lots at six separate stations, some of them half done.
         old=new Farm {version=10,workshop=true,land=6,cash=100,hand=new Batch(6,80,Stage.Fried){done=2},mission=20};

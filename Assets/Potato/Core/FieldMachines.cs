@@ -50,7 +50,7 @@ namespace Potato
             for (int n = 0; n < f.Area; n++)
             {
                 int i=(n+f.nextPlant)%f.Area;
-                if (!f.Automated(i) || i == workingBed || i == workerBed || !CanStoreCrop(f.YieldFor(i,false))) continue;
+                if (!f.Automated(i) || i == workingBed || i == workerBed || BedTaken(i) || !CanStoreCrop(f.YieldFor(i,false))) continue;
                 Soil soil = f.plots[i].soil;
                 if (soil == Soil.Dug) { bed = i; break; }
                 if (bed < 0 && soil == Soil.Grass) bed = i;

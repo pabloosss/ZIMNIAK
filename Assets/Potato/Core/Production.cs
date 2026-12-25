@@ -82,9 +82,11 @@ namespace Potato
                     Batch crop = new Batch(f.CropSize(i), f.GradeFor(i,p.enriched));
                     if(employee && (!f.workerLoad.Empty || f.cash<WorkerPay)) return false;
                     f.Identify(ref crop);
+                    Grown+=crop.count;
                     if (employee)
                     {
                         Pay(WorkerPay);
+                        f.wagesToday += WorkerPay;
                         f.workerLoad = crop;
                     }
                     else Unearth(crop,i);
@@ -109,7 +111,7 @@ namespace Potato
             {
                 f.time -= Farm.Day;
                 f.day++;
-                f.todaySold = f.income = f.expenses = f.produced = f.powerBill = 0;
+                f.todaySold = f.income = f.expenses = f.produced = f.powerBill = f.wagesToday = 0;
             }
             TrackRate(dt);
             TickPests(dt);
@@ -125,6 +127,7 @@ namespace Potato
                 if (p.growth >= 1) p.soil = Soil.Ripe;
             }
             TickLine(dt);
+            Watch(dt);
         }
 
         int UnloadTarget(int count)

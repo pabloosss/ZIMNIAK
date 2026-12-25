@@ -102,7 +102,7 @@ namespace Potato
 
         // Prompts are written as "E   Odłóż      LPM   Rzuć". Key names become drawn keys.
         static readonly HashSet<string> keyNames=new HashSet<string>
-            {"E","Q","R","F","LPM","PPM","P","Esc","Tab","Shift","WASD","F5","F9"};
+            {"E","Q","R","F","LPM","PPM","P","Esc","K","1","2","3","Tab","Shift","WASD","F5","F9"};
         static readonly Dictionary<string,List<string>> prompts=new Dictionary<string,List<string>>();
         static List<string> Pieces(string text)
         {

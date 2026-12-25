@@ -64,6 +64,8 @@ namespace Potato
             bool store=panel==Panel.Store;
             float wide=Mathf.Clamp(PromptWidth(Pieces(notice),17)+56,300,760), slide=Mathf.Clamp01(noticeLeft*5);
             float top=store?height-43:20-62*(1-slide);
+            // The plan under Tab fills the top of the view.
+            if(!store && Input.GetKey(KeyCode.Tab)) top=height-56;
             Card(width/2-wide/2,top,wide,store?36:46,store?ink:dark);
             Prompt(width/2-wide/2+18,top,wide-36,store?35:45,notice,17,cream,true);
         }
@@ -78,12 +80,12 @@ namespace Potato
             if(f.hand.Empty && !GoalAffordable && goalNow!=null && goalNow.goal==Goal.Peels && game.PeelValue>0) return (yard.barrel,"Oddaj obierki rolnikowi");
             if(f.hand.Empty && f.mission<Campaign.Count && GoalAffordable)
                 return (goalNow.goal==Goal.Workshop?yard.gate:goalNow.goal==Goal.Land?yard.landSign:yard.shop,MissionTitle(goalNow));
-            if(f.hand.Empty || f.hand.stage<=Stage.Peeled && f.hand.count<Farm.Capacity)
+            if(f.hand.Empty || f.hand.stage<=Stage.Peeled && f.hand.count<f.PailLimit)
             {
                 var potato=yard.Closest(body.transform.position);
                 if(potato && (!f.Active(Farm.Drone) || aim && aim.kind==Kind.Potato || f.loose.Count>=16 || !f.hand.Empty)
                     && (f.hand.Empty || (potato.transform.position-body.transform.position).sqrMagnitude<9))
-                    return (potato,"Zbierz ziemniaki   "+f.hand.count+" / "+Farm.Capacity);
+                    return (potato,"Zbierz ziemniaki   "+f.hand.count+" / "+f.PailLimit);
             }
             if(f.hand.Empty && !f.owns[Farm.Guard])
             {
@@ -146,7 +148,7 @@ namespace Potato
             Vector3 screen=eye.WorldToViewportPoint(destination);
             float distance=Vector3.Distance(body.transform.position,destination);
             bool details=Input.GetKey(KeyCode.Tab);
-            if(details) LineMonitor();
+            if(details) PlanOverlay();
             else
             {
                 CampaignPanel();
@@ -155,7 +157,7 @@ namespace Potato
                 Symbol(Icon.Goal,29,goalNow==null?105:173,34);
                 Prompt(70,goalNow==null?100:168,316,43,guide.title,17,cream);
             }
-            if(aim!=guide.focus && distance>1.3f)
+            if(!details && aim!=guide.focus && distance>1.3f)
             {
                 bool behind=screen.z<0;
                 float px=behind?(Vector3.Dot(destination-body.transform.position,body.transform.right)<0?66:width-66):
@@ -169,6 +171,7 @@ namespace Potato
             Carried();
             PickFeedback();
             OrderBoard();
+            if(details) return;
             var action=Describe(aim);
             Paint.Box(cx-5,cy-5,10,10,Fade(line,.8f),5);
             Paint.Box(cx-3,cy-3,6,6,action.duration>0?yellow:cream,3);
@@ -200,7 +203,7 @@ namespace Potato
             // Once the player knows the basics, keep the bottom of the view clear.
             if(f.sold>=24 || f.stars>0) return;
             Card(cx-262,height-56,524,40,dark);
-            Prompt(cx-250,height-56,500,39,"WASD   Ruch   Shift   Bieg   E / LPM   Praca   Tab   Linia   P   Pauza   Esc   Menu",14,cream,true);
+            Prompt(cx-250,height-56,500,39,"WASD   Ruch   Shift   Bieg   E / LPM   Praca   Tab   Plan   K   Pracownicy   P   Pauza   Esc   Menu",14,cream,true);
         }
         // A bouncing price tag that points at the goal. Side is -1 or 1 when the goal is off screen.
         static void Marker(float x,float y,string label,int side)
@@ -249,9 +252,10 @@ namespace Potato
             Symbol(empty?Icon.Bucket:Icon.Raw+(int)f.hand.stage,28,y+10,64);
             string hand=!f.carrying?"Wiadro na ziemi":empty?"Puste wiadro":rules.products[(int)f.hand.stage].label;
             Text(100,y+7,168,30,hand,19,cream,true);
-            Text(262,y+7,76,30,f.hand.count+" / "+Farm.Capacity,18,f.hand.count>=Farm.Capacity?yellow:cream,true,TextAnchor.MiddleRight);
-            float step=238f/Farm.Capacity;
-            for(int i=0;i<Farm.Capacity;i++)
+            Text(262,y+7,76,30,f.hand.count+" / "+f.PailLimit,18,f.hand.count>=f.PailLimit?yellow:cream,true,TextAnchor.MiddleRight);
+            float step=238f/f.PailLimit;
+            if(f.PailLimit>Farm.Capacity) Bar(100,y+36,236,13,(float)f.hand.count/f.PailLimit,yellow);
+            else for(int i=0;i<f.PailLimit;i++)
                 Paint.Box(100+i*step,y+38,step-2.6f,9,i<f.hand.count?yellow:track,3);
             string detail=!f.carrying?"E   Podnieś":empty?"PPM   Odłóż wiadro":
                 f.hand.done>0?"Wykonano "+f.hand.done+" / "+f.hand.count:
@@ -300,16 +304,18 @@ namespace Potato
             PauseButton(x+1045,y+62,62,48,"");
             if(Button(x+1114,y+62,62,48,"",true,brick,(int)Icon.Cross)) { Open(Panel.Play); return; }
             ShopTabs(x+28,y+128);
-            ShopItems(x+218,y+130);
+            if(shopPage==StaffPage) StaffItems(x+218,y+130);
+            else ShopItems(x+218,y+130);
             // Buying a fresh farm rebuilds the world, so stop drawing the old one.
-            if(panel!=Panel.Store) return;
+            if(panel!=Panel.Store || shopPage==StaffPage) return;
             x+=918; y+=130;
-            if(shopPage==ControlPage) FieldPlans(x,y);
+            if(shopPage==FieldPage) FieldPlans(x,y);
             else if(shopPage==FreshPage) StarPanel(x,y);
             else if(shopPage==FlavorPage) MarketPanel(x,y);
             else if(shopPage==TownPage && f.workshop) PeelPanel(x,y);
             else if(shopPage==DronePage) FleetPanel(x,y);
             else if(shopPage==SalePage) SalesPanel(x,y);
+            else if(shopPage==MachinePage && f.workshop) LinePanel(x,y);
             else Ledger(x,y);
         }
         static void Heading(int icon,float x,float y,string label)
@@ -352,25 +358,10 @@ namespace Potato
             Row(x,y+396,"Do wysyłki "+ready,"+"+Zl(quote),bark,Farm.Courier);
             Divider(x,y+432);
 
-            Symbol(Farm.Worker,x-6,y+440,76);
-            Text(x+76,y+444,174,30,rules.machines[Farm.Worker].label,19,bark,true);
-            if(!f.owns[Farm.Worker])
-            {
-                Paragraph(x+76,y+474,174,44,PageOpen(HelpPage)?"Zatrudnisz ją w zakładce Pomocnicy.":"Pojawi się w dalszej części kampanii.",14,soft);
-                if(shopPage!=HelpPage && PageOpen(HelpPage) && Button(x,y+530,250,40,"Pokaż Pomocników",true,true)) { shopPage=HelpPage; sound.Click(); }
-                return;
-            }
-            string state=f.workerPaused?"Wstrzymana":f.rest>0?"Ma przerwę":game.WorkerTarget()>=0?"Pracuje":
-                f.cash<Business.WorkerPay?"Za mało gotówki":!f.workerLoad.Empty?"Czeka na miejsce":
-                !game.CanStoreCrop(3)?"Magazyn pełny":"Czeka na plony";
-            Text(x+76,y+471,174,22,state,15,soft,true);
-            Text(x+76,y+491,174,22,"Dostawy "+f.xp,14,soft);
-            if(Button(x,y+530,250,40,f.workerPaused?"Wznów pracę":"Wstrzymaj pracę",true,f.workerPaused))
-            {
-                f.workerPaused=!f.workerPaused;
-                sound.Click();
-                Save(false);
-            }
+            Heading(Farm.Worker,x,y+444,"Pracownicy");
+            Text(x,y+484,250,24,"Płace dzisiaj: "+Zl(f.wagesToday),15,soft,true);
+            if(PageOpen(StaffPage)) { if(Button(x,y+514,250,42,"Zarządzaj",true,true)) { shopPage=StaffPage; sound.Click(); } }
+            else Text(x,y+514,250,30,"Pojawią się w rozdziale "+(opensWith[StaffPage]+1)+".",14,soft);
         }
         void PauseMenu()
         {

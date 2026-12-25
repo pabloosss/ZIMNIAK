@@ -17,32 +17,32 @@ MonoBehaviour:
   landGrowth: 1.36
   levels:
   - label: "Marka"
-    description: "Każdy poziom: ceny paczek +8%."
+    description: "Droższe wszystkie paczki."
     cost: 120
     max: 40
     growth: 1.42
   - label: "Napęd linii"
-    description: "Każdy poziom: wszystkie maszyny i taśmy +10% szybkości."
+    description: "Szybsze wszystkie maszyny i taśma."
     cost: 2200
     max: 20
     growth: 1.5
   - label: "Żyzna gleba"
-    description: "Każdy poziom: jeden ziemniak więcej z każdej grządki."
+    description: "Więcej ziemniaków z każdej grządki."
     cost: 75
     max: 6
     growth: 4.2
   - label: "Oszczędny prąd"
-    description: "Każdy poziom: 1 zł prądu wystarcza na 5 sztuk więcej."
+    description: "1 zł prądu wystarcza na dłużej."
     cost: 900
     max: 10
     growth: 1.7
   - label: "Lepsze zamówienia"
-    description: "Każdy poziom: nagrody za zamówienia +15%."
+    description: "Większe nagrody za zamówienia."
     cost: 400
     max: 15
     growth: 1.6
   - label: "Nocna zmiana"
-    description: "Zarobek, gdy nie grasz. Każdy poziom: +5% i +1 godzina."
+    description: "Farma zarabia, gdy nie grasz."
     cost: 1500
     max: 8
     growth: 1.9

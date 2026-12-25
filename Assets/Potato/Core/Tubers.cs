@@ -30,7 +30,9 @@ namespace Potato
 
     public sealed partial class Farm
     {
-        public const int Capacity=20;
+        public const int Capacity=20, Pail=69;
+        // Crates and lots hold 20 potatoes. Each level makes the pail ten potatoes larger.
+        public int PailLimit => Capacity+10*Rank(Pail);
         public int nextId=1;
         public Tuber grip;
         public List<Loose> loose=new List<Loose>();
@@ -46,8 +48,8 @@ namespace Potato
         public bool Upgrade()
         {
             if(version==SaveVersion) return Valid();
-            if(version>=1 && version<12) WidenCatalog();
-            if(version==11) return UpgradeCampaign();
+            if(version>=1 && version<13) WidenCatalog();
+            if(version==12 || version==11) return UpgradeCampaign();
             if(version==10) return UpgradeLine();
             if(version==9) return UpgradeLine();
             if(version==8) return UpgradeLand();
@@ -152,10 +154,10 @@ namespace Potato
             return UpgradeLine();
         }
         // Up to format 9 the catalog had 54 entries and a single collecting drone.
-        // Format 10 had 61 of them, format 11 had 62.
+        // Format 10 had 61 of them, format 11 had 62 and format 12 had 65.
         void WidenCatalog()
         {
-            bool Old<T>(T[] list) => list?.Length==54 || list?.Length==61 || list?.Length==62;
+            bool Old<T>(T[] list) => list?.Length==54 || list?.Length==61 || list?.Length==62 || list?.Length==65;
             if(Old(owns)) Array.Resize(ref owns,EquipmentCount);
             if(Old(disabled)) Array.Resize(ref disabled,EquipmentCount);
             if(Old(extra)) Array.Resize(ref extra,EquipmentCount);
@@ -276,7 +278,7 @@ namespace Potato
             for(int i=0;i<f.loose.Count;i++) if(f.loose[i].item.id==id) return f.loose[i];
             return null;
         }
-        public bool Fits(Tuber item) => Accepts(f.hand,item);
+        public bool Fits(Tuber item) => Accepts(f.hand,item,f.PailLimit);
 
         // Every transfer checks the destination before releasing its source.
         public bool Pick(int id,bool toBucket)

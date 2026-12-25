@@ -39,7 +39,7 @@ namespace Potato
                 }
                 else limit=hit.distance;
             }
-            if(f.grip.Present || f.hand.count>=Farm.Capacity && Input.GetKey(KeyCode.E)) return normal;
+            if(f.grip.Present || f.hand.count>=f.PailLimit && Input.GetKey(KeyCode.E)) return normal;
             if(sweeping && normal && normal.kind!=Kind.Plot) return normal;
             if(workingBed>=0) return normal;
             // Small aim assist for loose potatoes. A solid surface always wins over a hidden item.
@@ -71,7 +71,7 @@ namespace Potato
             gainX=p.x; gainY=1-p.y;
         }
         string FitError() => f.hand.done>0?"Dokończ rozpoczętą partię":
-            f.hand.count>=Farm.Capacity?"Wiadro jest pełne":"W wiadrze jest inny produkt";
+            f.hand.count>=f.PailLimit?"Wiadro jest pełne":"W wiadrze jest inny produkt";
         bool AimedThrow => aim && (aim.kind==Kind.Stock || aim.kind==Kind.Cellar || aim.kind==Kind.Hopper || aim.kind==Kind.Bucket && !f.carrying);
         bool ClearToCatch => aim.kind==Kind.Cellar?game.PreviewDeposit()>0:aim.kind==Kind.Hopper?game.PreviewPour()>0:
             aim.kind==Kind.Stock?game.CanDeposit(aim.index):game.Fits(f.grip);

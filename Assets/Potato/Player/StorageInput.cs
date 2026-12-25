@@ -115,7 +115,7 @@ namespace Potato
             Prompt(x+16,y+101,448,30,next,14,cream,true);
             string detail=f.owns[5]?"F   "+(f.autoPack?"Wstrzymaj":"Włącz")+" odkładanie paczek na regał":
                 "Po zakupie silnika pakowarki paczki same trafią na regał";
-            if(!b.Empty && b.count>=f.RackLimit && !game.Maxed(Farm.Rack)) detail="Skrzynia pełna. Większy regał kupisz w sklepie, zakładka Linia";
+            if(!b.Empty && b.count>=f.RackLimit && !game.Maxed(Farm.Rack)) detail="Skrzynia pełna. Większy regał kupisz w sklepie, zakładka Chipsownia";
             Prompt(x+16,below,448,28,detail,14,muted,true);
             if(waiting>0)
                 Text(x+16,below+28,448,25,"Partie ze starej farmy: "+waiting+". Zwolnij skrzynię.",14,yellow,true,TextAnchor.MiddleCenter);

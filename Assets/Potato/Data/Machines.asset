@@ -14,49 +14,49 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   items:
   - label: "Silnik myjki"
-    description: "Kręci zamiast Ciebie. Każdy poziom: +20% szybkości."
+    description: "Kręci korbą zamiast Ciebie."
     cost: 180
     seconds: 0.9
     max: 15
     growth: 1.5
   - label: "Silnik obieraczki"
-    description: "Kręci zamiast Ciebie. Każdy poziom: +20% szybkości."
+    description: "Kręci korbą zamiast Ciebie."
     cost: 230
     seconds: 1
     max: 15
     growth: 1.5
   - label: "Silnik krajalnicy"
-    description: "Kręci zamiast Ciebie. Każdy poziom: +20% szybkości."
+    description: "Kręci korbą zamiast Ciebie."
     cost: 290
     seconds: 0.75
     max: 15
     growth: 1.5
   - label: "Silnik frytkownicy"
-    description: "Kręci zamiast Ciebie. Każdy poziom: +20% szybkości."
+    description: "Kręci korbą zamiast Ciebie."
     cost: 480
     seconds: 1.3
     max: 15
     growth: 1.5
   - label: "Silnik solniczki"
-    description: "Kręci zamiast Ciebie. Każdy poziom: +20% szybkości."
+    description: "Kręci korbą zamiast Ciebie."
     cost: 380
     seconds: 0.7
     max: 15
     growth: 1.5
   - label: "Silnik pakowarki"
-    description: "Kręci zamiast Ciebie. Każdy poziom: +20% szybkości."
+    description: "Kręci korbą zamiast Ciebie."
     cost: 650
     seconds: 1
     max: 15
     growth: 1.5
   - label: "Zraszacze"
-    description: "Podlewają same. Każdy poziom: wzrost szybszy o 5%."
+    description: "Podlewają za Ciebie. Szybszy wzrost."
     cost: 40
     seconds: 1
     max: 10
     growth: 1.7
   - label: "Maja, rolniczka"
-    description: "Sadzi i zbiera za 1 zł od zbioru. Każdy poziom: +20% szybkości."
+    description: "Sadzi, zbiera i nosi plon."
     cost: 320
     seconds: 1.8
     max: 10
@@ -68,19 +68,19 @@ MonoBehaviour:
     max: 1
     growth: 2
   - label: "Sadzarka"
-    description: "Kopie i sadzi za 1 zł. Każdy poziom: +20% szybkości."
+    description: "Sama kopie i sadzi."
     cost: 950
     seconds: 2.5
     max: 10
     growth: 1.6
   - label: "Dozownik nawozu"
-    description: "Nawozi grządki za 1 zł. Każdy poziom: +20% szybkości."
+    description: "Sam nawozi grządki."
     cost: 700
     seconds: 1
     max: 10
     growth: 1.6
   - label: "Silos"
-    description: "Każdy poziom to miejsce na 100 ziemniaków więcej."
+    description: "Więcej miejsca na ziemniaki."
     cost: 240
     seconds: 1
     max: 8
@@ -92,19 +92,19 @@ MonoBehaviour:
     max: 1
     growth: 2
   - label: "Zbierak"
-    description: "Zbierasz ziemniaki z daleka. Każdy poziom: +0,45 m zasięgu."
+    description: "Podnosisz ziemniaki z daleka."
     cost: 16
     seconds: 1
     max: 6
     growth: 2
   - label: "Sprawne ręce"
-    description: "Każdy poziom: jeden rząd więcej na jeden obrót korby."
+    description: "Więcej na jeden obrót korby."
     cost: 60
     seconds: 1
     max: 4
     growth: 2.4
   - label: "Podajnik do leja"
-    description: "Sam przenosi ziemniaki z magazynu przy polu do leja."
+    description: "Sam dosypuje ziemniaki do leja."
     cost: 450
     seconds: 1.6
     max: 1
@@ -116,13 +116,13 @@ MonoBehaviour:
     max: 1
     growth: 2
   - label: "Kurier"
-    description: "Sprzedaje paczki z regału. Każdy poziom: 20% częściej."
+    description: "Zabiera cały regał po zwykłej cenie."
     cost: 800
     seconds: 30
     max: 10
     growth: 1.6
   - label: "Szklarnia"
-    description: "Dach nad polami. Każdy poziom: wzrost szybszy o 10%."
+    description: "Ziemniaki rosną szybciej."
     cost: 4000
     seconds: 1
     max: 10
@@ -158,17 +158,17 @@ MonoBehaviour:
     max: 1
     growth: 2
   - label: "Kopaczka"
-    description: "Wykopuje dojrzałe ziemniaki. Każdy poziom: +20% szybkości."
+    description: "Sama wykopuje ziemniaki."
     cost: 1500
     seconds: 2.5
     max: 10
     growth: 1.6
   - label: "Dron zbieracz"
-    description: "Nosi plon do magazynu. Każdy poziom: jedna sztuka więcej."
-    cost: 2000
+    description: "Zbiera ziemniaki rozsypane po ziemi."
+    cost: 420
     seconds: 1.2
     max: 10
-    growth: 1.6
+    growth: 1.85
   - label: "Radar drona"
     description: "Wycofane w wersji 0.1.9."
     cost: 1
@@ -266,7 +266,7 @@ MonoBehaviour:
     max: 1
     growth: 2
   - label: "Skup z magazynu"
-    description: "Co 12 s sprzedaje ziemniaki. Każdy poziom: 10 sztuk więcej."
+    description: "Sam sprzedaje nadmiar ziemniaków."
     cost: 130
     seconds: 12
     max: 10
@@ -278,7 +278,7 @@ MonoBehaviour:
     max: 1
     growth: 2
   - label: "Certyfikat jakości"
-    description: "Każdy poziom: +1 zł za paczkę o jakości od 95."
+    description: "Dopłata do paczek o jakości od 95."
     cost: 9000
     seconds: 1
     max: 10
@@ -290,19 +290,19 @@ MonoBehaviour:
     max: 1
     growth: 2
   - label: "Wysyłka na paletach"
-    description: "Każdy poziom: +10 zł za każde 20 paczek w jednej wysyłce."
+    description: "Premia za każde 20 paczek naraz."
     cost: 14000
     seconds: 1
     max: 10
     growth: 1.7
   - label: "Automat z chipsami"
-    description: "Sprzedaje paczki o 2 zł drożej. Każdy poziom: 20% szybciej."
+    description: "Sprzedaje po jednej paczce, drożej."
     cost: 5500
     seconds: 5
     max: 10
     growth: 1.6
   - label: "Buty"
-    description: "Chodzisz szybciej. Każdy poziom: +10%."
+    description: "Szybciej chodzisz i biegasz."
     cost: 35
     seconds: 1
     max: 6
@@ -326,7 +326,7 @@ MonoBehaviour:
     max: 1
     growth: 2
   - label: "Termostat"
-    description: "Mniej oleju w każdej paczce. Każdy poziom: 10% mniej."
+    description: "Mniej oleju w każdej paczce."
     cost: 110
     seconds: 1
     max: 5
@@ -338,68 +338,98 @@ MonoBehaviour:
     max: 1
     growth: 2
   - label: "Eskadra zbieraczy"
-    description: "Każdy poziom: jeszcze jeden dron zbieracz na polu."
-    cost: 3500
+    description: "Jeszcze jeden dron do zbierania."
+    cost: 1500
     seconds: 1
     max: 4
     growth: 2.6
   - label: "Dron deszczowy"
-    description: "Przyspiesza najmłodszą grządkę. Każdy poziom: +6% wzrostu."
+    description: "Przyspiesza najmłodszą grządkę."
     cost: 3200
     seconds: 5
     max: 10
     growth: 1.6
   - label: "Dron strażnik"
-    description: "Przepędza stonkę z pól. Każdy poziom: +25% szybkości."
+    description: "Przepędza stonkę z pól."
     cost: 2400
     seconds: 10
     max: 8
     growth: 1.6
   - label: "Dron dostawczy"
-    description: "Wozi paczki z regału na umowy. Każdy poziom: 3 paczki więcej."
+    description: "Wozi paczki z regału na umowy."
     cost: 4500
     seconds: 10
     max: 10
     growth: 1.6
   - label: "Stacja dronów"
-    description: "Każdy poziom: wszystkie drony latają szybciej o 10%."
+    description: "Wszystkie drony latają szybciej."
     cost: 5000
     seconds: 1
     max: 10
     growth: 1.7
   - label: "Zaufanie miasta"
-    description: "Miasto płaci więcej za umowy. Każdy poziom: +10%."
+    description: "Miasto płaci więcej za umowy."
     cost: 6000
     seconds: 1
     max: 10
     growth: 1.7
   - label: "Skrobiarnia"
-    description: "Sama skupuje obierki. Każdy poziom: +2 zł za 10 obierek."
+    description: "Sama skupuje obierki, 10 naraz."
     cost: 2200
     seconds: 6
     max: 10
     growth: 1.6
   - label: "Szersza taśma"
-    description: "Więcej sztuk obok siebie na taśmie. Każdy poziom: jedna."
+    description: "Więcej sztuk w każdym rzędzie."
     cost: 150
     seconds: 1
     max: 4
     growth: 3.2
   - label: "Kierowca"
-    description: "Wozi towar do miasta, 20% drożej. Każdy poziom: +10 sztuk."
+    description: "Wozi towar do miasta, 20% drożej."
     cost: 340
     seconds: 40
     max: 10
     growth: 1.65
   - label: "Szybsze auto"
-    description: "Kierowca szybciej wraca. Każdy poziom: +15% szybkości."
+    description: "Kierowca szybciej wraca."
     cost: 900
     seconds: 1
     max: 10
     growth: 1.6
   - label: "Większy regał"
-    description: "Magazyn na chipsy. Każdy poziom: 150 paczek więcej."
+    description: "Więcej miejsca na paczki."
     cost: 260
     seconds: 1
     max: 12
+    growth: 1.9
+  - label: "Bartek, magazynier"
+    description: "Dosypuje do leja i nosi paczki na regał."
+    cost: 280
+    seconds: 8
+    max: 10
+    growth: 1.7
+  - label: "Olek, ogrodnik"
+    description: "Sadzi, zbiera i strząsa stonkę."
+    cost: 700
+    seconds: 8
+    max: 10
+    growth: 1.7
+  - label: "Kasia, operatorka"
+    description: "Przyspiesza maszynę, na którą czeka taśma."
+    cost: 2400
+    seconds: 8
+    max: 10
+    growth: 1.7
+  - label: "Hania, sprzedawczyni"
+    description: "Sprzedaje z regału w Twoim skupie."
+    cost: 8000
+    seconds: 8
+    max: 10
+    growth: 1.7
+  - label: "Większe wiadro"
+    description: "Nosisz więcej za jednym razem."
+    cost: 45
+    seconds: 1
+    max: 8
     growth: 1.9

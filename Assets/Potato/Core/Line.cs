@@ -99,7 +99,9 @@ namespace Potato
         public readonly int[] processed=new int[Farm.Machines];
         public int Delivered { get; private set; }
 
-        public float RowRate(int i) => f.MachineRate(i)/rules.machines[i].seconds;
+        float MotorRate(int i) => f.MachineRate(i)/rules.machines[i].seconds;
+        // Rows per second from the motor and from the people who help at this machine.
+        public float RowRate(int i) => ((f.owns[i]?f.LevelRate(i):0)+help[i])*f.LineRate*f.Boost/rules.machines[i].seconds;
         // Potatoes per second that a machine or the belt can pass.
         public float Throughput(int i) => RowRate(i)*f.RowSize;
         public float LineThroughput
@@ -107,7 +109,7 @@ namespace Potato
             get
             {
                 float slowest=f.BeltSpeed/Farm.Gap;
-                for(int i=0;i<Farm.Machines;i++) slowest=Math.Min(slowest,f.owns[i]?RowRate(i):0);
+                for(int i=0;i<Farm.Machines;i++) slowest=Math.Min(slowest,RowRate(i));
                 return slowest*f.RowSize;
             }
         }
@@ -173,7 +175,7 @@ namespace Potato
         {
             if(!f.carrying || f.grip.Present || f.outCount==0) return 0;
             if(f.hand.Empty) return f.outCount;
-            return f.hand.stage==Stage.Packed && f.hand.flavor==f.outFlavor?Math.Min(f.outCount,Farm.Capacity-f.hand.count):0;
+            return f.hand.stage==Stage.Packed && f.hand.flavor==f.outFlavor?Math.Min(f.outCount,f.PailLimit-f.hand.count):0;
         }
         public int TakePacks()
         {
@@ -254,7 +256,7 @@ namespace Potato
                     if(worked!=i && row.at>=gate-1.6f*Farm.Gap)
                     {
                         worked=i;
-                        float gain=f.owns[i]?RowRate(i)*dt:0;
+                        float gain=RowRate(i)*dt;
                         if(f.work[i]<1) f.work[i]=Math.Min(1+gain,f.work[i]+gain);
                     }
                     if(to>=gate)

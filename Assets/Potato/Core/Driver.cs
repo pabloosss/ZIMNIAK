@@ -22,7 +22,7 @@ namespace Potato
         public bool TruckHome => truckTrip==0;
         public bool DriverTakes(Goods what) => Active(Driver) && (truckGoods==0 || truckGoods==(int)what);
         // Somebody other than the player sells packets from the shelf.
-        public bool PacksCollected => autoCourier || Active(Kiosk) || DriverTakes(Goods.Packs);
+        public bool PacksCollected => autoCourier || Active(Kiosk) || DriverTakes(Goods.Packs) || PeopleAt(Post.Stall)>0;
 
         bool DriverValid() =>
             truckPacks>=0 && truckRaw>=0 && (truckPacks==0 || workshop) && TruckCount<=TruckLoad &&

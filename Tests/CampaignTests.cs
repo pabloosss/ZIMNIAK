@@ -98,7 +98,7 @@ static class CampaignTests
             if(!ok || ++left>2000) throw new Exception("Porada bez pokrycia "+m.goal+" "+m.id);
         }
         check(left>100 && f.land==30 && f.recipes.All(x=>x) && f.levels.SequenceEqual(rules.levels.Select(l=>l.max)) &&
-            Enumerable.Range(0,Farm.EquipmentCount).All(i=>Farm.Retired(i) || b.Maxed(i)),"Po kampanii porady prowadzą przez "+left+" kolejnych zakupów, aż do ostatniego");
+            Enumerable.Range(0,Farm.EquipmentCount).All(i=>Farm.Retired(i) || b.Maxed(i) || b.Outdated(i)),"Po kampanii porady prowadzą przez "+left+" kolejnych zakupów, aż do ostatniego");
 
         // The next farm repeats the campaign with a better start.
         f.earned=Farm.StarIncome;

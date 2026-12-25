@@ -19,7 +19,7 @@ namespace Potato
                     sound.Click();
                     Notify(f.autoIntake?"Włączono podajnik z magazynu":"Wstrzymano podajnik z magazynu");
                 }
-                else Notify("Podajnik kupisz w sklepie w zakładce Pomocnicy");
+                else Notify("Podajnik kupisz w sklepie w zakładce Chipsownia");
                 return;
             }
             bool one=Input.GetKeyDown(KeyCode.Q), take=Input.GetKeyDown(KeyCode.R);

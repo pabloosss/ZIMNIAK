@@ -107,7 +107,7 @@ namespace Potato
                 Map.Inside(workerX,workerZ,3) && Map.Inside(bucketX,bucketZ,3) &&
                 day > 0 && time >= 0 && time < Day &&
                 Array.TrueForAll(plots, p => p != null && (int)p.soil >= 0 && (int)p.soil <= 4 && p.variety>=0 && p.variety<Varieties && p.growth>=0 && p.growth<=1) &&
-                ValidBatch(hand) && ValidBatch(crate) && ValidBatch(workerLoad) && ValidBatch(rack);
+                ValidBatch(hand,PailLimit) && ValidBatch(crate) && ValidBatch(workerLoad) && ValidBatch(rack);
         }
         static bool ValidBatch(Batch b, int limit = Capacity) => b.flavor >= 0 && b.flavor < FlavorCount &&
             (b.flavor == 0 || b.stage >= Stage.Salted) && b.count >= 0 && b.count <= limit && (int)b.stage >= 0 &&

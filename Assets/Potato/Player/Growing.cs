@@ -10,7 +10,6 @@ namespace Potato
 
         void Bought(int key)
         {
-            Celebrate(key);
             sound.Store();
             Save(false);
         }
@@ -22,7 +21,7 @@ namespace Potato
                 int key=(int)Icon.Flavor+i;
                 bool owned=f.recipes[i], chosen=f.flavor==i, afford=!owned && f.cash>=d.cost;
                 float left=CardX(x,i), top=CardY(y,i);
-                float text=Picture(left,top,key,key,d.label,Color.Lerp(Hex(d.color),cream,.55f),chosen?yellow:afford?leaf:line,false);
+                float text=Picture(left,top,key,d.label,Color.Lerp(Hex(d.color),cream,.55f),chosen?yellow:afford?leaf:line);
                 if(IsGoal(key)) Chip(left+CardWidth-12,top+14,"Cel",brick,Color.white,true,(int)Icon.Goal);
                 if(i>0 && f.Trend==i) Chip(left+14,top+14,"Moda +50%",brick,Color.white);
                 if(owned) Symbol(Icon.Check,left+CardWidth-45,top+11,34);
@@ -80,15 +79,15 @@ namespace Potato
         void FreshFarm(float x,float y)
         {
             int gain=f.StarsAvailable;
-            Sheet(x,y,439,CardHeight,sheet,line);
+            Sheet(x,y,664,CardHeight,sheet,line);
             Heading((int)Icon.Farm,x+16,y+10,"Nowa farma");
-            Paragraph(x+20,y+52,399,44,"Zaczynasz od jednej grządki, ale na stałe zyskujesz +10% do cen i nagród za każdy złoty ziemniak.",14,soft);
+            Paragraph(x+20,y+52,624,44,"Zaczynasz od jednej grządki, ale na stałe zyskujesz +10% do cen i nagród za każdy złoty ziemniak.",14,soft);
             double from=Farm.StarIncome*gain*gain, to=Farm.StarIncome*(gain+1)*(gain+1);
             Text(x+20,y+104,260,30,"Czekają na Ciebie",17,bark,true);
-            Text(x+299,y+104,120,30,"+"+gain,24,gain>0?Hex("3F7F24"):soft,true,TextAnchor.MiddleRight);
-            Bar(x+20,y+140,399,18,(float)((f.earned-from)/(to-from)),yellow);
-            Text(x+20,y+162,399,24,"Następny za "+Zl(System.Math.Max(0,to-f.earned))+" przychodu",13.5f,soft);
-            if(!Button(x+20,y+198,399,50,gain==0?"Jeszcze za wcześnie":starConfirm?"Na pewno? Kliknij":"Załóż nową farmę",gain>0,
+            Text(x+524,y+104,120,30,"+"+gain,24,gain>0?Hex("3F7F24"):soft,true,TextAnchor.MiddleRight);
+            Bar(x+20,y+140,624,18,(float)((f.earned-from)/(to-from)),yellow);
+            Text(x+20,y+162,624,24,"Następny za "+Zl(System.Math.Max(0,to-f.earned))+" przychodu",13.5f,soft);
+            if(!Button(x+20,y+198,624,50,gain==0?"Jeszcze za wcześnie":starConfirm?"Na pewno? Kliknij":"Załóż nową farmę",gain>0,
                 starConfirm?brick:yellow,gain>0?(int)Icon.Golden:(int)Icon.Lock)) return;
             if(!starConfirm) { starConfirm=true; sound.Click(); return; }
             Enter(f.Successor());

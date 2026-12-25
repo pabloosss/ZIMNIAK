@@ -246,7 +246,9 @@ namespace Potato
             }
             Vector3 inPail=Vector3.up*.063f;
             if(intoPail && passTime>0) inPail=pail.InverseTransformPoint(Travel(pail.TransformPoint(inPail)));
-            cargo.Show(inHands,f.hand,pail,inPail,.87f);
+            var held=f.hand;
+            held.count=Mathf.Min(held.count,Farm.Capacity);
+            cargo.Show(inHands,held,pail,inPail,.87f);
         }
         void MakeWorker()
         {
@@ -301,9 +303,11 @@ namespace Potato
                 agent.radius=.28f; agent.height=1.84f; agent.acceleration=12; agent.angularSpeed=420;
             }
             worker.gameObject.SetActive(f.owns[Farm.Worker]);
+            BuildCrew();
         }
         public void Work(float delta)
         {
+            CrewView(delta);
             if(!f.owns[Farm.Worker]) return;
             if(!worker.gameObject.activeSelf) worker.gameObject.SetActive(true);
             int next=game.WorkerTarget();

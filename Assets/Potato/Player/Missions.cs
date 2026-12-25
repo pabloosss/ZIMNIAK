@@ -30,6 +30,7 @@ namespace Potato
                 }
             }
             goalNow=game.Advice();
+            RefreshTips();
         }
         bool GoalAffordable => goalNow!=null && goalNow.Paid && !f.Done(goalNow) && f.cash>=game.PriceOf(goalNow);
 

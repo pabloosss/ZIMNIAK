@@ -1,5 +1,5 @@
 // Every icon is drawn in a 96 × 96 box. Order here is the order in the sheet, so only append.
-// The first 65 match equipment ids, the next 6 levels, the next 5 flavours, then Icon in Paint.cs.
+// The first 70 match equipment ids, the next 6 levels, the next 5 flavours, then Icon in Paint.cs.
 const O='#3a2216', W=3.6;
 const st=`stroke="${O}" stroke-width="${W}" stroke-linejoin="round" stroke-linecap="round"`;
 const p=(d,f)=>`<path d="${d}" fill="${f}" ${st}/>`;
@@ -51,6 +51,13 @@ const copter=(k=teal,eye=water)=>l('M-26-18L-8-8M26-18L8-8',O,8)+e(-28,-22,18,5,
 const beetle=()=>l('M-16-8L-28-16M-18 4H-31M-15 14L-26 23M16-8L28-16M18 4H31M15 14L26 23',O,5)+c(0,-19,11,'#d8622f')+e(0,5,19,23,gold)+l('M0-17V27M-9-13C-12 0-12 10-8 23M9-13C12 0 12 10 8 23',dark,4)+dot(-4,-22,2.2,O)+dot(4,-22,2.2,O);
 const plus=(x,y,k=leaf)=>at(x,y,.8,0,p('M-5-16H5V-5H16V5H5V16H-5V5H-16V-5H-5Z',k));
 
+// A hired person: shirt, skin, hair, hat, the tool of their favourite job.
+const person=(shirt,skin,hair,hat,tool,long)=>p('M16 92C16 74 30 70 44 70S72 74 72 92Z',shirt)+
+ (long?p('M22 46C14 68 20 80 28 78C28 64 28 54 32 48ZM66 46C74 68 68 80 60 78C60 64 60 54 56 48Z',hair):p('M23 44C22 60 26 64 30 62V44ZM65 44C66 60 62 64 58 62V44Z',hair))+
+ e(44,52,20,21,skin)+dot(36,53,2.8,O)+dot(52,53,2.8,O)+l('M37 62C41 66 47 66 51 62',O,3)+dot(30,60,3.4,'#e98a70',.8)+dot(58,60,3.4,'#e98a70',.8)+hat+tool;
+const capHat=k=>p('M24 40C22 12 66 12 64 40Z',k)+p('M42 34C58 32 76 34 80 42C66 46 50 44 40 42Z',k)+hi('M31 28C34 22 40 20 44 20');
+const straw=k=>e(44,38,34,9,k)+p('M28 35C28 10 60 10 60 35C54 40 34 40 28 35Z',k)+l('M29 32C38 37 50 37 59 32',leaf,5);
+const chef=()=>p('M28 38V28C16 26 20 10 32 13C36 4 52 4 56 13C68 10 72 26 60 28V38Z',cream);
 const equipment=[
  // 0 washer
  r(14,12,68,72,9,teal)+r(14,12,68,17,8,tealD)+dot(26,20.5,3.4,gold)+dot(37,20.5,3.4,cream)+c(48,56,23,steel)+c(48,56,17,water)+f('M31 58C38 50 44 64 52 56S62 54 65 56A17 17 0 0 1 31 58Z',blue)+at(47,54,.48,-15,potato())+dot(38,47,2.5,'#fff')+dot(57,47,3,'#fff')+l('M24 84V89M72 84V89',O,7),
@@ -182,6 +189,16 @@ const equipment=[
  at(58,40,.92,0,van(leaf))+l('M4 28H16M2 40H12M4 52H14',O,5)+at(48,78,.62,0,bolt())+at(26,80,.5,0,p('M0-20L18 0H8V18H-8V0H-18Z',leaf))+at(70,80,.5,0,p('M0-20L18 0H8V18H-8V0H-18Z',leaf)),
  // 64 larger rack
  l('M12 10V88M84 10V88',O,10)+l('M12 10V88M84 10V88',woodD,5)+[[34,24],[62,24],[34,62],[62,62]].map(([x,y],i)=>at(x,y,.62,0,bag(i%3?red:gold,chipM))).join('')+r(6,44,84,9,3,wood)+r(6,82,84,9,3,wood)+at(80,20,.8,0,plus(0,0)),
+ // 65 store keeper
+ person('#c7792e','#e3a071','#4a2f20',capHat(red),at(76,76,.72,0,crate())),
+ // 66 gardener
+ person('#5e9a45','#f0b78c','#b9722e',straw('#daa03a'),at(78,74,.85,0,sprout())),
+ // 67 belt operator
+ person('#2f9a86','#d99468','#2f2320',capHat(gold),at(76,74,.72,0,gear()),1),
+ // 68 stall keeper
+ person('#b84b7a','#f2be98','#8a3b24',chef(),at(76,74,.8,0,coin()),1),
+ // 69 bigger pail
+ at(44,56,1.5,0,bucket())+at(30,38,.6,-10,potato())+at(48,34,.66,14,potato())+at(60,42,.55,-20,potato())+at(80,20,.8,0,plus(0,0)),
 ];
 // salt grains under the shaker
 equipment[4]+=[[22,64],[14,74],[28,78],[18,86],[34,88],[30,66]].map(([x,y])=>`<rect x="${x-3}" y="${y-3}" width="6" height="6" rx="1.5" fill="#fff" stroke="${O}" stroke-width="1.8"/>`).join('');
@@ -245,4 +262,4 @@ const single=[
  r(18,14,24,68,7,cream)+r(54,14,24,68,7,cream),                                                     // Pause
 ];
 module.exports=[...equipment,...levels,...flavors,...single];
-if(equipment.length!==65||levels.length!==6||flavors.length!==5) throw Error('Zła liczba ikon '+equipment.length);
+if(equipment.length!==70||levels.length!==6||flavors.length!==5) throw Error('Zła liczba ikon '+equipment.length);
