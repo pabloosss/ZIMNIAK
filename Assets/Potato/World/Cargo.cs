@@ -9,13 +9,12 @@ namespace Potato
     {
         readonly Models m;
         readonly Rules rules;
-        readonly Transform root,world;
+        readonly Transform root;
         readonly Stack<Transform>[] pools = new Stack<Transform>[7];
         public Cargo(Models models,Transform parent,Rules definitions)
         {
             rules=definitions;
             m=models;
-            world=parent;
             root=m.Group(parent,"Pula produktów",Vector3.zero);
             for(int i=0;i<pools.Length;i++) pools[i]=new Stack<Transform>();
         }
@@ -27,14 +26,6 @@ namespace Potato
             internal int count;
         }
 
-        // Three layers of up to seven pieces. The middle layer turns half a sector.
-        public static Vector3 PailPoint(int i)
-        {
-            int layer=i/7, slot=i%7;
-            float a=(slot+(layer%2)*.5f)*Mathf.PI/3;
-            float r=slot==0?0:.137f;
-            return new Vector3(Mathf.Cos(a)*r,-.24f+.112f*layer,Mathf.Sin(a)*r);
-        }
         public static Vector3 TrayPoint(int i,int count)
         {
             const int columns=4;
@@ -92,29 +83,16 @@ namespace Potato
             view.count=count;
             var group=view.shape;
             while(group.childCount<count) AddPortion(group,stage);
-            bool inPail=holder!=world;
             for(int i=0;i<group.childCount;i++)
             {
                 var portion=group.GetChild(i);
                 if(portion.gameObject.activeSelf!=(i<count)) portion.gameObject.SetActive(i<count);
                 if(i>=count) continue;
                 bool pack=stage==Stage.Packed;
-                Vector3 p;
-                if(inPail)
-                {
-                    p=PailPoint(i);
-                    // The hand-off animation targets a point just above the bucket.
-                    p.y-=.063f;
-                    portion.localPosition=p/scale;
-                    portion.localScale=Vector3.one*((pack?.46f:.76f)/scale);
-                }
-                else
-                {
-                    p=TrayPoint(i,count);
-                    p.y=pack?.098f:.014f;
-                    portion.localPosition=p;
-                    portion.localScale=Vector3.one*(pack?.83f:.8f);
-                }
+                var p=TrayPoint(i,count);
+                p.y=pack?.098f:.014f;
+                portion.localPosition=p;
+                portion.localScale=Vector3.one*(pack?.83f:.8f);
                 portion.localRotation=pack?Quaternion.Euler(-5,0,(i%3-1)*3):Quaternion.identity;
             }
             // The fryer changes slice colour while cooking. Reset reused stacks too.

@@ -13,12 +13,11 @@ namespace Potato
             public Rigidbody body;
             public SphereCollider hull;
             public MeshRenderer skin;
-            public Transform marks,model;
+            public Transform model;
             public bool free,sleeping,drawn;
             public string paint;
             public int frame;
-            public Vector3 start;
-            public float flight,duration,arc,pull;
+            public float pull;
         }
         readonly Dictionary<int,Bulb> bodies=new Dictionary<int,Bulb>();
         readonly List<int> retired=new List<int>();
@@ -43,15 +42,8 @@ namespace Potato
             view.target=tr.gameObject.AddComponent<Target>();
             view.target.kind=Kind.Potato;
             tr.gameObject.layer=2; // Ignore Raycast. Potatoes on the ground never cover what the player aims at.
-            view.model=m.Group(tr,"Bulwa",Vector3.zero);
-            view.skin=m.Soft(view.model,0,0,0,.191f,.145f,.156f,Oak).GetComponent<MeshRenderer>();
-            view.marks=m.Group(view.model,"Oczka",Vector3.zero);
-            for(int i=0;i<5;i++)
-            {
-                float a=i*2.39f, h=i*.31f-.6f, r=Mathf.Sqrt(1-h*h);
-                m.Round(view.marks,r*.089f*Mathf.Cos(a),h*.071f,r*.073f*Mathf.Sin(a),
-                        .019f,.014f,.019f,"784521");
-            }
+            view.model=m.Piece(tr,m.Tuber,m.Paint(Oak),Vector3.zero,0,.205f);
+            view.skin=view.model.GetComponent<MeshRenderer>();
             view.hull=tr.gameObject.AddComponent<SphereCollider>();
             view.hull.radius=Handling.Radius;
             view.hull.sharedMaterial=dirt;
@@ -71,7 +63,6 @@ namespace Potato
                 v=pool.Count>0?pool.Pop():CreateBulb();
                 v.target.index=t.id;
                 v.target.gameObject.SetActive(true);
-                v.flight=0;
                 bodies.Add(t.id,v);
             }
             v.frame=frame;
@@ -87,8 +78,6 @@ namespace Potato
         {
             Bulb v=Resolve(p.item);
             if(v.free) return;
-            v.model.gameObject.SetActive(true);
-            v.model.localScale=Vector3.one;
             v.free=true;
             v.sleeping=false;
             // Move the visible object as well. Rigidbody.position alone reaches the transform
@@ -113,42 +102,6 @@ namespace Potato
             v.body.collisionDetectionMode=CollisionDetectionMode.Discrete;
             v.body.interpolation=RigidbodyInterpolation.None;
             v.body.isKinematic=true;
-        }
-        void Place(Tuber t,Vector3 position,Quaternion rotation,float scale=1)
-        {
-            var v=Resolve(t);
-            if(v.free)
-            {
-                v.start=v.body.position;
-                v.flight=v.duration=.19f; v.arc=.16f;
-                Park(v);
-            }
-            if(v.flight>0)
-            {
-                v.flight=Mathf.Max(0,v.flight-Time.deltaTime);
-                float blend=1-v.flight/v.duration;
-                position=Vector3.Lerp(v.start,position,Mathf.SmoothStep(0,1,blend))+
-                    Vector3.up*(Mathf.Sin(Mathf.PI*blend)*v.arc);
-            }
-            if(!v.model.gameObject.activeSelf) v.model.gameObject.SetActive(true);
-            if(v.model.localScale.x!=scale) v.model.localScale=Vector3.one*scale;
-            v.target.transform.SetPositionAndRotation(position,rotation);
-        }
-        // A batch on a machine occupies a broad tray. In the tank the same bodies occupy
-        // staggered layers; only the child mesh is resized, never a live collision hull.
-        const float PailScale=.7f;
-        void DisplayBatch(Batch b,Transform holder,Vector3 offset,bool inPail=false)
-        {
-            if(b.Empty || b.stage!=Stage.Raw) return;
-            // A larger tank is fuller only on paper. More than three layers would stick out of it.
-            int shown=inPail?Mathf.Min(b.count,Farm.Capacity):b.count;
-            for(int i=0;i<shown;i++)
-            {
-                var t=b.items[i];
-                Vector3 p=inPail?Cargo.PailPoint(i):Cargo.TrayPoint(i,b.count);
-                Quaternion spin=Quaternion.Euler(3,t.id*71%360,2);
-                Place(t,holder.TransformPoint(offset+p),holder.rotation*spin,inPail?PailScale:.75f);
-            }
         }
         public Target Closest(Vector3 at)
         {
@@ -199,8 +152,6 @@ namespace Potato
             ++frame;
             DeliveryVisual(Time.deltaTime);
             foreach(var p in f.loose) Free(p);
-            DisplayBatch(f.hand,pail,Vector3.zero,true);
-            RestingCellar();
             retired.Clear();
             foreach(var pair in bodies) if(pair.Value.frame!=frame) retired.Add(pair.Key);
             foreach(int id in retired)

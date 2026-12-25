@@ -242,7 +242,6 @@ namespace Potato
             int i=t.index;
             switch(t.kind)
             {
-                case Kind.Shop: Open(Panel.Store); break;
                 case Kind.Truck: UseTruck(); break;
                 case Kind.Gate: case Kind.Station: BuyStation(); break;
                 case Kind.Board: UseBoard(); break;
@@ -283,7 +282,6 @@ namespace Potato
         {
             if(!t) return ("",0);
             int i=t.index;
-            if(t.kind==Kind.Shop) return ("Ulepszenia   •   z każdego miejsca klawiszem  Q",.13f);
             if(t.kind==Kind.Gate) return f.cash>=rules.workshop?("Otwórz garaż z myjką   •   "+Zl(rules.workshop),.1f):
                 ("Garaż z myjką "+Zl(rules.workshop)+"   •   brakuje "+Zl(rules.workshop-f.cash),0);
             if(t.kind==Kind.Station)

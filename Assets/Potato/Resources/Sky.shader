@@ -49,16 +49,45 @@ Shader "Potato/Sky"
                 return lerp(lerp(Cell(i), Cell(i + float2(1,0)), f.x),
                             lerp(Cell(i + float2(0,1)), Cell(i + float2(1,1)), f.x), f.y);
             }
-            float Fluff(float2 p)
+            // One drawn cloud: a row of puffs on a flat base. Positive inside. The second number
+            // says how high the point lies between the base and the top.
+            float2 Puffs(float2 p, float seed)
             {
-                float sum = 0, size = 0.5;
-                for (int k = 0; k < 5; k++)
+                float body = -1.0;
+                for (int k = 0; k < 6; k++)
                 {
-                    sum += Noise(p) * size;
-                    p = p * 2.07 + float2(3.1, 1.7);
-                    size *= 0.5;
+                    float n = float(k);
+                    float side = (n - 2.5) / 2.5;
+                    float big = 1.0 - side * side * 0.75;
+                    float2 c = float2(side * 0.78 + (Cell(float2(seed, n)) - 0.5) * 0.20, 0.10 + big * (0.16 + 0.22 * Cell(float2(n, seed + 4.0))));
+                    float r = 0.16 + big * (0.18 + 0.13 * Cell(float2(seed + 9.0, n)));
+                    body = max(body, r - length(p - c));
                 }
-                return sum;
+                body = min(body, p.y + 0.03 + 0.02 * sin(p.x * 9.0 + seed));
+                return float2(body, p.y);
+            }
+            // A ring of clouds around the horizon. The number of cells is whole, so the ring closes.
+            half2 Ring(float azimuth, float height, float cells, float size, float drift, float salt)
+            {
+                float x = azimuth * cells + drift;
+                float here = floor(x);
+                half2 best = half2(0, 0);
+                for (int k = -1; k <= 1; k++)
+                {
+                    float id = here + float(k);
+                    float seed = fmod(id + cells * 8.0, cells) + salt;
+                    if (Cell(float2(seed, 1.7)) < 0.30) continue;
+                    float wide = size * (0.70 + 0.75 * Cell(float2(seed, 5.1)));
+                    float middle = id + 0.5 + (Cell(float2(seed, 2.3)) - 0.5) * 0.5;
+                    float base = 0.10 + 0.30 * Cell(float2(seed, 3.9)) * Cell(float2(seed, 7.7));
+                    float2 p = float2((x - middle) / wide, (height - base) * cells / (6.2832 * wide));
+                    float2 puff = Puffs(p, seed);
+                    float cover = smoothstep(0.0, 0.018, puff.x);
+                    // Light above, shade below, with a drawn border between them.
+                    float light = smoothstep(0.10, 0.13, puff.y + puff.x * 0.45 + 0.05 * sin(p.x * 7.0 + seed));
+                    if (cover > best.x) best = half2(cover, light);
+                }
+                return best;
             }
 
             half4 Frag(Varyings i) : SV_Target
@@ -91,17 +120,16 @@ Shader "Potato/Sky"
                     color += half3(1, 0.96, 0.84) * _Night * (face * (1 - bite) * 2.2 + pow(saturate(near), 220) * 0.13);
                 }
 
-                if (ray.y > 0.015)
+                if (ray.y > 0.0)
                 {
-                    float2 plane = ray.xz / (ray.y + 0.16) * 1.15 + _Time.y * float2(0.0052, 0.0028);
-                    float body = Fluff(plane);
-                    float cover = smoothstep(0.5, 0.66, body);
-                    // The same noise a step towards the sun tells which side is lit.
-                    float ahead = Fluff(plane + normalize(sun.xz + 0.001) * 0.13);
-                    float lightSide = saturate(0.62 + (body - ahead) * 3.6);
-                    half3 cloud = lerp(_CloudShade.rgb, _Cloud.rgb, lightSide);
-                    cloud += _SunColor.rgb * pow(toSun, 12) * 0.3 * (1 - _Night);
-                    color = lerp(color, cloud, cover * 0.94 * smoothstep(0.015, 0.17, ray.y));
+                    float azimuth = atan2(ray.x, ray.z) / 6.2832 + 0.5;
+                    float haze = smoothstep(0.03, 0.22, ray.y);
+                    // Small and pale in the distance, large and bright in front.
+                    half2 far = Ring(azimuth, ray.y * 1.5, 17.0, 0.36, _Time.y * 0.0035, 31.0);
+                    half2 near = Ring(azimuth, ray.y, 9.0, 0.33, _Time.y * 0.0050, 3.0);
+                    half3 glow = _SunColor.rgb * pow(toSun, 12) * 0.3 * (1 - _Night);
+                    color = lerp(color, lerp(_CloudShade.rgb, _Cloud.rgb * 1.2, far.y) + glow, far.x * 0.70 * haze);
+                    color = lerp(color, lerp(_CloudShade.rgb, _Cloud.rgb * 1.32, near.y) + glow, near.x * 0.98 * haze);
                 }
                 return half4(color, 1);
             }

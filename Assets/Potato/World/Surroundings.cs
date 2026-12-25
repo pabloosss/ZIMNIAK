@@ -624,12 +624,15 @@ namespace Potato
         }
         void LaneLamp(float x,float z)
         {
-            m.Can(set,x,1.25f,z,.1f,2.5f,Dark);
-            m.Can(set,x,.08f,z,.28f,.16f,Dark);
-            m.Box(set,x-.24f,2.46f,z,.56f,.07f,.07f,Dark);
-            m.Can(set,x-.46f,2.33f,z,.34f,.09f,Pine);
-            m.Round(set,x-.46f,2.24f,z,.2f,.2f,.2f,Lamp);
-            NightLamp(x-.46f,2.05f,z,8.5f);
+            m.Can(set,x,1.2f,z,.13f,2.4f,Wood);
+            m.Can(set,x,.1f,z,.24f,.2f,"9B9284");
+            m.Box(set,x-.2f,2.3f,z,.62f,.08f,.08f,Wood);
+            m.Limb(set,new Vector3(x-.02f,1.98f,z),new Vector3(x-.3f,2.28f,z),.06f,Wood);
+            m.Can(set,x-.44f,2.19f,z,.05f,.14f,Red);
+            m.Can(set,x-.44f,2.1f,z,.3f,.07f,Red);
+            m.Round(set,x-.44f,1.97f,z,.21f,.24f,.21f,Lamp);
+            m.Can(set,x-.44f,1.84f,z,.2f,.05f,Red);
+            NightLamp(x-.44f,1.97f,z,8.5f);
         }
     }
 }

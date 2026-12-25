@@ -193,8 +193,8 @@ namespace Potato
                 var face=m.Group(label,"Tabliczka",new Vector3(0,.63f,s*-.405f));
                 face.localRotation=Quaternion.Euler(-14,s>0?0:180,0);
                 m.Box(face,0,0,.012f,.5f,.2f,.02f,Dark);
-                if(s>0) b.text=m.Sign(face,"",0,0,-.012f,.105f,Gold);
-                else m.Sign(face,"KOSZ",0,0,-.012f,.105f);
+                if(s>0) b.text=m.Sign(face,"",0,0,-.012f,.15f,Gold);
+                else PotatoPicture(face,0,0,-.01f,.2f);
             }
             b.heap=m.Piece(b.target.transform,heap.GetComponent<MeshFilter>().sharedMesh,m.Paint("C4803A"),Vector3.zero);
             return b;
@@ -302,7 +302,7 @@ namespace Potato
             int key=!f.Active(Farm.Lane)?-2:count;
             if(key==b.shown) return;
             b.shown=key;
-            b.text.text=key==-2?"wyłączona":count==0?"do skrzyni":count+" / "+Farm.BasketLimit;
+            b.text.text=key==-2?"II":count+" / "+Farm.BasketLimit;
         }
     }
 }

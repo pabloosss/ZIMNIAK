@@ -3,81 +3,107 @@ using static Potato.Models;
 
 namespace Potato
 {
-    // The vacuum in the player's hands: a cage full of potatoes, a hose, a nozzle and the wind in front of it.
+    // The vacuum in the player's hand: a trumpet, a glass tank that fills up, and the wind in front of it.
     public sealed partial class Yard
     {
-        const int Winds=24, HoseRings=11, Shots=56;
+        const int Winds=24, Shots=56;
         struct Token { public Vector3 from, to; public float time, age, arc; public bool toNozzle; public Stage stage; }
-        readonly Transform[] wind=new Transform[Winds], hose=new Transform[HoseRings];
+        readonly Transform[] wind=new Transform[Winds];
         readonly float[] windTurn=new float[Winds];
         readonly Token[] tokens=new Token[Shots];
         readonly Transform[] tubers=new Transform[Shots], bags=new Transform[Shots];
         readonly MeshRenderer[] tuberSkin=new MeshRenderer[Shots], bagSkin=new MeshRenderer[Shots];
-        Transform nozzle, horn, bands, motor;
-        MeshRenderer[] bandSkin;
-        int nextToken, shownBands=-1;
+        Transform gun, tank, horn, fan;
+        MeshRenderer ring;
+        // What lies behind the glass: whole potatoes, slices or packets.
+        Heap tankCrop, tankChips, tankBags;
+        Heap[] tankHeaps;
+        int nextToken, shownBand=-1;
         float suction, kick, gulp;
         Vector3 windEnd;
         static readonly string[] bandPaint={Tin,Milk,Pine,Blue,"4FA6C4",Gold,"F08A3C",Red,"8E4FA8","FFD86B","FF5E7E"};
         static readonly string[] stagePaint={"C4803A","E0A45C","F3DC96","FFE39D","F2B33D","F6C258","D8452F"};
 
+        // The origin is where the glove closes around the handle. The barrel looks along +Z.
+        void BuildGun(Transform holder)
+        {
+            const string Shell="1FA2B0", ShellDark="146E80", Trim="FFB52D", Rubber="2E2A38";
+            Color shell=Tone(Shell), shade=Tone(ShellDark), trim=Tone(Trim), rubber=Tone(Rubber), cream=Tone("FFF3DA"), red=Tone("E0483A"), ink=Tone("17141F");
+            gun=m.Group(holder,"Odkurzacz",Vector3.zero);
+            var c=new Clay();
+            c.Slab(new Vector3(0,.080f,.030f),new Vector3(.036f,.036f,.102f),.024f,shell);
+            c.Slab(new Vector3(0,.056f,.036f),new Vector3(.031f,.018f,.088f),.013f,shade,.004f);
+            c.Bone(new Vector3(0,.046f,-.006f),new Vector3(0,-.074f,-.040f),.0205f,.0225f,rubber,.012f);
+            c.Bone(new Vector3(0,-.080f,-.042f),new Vector3(0,-.086f,-.043f),.0245f,.0245f,trim,.003f);
+            // Guard in front of the trigger.
+            c.Bone(new Vector3(0,.036f,.070f),new Vector3(0,-.004f,.072f),.0062f,.0062f,rubber,.008f);
+            c.Bone(new Vector3(0,-.004f,.072f),new Vector3(0,-.022f,.044f),.0062f,.0062f,rubber,.004f);
+            var s=new Sculpt();
+            c.Into(s,.0036f);
+            // Collar under the glass.
+            s.Lathe(new Vector3(0,.100f,.040f),Vector3.up,26,(0,.030f,trim),(.008f,.043f,trim),(.012f,.0465f,trim),(.022f,.0465f,trim),(.026f,.044f,trim),(.026f,.044f,shade),(.026f,0,shade));
+            // The engine at the back.
+            var back=new Vector3(0,.080f,-.058f);
+            s.Lathe(back,Vector3.back,24,(0,.036f,rubber),(.004f,.043f,rubber),(.010f,.0445f,rubber),(.010f,.0445f,red),(.046f,.0445f,red),(.054f,.042f,red),(.054f,.042f,trim),
+                (.058f,.0415f,trim),(.063f,.038f,trim),(.063f,.034f,trim),(.052f,.033f,ink),(.052f,0,ink));
+            // The barrel and the trumpet of the nozzle.
+            s.Lathe(new Vector3(0,.080f,.126f),Vector3.forward,22,(0,.030f,rubber),(0,.033f,rubber),(.008f,.034f,rubber),(.012f,.031f,rubber),(.016f,.034f,rubber),(.022f,.031f,rubber),(.026f,.034f,rubber),(.032f,.031f,rubber));
+            m.Piece(gun,m.Own(s.Build("Obudowa")),m.ClayPaint,Vector3.zero,0,1,false);
+
+            horn=m.Group(gun,"Dysza",new Vector3(0,.080f,.154f));
+            var h=new Sculpt();
+            h.Lathe(Vector3.zero,Vector3.forward,30,(0,.032f,shell),(.004f,.037f,shell),(.022f,.040f,shell),(.040f,.046f,shell),(.040f,.046f,cream),(.052f,.0515f,cream),(.052f,.0515f,shell),
+                (.070f,.062f,shell),(.090f,.077f,shell),(.108f,.093f,shell),(.108f,.093f,shade),(.120f,.102f,shade),(.126f,.104f,shade));
+            h.Lathe(Vector3.zero,Vector3.forward,30,(.150f,.100f,ink),(.112f,.082f,ink),(.070f,.046f,ink),(.030f,.024f,ink),(.030f,0,ink));
+            m.Piece(horn,m.Own(h.Build("Dysza")),m.ClayPaint,Vector3.zero,0,1,false);
+            var r=new Sculpt();
+            Color white=Color.white; white.a=0;
+            r.Lathe(Vector3.zero,Vector3.forward,30,(.121f,.099f,white),(.120f,.106f,white),(.124f,.113f,white),(.134f,.1165f,white),(.145f,.114f,white),(.151f,.107f,white),(.150f,.099f,white));
+            ring=m.Piece(horn,m.Own(r.Build("Obręcz")),m.Paint(Gold),Vector3.zero,0,1,false).GetComponent<MeshRenderer>();
+
+            fan=m.Group(gun,"Wiatrak",new Vector3(0,.080f,-.112f));
+            var blades=new Clay();
+            blades.Blob(Vector3.zero,new Vector3(.009f,.009f,.007f),trim);
+            for(int i=0;i<4;i++)
+            {
+                var turn=Quaternion.Euler(0,0,i*90);
+                blades.Blob(turn*new Vector3(0,.018f,0),new Vector3(.0085f,.015f,.0028f),cream,.003f,turn*Quaternion.Euler(0,24,0));
+            }
+            m.Piece(fan,m.Own(blades.Build("Wiatrak",.0024f)),m.ClayPaint,Vector3.zero,0,1,false);
+            BuildTank();
+            BuildWind();
+        }
+        const float TankWide=.060f, TankTall=.054f;
+        // A glass bubble on top of the vacuum. It fills with whatever flies in.
         void BuildTank()
         {
-            pail=m.Group(left,"Zbiornik",Vector3.zero);
-            m.Can(pail,0,-.326f,0,.47f,.05f,Dark);
-            m.Can(pail,0,-.296f,0,.43f,.02f,"16465C");
-            for(int i=0;i<7;i++)
+            tank=m.Group(gun,"Zbiornik",new Vector3(0,.168f,.040f));
+            Color trim=Tone(Gold), shade=Tone("146E80"), clear=Color.white;
+            clear.a=0;
+            bool Within(Vector3 p,float r) => p.y>-.036f && new Vector3(p.x/(TankWide-r),p.y/(TankTall-r),p.z/(TankWide-r)).sqrMagnitude<1;
+            var low=new Vector3(-TankWide,-.040f,-TankWide); var high=new Vector3(TankWide,TankTall,TankWide);
+            tankCrop=new Heap(m,tank,Vector3.zero,m.Tuber,Heap.Pack(low,high,.0112f,p=>Within(p,.0105f),1),.0265f,m.Paint(stagePaint[0]));
+            tankChips=new Heap(m,tank,Vector3.zero,m.Chip,Heap.Pack(low,high,.0108f,p=>Within(p,.011f),2),.030f,m.Paint(stagePaint[4]));
+            tankBags=new Heap(m,tank,Vector3.zero,m.Bag,Heap.Pack(low,high,.0125f,p=>Within(p,.013f),3),.030f,m.Paint(Red),true);
+            tankHeaps=new[]{tankCrop,tankChips,tankBags};
+            foreach(var heap in tankHeaps) heap.shape.GetComponent<MeshRenderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            var g=new Sculpt();
+            const int Rings=14;
+            var egg=new (float,float,Color)[Rings+1];
+            for(int i=0;i<=Rings;i++)
             {
-                var bar=m.Group(pail,"Pręt",Vector3.zero);
-                bar.localRotation=Quaternion.Euler(0,(i+.5f)*360f/7,0);
-                m.Box(bar,0,-.15f,.232f,.02f,.32f,.02f,Tin);
+                float a=Mathf.Lerp(.80f,-.86f,i/(float)Rings)*Mathf.PI*.5f;
+                egg[i]=(-Mathf.Sin(a)*TankTall,Mathf.Cos(a)*TankWide,clear);
             }
-            for(int i=0;i<14;i++)
-            {
-                var part=m.Group(pail,"Rant",Vector3.zero);
-                part.localRotation=Quaternion.Euler(0,i*360f/14,0);
-                m.Box(part,0,.012f,.234f,.112f,.034f,.034f,Milk);
-                m.Box(part,0,-.292f,.234f,.112f,.04f,.026f,Blue);
-            }
-            for(int s=-1;s<=1;s+=2) m.Box(pail,s*.233f,.09f,0,.026f,.26f,.03f,Tin);
-            m.Box(pail,0,.225f,0,.5f,.03f,.032f,Wood);
-            m.Weld(pail);
-            motor=m.Group(pail,"Silnik",new Vector3(.27f,-.24f,.02f));
-            m.Can(motor,0,0,0,.15f,.17f,Red);
-            m.Can(motor,0,.095f,0,.12f,.03f,Dark);
-            m.Can(motor,0,-.09f,0,.17f,.024f,Dark);
-            m.Can(motor,.0f,.12f,0,.05f,.03f,Gold);
-            m.Weld(motor);
+            g.Lathe(Vector3.zero,Vector3.up,30,egg);
+            var glass=m.Special("Glass",Window);
+            m.Piece(tank,m.Own(g.Build("Szkło")),glass,Vector3.zero,0,1,false);
+            var lid=new Sculpt();
+            lid.Lathe(new Vector3(0,TankTall*.93f,0),Vector3.up,22,(-.004f,.0135f,trim),(-.003f,.0205f,trim),(.001f,.0225f,trim),(.007f,.0215f,trim),(.009f,.018f,trim),(.009f,.018f,shade),(.014f,.0125f,shade),(.016f,.006f,shade),(.016f,0,shade));
+            m.Piece(tank,m.Own(lid.Build("Korek")),m.ClayPaint,Vector3.zero,0,1,false);
         }
-        void BuildNozzle()
+        void BuildWind()
         {
-            nozzle=m.Group(right,"Rura",new Vector3(0,.012f,0));
-            m.Limb(nozzle,new Vector3(0,0,-.2f),new Vector3(0,0,.4f),.062f,Tin);
-            m.Limb(nozzle,new Vector3(0,0,-.24f),new Vector3(0,0,-.15f),.086f,Dark);
-            m.Limb(nozzle,new Vector3(0,0,.1f),new Vector3(0,0,.16f),.084f,Dark);
-            m.Box(nozzle,0,.05f,.17f,.05f,.05f,.13f,Blue);
-            m.Weld(nozzle);
-            horn=m.Group(nozzle,"Dysza",new Vector3(0,0,.4f));
-            for(int i=0;i<6;i++)
-            {
-                float z=i*.036f, w=.075f+.021f*i+.0016f*i*i;
-                m.Limb(horn,new Vector3(0,0,z-.02f),new Vector3(0,0,z+.02f),w,i%2==0?Blue:"2F8194");
-            }
-            m.Limb(horn,new Vector3(0,0,.196f),new Vector3(0,0,.206f),.178f,"191B22");
-            m.Weld(horn);
-            bands=m.Group(horn,"Obręcz",Vector3.zero);
-            for(int i=0;i<12;i++)
-            {
-                var part=m.Group(bands,"Rant",new Vector3(0,0,.2f));
-                part.localRotation=Quaternion.Euler(0,0,i*30);
-                m.Box(part,0,.112f,0,.066f,.026f,.04f,Gold);
-            }
-            m.Weld(bands);
-            bandSkin=bands.GetComponentsInChildren<MeshRenderer>();
-            for(int i=0;i<HoseRings;i++)
-            {
-                hose[i]=m.Can(arms,0,0,0,.082f,.062f,i%2==0?Dark:"4B4753");
-            }
             for(int i=0;i<Winds;i++)
             {
                 wind[i]=i%3==2?m.Soft(root,0,0,0,.05f,.04f,.05f,"8A6242"):m.Box(root,0,0,0,.018f,.018f,.42f,i%3==0?"CFEFF5":Milk);
@@ -87,16 +113,16 @@ namespace Potato
             }
             for(int i=0;i<Shots;i++)
             {
-                tubers[i]=m.Soft(root,0,0,0,.17f,.13f,.14f,Oak);
-                bags[i]=m.Box(root,0,0,0,.17f,.22f,.07f,Red);
+                tubers[i]=m.Piece(root,m.Tuber,m.Paint(Oak),Vector3.zero);
+                bags[i]=m.Piece(root,m.Bag,m.Paint(Red),Vector3.zero);
                 tuberSkin[i]=tubers[i].GetComponent<MeshRenderer>();
                 bagSkin[i]=bags[i].GetComponent<MeshRenderer>();
                 tubers[i].gameObject.SetActive(false);
                 bags[i].gameObject.SetActive(false);
             }
         }
-        public Vector3 PailMouth => pail.TransformPoint(0,.02f,0);
-        public Vector3 NozzleMouth => horn.TransformPoint(0,0,.22f);
+        public Vector3 PailMouth => tank.TransformPoint(0,.02f,0);
+        public Vector3 NozzleMouth => horn.TransformPoint(0,0,.15f);
 
         // Potatoes in the stream leave the ground and fly into the nozzle. Returns how many got in.
         // Blocked means that the tank has no room for something the stream has reached.
@@ -173,7 +199,7 @@ namespace Potato
         {
             if(place==Into.Hopper) hopperKnock=1;
             else if(place==Into.Basket) baskets[index].knock=1;
-            else if(place==Into.Sale) stamp=.35f;
+            else if(place==Into.Sale) Bought(1);
         }
         void TokensView(float dt)
         {
@@ -197,8 +223,17 @@ namespace Potato
                 tr.rotation=Quaternion.Euler(p*430+i*40,i*71,p*260);
                 float size=t.toNozzle?1-.45f*p*p:Mathf.Min(1,.55f+p*2);
                 bool thin=t.stage>=Stage.Sliced && t.stage<Stage.Packed;
-                tr.localScale=t.stage==Stage.Packed?new Vector3(.17f,.22f,.07f)*size:new Vector3(.17f,thin?.035f:.13f,.15f)*size;
+tr.localScale=t.stage==Stage.Packed?Vector3.one*(.2f*size):new Vector3(.17f,thin?.045f:.17f,.17f)*size;
             }
+        }
+        float fanTurn;
+        void TankView()
+        {
+            var b=f.hand;
+            bool packs=b.stage==Stage.Packed, chips=b.stage>=Stage.Sliced && !packs;
+            var full=packs?tankBags:chips?tankChips:tankCrop;
+            foreach(var heap in tankHeaps) heap.Fill(heap==full?b.count:0,f.PailLimit);
+            if(b.count>0) full.Dye(m.Paint(packs?game.rules.flavors[b.flavor].color:stagePaint[(int)b.stage]));
         }
         // Where the wind comes from and how strong it is. Called every frame of play.
         public void VacuumPose(Vector3 end,bool drawing,float dt)
@@ -212,31 +247,17 @@ namespace Potato
         {
             TokensView(dt);
             int rank=f.Rank(Farm.Rake);
-            if(shownBands!=rank)
+            if(shownBand!=rank)
             {
-                shownBands=rank;
-                var paint=m.Paint(bandPaint[Mathf.Min(rank,bandPaint.Length-1)]);
-                foreach(var skin in bandSkin) skin.sharedMaterial=paint;
+                shownBand=rank;
+                ring.sharedMaterial=m.Paint(bandPaint[Mathf.Min(rank,bandPaint.Length-1)]);
             }
-            float size=1+.055f*rank;
-            float swell=1+.09f*gulp;
-            horn.localScale=new Vector3(size*swell,size*swell,1+.02f*rank);
-            motor.localPosition=new Vector3(.27f,-.24f+suction*.004f*Mathf.Sin(Time.time*83),.02f);
-            // The hose hangs between the tank and the back of the pipe.
-            Vector3 a=arms.InverseTransformPoint(pail.TransformPoint(.27f,-.13f,.02f)), d=arms.InverseTransformPoint(nozzle.TransformPoint(0,0,-.23f));
-            Vector3 b=a+Vector3.down*.02f+new Vector3(.1f,-.13f,-.06f), c=arms.InverseTransformPoint(nozzle.TransformPoint(0,-.1f,-.43f));
-            Vector3 last=a;
-            for(int i=0;i<HoseRings;i++)
-            {
-                float t=(i+.5f)/HoseRings, u=1-t;
-                Vector3 p=u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*d;
-                hose[i].localPosition=p;
-                if((p-last).sqrMagnitude>1e-6f) hose[i].localRotation=Quaternion.LookRotation(p-last)*Quaternion.Euler(90,0,0);
-                // Every potato that gets in runs along the hose as a bulge.
-                float bulge=suction>0?Mathf.Max(0,1-Mathf.Abs(Mathf.Repeat(-Time.time*2.6f,1)-t)*5)*gulp:0;
-                hose[i].localScale=new Vector3(.082f+.05f*bulge,.031f,.082f+.05f*bulge);
-                last=p;
-            }
+            // The trumpet grows with the level and swells with every gulp.
+            float size=1+.03f*Mathf.Min(rank,10)+.09f*gulp;
+            horn.localScale=new Vector3(size,size,1+.012f*Mathf.Min(rank,10));
+            fan.localRotation=Quaternion.Euler(0,0,fanTurn=Mathf.Repeat(fanTurn+dt*(suction*1500+40),360));
+            tank.localScale=new Vector3(1+.05f*gulp,1-.045f*gulp,1+.05f*gulp);
+            TankView();
             bool blowing=suction>.02f;
             Vector3 mouth=NozzleMouth, axis=windEnd-mouth;
             float length=axis.magnitude;

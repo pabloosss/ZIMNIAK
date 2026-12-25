@@ -36,7 +36,6 @@ namespace Potato
                 m.Box(deck,.92f,1.05f,s*.9f,.06f,.08f,1.9f,Wood).localEulerAngles=Vector3.right*(s*38);
             }
             m.Box(deck,1.13f,1.55f,0,.05f,.42f,1.72f,Pine);
-            m.Sign(m.Group(deck,"Tablica",new Vector3(1.17f,1.55f,0)),"DRONY",0,0,0,.3f).transform.parent.localEulerAngles=Vector3.up*-90;
             for(int i=0;i<Pads;i++)
             {
                 var pad=Pad(i)-Deck;

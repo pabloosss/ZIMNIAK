@@ -12,7 +12,6 @@ namespace Potato
             var before=put?f.hand:f.rawStock;
             int moved=put?game.ToCellar():game.FromCellar();
             if(moved<=0) { Complain(before.Empty?"Skrzynia jest pusta":f.CellarCount>=f.CellarLimit?"Skrzynia na plony jest pełna":"W zbiorniku jest inny towar"); return; }
-            yard.PourEffect(before,moved);
             if(put) sound.Store(); else sound.Pop(8);
             intakeHold=.55f;
         }

@@ -12,9 +12,8 @@ namespace Potato
         {
             public Transform moving, still, crank, motor, pulley, handle, crown;
             public MeshRenderer lamp;
-            public TextMesh level;
             public float run, phase, pulse, spin, turn;
-            public int seen, rank=-1;
+            public int seen;
             public float drop;   // Metres above its place while a new machine comes down.
             public string light;
         }
@@ -72,13 +71,9 @@ namespace Potato
             for(int s=-1;s<=1;s+=2) m.Box(t,s*.45f,2.14f,.18f,.05f,.05f,.56f,Dark);
             var board=m.Group(t,"Tabliczka",new Vector3(0,2.2f,-.14f));
             board.localRotation=Quaternion.Euler(-13,0,0);
-            m.Box(board,0,0,0,1.3f,.38f,.06f,Dark);
-            m.Box(board,0,.2f,0,1.36f,.045f,.09f,bodyColors[i]);
-            m.Box(board,0,-.2f,0,1.36f,.045f,.09f,bodyColors[i]);
-            var name=m.Sign(board,game.rules.recipes[i].station.ToUpperInvariant(),0,.055f,-.045f,.165f);
-            name.text=name.text;
-            machine.level=m.Sign(m.Group(g,"Poziom",board.localPosition),"",0,-.1f,-.075f,.105f,Gold);
-            machine.level.transform.parent.localRotation=board.localRotation;
+            m.Box(board,0,0,0,1.3f,.32f,.06f,Dark);
+            for(int s=-1;s<=1;s+=2) m.Box(board,0,s*.18f,0,1.36f,.06f,.09f,bodyColors[i]);
+            m.Sign(board,game.rules.recipes[i].station.ToUpperInvariant(),0,0,-.045f,.17f);
             machine.lamp=m.Round(g,.55f,2.5f,-.14f,.15f,.17f,.15f,Tin).GetComponent<MeshRenderer>();
             m.Can(t,.55f,2.42f,-.14f,.17f,.05f,Dark);
         }
@@ -353,11 +348,6 @@ namespace Potato
                 int rank=f.Rank(i);
                 SetVisible(k.crown,rank>=ShownRank);
                 if(rank>=ShownRank) k.crown.localRotation=Quaternion.Euler(0,k.phase*300,0);
-                if(rank!=k.rank)
-                {
-                    k.rank=rank;
-                    k.level.text=rank==0?"KORBA":"SILNIK   POZIOM "+rank;
-                }
                 string light=!f.workshop?Tin:i==jam?owned && f.Queue(i)<8?Gold:"F2553D":busy?"94F869":owned?Gold:Tin;
                 if(light!=k.light) { k.light=light; k.lamp.sharedMaterial=m.Paint(light); }
             }

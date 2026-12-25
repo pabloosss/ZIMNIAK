@@ -12,6 +12,7 @@ namespace Potato
         TextMesh cellarCount;
         int previousRaw=-1,previousLimit=-1;
         Transform gauge;
+        Heap cellarHeap;
         public Vector3 CellarMouth => new Vector3(Handling.CellarX,Handling.CellarLip,Handling.CellarZ);
 
         void BuildCellar()
@@ -27,15 +28,11 @@ namespace Potato
                 m.Box(wall,s*1.57f,1.2f,.636f,.133f,2.4f,.154f,Wood);
                 m.Box(wall,s*1.57f,2.23f,.31f,.142f,.132f,.91f,Oak);
             }
-            var sideSign=m.Group(wall,"Magazyn przy polu",new Vector3(-1.616f,1.69f,.337f));
-            sideSign.localRotation=Quaternion.Euler(0,90,0);
-            m.Box(sideSign,0,0,0,1.16f,.392f,.055f,Pine);
-            m.Sign(sideSign,"PLONY",0,0,-.037f,.166f);
             m.Box(wall,0,2.38f,.38f,3.51f,.126f,1.02f,Pine);
             m.Box(wall,0,2.33f,-.124f,3.55f,.109f,.062f,Gold);
-            m.Box(wall,0,1.905f,.58f,3.14f,.647f,.128f,Dark);
-            m.Sign(wall,"SKRZYNIA  NA  PLONY",0,2.025f,.51f,.209f,Milk);
-            cellarCount=m.Sign(wall,"",0,1.785f,.505f,.159f,Gold);
+            m.Box(wall,0,1.905f,.58f,3.14f,.647f,.128f,Pine);
+            PotatoPicture(wall,-1.02f,1.905f,.5f,.62f);
+            cellarCount=m.Sign(wall,"",.3f,1.905f,.505f,.36f,Milk);
             m.Box(wall,0,1.473f,.601f,2.97f,.105f,.07f,Tin);
             var indicator=m.Group(root,"Wypełnienie",wall.TransformPoint(-1.455f,1.473f,.55f));
             indicator.rotation=wall.rotation;
@@ -85,6 +82,10 @@ namespace Potato
                     m.Box(extra,0,.51f,n*1.436f,.824f,1.04f,.092f,Tin);
                 m.Box(extra,0,1.005f,0,.842f,.094f,3.21f,Gold);
             }
+            // A hill of potatoes, higher in the middle than at the walls.
+            const float across=Handling.CellarW*.5f-.07f, along=Handling.CellarD*.5f-.06f;
+            bool Hill(Vector3 p) => p.y<.09f+.40f*(1-Mathf.Pow(p.x/(across+.1f),2))*(1-Mathf.Pow(p.z/(along+.1f),4));
+            cellarHeap=new Heap(m,root,new Vector3(x,.70f,mid),m.Tuber,Heap.Pack(new Vector3(-across,0,-along),new Vector3(across,.6f,along),.086f,Hill,4),.21f,m.Paint("C4803A"));
             // The back wall is solid even before buying an extension.
             Wall(x-.75f,1.15f,mid,.13f,2.3f,3.16f);
             UpdateCellar(false);
@@ -96,8 +97,9 @@ namespace Potato
             {
                 previousRaw=f.rawStock.count;
                 previousLimit=f.CellarLimit;
-                cellarCount.text=f.CellarCount+" / "+previousLimit+"  szt.";
+                cellarCount.text=f.CellarCount+" / "+previousLimit;
                 for(int i=0;i<2;i++) extensions[i].gameObject.SetActive(f.Rank(Farm.Silo)>2*i);
+                cellarHeap.Fill(f.CellarCount,previousLimit);
                 float ratio=(float)f.CellarCount/previousLimit;
                 gauge.localPosition=Vector3.right*(1.455f*ratio);
                 gauge.localScale=new Vector3(2.91f*ratio,.079f,.036f);
@@ -105,39 +107,12 @@ namespace Potato
             cellarRim.sharedMaterial=m.Paint(hover?Gold:f.CellarCount==f.CellarLimit?Red:Milk);
         }
 
-        // Only the top layer is exposed. Lower layers remain identified in the save.
-        void RestingCellar()
-        {
-            var batch=f.rawStock;
-            for(int j=Mathf.Max(0,batch.count-84);j<batch.count;j++)
-            {
-                var item=batch.items[j];
-                int id=j%84;
-                float x=(id%6-2.5f)*.187f, z=(id/6-6.5f)*.205f;
-                float y=.80f+.157f*Mathf.Min(1,batch.count/130f)+.019f*Mathf.Sin(item.id*7f);
-                Place(item,new Vector3(Handling.CellarX+x,y,Handling.CellarZ+z),Quaternion.Euler(5,item.id*59%360,4),.94f);
-            }
-        }
-        public void PourEffect(Batch source,int count)
-        {
-            if(source.items==null) return;
-            for(int i=source.count-count;i<source.count;i++)
-            {
-                if(!bodies.TryGetValue(source.items[i].id,out var v)) continue;
-                v.start=v.target.transform.position;
-                v.flight=v.duration=.23f+(source.count-1-i)*.012f;
-                v.arc=.34f;
-            }
-        }
         bool CatchCellar(Loose p,Bulb v,ref Vector3 position)
         {
             if(!Handling.CellarCrossing(p.x,p.y,p.z,position.x,position.y,position.z)) return false;
             if(game.CatchInCellar(p.item.id))
             {
                 Park(v);
-                v.start=position;
-                v.flight=v.duration=.19f;
-                v.arc=.06f;
                 sound.Store();
                 return true;
             }

@@ -8,7 +8,8 @@ namespace Potato
     public sealed partial class Yard
     {
         public Target board, barrel;
-        readonly TextMesh[] offerClient=new TextMesh[Farm.ContractCount], offerSize=new TextMesh[Farm.ContractCount];
+        readonly TextMesh[] offerSize=new TextMesh[Farm.ContractCount];
+        readonly MeshRenderer[] offerBag=new MeshRenderer[Farm.ContractCount];
         readonly int[] shownOffer=new int[Farm.ContractCount];
         readonly Transform[] swarms=new Transform[Farm.MaxBeds], alarms=new Transform[Farm.MaxBeds];
         Transform boardModel, barrelModel, peelHeap, starch, starchDrum, starchBag;
@@ -32,8 +33,8 @@ namespace Potato
                 float x=(i-1)*.8f, tilt=(i-1)*-2.5f;
                 m.Box(boardModel,x,1.2f,-.05f,.7f,.94f,.02f,Milk,tilt);
                 m.Round(boardModel,x,1.6f,-.07f,.07f,.07f,.05f,i==0?Red:i==1?Gold:Blue);
-                offerClient[i]=m.Sign(boardModel,"",x,1.4f,-.075f,.12f,Dark);
-                offerSize[i]=m.Sign(boardModel,"",x,1.08f,-.075f,.17f,Red);
+                offerBag[i]=BagPicture(boardModel,x,1.32f,-.07f,.46f,Red).GetComponent<MeshRenderer>();
+                offerSize[i]=m.Sign(boardModel,"",x,.92f,-.075f,.2f,Dark);
                 shownOffer[i]=-1;
             }
 
@@ -49,7 +50,6 @@ namespace Potato
                 float a=i*2.4f, r=.045f+.022f*i;
                 m.Box(peelHeap,Mathf.Cos(a)*r,.08f-.006f*i,Mathf.Sin(a)*r,.2f,.03f,.08f,i%3==0?"D9A15A":i%3==1?"B77A3C":"8F5B2C",(i*47)%70-35).Rotate(0,i*63,0);
             }
-            m.Sign(m.Group(barrelModel,"Napis",new Vector3(0,.45f,-.4f)),"OBIERKI",0,0,0,.13f);
 
             starch=m.Group(barrelModel,"Skrobiarnia",Vector3.zero);
             m.Box(starch,-.42f,1.75f,.2f,.1f,1.1f,.3f,Pine);
@@ -91,10 +91,11 @@ namespace Potato
             for(int i=0;i<Farm.ContractCount && f.FullLine;i++)
             {
                 var c=f.contracts[i];
-                int key=c.Empty?0:c.size*1000+c.done+c.client*1000000;
+                int key=c.Empty?0:c.size*1000+c.done+c.flavor*10000000;
                 if(shownOffer[i]==key) continue;
                 shownOffer[i]=key;
-                offerClient[i].text=c.Empty?"":Farm.Clients[c.client];
+                offerBag[i].enabled=!c.Empty;
+                offerBag[i].sharedMaterial=m.Paint(game.rules.flavors[c.flavor].color);
                 offerSize[i].text=c.Empty?"":c.done+" / "+c.size;
             }
             peelHeap.localScale=new Vector3(1,.3f+2.2f*f.peels/Farm.PeelLimit,1);

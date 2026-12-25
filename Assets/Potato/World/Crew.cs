@@ -10,7 +10,8 @@ namespace Potato
     {
         sealed class Person
         {
-            public Transform root, unit, legL, legR, armR, load;
+            public Transform root, unit, load;
+            public Figure body;
             public Walker walker;
             public Barrow barrow;
             public float stride, work;
@@ -77,72 +78,20 @@ namespace Potato
         }
         readonly Person[] crew=new Person[Farm.Hires];
 
-        void BuildCrew()
+        static readonly Look[] looks={
+            new Look {skin="E3A071",hair="4A2F20",shirt="E07A2F",cloth="4B5B73",hat="D8452F",cap=true,beard=true},
+            new Look {skin="F0B78C",hair="B9722E",shirt="6DAA4C",cloth="7A5A3C",hat="E9B44C"},
+            new Look {skin="D99468",hair="2F2320",shirt="2F9A86",cloth="3F5268",hat="FFC23C",cap=true,woman=true},
+            new Look {skin="F2BE98",hair="9A4B2C",shirt="C9528A",cloth="6A4B5E",hat="F2EFE4",cap=true,woman=true,apron=true},
+            new Look {skin="E8AE84",hair="2E221C",shirt="3F7FC2",cloth="5C4A3E",hat="E2B455",moustache=true},
+            new Look {skin="F4C6A0",hair="E0AE48",shirt="E8823E",cloth="4E7A52",hat="F0CC74",woman=true},
+            new Look {skin="DB9C74",hair="C9C4BA",shirt="8A66B0",cloth="3F4A55",hat="D29A3A",beard=true,stout=1.14f}};
+        // Modelled when they are hired, so nobody waits for them while the farm loads.
+        Person MakePerson(int i)
         {
-            // skin, hair, shirt, trousers, hat
-            var looks=new[]{
-                new[]{"E3A071","4A2F20","C7792E","4B5B73","D8452F"},
-                new[]{"F0B78C","B9722E","5E9A45","5A4A3A","DAA03A"},
-                new[]{"D99468","2F2320","2F9A86","37485C","FFC23C"},
-                new[]{"F2BE98","8A3B24","B84B7A","6A4B5E","F2EFE4"},
-                new[]{"E8AE84","2E221C","3F6FA8","4A4038","E2B455"},
-                new[]{"F4C6A0","D9A441","D9733B","4E6B4A","EAC36A"},
-                new[]{"DB9C74","B9B4AA","7A5C9A","3F4A55","C98F2E"}};
-            for(int i=0;i<crew.Length;i++) crew[i]=MakePerson(i,looks[i]);
-        }
-        Person MakePerson(int i,string[] look)
-        {
-            string skin=look[0], hair=look[1], shirt=look[2], cloth=look[3], hat=look[4];
-            bool woman=i==2 || i==3 || i==5, farmer=Farm.Talent(i)==Post.Field;
             var p=new Person {root=m.Group(root,"Pracownik "+(i+1),Resting(i))};
             var unit=p.unit=m.Group(p.root,"Postać",Vector3.zero);
-            p.legL=m.Group(unit,"L",new Vector3(-.115f,.73f,0));
-            p.legR=m.Group(unit,"P",new Vector3(.115f,.73f,0));
-            foreach(var leg in new[]{p.legL,p.legR})
-            {
-                m.Can(leg,0,-.24f,0,.185f,.56f,cloth);
-                m.Can(leg,0,-.58f,0,.165f,.24f,Dark);
-                m.Soft(leg,0,-.665f,.05f,.18f,.13f,.32f,Dark);
-                m.Weld(leg);
-            }
-            var torso=m.Group(unit,"Tułów",Vector3.zero);
-            m.Soft(torso,0,1.03f,0,woman?.45f:.51f,.66f,.33f,shirt);
-            m.Soft(torso,0,.83f,0,.455f,.34f,.34f,cloth);
-            m.Can(torso,0,1.3f,0,.13f,.14f,skin);
-            m.Soft(torso,0,1.485f,.005f,.31f,.36f,.32f,skin);
-            m.Soft(torso,0,1.55f,-.045f,.35f,.32f,.33f,hair);
-            for(int s=-1;s<=1;s+=2)
-            {
-                m.Round(torso,s*.063f,1.5f,.155f,.032f,.046f,.022f,Dark);
-                m.Soft(torso,s*.1f,1.445f,.135f,.06f,.035f,.03f,"E58C6C");
-                m.Soft(torso,s*.225f,1.225f,0,.17f,.16f,.17f,shirt);
-                if(woman) for(int j=0;j<3;j++) m.Soft(torso,s*(.15f+.006f*j),1.42f-.07f*j,-.03f,.1f,.11f,.12f,hair);
-            }
-            m.Limb(torso,new Vector3(-.225f,1.22f,0),new Vector3(-.285f,.99f,.06f),.125f,shirt);
-            m.Limb(torso,new Vector3(-.285f,1.0f,.055f),new Vector3(-.3f,.83f,.2f),.085f,skin);
-            m.Soft(torso,0,1.46f,.172f,.04f,.045f,.045f,"E58C6C");
-            for(int j=-2;j<=2;j++) m.Round(torso,j*.017f,1.392f+.0045f*j*j,.158f-.002f*j*j,.021f,.013f,.014f,Red);
-            if(i==0 || i==6) m.Soft(torso,0,1.385f,.105f,.24f,.13f,.15f,hair);
-            if(farmer)
-            {
-                m.Soft(torso,0,1.655f,-.02f,.7f,.06f,.68f,hat);
-                m.Soft(torso,0,1.715f,-.02f,.36f,.27f,.35f,hat);
-            }
-            else
-            {
-                m.Soft(torso,0,1.665f,-.02f,.36f,.19f,.35f,hat);
-                if(i!=3) m.Soft(torso,0,1.645f,.19f,.27f,.04f,.2f,hat);
-            }
-            // An apron for the stall, braces for everyone else.
-            if(i==3) m.Box(torso,0,.93f,.172f,.32f,.5f,.03f,Milk);
-            else for(int s=-1;s<=1;s+=2) m.Limb(torso,new Vector3(s*.115f,.95f,.17f),new Vector3(s*.13f,1.29f,-.02f),.05f,cloth);
-            m.Weld(torso);
-            // The right arm turns the crank and swings the spade.
-            p.armR=m.Group(unit,"Ręka",new Vector3(.225f,1.22f,0));
-            m.Limb(p.armR,Vector3.zero,new Vector3(.06f,-.23f,.06f),.125f,shirt);
-            m.Limb(p.armR,new Vector3(.06f,-.22f,.055f),new Vector3(.075f,-.39f,.2f),.085f,skin);
-            m.Soft(p.armR,.077f,-.415f,.225f,.095f,.1f,.11f,skin);
-            m.Weld(p.armR);
+            p.body=MakeFigure(unit,looks[i]);
             p.load=m.Group(unit,"Skrzynka",new Vector3(0,.93f,.36f));
             m.Box(p.load,0,0,0,.5f,.26f,.34f,Oak);
             m.Box(p.load,0,.13f,0,.42f,.05f,.27f,Gold);
@@ -150,8 +99,18 @@ namespace Potato
             p.load.gameObject.SetActive(false);
             p.barrow=MakeBarrow(p.root);
             p.walker=new Walker(p.root,instance.valid);
-            p.root.gameObject.SetActive(false);
             return p;
+        }
+        // Legs and arms of a walking or working figure.
+        static void Step(Figure who,bool walking,bool busy,bool pushing,float stride,float work,float dt)
+        {
+            float leg=walking?Mathf.Sin(stride)*30:0, ease=Mathf.Clamp01(dt*14);
+            who.legL.localRotation=Quaternion.Euler(leg,0,0);
+            who.legR.localRotation=Quaternion.Euler(-leg,0,0);
+            float left=busy?-42+Mathf.Sin(work)*26:walking && !pushing?-leg*.8f:pushing && walking?-6:4*Mathf.Sin(Time.time*1.8f);
+            float right=busy?-42-Mathf.Sin(work+.6f)*26:walking && !pushing?leg*.8f:pushing && walking?-6:-4*Mathf.Sin(Time.time*1.8f);
+            who.armL.localRotation=Quaternion.Slerp(who.armL.localRotation,Quaternion.Euler(left,0,0),ease);
+            who.armR.localRotation=Quaternion.Slerp(who.armR.localRotation,Quaternion.Euler(right,0,0),ease);
         }
         static Vector3 Resting(int i) => new Vector3(-8.2f+.8f*(i%4),0,.9f-.9f*(i/4));
         Vector3 BySide(int bed) => beds[bed].transform.position+Vector3.back*1.44f;
@@ -195,8 +154,10 @@ namespace Potato
         {
             for(int i=0;i<crew.Length;i++)
             {
-                var p=crew[i];
                 bool here=f.owns[Farm.HireId(i)];
+                if(here && crew[i]==null) crew[i]=MakePerson(i);
+                var p=crew[i];
+                if(p==null) continue;
                 SetVisible(p.root,here);
                 if(!here || dt<=0) continue;
                 var place=Workplace(i);
@@ -212,12 +173,11 @@ namespace Potato
                 bool busy=!walking && game.staffJob[i]>=0;
                 p.work=busy?p.work+dt*7:0;
                 p.unit.localEulerAngles=Vector3.right*(busy && game.staffAt[i]==Post.Field?16+Mathf.Sin(p.work)*11:0);
-                p.legL.localEulerAngles=Vector3.right*(walking?Mathf.Sin(p.stride)*28:0);
-                p.legR.localEulerAngles=-p.legL.localEulerAngles;
-                p.armR.localEulerAngles=Vector3.right*(busy?-28+Mathf.Sin(p.work)*32:walking?Mathf.Sin(p.stride)*20:0);
+                bool barrow=f.Working(i) && game.staffAt[i]==Post.Field;
+                Step(p.body,walking,busy,barrow,p.stride,p.work,dt);
                 SetVisible(p.load,place.carries);
                 if(game.staffDropped[i]>0) PourOut(BarrowTop(p.barrow),game.staffDrop[i],game.staffDropped[i]);
-                BarrowView(p.barrow,f.Working(i) && game.staffAt[i]==Post.Field,f.staffLoad[i],f.BarrowSize(0),walking,busy && game.staffAt[i]==Post.Field && game.staffJob[i]<Farm.MaxBeds,dt);
+                BarrowView(p.barrow,barrow,f.staffLoad[i],f.BarrowSize(0),walking,busy && game.staffAt[i]==Post.Field && game.staffJob[i]<Farm.MaxBeds,dt);
             }
         }
     }

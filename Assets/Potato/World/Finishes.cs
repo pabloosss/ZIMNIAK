@@ -125,6 +125,12 @@ namespace Potato
         }
         public void Glow(string paintColor,string light,float power) => SetGlow(Paint(paintColor),light,power);
 
+        // Outlines around every blade of grass would only be noise, and cost as much as the grass.
+        static void NoInk(Material mat)
+        {
+            mat.SetFloat("_Ink",0);
+            mat.SetShaderPassEnabled("SRPDefaultUnlit",false);
+        }
         // Leaves take their colour from the mesh and are drawn from both sides.
         Material Leafy(string title,float wind,float through)
         {
@@ -134,12 +140,26 @@ namespace Potato
             mat.SetFloat("_Cull",0);
             mat.SetFloat("_Wind",wind);
             mat.SetFloat("_Leaf",through);
+            NoInk(mat);
             owned.Add(mat);
             return mat;
         }
         public Material LeafPaint => leafPaint?leafPaint:leafPaint=Leafy("Liście",.07f,.8f);
         public Material GrassPaint => grassPaint?grassPaint:grassPaint=Leafy("Trawa",.075f,.7f);
-        Material solidPaint;
+        Material solidPaint, clayPaint;
+        // Colour from the mesh with a little gloss, for gloves, tools and figures.
+        public Material ClayPaint
+        {
+            get
+            {
+                if(clayPaint) return clayPaint;
+                clayPaint=new Material(sample) {name="Glina"};
+                clayPaint.SetColor("_BaseColor",Color.white);
+                clayPaint.SetFloat("_Smoothness",.46f);
+                owned.Add(clayPaint);
+                return clayPaint;
+            }
+        }
         // Colour from the mesh, without wind.
         public Material MeshPaint
         {
@@ -176,7 +196,8 @@ namespace Potato
             mat.SetFloat("_Smoothness",.03f);
             mat.SetTexture("_BaseMap",image);
             mat.SetTexture("_DetailMap",detail);
-            mat.SetFloat("_Detail",.85f);
+            mat.SetFloat("_Detail",.28f);
+            NoInk(mat);
             owned.Add(image);
             owned.Add(mat);
             return mat;

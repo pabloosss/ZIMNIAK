@@ -97,7 +97,7 @@ namespace Potato
             m.Soft(moleBody,0,.58f,-.01f,.37f,.24f,.37f,Gold);
             m.Weld(moleBody);
 
-            rush=m.Group(root,"Szał zakupów",new Vector3(8.2f,3.35f,1.7f));
+            rush=m.Group(root,"Szał zakupów",new Vector3(8.0f,4.5f,1.7f));
             rush.localEulerAngles=Vector3.up*90;
             rushSign=m.Group(rush,"Tablica",Vector3.zero);
             m.Box(rushSign,0,0,0,2.5f,.78f,.1f,Red);
@@ -171,7 +171,7 @@ namespace Potato
             if(kind==Chance.Rush)
             {
                 bow+=dt;
-                rush.position=new Vector3(8.2f,3.35f+.06f*Mathf.Sin(bow*4),1.7f);
+                rush.position=new Vector3(8.0f,4.5f+.06f*Mathf.Sin(bow*4),1.7f);
                 rushSign.localScale=Vector3.one*(1+.05f*Mathf.Sin(bow*8));
                 rushSign.localRotation=Quaternion.Euler(0,0,3*Mathf.Sin(bow*5));
             }

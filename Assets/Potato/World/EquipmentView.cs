@@ -7,8 +7,6 @@ namespace Potato
     {
         Transform dispatchCart;
         MeshRenderer pickupBeacon;
-        TextMesh dispatchText;
-        int previousPickup=-2;
         float cartTime;
 
         void BuildExtras()
@@ -19,7 +17,7 @@ namespace Potato
             m.Box(van,0,.62f,.077f,1.116f,.524f,1.126f,Blue);
             m.Box(van,0,.906f,.077f,1.149f,.077f,1.149f,Gold);
             m.Box(van,0,.558f,-.508f,.955f,.251f,.046f,Pine);
-            m.Sign(van,"KURIER",0,.558f,-.542f,.154f);
+            for(int s=-1;s<=1;s+=2) m.Piece(van,m.Bag,m.Paint(s<0?Red:Gold),new Vector3(s*.2f,.56f,-.55f),0,.3f);
             for(int s=-1;s<=1;s+=2)
             {
                 for(int j=-1;j<=1;j+=2) m.Round(van,s*.55f,.192f,j*.393f,.146f,.377f,.377f,Dark);
@@ -27,9 +25,8 @@ namespace Potato
                 m.Box(van,s*.248f,1.128f,0,.075f,.374f,.734f,Milk);
                 m.Box(van,s*.486f,1.147f,-.457f,.033f,.631f,.048f,Tin);
             }
-            m.Box(van,0,1.476f,-.457f,1.11f,.304f,.077f,Dark);
-            dispatchText=m.Sign(van,"",0,1.476f,-.508f,.132f,Gold);
-            pickupBeacon=m.Can(van,0,1.698f,-.457f,.14f,.126f,Gold).GetComponent<MeshRenderer>();
+            m.Box(van,0,1.476f,-.457f,1.11f,.08f,.077f,Tin);
+            pickupBeacon=m.Can(van,0,1.58f,-.457f,.14f,.126f,Gold).GetComponent<MeshRenderer>();
         }
 
         public void CourierDeparture()
@@ -46,11 +43,6 @@ namespace Potato
             float run=Mathf.SmoothStep(0,1,1-Mathf.Abs(cartTime-1.6f)/1.6f);
             dispatchCart.position=new Vector3(8.63f,0,3.83f+run*2.7f);
             pickupBeacon.sharedMaterial=m.Paint(cartTime>0 && Mathf.Sin(Time.time*16)>0?Milk:f.autoCourier?Gold:Red);
-            int seconds=!f.autoCourier?-1:f.courierTimer==0?0:
-                Mathf.CeilToInt(game.CourierInterval-f.courierTimer);
-            if(seconds==previousPickup) return;
-            previousPickup=seconds;
-            dispatchText.text=seconds<0?"PAUZA":seconds==0?"CZEKA":seconds+" s";
         }
     }
 }
