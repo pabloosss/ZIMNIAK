@@ -164,7 +164,6 @@ namespace Potato
             {
                 Batch lot=f.Stock(i);
                 if(receiving && i==incomingIndex) lot.count-=packDelivery.count;
-                lot.count=Mathf.Min(lot.count,Farm.Capacity);
                 Vector3 end=mouths[i]-Vector3.up*.184f;
                 if(passView==stockViews[i] && passTime>0) end=Travel(end);
                 cargo.Show(stockViews[i],lot,root,end,1.32f);

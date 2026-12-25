@@ -31,6 +31,10 @@ namespace Potato
         {
             rules=new Rules(products.items,machines.items,recipes.items,growth.levels,growth.flavors,growth.workshop,growth.land,growth.landGrowth);
             LoadSettings();
+            // Positions are set by hand, so the layout pass of OnGUI has nothing to do.
+            useGUILayout=false;
+            // After a long frame do not make the next ones longer with a pile of physics steps.
+            Time.maximumDeltaTime=.1f;
             var data=SaveGame.Load();
             bool failed=data==null && SaveGame.Exists;
             Enter(data??new Farm());
@@ -138,11 +142,12 @@ namespace Potato
             AudioListener.pause=stop;
         }
         void Notify(string msg) { notice=msg; noticeLeft=3.1f; }
-        void Save(bool message)
+        // With a message or while closing, wait for the disk. Otherwise files are written in the background.
+        void Save(bool message,bool closing=false)
         {
             if(!canSave || f==null) return;
             yard.Snapshot();
-            bool ok=SaveGame.Write(f);
+            bool ok=SaveGame.Write(f,message || closing);
             saveClock=0;
             if(message || !ok) Notify(ok?"Zapisano gospodarstwo":"Błąd zapisu gry");
         }
@@ -153,8 +158,8 @@ namespace Potato
             Enter(data);
             if(f.transferQueue.Length==0) Notify("Wczytano gospodarstwo");
         }
-        void OnApplicationQuit() => Save(false);
-        void OnApplicationPause(bool paused) { if(paused) Save(false); }
+        void OnApplicationQuit() => Save(false,true);
+        void OnApplicationPause(bool paused) { if(paused) Save(false,true); }
         void OnApplicationFocus(bool focused)
         {
             if(!focused && scene && panel==Panel.Play) Open(Panel.Pause);
@@ -176,6 +181,7 @@ namespace Potato
         {
             if(!scene) return;
             noticeLeft-=Time.unscaledDeltaTime;
+            if(SaveGame.TakeFailure()) Notify("Błąd zapisu gry");
             WatchCash(Time.unscaledDeltaTime);
             if(panel==Panel.Store && Input.GetKeyDown(KeyCode.E)) { Open(Panel.Play); return; }
             if(Input.GetKeyDown(KeyCode.Escape))

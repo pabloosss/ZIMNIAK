@@ -65,6 +65,12 @@ namespace Potato
             BuildOutbox();
             BuildElevator();
             BuildGauge();
+            // Every row the belt can carry, ready before the game starts.
+            for(int stage=0;stage<=(int)Stage.Packed;stage++) for(int size=1;size<=Farm.MaxRow;size++)
+            {
+                Portion(stage,size,false);
+                if(stage>=(int)Stage.Salted) Portion(stage,size,true);
+            }
             for(int i=0;i<falling.Length;i++) falling[i]=NewRow();
             for(int i=0;i<sparks.Length;i++)
             {
