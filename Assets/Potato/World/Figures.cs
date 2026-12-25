@@ -31,8 +31,9 @@ namespace Potato
             pants.Blob(new Vector3(0,.70f,0),new Vector3(.205f*w,.12f,.155f*w),cloth,.05f);
             var straps=look.apron?new Clay():pants;
             var strap=look.apron?Tone(Milk):cloth;
-            if(look.apron) straps.Slab(new Vector3(0,.88f,.15f*w),new Vector3(.17f*w,.27f,.05f),.04f,strap,.02f);
-            else straps.Slab(new Vector3(0,1.01f,.142f*w),new Vector3(.118f*w,.12f,.04f),.03f,strap,.03f);
+            // An apron lies on the belly like cloth, a little in front of the trousers.
+            if(look.apron) straps.Blob(new Vector3(0,.82f,.03f*w),new Vector3(.185f*w,.225f,.18f*w),strap);
+            straps.Slab(new Vector3(0,1.01f,.142f*w),new Vector3(.118f*w,.12f,.04f),.03f,strap,.03f);
             for(int s=-1;s<=1;s+=2)
             {
                 Vector3 On(float y,float z) => new Vector3(s*.1f*w,y,z*w);
