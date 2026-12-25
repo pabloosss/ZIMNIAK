@@ -197,13 +197,16 @@ namespace Potato
             owned.Add(mat);
             return mat;
         }
-        // A flat sheet or a shaped terrain painted in world coordinates.
-        public Material Land(string title,int size,float x,float z,float w,float d,System.Func<float,float,Color> paintAt)
+        // A flat sheet or a shaped terrain painted in world coordinates. A map holds numbers for
+        // the shader instead of colours.
+        public Material Land(string title,int size,float x,float z,float w,float d,System.Func<float,float,Color> paintAt,bool map=false)
         {
             var pixels=new Color32[size*size];
-            for(int j=0;j<size;j++) for(int i=0;i<size;i++)
-                pixels[j*size+i]=paintAt(x+((i+.5f)/size-.5f)*w,z+((j+.5f)/size-.5f)*d);
-            var image=new Texture2D(size,size,TextureFormat.RGBA32,true) {name=title,wrapMode=TextureWrapMode.Clamp,anisoLevel=8};
+            System.Threading.Tasks.Parallel.For(0,size,j =>
+            {
+                for(int i=0;i<size;i++) pixels[j*size+i]=paintAt(x+((i+.5f)/size-.5f)*w,z+((j+.5f)/size-.5f)*d);
+            });
+            var image=new Texture2D(size,size,TextureFormat.RGBA32,true,map) {name=title,wrapMode=TextureWrapMode.Clamp,anisoLevel=8};
             image.SetPixels32(pixels);
             image.Apply(true,true);
             var mat=new Material(sample) {name=title};

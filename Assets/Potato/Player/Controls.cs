@@ -181,7 +181,7 @@ namespace Potato
                 if(piece[0]!='#')
                 {
                     span=Paint.Width(piece,size,true);
-                    Paint.Label(x,y,span+4,h,piece,size,color,true,TextAnchor.MiddleLeft,false);
+                    Paint.Label(x,y,span+size,h,piece,size,color,true,TextAnchor.MiddleLeft,false);
                 }
                 else
                 {

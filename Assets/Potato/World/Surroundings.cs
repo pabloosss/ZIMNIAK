@@ -42,14 +42,18 @@ namespace Potato
             for(int j=0;j<2;j++) for(int i=0;i<2;i++)
                 sheet.Add(new Vector3((i-.5f)*w,0,(j-.5f)*d),Vector3.up,Color.white,new Vector2(i,j));
             sheet.Quad(0,1,2,3);
-            m.Piece(root,m.Own(sheet.Build("Ziemia")),m.Land("Ziemia",1280,x,z,w,d,GroundColor),new Vector3(x,.004f,z),0,1,false);
+            var ground=m.Land("Ziemia",1024,x,z,w,d,GroundMap,true);
+            ground.SetFloat("_Turf",1);
+            foreach(var (part,color) in new[]{("_GrassLow",grassA),("_GrassMid",grassB),("_GrassTop",grassC),("_Lip",lip),("_Rut",rut),
+                ("_EarthLow",earthA),("_EarthMid",earthB),("_EarthTop",earthC),("_Meadow",meadow)}) ground.SetColor(part,color);
+            m.Piece(root,m.Own(sheet.Build("Ziemia")),ground,new Vector3(x,.004f,z),0,1,false);
             var dice=new System.Random(3);
             var stones=new Sculpt();
             for(int j=0;j<2300;j++)
             {
                 float px=Between(dice,Map.West,Map.East), pz=Between(dice,Map.South,4);
-                float path=PathDepth(px,pz);
-                if(path<-.25f || path>.55f && j%4!=0 || OnField(px,pz)) continue;
+                float path=Bare(px,pz);
+                if(path<.06f || path>.7f && j%4!=0 || OnField(px,pz)) continue;
                 float size=Between(dice,.018f,.05f);
                 var grey=Tone(j%3==0?"B5A68C":j%3==1?"8E8474":"C9BC9F");
                 stones.Lump(new Vector3(px,size*.12f,pz),new Vector3(size*1.3f,size*.7f,size),4,6,Fade(grey,.65f),grey,.12f,j);
@@ -195,7 +199,7 @@ namespace Potato
         // Where grass may grow: away from paths, beds, buildings and the pond.
         static bool Grassy(float x,float z)
         {
-            if(PathDepth(x,z)>-.1f || OnField(x,z)) return false;
+            if(Bare(x,z)>-.12f || OnField(x,z)) return false;
             if(x>-7.9f && x<7.9f && z>2.2f && z<8.3f) return false;
             if(x<-6.7f && x>-9.6f && z>-8.5f && z<1.2f || x>6.4f && x<10.4f && z>-3.4f && z<7.2f) return false;
             if(x>11 && x<15.2f && z>-8.4f && z<-3.4f) return false;
@@ -221,7 +225,7 @@ namespace Potato
                     float off=Mathf.Max(Mathf.Max(Map.West-x,x-Map.East),Mathf.Max(Map.South-z,z-Map.North));
                     if(!inside && dice.NextDouble()<.35f+Mathf.Clamp01(off/22)*.4f) continue;
                     if(!Grassy(x,z)) continue;
-                    var ground=Tone(GroundColor(x,z));
+                    var ground=Tone(TurfColor(x,z));
                     var tip=Color.Lerp(Color.Lerp(ground,Tone("A7C653"),.6f),straw,inside?.08f:.32f*Noise(x*.3f,z*.3f));
                     float tall=inside?Between(dice,.07f,.15f):Between(dice,.16f,.36f)*(1+.6f*Noise(x*.21f+7,z*.21f));
                     Models.Tuft(s,dice,x,z,inside?5:6,tall,inside?.0115f:.017f+.0006f*off,ground,tip);
@@ -240,7 +244,7 @@ namespace Potato
             var wild=new Sculpt();
             Color low=Tone(grassA), high=Tone("A7C653");
             for(int j=0;j<150;j++)
-                Models.Tuft(wild,dice,Between(dice,-1.25f,1.25f),Between(dice,-1,1),5,Between(dice,.09f,.2f),.0125f,low,high);
+                Models.Tuft(wild,dice,Between(dice,-1.15f,1.15f),Between(dice,-.82f,.82f),5,Between(dice,.09f,.2f),.0125f,low,high);
             var mesh=m.Own(wild.Build("Dzika grządka"));
             for(int i=0;i<overgrown.Length;i++)
                 overgrown[i]=m.Piece(root,mesh,m.GrassPaint,new Vector3(FieldLayout.X(i),0,FieldLayout.Z(i)),i%2*180,1,false);
@@ -374,13 +378,28 @@ namespace Potato
                 for(int j=0;j<2;j++) m.Can(set,PondAt.x-6.9f+j*1.55f,.24f,PondAt.z+.4f+s*.6f,.12f,.9f,"805236");
             }
         }
+        // A long flat strip along the road. It is cut every few metres, because one plank of that length
+        // is too much for the outline, which gets thicker with the distance of a corner.
+        void Strip(float half,float z,float wide,float y,string color)
+        {
+            var s=new Sculpt();
+            int cuts=Mathf.CeilToInt(half/8)*2;
+            for(int j=0;j<=cuts;j++)
+                for(int e=-1;e<=1;e+=2)
+                {
+                    float x=Mathf.Lerp(-half,half,(float)j/cuts);
+                    int o=s.Add(new Vector3(3+x,y,Map.Road+z+e*wide*.5f),Vector3.up,new Color(1,1,1,0),new Vector2(x,e*wide*.5f));
+                    if(j>0 && e>0) s.Quad(o-3,o-2,o-1,o);
+                }
+            m.Piece(set,m.Own(s.Build("Pas drogi")),m.Paint(color),Vector3.zero,0,1,false);
+        }
         void Road()
         {
-            m.Box(set,3,-.006f,Map.Road,640,.04f,5,"6E6A63");
+            Strip(320,0,5,.014f,"6E6A63");
             for(int e=-1;e<=1;e+=2)
             {
-                m.Box(set,3,-.012f,Map.Road+e*2.75f,640,.03f,.7f,"C6A06B");
-                m.Box(set,3,.012f,Map.Road+e*2.25f,300,.012f,.09f,Milk);
+                Strip(320,e*2.75f,.7f,.004f,"C6A06B");
+                Strip(150,e*2.25f,.09f,.018f,Milk);
             }
             for(int j=-24;j<=24;j++) m.Box(set,3+j*3.6f,.012f,Map.Road,1.7f,.012f,.14f,Milk);
             for(int j=-3;j<=3;j++)

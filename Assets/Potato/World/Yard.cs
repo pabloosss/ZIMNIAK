@@ -120,6 +120,8 @@ namespace Potato
             for(int block=1;block<FieldLayout.Blocks;block++)
                 path=Mathf.Max(path,Inside(3.25f,-7.1f-10*block,17.4f,2.2f));
             path=Mathf.Max(path,Inside(-1.9f,-6.82f,9.4f,1.4f));
+            // The field by the garage door is an island of turf in the yard.
+            path=Mathf.Min(path,-Inside(FieldLayout.Middle(1),FieldLayout.Z(3)+.1f,8.1f,2.3f));
             path=Mathf.Max(path,Inside(12.4f,5.2f,7.6f,2.6f));
             path=Mathf.Max(path,TrackDepth(x,z));
             if(z<0)
@@ -127,25 +129,28 @@ namespace Potato
                     path=Mathf.Max(path,Inside(FieldLayout.Middle(field)+.45f,FieldLayout.Z(field*3)-1.49f,9.4f,1.4f));
             return path;
         }
-        // Grass and earth in a few clean shades, like cut-outs of coloured paper.
-        static Color GroundColor(float x,float z)
+        // How deep a point lies in bare earth, in metres from the ragged edge of the turf.
+        static float Bare(float x,float z) =>
+            PathDepth(x,z)+(Noise(x*1.5f,z*1.5f)-.5f)*.62f+(Noise(x*4.3f,z*4.3f)-.5f)*.17f;
+        // Grass and earth in a few clean shades, like cut-outs of coloured paper. World.shader
+        // draws the edges between them out of these numbers.
+        static Color GroundMap(float x,float z)
         {
-            float path=PathDepth(x,z);
-            float fine=Noise(x*3.1f,z*3.1f), broad=Noise(x*.62f+9,z*.62f), patch=Noise(x*.21f+2,z*.21f+6);
-            float tone=.5f*broad+.38f*patch+.12f*fine;
-            var grass=Color.Lerp(Color.Lerp(grassA,grassB,Ramp(.40f,.44f,tone)),grassC,Ramp(.60f,.63f,tone));
-            float dust=.6f*Noise(x*.95f,z*.95f+4)+.4f*Noise(x*2.3f+7,z*2.3f);
-            var earth=Color.Lerp(Color.Lerp(earthA,earthB,Ramp(.36f,.40f,dust)),earthC,Ramp(.63f,.66f,dust));
+            float fine=Noise(x*3.1f,z*3.1f), dust=.6f*Noise(x*.95f,z*.95f+4)+.4f*Noise(x*2.3f+7,z*2.3f);
             // Two worn tracks along the middle lane.
-            if(z<-7) earth=Color.Lerp(earth,earthA,.8f*Ramp(.20f,.15f,Mathf.Abs(Mathf.Abs(x-3.25f)-.52f)+.08f*fine));
-            float ragged=path+(Noise(x*1.5f,z*1.5f)-.5f)*.62f+(Noise(x*4.3f,z*4.3f)-.5f)*.17f;
-            // The turf ends with a dark lip, and a thin shadow falls from it onto the path.
-            var color=Color.Lerp(grass,lip,Ramp(-.13f,-.08f,ragged));
-            color=Color.Lerp(color,rut,Ramp(-.02f,.02f,ragged));
-            color=Color.Lerp(color,earth,Ramp(.09f,.14f,ragged));
-            // Blend into the plain meadow well before the edge of the sheet.
-            float edge=Mathf.Min(30-Mathf.Abs(x-3),42-Mathf.Abs(z-Map.MidZ));
-            return Color.Lerp(meadow,color,Mathf.Clamp01(Mathf.Max(edge/6,TrackDepth(x,z)*3)));
+            if(z<-7) dust=Mathf.Lerp(dust,.2f,Ramp(.26f,.10f,Mathf.Abs(Mathf.Abs(x-3.25f)-.52f)+.08f*fine));
+            return new Color(Mathf.Clamp01(.5f+Bare(x,z)/.8f),GrassTone(x,z),dust,Showing(x,z));
+        }
+        static float GrassTone(float x,float z) =>
+            .5f*Noise(x*.62f+9,z*.62f)+.38f*Noise(x*.21f+2,z*.21f+6)+.12f*Noise(x*3.1f,z*3.1f);
+        // The yard blends into the plain meadow well before the edge of its sheet.
+        static float Showing(float x,float z) =>
+            Mathf.Clamp01(Mathf.Max(Mathf.Min(30-Mathf.Abs(x-3),42-Mathf.Abs(z-Map.MidZ))/6,TrackDepth(x,z)*3));
+        // The colour of the turf at one point, for the blades that grow out of it.
+        static Color TurfColor(float x,float z)
+        {
+            float tone=GrassTone(x,z);
+            return Color.Lerp(meadow,tone<.42f?grassA:tone<.615f?grassB:grassC,Showing(x,z));
         }
         void Garage()
         {

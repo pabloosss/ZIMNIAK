@@ -102,11 +102,39 @@ namespace Potato
             lid.Lathe(new Vector3(0,TankTall*.93f,0),Vector3.up,22,(-.004f,.0135f,trim),(-.003f,.0205f,trim),(.001f,.0225f,trim),(.007f,.0215f,trim),(.009f,.018f,trim),(.009f,.018f,shade),(.014f,.0125f,shade),(.016f,.006f,shade),(.016f,0,shade));
             m.Piece(tank,m.Own(lid.Build("Korek")),m.ClayPaint,Vector3.zero,0,1,false);
         }
+        // A piece of a whirl: part of a ring with thin ends. Many of them make a funnel of air.
+        static Mesh Whirl()
+        {
+            var s=new Sculpt();
+            const int cuts=14, sides=5;
+            const float reach=2.5f;
+            for(int i=0;i<=cuts;i++)
+            {
+                float t=(float)i/cuts, a=reach*t, thick=.045f*Mathf.Pow(Mathf.Sin(Mathf.PI*Mathf.Clamp01(.03f+.94f*t)),.7f);
+                var out_=new Vector3(Mathf.Cos(a),Mathf.Sin(a),0);
+                for(int j=0;j<sides;j++)
+                {
+                    float b=j*2*Mathf.PI/sides;
+                    var dir=out_*Mathf.Cos(b)+Vector3.forward*Mathf.Sin(b);
+                    int o=s.Add(out_+dir*thick,dir,new Color(1,1,1,0));
+                    if(i==0) continue;
+                    // The last corner of a cut closes the ring to the cut before it.
+                    if(j<sides-1) continue;
+                    for(int k=0;k<sides;k++)
+                    {
+                        int one=o-sides+1+k, two=o-sides+1+(k+1)%sides;
+                        s.Quad(one-sides,two-sides,one,two);
+                    }
+                }
+            }
+            return s.Build("Wir");
+        }
         void BuildWind()
         {
+            var whirl=m.Own(Whirl());
             for(int i=0;i<Winds;i++)
             {
-                wind[i]=i%3==2?m.Soft(root,0,0,0,.05f,.04f,.05f,"8A6242"):m.Box(root,0,0,0,.018f,.018f,.42f,i%3==0?"CFEFF5":Milk);
+                wind[i]=i%3==2?m.Soft(root,0,0,0,.05f,.04f,.05f,"8A6242"):m.Piece(root,whirl,m.LeafPaint,Vector3.zero,0,1,false);
                 wind[i].GetComponent<MeshRenderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
                 wind[i].gameObject.SetActive(false);
                 windTurn[i]=i*.61803f%1;
@@ -138,10 +166,7 @@ namespace Potato
                 Vector3 at=v.body.position;
                 if(!v.drawn)
                 {
-                    Vector3 way=at-from;
-                    float along=Vector3.Dot(way,dir);
-                    if(along<=0 || along>reach+.5f) continue;
-                    if((way-dir*along).magnitude>width*(.5f+.5f*along/reach)) continue;
+                    if(!InStream(at,from,dir,reach,width)) continue;
                 }
                 if(!game.Fits(p.item)) { blocked=true; LetGo(v); continue; }
                 if(!v.drawn)
@@ -162,6 +187,19 @@ namespace Potato
             }
             if(got>0) gulp=1;
             return got;
+        }
+        static bool InStream(Vector3 at,Vector3 from,Vector3 dir,float reach,float width)
+        {
+            Vector3 way=at-from;
+            float along=Vector3.Dot(way,dir);
+            return along>0 && along<=reach+.5f && (way-dir*along).magnitude<=width*(.5f+.5f*along/reach);
+        }
+        // Something on the ground in front of the player that would go into the tank.
+        public bool LooseAhead(Vector3 from,Vector3 dir,float reach,float width)
+        {
+            foreach(var p in f.loose)
+                if(bodies.TryGetValue(p.item.id,out var v) && v.free && (v.drawn || InStream(v.body.position,from,dir,reach,width)) && game.Fits(p.item)) return true;
+            return false;
         }
         static void LetGo(Bulb v)
         {
@@ -223,7 +261,7 @@ namespace Potato
                 tr.rotation=Quaternion.Euler(p*430+i*40,i*71,p*260);
                 float size=t.toNozzle?1-.45f*p*p:Mathf.Min(1,.55f+p*2);
                 bool thin=t.stage>=Stage.Sliced && t.stage<Stage.Packed;
-tr.localScale=t.stage==Stage.Packed?Vector3.one*(.2f*size):new Vector3(.17f,thin?.045f:.17f,.17f)*size;
+                tr.localScale=t.stage==Stage.Packed?Vector3.one*(.2f*size):new Vector3(.17f,thin?.045f:.17f,.17f)*size;
             }
         }
         float fanTurn;
@@ -272,18 +310,22 @@ tr.localScale=t.stage==Stage.Packed?Vector3.one*(.2f*size):new Vector3(.17f,thin
                 float before=windTurn[i];
                 windTurn[i]=Mathf.Repeat(before+dt*(1.5f+.5f*(i%4)),1);
                 float t=windTurn[i], pull=t*t;
-                float angle=i*2.4f+t*9;
-                Vector3 At(float s,float turn)
-                {
-                    float r=Mathf.Lerp(wide*(.55f+.45f*(i%3)/2f),.03f,s);
-                    return Vector3.Lerp(windEnd,mouth,s)+(sideA*Mathf.Cos(turn)+sideB*Mathf.Sin(turn))*r;
-                }
-                Vector3 here=At(pull,angle), next=At(Mathf.Min(1,pull+.06f),angle+.55f);
-                wind[i].position=here;
-                if((next-here).sqrMagnitude>1e-6f) wind[i].rotation=Quaternion.LookRotation(next-here);
+                float angle=i*2.4f+t*9, r=Mathf.Lerp(wide,.05f,pull);
                 float fade=Mathf.Min(1,Mathf.Min(t*5,(1-t)*6))*suction;
-                // Two streaks of air for every clod that the wind carries along.
-                wind[i].localScale=i%3==2?new Vector3(.055f,.045f,.05f)*fade:new Vector3(.0085f*fade,.0085f*fade,.1f+.34f*t*fade);
+                var middle=Vector3.Lerp(windEnd,mouth,pull);
+                // Two curls of air for every clod that the wind carries along.
+                if(i%3==2)
+                {
+                    wind[i].position=middle+(sideA*Mathf.Cos(angle)+sideB*Mathf.Sin(angle))*(r*.9f);
+                    wind[i].rotation=Quaternion.Euler(angle*90,i*50,angle*70);
+                    wind[i].localScale=new Vector3(.055f,.045f,.05f)*fade;
+                }
+                else
+                {
+                    wind[i].position=middle;
+                    wind[i].rotation=Quaternion.LookRotation(along)*Quaternion.Euler(0,0,-angle*Mathf.Rad2Deg);
+                    wind[i].localScale=Vector3.one*Mathf.Max(.001f,r*fade*(.82f+.18f*(i%3)));
+                }
             }
         }
     }

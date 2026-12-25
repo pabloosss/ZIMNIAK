@@ -80,8 +80,24 @@ namespace Potato
             if(store) Card(width/2-wide/2,top,wide,36,ink); else Pill(width/2-wide/2,top,wide,44);
             Prompt(width/2-wide/2+18,top,wide-36,store?35:43,notice,17,cream,true);
         }
+        // The heap of earth closest to the player that is full again, or -1.
+        int NearMound()
+        {
+            int best=-1;
+            float nearest=float.MaxValue;
+            for(int i=0;i<f.MoundsHere;i++)
+            {
+                float x=Mounds.X(i)-body.transform.position.x, z=Mounds.Z(i)-body.transform.position.z, d=x*x+z*z;
+                // One that is in view is better than one behind the back.
+                if(x*body.transform.forward.x+z*body.transform.forward.z<0) d*=6;
+                if(!game.MoundReady(i) || d>=nearest) continue;
+                nearest=d;
+                best=i;
+            }
+            return best;
+        }
         // The next step: where to go, which button to use and what will happen.
-        (Target focus,string title) Guide()
+        (Component focus,string title) Guide()
         {
             bool raw=f.hand.stage==Stage.Raw;
             if(f.workshop && f.Prize>=0 && InGarage) return (yard.prize,"LPM   Rekordowa bulwa!   +"+Zl(game.PrizeValue));
@@ -93,6 +109,13 @@ namespace Potato
             {
                 var potato=yard.Closest(body.transform.position);
                 if(potato && (potato.transform.position-body.transform.position).sqrMagnitude<(f.hand.Empty?64:9)) return (potato,"LPM   Wciągnij ziemniaki");
+            }
+            // The first two goals are about the wild potatoes. The beds come after them.
+            if(goalNow!=null && (goalNow.goal==Goal.Dig || goalNow.goal==Goal.SellRaw) && !f.workshop)
+            {
+                if(raw && goalNow.goal==Goal.SellRaw && f.hand.count>=goalNow.amount-f.Reached(goalNow)) return (yard.sale,"PPM   Strzelaj w SKUP");
+                int mound=NearMound();
+                if(mound>=0) return (yard.Mound(mound),"LPM   Wciągnij kopiec ziemi");
             }
             if(!f.hand.Empty && (f.hand.count>=f.PailLimit*.6f || !raw))
             {
@@ -114,7 +137,11 @@ namespace Potato
                 float d=(yard.beds[i].transform.position-body.transform.position).sqrMagnitude-(f.plots[i].soil==Soil.Ripe?60:0);
                 if(d<nearest) { nearest=d; best=i; }
             }
-            if(best<0) return (null,f.hand.Empty && Learning?"LPM   Wciągaj kopce ziemi":"");
+            if(best<0)
+            {
+                int mound=Learning?NearMound():-1;
+                return mound<0?((Component)null,""):(yard.Mound(mound),"LPM   Wciągnij kopiec ziemi");
+            }
             var soil=f.plots[best].soil;
             return (yard.beds[best],soil==Soil.Grass?"LPM   Przekop grządkę":soil==Soil.Dug?"LPM   Posadź ziemniaki":soil==Soil.Planted?"LPM   Podlej grządkę":"LPM   Zbierz plon");
         }
@@ -124,7 +151,7 @@ namespace Potato
             if(Input.GetKey(KeyCode.Tab)) { PlanOverlay(); MoneySide(); OrderCard(); PopupsHud(); return; }
             var guide=Guide();
             GoalCard(guide.title);
-            if(guide.focus && aim!=guide.focus) Pointer(guide.focus.transform.position,yellow,-1);
+            if(guide.focus && (Component)aim!=guide.focus) Pointer(guide.focus.transform.position,yellow,-1);
             ChanceHud(cx);
             MoneySide();
             if(game.CanRing) Bubble(yard.bell.transform.position+Vector3.up*1.5f,Farm.Bell);
@@ -135,9 +162,9 @@ namespace Potato
             // Once the player knows the basics, keep the bottom of the view clear.
             if(f.earned>120 || f.stars>0) return;
             const string keys="LPM   Wciągaj     PPM   Strzelaj     Q   Ulepszenia     Esc   Menu";
-            float wide=PromptWidth(Pieces(keys),15)+40;
+            float wide=PromptWidth(Pieces(keys),15)+52;
             Pill(cx-wide/2,height-48,wide,36,.85f);
-            Prompt(cx-wide/2+20,height-48,wide-36,35,keys,15,cream);
+            Prompt(cx-wide/2+20,height-48,wide-30,35,keys,15,cream);
         }
         // The crosshair closes up in the stream and jumps with every shot. A ring around it shows work in progress.
         void Sight(float cx,float cy)
@@ -211,7 +238,7 @@ namespace Potato
                 Outlined(x-212,y+4+rise,196,36,change,22,Fade(gain?good:bad,Mathf.Clamp01(cashPop*1.6f)),TextAnchor.MiddleRight);
             }
             y+=62;
-            if(f.zeal>.02f) y=Streak(right,y);
+            if(f.ZealStep>0) y=Streak(right,y);
             int ready=ReadyUpgrades();
             if(ready>0)
             {

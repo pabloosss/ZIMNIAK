@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace Potato
@@ -122,7 +123,8 @@ namespace Potato
             return (a*Field(at+a*step)+b*Field(at+b*step)+c*Field(at+c*step)+d*Field(at+d*step)).normalized;
         }
 
-        // Adds the surface to a mesh. The cell is the distance between points of the grid.
+        // Adds the surface to a mesh. The cell is the distance between points of the grid. The player
+        // waits for all this at the start, so the counting is shared between the cores.
         public void Into(Sculpt target,float cell,bool mirror=false)
         {
             Vector3 low=Vector3.one*float.MaxValue, high=-low;
@@ -138,37 +140,50 @@ namespace Potato
             // A coarse grid first: far from the surface the exact distance does not matter.
             const int Step=4;
             float far=cell*Step*1.75f;
-            for(int z=0;z<nz;z+=Step) for(int y=0;y<ny;y+=Step) for(int x=0;x<nx;x+=Step)
+            Parallel.For(0,(nz+Step-1)/Step,slab =>
             {
-                float middle=Field(Corner(x,y,z)+Vector3.one*(cell*(Step-1)*.5f));
-                bool close=Mathf.Abs(middle)<far;
-                for(int k=z;k<Mathf.Min(nz,z+Step);k++) for(int j=y;j<Mathf.Min(ny,y+Step);j++) for(int i=x;i<Mathf.Min(nx,x+Step);i++)
-                    field[At(i,j,k)]=close?Field(Corner(i,j,k)):middle;
+                int z=slab*Step;
+                for(int y=0;y<ny;y+=Step) for(int x=0;x<nx;x+=Step)
+                {
+                    float middle=Field(Corner(x,y,z)+Vector3.one*(cell*(Step-1)*.5f));
+                    bool close=Mathf.Abs(middle)<far;
+                    for(int k=z;k<Mathf.Min(nz,z+Step);k++) for(int j=y;j<Mathf.Min(ny,y+Step);j++) for(int i=x;i<Mathf.Min(nx,x+Step);i++)
+                        field[At(i,j,k)]=close?Field(Corner(i,j,k)):middle;
+                }
+            });
+            var layers=new List<(int cell,Vector3 at,Vector3 normal,Color color)>[nz-1];
+            Parallel.For(0,nz-1,z => layers[z]=Layer(z));
+            List<(int,Vector3,Vector3,Color)> Layer(int z)
+            {
+                var found=new List<(int,Vector3,Vector3,Color)>();
+                for(int y=0;y<ny-1;y++) for(int x=0;x<nx-1;x++)
+                {
+                    // The point of a cell lies in the middle of the places where the surface cuts its edges.
+                    Vector3 sum=Vector3.zero;
+                    int cuts=0;
+                    for(int edge=0;edge<12;edge++)
+                    {
+                        int axis=edge>>2, u=edge&1, v=(edge>>1)&1;
+                        int ax=axis==0?0:u, ay=axis==1?0:axis==0?u:v, az=axis==2?0:v;
+                        int bx=axis==0?1:ax, by=axis==1?1:ay, bz=axis==2?1:az;
+                        float one=field[At(x+ax,y+ay,z+az)], two=field[At(x+bx,y+by,z+bz)];
+                        if(one<0==two<0) continue;
+                        float t=one/(one-two);
+                        sum+=new Vector3(ax+(bx-ax)*t,ay+(by-ay)*t,az+(bz-az)*t);
+                        cuts++;
+                    }
+                    if(cuts==0) continue;
+                    var at=Corner(x,y,z)+sum*(cell/cuts);
+                    var normal=Slope(at,cell*.5f);
+                    at-=normal*Field(at);
+                    found.Add((At(x,y,z),at,normal,Shade(at)));
+                }
+                return found;
             }
             var index=new int[field.Length];
             var flip=new Vector3(mirror?-1:1,1,1);
-            for(int z=0;z<nz-1;z++) for(int y=0;y<ny-1;y++) for(int x=0;x<nx-1;x++)
-            {
-                // The point of a cell lies in the middle of the places where the surface cuts its edges.
-                Vector3 sum=Vector3.zero;
-                int cuts=0;
-                for(int edge=0;edge<12;edge++)
-                {
-                    int axis=edge>>2, u=edge&1, v=(edge>>1)&1;
-                    int ax=axis==0?0:u, ay=axis==1?0:axis==0?u:v, az=axis==2?0:v;
-                    int bx=axis==0?1:ax, by=axis==1?1:ay, bz=axis==2?1:az;
-                    float one=field[At(x+ax,y+ay,z+az)], two=field[At(x+bx,y+by,z+bz)];
-                    if(one<0==two<0) continue;
-                    float t=one/(one-two);
-                    sum+=new Vector3(ax+(bx-ax)*t,ay+(by-ay)*t,az+(bz-az)*t);
-                    cuts++;
-                }
-                if(cuts==0) continue;
-                var at=Corner(x,y,z)+sum*(cell/cuts);
-                var normal=Slope(at,cell*.5f);
-                at-=normal*Field(at);
-                index[At(x,y,z)]=target.Add(Vector3.Scale(at,flip),Vector3.Scale(normal,flip),Shade(at),new Vector2(at.x+at.y,at.z))+1;
-            }
+            foreach(var layer in layers) foreach(var (point,at,normal,color) in layer)
+                index[point]=target.Add(Vector3.Scale(at,flip),Vector3.Scale(normal,flip),color,new Vector2(at.x+at.y,at.z))+1;
             // One face for every edge of the grid that goes through the surface.
             for(int z=1;z<nz-1;z++) for(int y=1;y<ny-1;y++) for(int x=1;x<nx-1;x++)
             {

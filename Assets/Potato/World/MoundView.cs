@@ -44,6 +44,7 @@ namespace Potato
                 if(part.sharedMesh && part.GetComponent<MeshRenderer>().enabled)
                     m.Piece(to,part.sharedMesh,part.GetComponent<MeshRenderer>().sharedMaterial,Vector3.zero);
         }
+        public Transform Mound(int i) => mounds[i];
         // The mound in the stream trembles before it opens.
         public void ShakeMound(int i) => moundShake[i]=1;
         void MoundsView(float dt)

@@ -14,6 +14,16 @@ Shader "Potato/World"
         _DetailMap ("Ground detail", 2D) = "white" {}
         _Detail ("Ground detail strength", Range(0,1)) = 0
         _Ink ("Outline", Range(0,2)) = 1
+        _Turf ("Ground cut out of a map", Range(0,1)) = 0
+        _GrassLow ("Grass, dark", Color) = (1,1,1,1)
+        _GrassMid ("Grass", Color) = (1,1,1,1)
+        _GrassTop ("Grass, bright", Color) = (1,1,1,1)
+        _Lip ("Edge of the turf", Color) = (1,1,1,1)
+        _Rut ("Shade beside the turf", Color) = (1,1,1,1)
+        _EarthLow ("Earth, dark", Color) = (1,1,1,1)
+        _EarthMid ("Earth", Color) = (1,1,1,1)
+        _EarthTop ("Earth, bright", Color) = (1,1,1,1)
+        _Meadow ("Plain meadow around", Color) = (1,1,1,1)
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
     }
     SubShader
@@ -37,6 +47,8 @@ Shader "Potato/World"
             half _Leaf;
             half _Detail;
             half _Ink;
+            half _Turf;
+            half4 _GrassLow, _GrassMid, _GrassTop, _Lip, _Rut, _EarthLow, _EarthMid, _EarthTop, _Meadow;
         CBUFFER_END
 
         // The alpha of the vertex colour says how freely a point moves in the wind.
@@ -126,11 +138,34 @@ Shader "Potato/World"
                 return (albedo * (0.78 + 0.22 * saturate(facing)) + spot) * light.color * reach;
             }
 
+            float Cut(float value, float edge, float soft) { return smoothstep(edge - soft, edge + soft, value); }
+            // Turf and trodden earth, cut out like paper along lines kept in a soft map, so the edges
+            // stay sharp right under the feet. Red: how deep a point lies in the path. Green: shade
+            // of the grass. Blue: shade of the earth. Alpha: how much shows over the plain meadow.
+            float3 Ground(float4 map, float4 soft, float ink)
+            {
+                float deep = (map.r - 0.5) * 0.8, s = soft.r * 0.8;
+                float3 paint = lerp(lerp(_GrassLow.rgb, _GrassMid.rgb, Cut(map.g, 0.42, soft.g)), _GrassTop.rgb, Cut(map.g, 0.615, soft.g));
+                float3 earth = lerp(lerp(_EarthLow.rgb, _EarthMid.rgb, Cut(map.b, 0.38, soft.b)), _EarthTop.rgb, Cut(map.b, 0.645, soft.b));
+                paint = lerp(paint, _Lip.rgb, Cut(deep, -0.10, s));
+                paint = lerp(paint, _Lip.rgb * 0.16, Cut(deep, 0, s));
+                paint = lerp(paint, _Rut.rgb, Cut(deep, ink, s));
+                paint = lerp(paint, earth, Cut(deep, ink + 0.09, s));
+                return lerp(_Meadow.rgb, paint, map.a);
+            }
+
             half4 Frag(Varyings i) : SV_Target
             {
                 half3 normal = normalize(i.normalWS);
                 half3 view = GetWorldSpaceNormalizeViewDir(i.positionWS);
-                half3 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * _BaseColor.rgb * i.color.rgb;
+                float4 grain = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
+                float4 soft = max(fwidth(grain) * 0.7, 0.0005);
+                if (_Turf > 0.5)
+                {
+                    float away = distance(i.positionWS, _WorldSpaceCameraPos);
+                    grain.rgb = Ground(grain, soft, away * lerp(0.0030, 0.0009, saturate(away / 45)));
+                }
+                half3 albedo = grain.rgb * _BaseColor.rgb * i.color.rgb;
                 // Two scales of the same tile hide the repetition on large ground.
                 half fine = SAMPLE_TEXTURE2D(_DetailMap, sampler_DetailMap, i.positionWS.xz * 0.9).r;
                 half broad = SAMPLE_TEXTURE2D(_DetailMap, sampler_DetailMap, i.positionWS.xz * 0.17).r;

@@ -37,7 +37,8 @@ namespace Potato
                 m.Box(t,s*wide,.965f,mid,.14f,.075f,back-front,Red);
                 m.Box(t,s*(wide+.02f),.54f,front-.03f,.17f,.88f,.09f,Red);
                 for(int j=0;j<3;j++) m.Round(t,s*(wide+.02f),.24f+.28f*j,front-.085f,.055f,.055f,.035f,Gold);
-                foreach(float z in new[]{front-.02f,.78f}) m.Can(t,s*1.41f,1.24f,z,.1f,2.4f,Milk);
+                // The posts at the back are taller, because the cloth climbs that way.
+                foreach(var (z,tall) in new[]{(front-.02f,2.4f),(.78f,2.68f)}) m.Can(t,s*1.41f,.04f+tall*.5f,z,.1f,tall,Milk);
                 m.Can(t,s*1.41f,.2f,front-.02f,.17f,.2f,Red);
             }
             // A round shield with a potato on the front of the crate.
@@ -127,6 +128,24 @@ namespace Potato
                     }
                     for(int j=0;j<=Arc;j++) s.Face(middle,ring+j,ring+j+1);
                     s.Face(middle,ring,ring+Arc+1);
+                }
+            }
+            // Smaller flaps along both sides. Without them the cloth looks like a blade from the side.
+            const int Flaps=5, Bends=8;
+            for(int e=-1;e<=1;e+=2) for(int i=0;i<Flaps;i++) for(int side=0;side<2;side++)
+            {
+                var color=Tone(i%2==0?"FFF3D8":"D2432F")*(side==0?1:.72f);
+                color.a=0;
+                var face=Vector3.right*(side==0?e:-e);
+                int first=s.Count;
+                for(int j=0;j<=Bends;j++)
+                {
+                    float u=j/(float)Bends, bow=2*u-1;
+                    var top=On((i+u)/Flaps)+Vector3.right*(e*(half+(side==0?.014f:-.014f)));
+                    float drop=.06f+.13f*Mathf.Sqrt(Mathf.Max(0,1-bow*bow));
+                    s.Add(top+Vector3.up*.016f,(face+Vector3.up*.7f).normalized,color);
+                    s.Add(top+Vector3.down*drop,(face+new Vector3(0,-.8f,bow*.5f)).normalized,color);
+                    if(j>0) s.Quad(first+2*j-2,first+2*j-1,first+2*j,first+2*j+1);
                 }
             }
             return s.Build("Markiza");

@@ -9,6 +9,7 @@ namespace Potato
         readonly RaycastHit[] wideAim=new RaycastHit[16];
         bool near;              // The target can be touched, not only shot at.
         bool handsBusy;         // This press of the mouse has already done something else than drawing in.
+        bool atMachine;         // This press of the mouse began at a machine.
 
         void FixedUpdate()
         {
@@ -79,8 +80,11 @@ namespace Potato
         {
             bool key=Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F), held=Input.GetKey(KeyCode.E) || Input.GetKey(KeyCode.F);
             if(!held && !Input.GetMouseButton(0) && !Input.GetMouseButton(1)) waitRelease=handsBusy=false;
-            // The mouse belongs to the vacuum. Only at a machine does it turn the crank.
-            if(Input.GetMouseButtonDown(0) && !waitRelease && MachineHere>=0) handsBusy=true;
+            // The mouse belongs to the vacuum. Only at a machine does it turn the crank,
+            // and even there it first picks up what has rolled under the belt.
+            if(Input.GetMouseButtonDown(0)) atMachine=!waitRelease && MachineHere>=0;
+            if(atMachine && Input.GetMouseButton(0) && MachineHere>=0 && !handsBusy)
+                handsBusy=!yard.LooseAhead(eye.transform.position,eye.transform.forward,f.PickupReach,f.StreamWidth);
             CrankTick(dt);
             if(!key || waitRelease || !aim || !near) return;
             int level=BuyableHere();
