@@ -45,11 +45,11 @@ static class LaneTests
         check(valid && f.InTransit==0 && f.CellarCount==f.CellarLimit && f.rawSold-soldBefore==17 && f.cash>=cash+17,"Przy pełnej skrzyni taśma oddaje nadmiar do skupu");
 
         // Several fields at once keep their distance on the shared part.
-        f=new Farm {land=30,cash=1000000,workshop=true,steps=6};
+        f=new Farm {land=Farm.MaxBeds,cash=100000000,workshop=true,steps=6};
         b=new Business(f,rules);
         b.Purchase(Farm.Lane);
         while(b.Improve(Farm.Lane)) {}
-        check(f.Linked==10 && b.Maxed(Farm.Lane),"Osiem poziomów podłącza wszystkie pola");
+        check(f.Linked==Farm.Rows && b.Maxed(Farm.Lane),"Szesnaście poziomów podłącza wszystkie pola");
         b.Improve(Farm.Silo); b.Purchase(Farm.Silo); while(b.Improve(Farm.Silo)) {}
         bool apart=true;
         for(int i=0;i<Farm.Rows;i++) { f.hand=new Batch(20,90); b.LoadBasket(i); f.hand=new Batch(20,90); b.LoadBasket(i); }
@@ -59,10 +59,10 @@ static class LaneTests
             var at=f.parcels.Select(p=>p.left).OrderBy(n=>n).ToArray();
             for(int n=1;n<at.Length;n++) apart&=at[n]-at[n-1]>Farm.LaneGap-.06f || at[n-1]==0;
         }
-        check(apart && f.CellarCount==400 && f.InTransit==0 && f.Valid(),"Porcje z dziesięciu pól nie wpadają na siebie");
+        check(apart && f.CellarCount==40*Farm.Rows && f.InTransit==0 && f.Valid(),"Porcje z osiemnastu pól nie wpadają na siebie");
 
         // Heavy traffic from the far fields must not lock the near baskets out.
-        f=new Farm {land=30,cash=1000000,workshop=true,steps=6};
+        f=new Farm {land=Farm.MaxBeds,cash=100000000,workshop=true,steps=6};
         b=new Business(f,rules);
         b.Purchase(Farm.Lane);
         while(b.Improve(Farm.Lane)) {}
@@ -75,7 +75,7 @@ static class LaneTests
             if(i>2000) worst=Math.Max(worst,f.baskets.Max());
             if(i%100==0) valid&=f.Valid();
         }
-        check(valid && poured==240*Farm.Rows*8 && worst<Farm.BasketLimit/2,"80 ziemniaków na sekundę z dziesięciu pól nie zapycha żadnego kosza");
+        check(valid && poured==240*Farm.Rows*8 && worst<Farm.BasketLimit/2,"144 ziemniaki na sekundę z osiemnastu pól nie zapycha żadnego kosza");
 
         // Maja, the gardener and the drones use the closest basket.
         f=new Farm {land=9,cash=100000,workshop=true,steps=6};

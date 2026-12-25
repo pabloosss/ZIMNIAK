@@ -11,7 +11,7 @@ namespace Potato
         public int[] droneBag=new int[MaxCollectors], droneGrades=new int[MaxCollectors];
         public float guardCycle, cargoCycle;
 
-        public int Collectors => owns[Drone]?1+Rank(Squad):0;
+        public int Collectors => owns[Drone]?Math.Min(MaxCollectors,1+Rank(Squad)):0;
         // The first level takes a whole small crop at once, every next one two potatoes more.
         public int DroneLoad => Math.Min(2+2*Rank(Drone),MaxLoad);
         internal const int MaxLoad=40;

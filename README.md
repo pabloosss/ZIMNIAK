@@ -1,6 +1,6 @@
-# Potato Empire 0.9.1
+# Potato Empire 0.10.0
 
-Jednoosobowy symulator farmy i produkcji chipsów na PC. Zaczynasz z **5 zł**, jedną grządką i wiadrem na **20 ziemniaków**. Sprzedajesz ziemniaki po złotówce, dokupujesz grządki, a za **80 zł** otwierasz garaż dziadka z pierwszą maszyną. Pięć następnych kupujesz po kolei i z każdą sprzedajesz droższy towar, od umytych ziemniaków po paczki chipsów. Z czasem prowadzisz dziesięć pól, zatrudniasz ośmioro pracowników i kierowcę, i automatyzujesz wszystko od sadzenia po wysyłkę. Po drodze szukasz dwunastu pamiątek po dziadku Stefanie, bo tylko one otwierają jego piwnicę.
+Jednoosobowy symulator farmy i produkcji chipsów na PC. Zaczynasz z **5 zł**, jedną grządką i wiadrem na **20 ziemniaków**. Sprzedajesz ziemniaki po złotówce, dokupujesz grządki, a za **80 zł** otwierasz garaż dziadka z pierwszą maszyną. Pięć następnych kupujesz po kolei i z każdą sprzedajesz droższy towar, od umytych ziemniaków po paczki chipsów. Z czasem prowadzisz osiemnaście pól, zatrudniasz ośmioro pracowników i kierowcę, i automatyzujesz wszystko od sadzenia po wysyłkę. Po drodze szukasz dwunastu pamiątek po dziadku Stefanie, bo tylko one otwierają jego piwnicę.
 
 **Nie wiesz, co dalej?** Panel w lewym górnym rogu pokazuje następny krok kampanii, jego cenę i miejsce zakupu.
 
@@ -18,7 +18,7 @@ Z taśmą z pola: grządka → kosz przy polu → taśma nad drogą → skrzynia
 
 Pierwszą partię zanieś prosto z pola do skupu. Jeśli chcesz najpierw zebrać więcej plonów, w skrzyni na plony, na lewo od grządek, masz **100 miejsc** na nieobrane ziemniaki.
 
-[Sprawdź ceny i efekty wszystkich ulepszeń](GAME_DESIGN.md#ulepszenia-w-wersji-090)
+[Sprawdź ceny i efekty wszystkich ulepszeń](GAME_DESIGN.md#ulepszenia-w-wersji-0100)
 
 ## Uruchomienie na PC
 
@@ -63,6 +63,7 @@ Wyceluj w przedmiot, żeby zobaczyć dostępne czynności. Przy skrzyniach klawi
 
 | Gdzie | Klawisz | Działanie |
 | --- | --- | --- |
+| Na farmie | B | Zadzwoń dzwonem na polu |
 | Na farmie | K | Okno pracowników |
 | Na farmie | J | Kronika: pamiątki, osiągnięcia i statystyki |
 | Przy koszu obok pola | E | Wsyp ziemniaki na taśmę z pola. Możesz je też wrzucić |
@@ -142,7 +143,16 @@ Cała produkcja jedzie po jednej taśmie, od lewej do prawej. Niczego nie przeno
 
 ## Rozbudowa gospodarstwa
 
-Grządki kupujesz pojedynczo. Podejdź do tabliczki **NOWA GRZĄDKA** i naciśnij **E** albo kup ją w sklepie w dziale **Pole**. Druga grządka kosztuje 10 zł, a każda następna o 40% więcej. Trzy grządki tworzą jedno pole, a na mapie jest miejsce na dziesięć pól, czyli 30 grządek.
+Grządki kupujesz pojedynczo. Podejdź do tabliczki **NOWA GRZĄDKA** i naciśnij **E** albo kup ją w sklepie w dziale **Pole**. Druga grządka kosztuje 10 zł, a każda następna o 40% więcej. Trzy grządki tworzą jedno pole, a na mapie jest miejsce na osiemnaście pól, czyli 54 grządki.
+
+**Za starym płotem.** Po trzydziestej grządce płot na końcu farmy znika i odsłania osiem nowych pól. Grządki za nim drożeją wolniej, o 16% na sztuce.
+
+**Więcej z tych samych grządek.** Każde z tych ulepszeń działa inaczej:
+
+- **Dzwon na polu** (120 zł): naciśnij **B**, a całe pole pracuje dwa razy szybciej przez 15 sekund. Każdy poziom to 5 sekund więcej. Potem dzwon odpoczywa minutę.
+- **Podwójny plon** (700 zł): część grządek rodzi dwa razy więcej. Poznasz je po złotej ramie.
+- **Ule** (2 500 zł): pszczoły co chwilę kończą wzrost całego pola.
+- **Cieńsze plasterki** (500 zł, dział **Maszyny**): więcej chipsów z tych samych ziemniaków, 10% na poziom.
 
 **Zasiewy** ustawisz w sklepie w dziale **Pole**, przyciskiem **Co sadzić na polach**. Możesz też podejść z wolną prawą dłonią do pustej lub przekopanej grządki i nacisnąć **R**. Zmiana dotyczy kolejnych nasadzeń na całym polu.
 
@@ -160,7 +170,7 @@ Grządki kupujesz pojedynczo. Podejdź do tabliczki **NOWA GRZĄDKA** i naciśni
 
 **Taśma z pola** to koniec biegania z wiadrem do skrzyni. Kupisz ją w dziale **Pole** za 240 zł, w połowie czwartego rozdziału. Przy każdym podłączonym polu staje kosz. Wsyp do niego ziemniaki, a podnośnik wciągnie je na taśmę nad drogą i zawiezie prosto do skrzyni na plony.
 
-- Pierwszy zakup podłącza trzy pola, każdy następny poziom kolejne. Osiem poziomów wystarcza na wszystkie dziesięć.
+- Pierwszy zakup podłącza trzy pola, każdy następny poziom kolejne. Szesnaście poziomów wystarcza na wszystkie osiemnaście.
 - Kosz mieści **120 ziemniaków**. Na tabliczce widać, ile w nim jest.
 - Z kosza korzystają też rolnicy i drony. Mają bliżej, więc zbierają szybciej.
 - Gdy skrzynia na plony jest pełna, taśma oddaje nadmiar prosto do skupu. Lampka nad zakrętem świeci wtedy na żółto. Kosze nigdy nie czekają.
@@ -201,9 +211,9 @@ Pozostałe działy mają własny kolor i kilka dużych obrazków na półkach. N
 | Dział | Co w nim jest |
 | --- | --- |
 | Polecane | Najlepszy zakup, dwa tańsze i skrót tego, jak działa farma |
-| Pole | Grządki, żyzna gleba, zraszacze, skrzynia na plony, narzędzia rolników, taśma z pola, wiadro, zbierak, buty |
+| Pole | Grządki, żyzna gleba, zraszacze, podwójny plon, ule, skrzynia na plony, dzwon, narzędzia rolników, taśma z pola, wiadro, zbierak, buty |
 | Ludzie | Zatrudnianie, szkolenia, przydział pracy i przerwy |
-| Maszyny | Silniki w kolejności taśmy, szersza taśma, wszystkie silniki, oszczędne maszyny, podajnik, skrzynia na towary |
+| Maszyny | Silniki w kolejności taśmy, cieńsze plasterki, szersza taśma, wszystkie silniki, oszczędne maszyny, podajnik, skrzynia na towary |
 | Sprzedaż | Kierowca, kurier, nadwyżka do skupu, automat, marka, zaufanie klientów, skrobiarnia |
 | Drony | Zbieracze, strażnik i dron dostawczy |
 | Smaki | Droższe przepisy, moda dnia i zamówienia |
@@ -315,7 +325,7 @@ Masz **trzy miejsca na farmy**. Na ekranie tytułowym **Kontynuuj** otwiera osta
 
 **F5** zapisuje grę, a **F9** wczytuje ostatni zapis tej samej farmy. Po wczytaniu stracisz niezapisane zmiany.
 
-Format 20 wczytuje zapisy ze wszystkich wcześniejszych wersji. W 0.9.0 towar z regału i stojaka trafia do jednej skrzyni, a jeśli się nie mieści, gra powiększa ją za darmo. Poziomy sadzarki, dozownika, kopaczki, drona deszczowego, stacji i regału zamieniają się w poziomy tego, co je zastąpiło. Zatrudnieni ludzie zostają na swoich stanowiskach. Towar ze starej skrzyni na końcu taśmy zostaje. Silniki kupione przed 0.7.1 dostają trzy dodatkowe poziomy, więc pracują tak szybko jak dotąd. Zapis z 0.6.0 zachowuje wszystko i zaczyna kronikę od znanych liczb. Zapis sprzed 0.6.0 to Farma 1, z kompletem sześciu maszyn, jeśli chipsownia była otwarta. Kupione maszyny stają się silnikami na tym samym poziomie. Towar ze starych stanowisk gra odkupuje, umyte i obrane ziemniaki wracają do surowych, a chipsy w wiadrze i na regale zmieniają się w paczki. Zachowujesz pola, zapasy i sprzęt, a za ulepszenia wycofane w 0.1.9 gra zwraca pełną cenę. W zapisach sprzed 0.1.8 chipsownia jest już otwarta. Przy przejściu z wersji 0.1–0.1.5 dotychczasowa sprzedaż zalicza się do pierwszego zamówienia. Po usunięciu magazynu B gra przenosi jego partie do wolnych skrzyń. Gdy wszystkie są zajęte, towar czeka w zapisanej kolejce. Wystarczy zwolnić miejsce. Za cztery usunięte urządzenia z poprzedniej wersji gra zwraca jednorazowo ich dotychczasowe ceny, łącznie do 422 zł.
+Format 21 wczytuje zapisy ze wszystkich wcześniejszych wersji. Farma z 0.9.1 zachowuje wszystko i dostaje miejsce na nowe pola. W 0.9.0 towar z regału i stojaka trafia do jednej skrzyni, a jeśli się nie mieści, gra powiększa ją za darmo. Poziomy sadzarki, dozownika, kopaczki, drona deszczowego, stacji i regału zamieniają się w poziomy tego, co je zastąpiło. Zatrudnieni ludzie zostają na swoich stanowiskach. Towar ze starej skrzyni na końcu taśmy zostaje. Silniki kupione przed 0.7.1 dostają trzy dodatkowe poziomy, więc pracują tak szybko jak dotąd. Zapis z 0.6.0 zachowuje wszystko i zaczyna kronikę od znanych liczb. Zapis sprzed 0.6.0 to Farma 1, z kompletem sześciu maszyn, jeśli chipsownia była otwarta. Kupione maszyny stają się silnikami na tym samym poziomie. Towar ze starych stanowisk gra odkupuje, umyte i obrane ziemniaki wracają do surowych, a chipsy w wiadrze i na regale zmieniają się w paczki. Zachowujesz pola, zapasy i sprzęt, a za ulepszenia wycofane w 0.1.9 gra zwraca pełną cenę. W zapisach sprzed 0.1.8 chipsownia jest już otwarta. Przy przejściu z wersji 0.1–0.1.5 dotychczasowa sprzedaż zalicza się do pierwszego zamówienia. Po usunięciu magazynu B gra przenosi jego partie do wolnych skrzyń. Gdy wszystkie są zajęte, towar czeka w zapisanej kolejce. Wystarczy zwolnić miejsce. Za cztery usunięte urządzenia z poprzedniej wersji gra zwraca jednorazowo ich dotychczasowe ceny, łącznie do 422 zł.
 
 Zapisy to `farma-v1.json`, `farma-v1-2.json` i `farma-v1-3.json` w katalogu Unity `Application.persistentDataPath`. Gra trzyma poprzednią kopię każdego z nich z rozszerzeniem `.bak`. Autozapis działa co 45 sekund gry, po zakupie i przy zamykaniu. Pliki zapisują się w tle, żeby gra się nie zatrzymywała.
 

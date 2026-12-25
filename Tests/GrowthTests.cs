@@ -228,7 +228,7 @@ static class GrowthTests
     {
         Action<Farm>[] faults={f=>f.levels=null,f=>f.levels[2]=-1,f=>f.recipes[0]=false,f=>f.flavor=3,f=>f.flavor=-1,
             f=>f.orderDone=12,f=>f.order=-1,f=>f.stars=-1,f=>f.earned=double.NaN,f=>f.autoRate=float.NaN,
-            f=>f.savedAt=-1,f=>f.land=0,f=>f.land=31,f=>f.mission=-1,f=>f.mission=Campaign.Count+1,f=>f.extra=null,
+            f=>f.savedAt=-1,f=>f.land=0,f=>f.land=Farm.MaxBeds+1,f=>f.mission=-1,f=>f.mission=Campaign.Count+1,f=>f.extra=null,
             f=>f.extra[0]=1,f=>f.owns[Farm.Boots]=(f.extra[Farm.Boots]=-1)<0,f=>f.owns[16]=true,f=>f.plots[3].soil=Soil.Wet,f=>f.hand=new Batch(2,90,Stage.Packed){flavor=7},f=>f.hand=new Batch(2,90,Stage.Fried){flavor=1},
             f=>f.hopper=5,f=>f.outCount=251,f=>f.momentum=float.NaN,f=>f.work=null,f=>f.groszy=100,f=>f.line=null,
             f=>f.line.Add(new Row {count=1,quality=90,at=3}),f=>f.line.Add(new Row {count=9,quality=90}),

@@ -318,13 +318,15 @@ namespace Potato
         // Goods drop into the store. True when the whole row has left the belt.
         bool Deliver(ref Row row)
         {
-            int count=Math.Min(row.count,f.DepotLimit-f.DepotCount);
+            int room=f.DepotLimit-f.DepotCount, count=Math.Min(row.count,room);
             if(count<=0) return false;
-            f.Store((int)row.stage,row.flavor,count,count*row.quality);
+            int extra=ExtraSlices(row.stage,count,room-count);
+            f.produced+=(int)row.stage==f.steps?extra:0;
+            f.Store((int)row.stage,row.flavor,count+extra,(count+extra)*row.quality);
             lastOut=row;
             row.count-=count;
             f.flow=FlowMemory;
-            Delivered+=count;
+            Delivered+=count+extra;
             return row.count==0;
         }
     }

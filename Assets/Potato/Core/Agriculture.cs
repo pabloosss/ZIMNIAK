@@ -9,7 +9,7 @@ namespace Potato
 
         // Sprinklers and tunnels add up. Maja walks and works faster with every level.
         public float GrowthRate => 1+.05f*extra[Sprinkler]+.1f*Rank(Greenhouse);
-        public float WorkerPace => (1+.2f*extra[Worker])*ToolRate;
+        public float WorkerPace => (1+.2f*extra[Worker])*ToolRate*FieldTempo;
     }
 
     public sealed partial class Business

@@ -94,7 +94,7 @@ static class CampaignTests
                 f.owns[m.id]?b.Improve(m.id):b.Purchase(m.id);
             if(!ok || ++left>2000) throw new Exception("Porada bez pokrycia "+m.goal+" "+m.id);
         }
-        check(left>100 && f.land==30 && f.recipes.All(x=>x) && Enumerable.Range(0,Farm.LevelCount).All(i=>Farm.BundledLevel(i) || f.levels[i]==rules.levels[i].max) &&
+        check(left>100 && f.land==Farm.MaxBeds && f.recipes.All(x=>x) && Enumerable.Range(0,Farm.LevelCount).All(i=>Farm.BundledLevel(i) || f.levels[i]==rules.levels[i].max) &&
             Enumerable.Range(0,Farm.EquipmentCount).All(i=>!Farm.ForSale(i) || b.Maxed(i) || b.Outdated(i)),"Po kampanii porady prowadzą przez "+left+" kolejnych zakupów, aż do ostatniego");
 
         // The next farm repeats the campaign with a better start.

@@ -151,6 +151,7 @@ namespace Potato
         {
             var old = f.plots[i].soil;
             int first = f.loose.Count;
+            bool golden = f.plots[i].golden;
             if (old == engagedStage && game.Field(i))
             {
                 if (old == Soil.Ripe)
@@ -159,7 +160,8 @@ namespace Potato
                     toward.y = 0;
                     toward.Normalize();
                     HarvestLift.Apply(f, first, lift, toward.x, toward.z);
-                    Notify(f.carrying ? "Przesuwaj celownik po ziemniakach z wciśniętym E" :
+                    if(golden) { yard.Sparkle(yard.beds[i].transform.position+Vector3.up*.4f,1.4f); Notify("Podwójny plon!   "+(f.loose.Count-first)+" ziemniaków"); }
+                    else Notify(f.carrying ? "Przesuwaj celownik po ziemniakach z wciśniętym E" :
                         "Chwyć ziemniaka i wrzuć go do wiadra");
                 }
                 if (old == Soil.Ripe || old == Soil.Grass) yard.DirtBurst(i);
@@ -187,7 +189,7 @@ namespace Potato
                 p.soil==Soil.Wet?(available?FeedIcon:(int)Icon.Level+Farm.Compost):(int)Icon.Raw,x+10,y+9,60);
             Prompt(x+80,y+7,340,34,(available?"E / LPM   ":"")+FieldLabel(i),18,cream);
             Text(x+16,y+77,404,25,"Pole "+(i/3+1)+"   •   "+f.VarietyName(i)+"   •   "+crop+
-                " szt.   •   jakość "+f.GradeFor(i,p.enriched),14,muted,true,TextAnchor.MiddleCenter);
+                " szt.   •   jakość "+f.GradeFor(i,p.enriched)+(p.golden?"   •   podwójny plon":""),14,p.golden?yellow:muted,true,TextAnchor.MiddleCenter);
             if(shortcuts)
             {
                 Paint.Box(x+12,y+105,408,2,new Color(1,.88f,.66f,.22f),1);
@@ -210,7 +212,7 @@ namespace Potato
                 case Soil.Wet when eaten: hint="Zjada "+p.pests+" szt. z najbliższego zbioru"; break;
                 case Soil.Wet:
                     hint="Do zbioru   "+Mathf.CeilToInt((1-p.growth)*f.GrowthFor(i))+" s"+
-                        (available?"      Z nawozem   "+f.YieldFor(i,true)+" szt.":"");
+                        (available?"      Z nawozem   "+f.YieldFor(i,true)*(p.golden?2:1)+" szt.":"");
                     Bar(x+80,y+63,338,12,p.growth,leaf);
                     break;
                 default:

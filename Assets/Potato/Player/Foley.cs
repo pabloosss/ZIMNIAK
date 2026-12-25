@@ -7,6 +7,7 @@ namespace Potato
     {
         readonly AudioSource[] channels=new AudioSource[6];
         readonly AudioClip pail,chop,rustle,snap,wood,water;
+        static AudioClip bell;
         readonly AudioSource oil;
         float lastHit=-1,lastRustle=-1;
         int next;
@@ -24,6 +25,7 @@ namespace Potato
             chop=Resources.Load<AudioClip>("Foley/Chop");
             rustle=Resources.Load<AudioClip>("Foley/Rustle");
             snap=Resources.Load<AudioClip>("Foley/Snap");
+            if(!bell) bell=Chime();
             for(int i=0;i<channels.Length;i++)
             {
                 var source=listener.AddComponent<AudioSource>();
@@ -32,6 +34,23 @@ namespace Potato
                 channels[i]=source;
             }
         }
+        // A field bell: a few tones that die away one after another.
+        static AudioClip Chime()
+        {
+            const int rate=22050;
+            float[] tone={440,880,1056,1318,1760,2349}, power={.5f,.42f,.3f,.2f,.13f,.07f};
+            var data=new float[rate*2];
+            for(int i=0;i<data.Length;i++)
+            {
+                float t=(float)i/rate, sum=0;
+                for(int j=0;j<tone.Length;j++) sum+=power[j]*Mathf.Sin(2*Mathf.PI*tone[j]*t)*Mathf.Exp(-t*(1.4f+j*.9f));
+                data[i]=.55f*sum*Mathf.Min(1,t*300)*Mathf.Min(1,(2-t)*4);
+            }
+            var clip=AudioClip.Create("Dzwon",data.Length,1,rate,false);
+            clip.SetData(data,0);
+            return clip;
+        }
+        public void Bell() => Play(bell,.6f,1);
         void Play(AudioClip clip,float volume,float pitch)
         {
             if(!clip) return;

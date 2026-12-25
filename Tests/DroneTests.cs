@@ -12,6 +12,13 @@ static class DroneTests
 
     public static void Run(Rules rules, Action<bool,string> check)
     {
+        var top=new Farm {workshop=true,steps=6,land=6,cash=Farm.MaxCash};
+        var boss=new Business(top,rules);
+        boss.Purchase(Farm.Drone);
+        while(boss.Improve(Farm.Drone)) {}
+        for(int i=0;i<100;i++) { boss.Tick(.1f); boss.TickAgriculture(.1f,-1); }
+        check(boss.Maxed(Farm.Drone) && top.Collectors==Farm.MaxCollectors && top.Valid(),"Na ostatnim poziomie dronów lata pięć, a gra działa dalej");
+
         Fleet(rules,check);
         Beetles(rules,check);
         Town(rules,check);

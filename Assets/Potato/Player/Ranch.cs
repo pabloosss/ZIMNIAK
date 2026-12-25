@@ -202,6 +202,7 @@ namespace Potato
             if(playing && Input.GetKeyDown(KeyCode.F5)) Save(true);
             if(paused) return;
             if(playing) TipKeys();
+            if(playing && f.owns[Farm.Bell] && Input.GetKeyDown(KeyCode.B)) RingBell();
             float dt=Mathf.Min(.1f,Time.deltaTime);
             gainTime-=dt;
             WatchMissions(dt);
@@ -289,6 +290,7 @@ namespace Potato
                 case Kind.Basket: FillBasket(i); break;
                 case Kind.Keepsake: PickUp(i); break;
                 case Kind.Vault: UseVault(); break;
+                case Kind.Bell: RingBell(); break;
                 case Kind.Prize:
                     int bonus=game.CatchPrize();
                     if(bonus==0) break;
@@ -297,6 +299,14 @@ namespace Potato
                     Notify("Rekordowa bulwa!   Kolekcjoner płaci   +"+Zl(bonus));
                     break;
             }
+        }
+        string BellState() => f.Ringing?"Dzwoni jeszcze "+Mathf.CeilToInt(f.bellTime)+" s":f.bellRest>0?"Dzwon odpoczywa   "+Mathf.CeilToInt(f.bellRest)+" s":"Dzwon gotowy";
+        void RingBell()
+        {
+            if(!game.Ring()) { Notify(BellState()); return; }
+            sound.Bell();
+            yard.RingBell();
+            Notify("Wszyscy na pole!   Przez "+Farm.BellSeconds(f.Rank(Farm.Bell))+" s wszystko idzie dwa razy szybciej");
         }
         (string label,float duration) Describe(Target t)
         {
@@ -327,6 +337,7 @@ namespace Potato
             if(t.kind==Kind.Basket) return BasketLabel(i);
             if(t.kind==Kind.Keepsake) return ("Podnieś: "+Keepsakes.At(i).name.ToLower(),.01f);
             if(t.kind==Kind.Vault) return (game.CanOpenVault?"Otwórz piwnicę dziadka":f.vault?"Przeczytaj list z piwnicy":"Piwnica dziadka   •   pamiątki "+f.KeepsakeCount+" z "+Keepsakes.Count,.1f);
+            if(t.kind==Kind.Bell) return game.CanRing?("Zadzwoń   •   pole 2 × szybciej przez "+Farm.BellSeconds(f.Rank(Farm.Bell))+" s",.1f):(BellState(),0);
             if(!f.carrying && t.kind!=Kind.Plot) return ("Najpierw podnieś wiadro",0);
             switch(t.kind)
             {
