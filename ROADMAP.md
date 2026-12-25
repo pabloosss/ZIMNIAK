@@ -309,6 +309,12 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 - [ ] W wersji Windows sprawdzić zmianę rozdzielczości, pełny ekran i trzy poziomy grafiki.
 - [ ] Przed wydaniem na Steam ustalić nazwę firmy i produktu w ustawieniach projektu, a zapisy przenieść do nowego folderu.
 
+## 0.9.1 • kosze się nie zapychają
+
+- [x] Porcje z dalekich pól zajmowały całą taśmę, więc bliższe kosze stały pełne. Teraz kosz dosypuje do mijającej porcji. W symulacji pełnej farmy kosze były pełne przez 41–100% czasu, a teraz wcale.
+- [x] Pełna skrzynia na plony nie zatrzymuje taśmy. Nadmiar idzie do skupu, tak jak u rolników i dronów.
+- [ ] W Unity sprawdzić kosze na farmie z dziesięcioma polami.
+
 ## 0.9.0 • prostsze systemy i sklep
 
 - [x] Jedna skrzynia na plony zamiast dwóch komór i jedna skrzynia na towary zamiast stojaka i regału S1–S3. Lista towarów z wyborem, co zabrać. Skrzynia rośnie z poziomem, od 250 do 3250 sztuk.

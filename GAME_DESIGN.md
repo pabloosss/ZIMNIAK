@@ -135,14 +135,14 @@ Rodzaje leżą obok siebie na kupce, a każdy zajmuje miejsce zgodne ze swoją l
 
 ## Taśma z pola
 
-Druga taśma w grze wiezie plon z pól do skrzyni na plony. Biegnie na słupach nad drogą między polami, na wysokości 2,6 m, więc nikt jej nie obchodzi. Przy każdym podłączonym polu stoi kosz na 60 sztuk z otwartym podnośnikiem.
+Druga taśma w grze wiezie plon z pól do skrzyni na plony. Biegnie na słupach nad drogą między polami, na wysokości 2,6 m, więc nikt jej nie obchodzi. Przy każdym podłączonym polu stoi kosz na 120 sztuk z otwartym podnośnikiem.
 
 | Zasada | Wartość |
 | --- | --- |
 | Podłączone pola | 3 na pierwszym poziomie, potem po jednym, do 10 |
-| Porcja | 4 ziemniaki, odstęp co najmniej 0,6 m |
+| Porcja | Od 4 ziemniaków, z pełnego kosza więcej, najwyżej 40. Odstęp co najmniej 0,6 m. Kosz dosypuje też do porcji, która go mija, więc dalekie pola nie blokują bliskich |
 | Szybkość | 2,4 m/s, około 6 s z najbliższego i 15 s z najdalszego pola |
-| Pełna skrzynia na plony | Cała taśma staje, ładunek czeka |
+| Pełna skrzynia na plony | Nadmiar idzie od razu do skupu, taśma jedzie dalej |
 
 Do kosza wsypują gracz (E albo rzut), rolnicy i drony. Dron leci do najbliższego kosza, więc z koszem przy polu robi krótszy kurs. Ziemniaki na taśmie są liczone jako sztuki z sumą jakości, a w skrzyni dostają nowe numery. Następny poziom czeka, aż gracz kupi grządkę na kolejnym polu, żeby nie dało się zapłacić za nic.
 

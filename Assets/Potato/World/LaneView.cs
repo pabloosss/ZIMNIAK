@@ -28,7 +28,9 @@ namespace Potato
         readonly Transform[] hops=new Transform[36];
         readonly Hop[] flying=new Hop[36];
         MeshRenderer laneLamp;
-        readonly Mesh[] clumps=new Mesh[Farm.Portion+1];
+        readonly Mesh[] clumps=new Mesh[Clump+1];
+        // Bigger portions look like a heap of this many potatoes.
+        const int Clump=9;
         int nextHop;
         float lanePace, laneShift;
 
@@ -64,9 +66,9 @@ namespace Potato
                 var s=new Sculpt();
                 for(int i=0;i<count;i++)
                 {
-                    float turned=i*1.7f+.5f, r=count==1?0:.095f, light=.9f+.16f*Hash(i,count+20);
+                    float turned=i*1.7f+.5f, r=count==1?0:i<4?.095f:i<8?.165f:0, light=.9f+.16f*Hash(i,count+20);
                     var tone=new Color(light,light,light,0);
-                    s.Lump(new Vector3(r*Mathf.Cos(turned),.07f,r*Mathf.Sin(turned)),new Vector3(.088f,.066f,.072f),8,12,Fade(tone,.8f),tone,.05f,i*1.7f);
+                    s.Lump(new Vector3(r*Mathf.Cos(turned),i<8?.07f:.15f,r*Mathf.Sin(turned)),new Vector3(.088f,.066f,.072f),8,12,Fade(tone,.8f),tone,.05f,i*1.7f);
                 }
                 clumps[count]=m.Own(s.Build("Porcja"));
             }
@@ -262,8 +264,8 @@ namespace Potato
             laneShift=Mathf.Repeat(laneShift+lanePace*dt,LinkStep);
             if(lanePace>0 || dt<=0)
                 for(int i=0;i<sliders.Count;i++) sliders[i].position=slideFrom[i]+slideWay[i]*laneShift;
-            bool jam=!game.laneMoving && f.parcels.Count>0;
-            laneLamp.sharedMaterial=m.Paint(!f.Active(Farm.Lane) || jam?Red:game.laneMoving?"90ED7D":Gold);
+            bool full=f.CellarCount>=f.CellarLimit;
+            laneLamp.sharedMaterial=m.Paint(!f.Active(Farm.Lane)?Red:full?Gold:"90ED7D");
             while(riders.Count<f.parcels.Count)
             {
                 var r=m.Piece(root,clumps[1],m.Paint("C4803A"),Vector3.zero,0,1,false);
@@ -275,13 +277,13 @@ namespace Potato
                 SetVisible(riders[i].transform,shown);
                 if(!shown) continue;
                 var p=f.parcels[i];
-                var mesh=clumps[p.count];
+                var mesh=clumps[p.count<=4?p.count:Mathf.Min(Clump,4+(p.count+2)/6)];
                 if(riders[i].sharedMesh!=mesh) riders[i].sharedMesh=mesh;
                 riders[i].transform.position=LanePoint(p.field,p.left)+Vector3.up*.02f;
             }
-            for(int i=0;i<shownLinks;i++) BasketView(baskets[i],i,dt,jam);
+            for(int i=0;i<shownLinks;i++) BasketView(baskets[i],i,dt);
         }
-        void BasketView(Basket b,int field,float dt,bool jam)
+        void BasketView(Basket b,int field,float dt)
         {
             int count=f.baskets[field];
             b.knock=Mathf.Max(0,b.knock-dt*3.2f);
@@ -291,10 +293,10 @@ namespace Potato
             float width=.46f+.28f*b.height;
             b.heap.localScale=new Vector3(width,.55f+.3f*b.height+.16f*Mathf.Sin(b.knock*Mathf.PI),width);
             b.heap.localPosition=new Vector3(0,-.1f+.33f*b.height,0);
-            int key=!f.Active(Farm.Lane)?-2:jam && count==0?-3:count;
+            int key=!f.Active(Farm.Lane)?-2:count;
             if(key==b.shown) return;
             b.shown=key;
-            b.text.text=key==-2?"wyłączona":key==-3?"czeka":count==0?"do skrzyni":count+" / "+Farm.BasketLimit;
+            b.text.text=key==-2?"wyłączona":count==0?"do skrzyni":count+" / "+Farm.BasketLimit;
         }
     }
 }
