@@ -27,7 +27,9 @@ namespace Potato
             float scale=Mathf.Min(Screen.width/1250f,Screen.height/760f);
             width=Screen.width/scale; height=Screen.height/scale;
             Paint.Begin(scale);
-            if(panel==Panel.Play)
+            if(atTitle && panel!=Panel.Options) TitleGui();
+            else if(panel==Panel.Intro) IntroGui();
+            else if(panel==Panel.Play)
             {
                 if(Paint.Repaint) Overlay();
             }
@@ -35,10 +37,12 @@ namespace Potato
             {
                 Paint.Box(0,0,width,height,new Color(.1f,.05f,.02f,paused?.66f:.5f),0);
                 if(panel==Panel.Store) Store();
+                else if(panel==Panel.Options) Options();
                 else PauseMenu();
             }
-            if(paused && panel!=Panel.Pause) PauseSign();
+            if(paused && panel!=Panel.Pause && panel!=Panel.Options) PauseSign();
             if(noticeLeft>0) Toast();
+            if(pending!=null) Waiting();
         }
         void PauseSign()
         {
@@ -79,8 +83,8 @@ namespace Potato
             if(f.workshop && InGarage && f.hand.Empty) { var job=LineJob(); if(job.focus) return job; }
             if(f.hand.Empty && !GoalAffordable && goalNow!=null && goalNow.goal==Goal.Peels && game.PeelValue>0) return (yard.barrel,"Oddaj obierki rolnikowi");
             if(f.hand.Empty && f.mission<Campaign.Count && GoalAffordable)
-                return (goalNow.goal==Goal.Workshop?yard.gate:goalNow.goal==Goal.Land?yard.landSign:yard.shop,MissionTitle(goalNow));
-            if(f.hand.Empty || f.hand.stage<=Stage.Peeled && f.hand.count<f.PailLimit)
+                return (goalNow.goal==Goal.Workshop?yard.gate:goalNow.goal==Goal.Station?yard.stations[f.steps]:goalNow.goal==Goal.Land?yard.landSign:yard.shop,MissionTitle(goalNow));
+            if(f.hand.Empty || f.hand.stage==Stage.Raw && f.hand.count<f.PailLimit)
             {
                 var potato=yard.Closest(body.transform.position);
                 if(potato && (!f.Active(Farm.Drone) || aim && aim.kind==Kind.Potato || f.loose.Count>=16 || !f.hand.Empty)
@@ -96,36 +100,34 @@ namespace Potato
             {
                 int i=(int)f.hand.stage;
                 if(!f.workshop) return (yard.sale,"Sprzedaj ziemniaki   × "+f.hand.count);
-                if(i==6 && game.HandOffer>=0) return (yard.board,"Zanieś paczki na tablicę MIASTO");
-                if(i==6) return (yard.sale,"Sprzedaj paczki w skupie");
-                if(i==0 && game.PreviewPour()>0) return (yard.hopper,"Wsyp ziemniaki do leja   × "+game.PreviewPour());
-                if(i==0 && game.PreviewDeposit()>0) return (yard.cellarDoors[0],"Odłóż do magazynu przy polu");
-                if(i==0) return (yard.sale,"Lej i magazyn pełne. Sprzedaj ziemniaki.");
-                int bin=game.DepositDestination(0);
-                return bin<0?(yard.sale,"Magazyn zajęty"):(yard.bins[bin],"Odłóż do "+Handling.BinName(bin));
+                if(i>0 && game.HandOffer>=0) return (yard.board,"Zanieś paczki na tablicę MIASTO");
+                if(i>0) return (yard.sale,"Sprzedaj w skupie   •   "+rules.products[i].label);
+                if(game.PreviewPour()>0) return (yard.hopper,"Wsyp ziemniaki do leja   × "+game.PreviewPour());
+                if(game.PreviewDeposit()>0) return (yard.cellarDoors[0],"Odłóż do magazynu przy polu");
+                return (yard.sale,"Lej i magazyn pełne. Sprzedaj ziemniaki.");
             }
             var task=LineJob();
             if(task.focus) return task;
             if(f.autoPack && game.PackBlocked)
             {
-                if(!f.PacksCollected && game.DispatchQuote(out int queued)>0) return (yard.sale,"Wyślij paczki   × "+queued);
+                if(!f.GoodsCollected && game.DispatchQuote(out int queued)>0) return (yard.sale,"Wyślij towar   × "+queued);
                 if(f.autoCourier && f.courierTimer>0) return (null,DeviceLabel(Farm.Courier));
-                if(f.DriverTakes(Farm.Goods.Packs)) return (null,"Kierowca: "+DriverState().ToLower());
+                if(f.DriverTakes(Farm.Goods.Products)) return (null,"Kierowca: "+DriverState().ToLower());
                 return (yard.bins[0],"Zwolnij miejsce na regale");
             }
             int stored=-1;
             for(int i=0;i<Farm.StockCount;i++)
             {
                 Batch b=f.Stock(i);
-                if(b.Empty || f.PacksCollected && b.stage==Stage.Packed) continue;
+                if(b.Empty || f.GoodsCollected && b.stage!=Stage.Raw) continue;
                 if(stored<0 || b.stage>f.Stock(stored).stage) stored=i;
             }
-            if(game.DispatchQuote(out int ready)>0 && !f.PacksCollected) return (yard.sale,"Wyślij paczki   × "+ready);
+            if(game.DispatchQuote(out int ready)>0 && !f.GoodsCollected) return (yard.sale,"Wyślij towar   × "+ready);
             if(!f.rawStock.Empty && (f.workshop?!f.autoIntake && f.HopperFree>0:!f.Active(Farm.Surplus) && !f.DriverTakes(Farm.Goods.Potatoes)) && game.PreviewWithdrawal()>0)
                 return (yard.cellarDoors[0],(f.workshop?"Nabierz ziemniaki do leja   × ":"Odbierz z magazynu   × ")+game.PreviewWithdrawal());
             if(stored>=0) return (yard.bins[stored],"Odbierz partię z "+Handling.BinName(stored));
             if(f.Active(Farm.Digger) && f.Active(Farm.Drone) && f.autoPlant && f.owns[Farm.Sprinkler] &&
-                !System.Array.Exists(f.manualField,on=>on) && f.autoIntake && f.autoPack && f.PacksCollected &&
+                !System.Array.Exists(f.manualField,on=>on) && f.autoIntake && f.autoPack && f.GoodsCollected &&
                 System.Array.IndexOf(f.owns,false,0,6)<0 && f.CellarCount<f.CellarLimit && game.PlanterReady)
                 return (null,"Linia działa   •   Tab   Szczegóły");
             int best=0;
@@ -178,7 +180,7 @@ namespace Potato
             if(f.grip.Present && AimedThrow) AimArc();
             if(aim && aim.kind==Kind.Cellar) CellarHud(cx,cy);
             else if(aim && aim.kind==Kind.Stock) StockHud(cx,cy);
-            else if(aim && aim.kind==Kind.Station) MachineHud(aim.index,cx,cy);
+            else if(aim && aim.kind==Kind.Station && aim.index<f.steps) MachineHud(aim.index,cx,cy);
             else if(f.grip.Present || aim && aim.kind==Kind.Potato) GripHud(cx,cy);
             else if(aim && aim.kind==Kind.Plot) FieldHud(cx,cy);
             else if(aim && aim.kind==Kind.Bucket && bucketPick>0)
@@ -198,7 +200,7 @@ namespace Potato
                 int revenue=game.DispatchQuote(out int n);
                 Card(cx-216,cy+114,432,44,dark);
                 Prompt(cx-204,cy+114,408,43,!f.workshop?"Surowy "+Money(f.RawPrice(rules,90))+"   •   jakość od 95   "+Money(f.RawPrice(rules,100)):n>0?"F   Wyślij z regału   •   "+n+" szt.   •   +"+Zl(revenue):
-                    "Wyślij też paczki odłożone na regał",16,n>0?yellow:muted,true);
+                    "Wyślesz też towar odłożony na regał",16,n>0?yellow:muted,true);
             }
             // Once the player knows the basics, keep the bottom of the view clear.
             if(f.sold>=24 || f.stars>0) return;
@@ -258,24 +260,26 @@ namespace Potato
             else for(int i=0;i<f.PailLimit;i++)
                 Paint.Box(100+i*step,y+38,step-2.6f,9,i<f.hand.count?yellow:track,3);
             string detail=!f.carrying?"E   Podnieś":empty?"PPM   Odłóż wiadro":
-                f.hand.done>0?"Wykonano "+f.hand.done+" / "+f.hand.count:
-                "Jakość "+f.hand.quality+(f.hand.stage<=Stage.Peeled?"      Q   Wyjmij sztukę":"");
+                "Jakość "+f.hand.quality+(f.hand.stage==Stage.Raw?"      Q   Wyjmij sztukę":"");
             Prompt(100,y+50,238,32,detail,14,muted);
         }
         void OrderBoard()
         {
             float x=width-330, y=height-106;
-            if(!f.workshop) { WorkshopGoal(x,y); return; }
-            int size=Farm.OrderSize(f.order);
-            Card(x,y,310,88,dark);
-            Symbol(Icon.Order,x+8,y+11,64);
-            Text(x+78,y+7,120,30,"Zamówienie "+(f.order+1),18,cream,true);
-            string reward="+"+Zl(f.OrderReward(f.order));
-            float wide=Mathf.Min(82,Paint.Width(reward,17,true));
-            Symbol(Icon.Coin,x+296-wide-27,y+10,24);
-            Text(x+296-wide,y+7,wide+2,30,reward,17,yellow,true);
-            Bar(x+78,y+42,218,16,(float)f.orderDone/size,yellow);
-            Text(x+78,y+59,218,23,f.orderDone+" / "+size+" paczek",14,muted,true);
+            if(!f.FullLine) StationGoal(x,y);
+            else
+            {
+                int size=Farm.OrderSize(f.order);
+                Card(x,y,310,88,dark);
+                Symbol(Icon.Order,x+8,y+11,64);
+                Text(x+78,y+7,120,30,"Zamówienie "+(f.order+1),18,cream,true);
+                string reward="+"+Zl(f.OrderReward(f.order));
+                float wide=Mathf.Min(82,Paint.Width(reward,17,true));
+                Symbol(Icon.Coin,x+296-wide-27,y+10,24);
+                Text(x+296-wide,y+7,wide+2,30,reward,17,yellow,true);
+                Bar(x+78,y+42,218,16,(float)f.orderDone/size,yellow);
+                Text(x+78,y+59,218,23,f.orderDone+" / "+size+" paczek",14,muted,true);
+            }
             float top=y;
             void Seller(int id,string name)
             {
@@ -311,8 +315,8 @@ namespace Potato
             x+=918; y+=130;
             if(shopPage==FieldPage) FieldPlans(x,y);
             else if(shopPage==FreshPage) StarPanel(x,y);
-            else if(shopPage==FlavorPage) MarketPanel(x,y);
-            else if(shopPage==TownPage && f.workshop) PeelPanel(x,y);
+            else if(shopPage==FlavorPage && f.steps>=Farm.SaltStep) MarketPanel(x,y);
+            else if(shopPage==TownPage && f.FullLine) PeelPanel(x,y);
             else if(shopPage==DronePage) FleetPanel(x,y);
             else if(shopPage==SalePage) SalesPanel(x,y);
             else if(shopPage==MachinePage && f.workshop) LinePanel(x,y);
@@ -340,10 +344,10 @@ namespace Potato
             Paint.Box(x,y+114,250,40,Hex("F0D9A8"),9);
             Text(x+11,y+114,100,39,"Wynik dnia",16,bark,true);
             Text(x+110,y+114,130,39,(result>0?"+":"")+Zl(result),20,result<0?brick:Hex("3F7F24"),true,TextAnchor.MiddleRight);
-            Row(x,y+162,"Wyprodukowano",f.produced+" pacz.",bark);
-            Row(x,y+186,"Sprzedano",f.todaySold+" pacz.",bark);
-            Row(x,y+210,f.workshop?"Najlepsza paczka":"Najlepszy ziemniak",Money(f.workshop?f.PackPrice(rules,100,f.flavor):f.RawPrice(rules,100)),bark);
-            Row(x,y+234,"Koszt paczki",f.workshop?Money(game.PacketCost):"—",bark);
+            Row(x,y+162,"Wyprodukowano",f.produced+" szt.",bark);
+            Row(x,y+186,"Sprzedane paczki",f.todaySold.ToString(),bark);
+            Row(x,y+210,"Najlepsza sztuka",Money(f.MadePrice(rules,100)),bark);
+            Row(x,y+234,"Koszt sztuki",f.steps>3?Money(game.PieceCost):"—",bark);
             Divider(x,y+270);
 
             int slots=0,units=0;
@@ -351,7 +355,7 @@ namespace Potato
             Heading((int)Icon.Crate,x,y+278,"Zapasy");
             Text(x+150,y+278,100,38,f.CellarCount+" / "+f.CellarLimit,16,f.CellarCount>=f.CellarLimit?brick:soft,true,TextAnchor.MiddleRight);
             Row(x,y+318,"Surowe",f.rawStock.count.ToString(),bark,(int)Icon.Raw);
-            Row(x,y+344,"W chipsowni",f.workshop?f.OnLine+" szt.":"—",bark,Farm.Width);
+            Row(x,y+344,"Na taśmie",f.workshop?f.OnLine+" szt.":"—",bark,Farm.Width);
             if(f.transferQueue.Length>0) Row(x,y+370,"Do przeniesienia",f.transferQueue.Length+" part.",brick,(int)Icon.Warning);
             else Row(x,y+370,"Regał",units+" / "+3*f.RackLimit,bark,(int)Icon.Packed);
             int quote=game.DispatchQuote(out int ready);
@@ -367,57 +371,36 @@ namespace Potato
         {
             float x=width/2-230,y=Mathf.Max(0,height/2-330);
             Paint.Picture(Art.Menu,x,y,460,640);
-            bool fresh=panel==Panel.New;
-            Embossed(x+30,y+44,400,66,fresh?"Nowa gra":"Potato Empire",40,cream,TextAnchor.MiddleCenter);
+            Embossed(x+30,y+44,400,66,"Potato Empire",40,cream,TextAnchor.MiddleCenter);
             x+=46; y+=136;
-            if(fresh)
+            if(Button(x,y,180,56,"Wróć",true,true,(int)Icon.Farm)) { Open(Panel.Play); return; }
+            PauseButton(x+188,y,180,56,paused?"Wznów":"Pauza");
+            if(Button(x,y+66,180,50,"Zapisz (F5)",canSave,false,(int)Icon.Save)) Save(true);
+            if(Button(x+188,y+66,180,50,"Wczytaj (F9)",SaveGame.Exists(SaveGame.Slot),false,(int)Icon.Clock)) { Load(); return; }
+            if(Button(x,y+126,368,50,"Ustawienia",true,sprout,(int)Icon.Gear)) { sound.Click(); Open(Panel.Options); return; }
+            if(Button(x,y+186,368,50,"Zapisz i wróć do menu głównego",true,sprout,(int)Icon.Order))
             {
-                Symbol(Icon.Warning,x+124,y+20,120);
-                Text(x,y+160,368,36,"Zastąpić bieżący zapis?",24,bark,true,TextAnchor.MiddleCenter);
-                Paragraph(x+24,y+200,320,60,"Zaczniesz z "+Zl(Farm.StartCash)+" i jedną grządką. Obecna farma przepadnie.",16,soft,TextAnchor.UpperCenter);
-                if(Button(x,y+284,368,54,"Wróć",true,true)) Open(Panel.Pause);
-                if(Button(x,y+348,368,54,"Rozpocznij od nowa",true,brick)) { Enter(new Farm()); Save(true); }
-                return;
+                // A farm that cannot be saved stays on, so nothing is lost by a wrong click.
+                Save(true);
+                if(saveOk) { ShowTitle(); return; }
             }
-            if(Button(x,y,180,52,"Wróć",true,true,(int)Icon.Farm)) { Open(Panel.Play); return; }
-            PauseButton(x+188,y,180,52,paused?"Wznów":"Pauza");
-            if(Button(x,y+60,180,48,"Zapisz (F5)",canSave,false,(int)Icon.Save)) Save(true);
-            if(Button(x+188,y+60,180,48,"Wczytaj (F9)",SaveGame.Exists,false,(int)Icon.Clock)) { Load(); return; }
-            if(Button(x,y+116,368,48,"Nowa gra",true,sprout,(int)Icon.Level+Farm.Compost)) Open(Panel.New);
 #if !UNITY_EDITOR
-            if(Button(x,y+172,368,48,"Zapisz i wyjdź",canSave,brick)) { Save(false); Application.Quit(); }
+            if(Button(x,y+246,368,50,"Zapisz i wyjdź z gry",canSave,brick)) { Save(false,true); Application.Quit(); }
 #endif
-            Paint.Box(x,y+234,368,2.4f,fold,1);
-            Text(x,y+244,368,34,"Ustawienia",21,bark,true);
-            Setting(x,y+286,"Czułość myszy",SensitivityKey,ref sensitivity,.25f,3);
-            Setting(x,y+332,"Głośność",VolumeKey,ref volume,0,1);
-            Setting(x,y+378,"Pole widzenia",ViewKey,ref fieldOfView,60,95);
-            Text(x,y+432,368,26,"Gra toczy się dalej. Zatrzymuje ją tylko pauza.",14,soft,false,TextAnchor.MiddleCenter);
+            Paint.Box(x,y+316,368,2.4f,fold,1);
+            Symbol((int)Icon.Raw+f.steps,x,y+330,70);
+            Text(x+84,y+330,284,30,"Farma "+(SaveGame.Slot+1)+"   •   dzień "+f.day,20,bark,true);
+            Text(x+84,y+358,284,24,f.mission<Campaign.Count?"Rozdział "+(f.Chapter+1)+":  "+Campaign.Chapters[f.Chapter]:"Kampania ukończona",15,soft,true);
+            Text(x+84,y+380,284,24,"Czas gry  "+Duration(f.played),15,soft,true);
+            Text(x,y+426,368,26,"Gra toczy się dalej. Zatrzymuje ją tylko pauza.",14,soft,false,TextAnchor.MiddleCenter);
+        }
+        void Waiting()
+        {
+            Paint.Box(0,0,width,height,new Color(.06f,.03f,.01f,.72f),0);
+            Card(width/2-170,height/2-46,340,92,dark);
+            Symbol(Icon.Raw,width/2-150,height/2-34,68);
+            Text(width/2-70,height/2-46,230,90,"Wczytywanie…",25,cream,true);
         }
         static readonly Color sprout=Hex("2F9A86");
-
-        const string SensitivityKey="mysz", VolumeKey="glosnosc", ViewKey="widok";
-        float sensitivity=1, volume=1, fieldOfView=71;
-        void LoadSettings()
-        {
-            sensitivity=Mathf.Clamp(PlayerPrefs.GetFloat(SensitivityKey,1),.25f,3);
-            volume=Mathf.Clamp01(PlayerPrefs.GetFloat(VolumeKey,1));
-            fieldOfView=Mathf.Clamp(PlayerPrefs.GetFloat(ViewKey,71),60,95);
-            AudioListener.volume=volume;
-        }
-        void Setting(float x,float y,string title,string key,ref float value,float min,float max)
-        {
-            Text(x,y,150,36,title,17,bark,true);
-            float step=(max-min)/(key==VolumeKey?10:key==ViewKey?7:11), before=value;
-            if(Button(x+152,y,40,36,"−",value>min+.001f,true)) value-=step;
-            if(Button(x+328,y,40,36,"+",value<max-.001f,true)) value+=step;
-            Bar(x+202,y+10,116,16,Mathf.InverseLerp(min,max,value),leaf);
-            if(value==before) return;
-            value=Mathf.Clamp(value,min,max);
-            PlayerPrefs.SetFloat(key,value);
-            PlayerPrefs.Save();
-            AudioListener.volume=volume;
-            eye.fieldOfView=fieldOfView;
-        }
     }
 }

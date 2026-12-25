@@ -18,7 +18,7 @@ public static class AgricultureTests
     public static void Run(Rules rules, Action<bool,string> check)
     {
         float dig=rules.machines[Farm.Digger].seconds, flight=rules.machines[Farm.Drone].seconds;
-        var f=new Farm {workshop=true,land=3,cash=0};
+        var f=new Farm {workshop=true,steps=6,land=3,cash=0};
         var game=new Business(f,rules);
         f.owns[Farm.Digger]=f.owns[Farm.Drone]=true;
         f.plots[0].soil=f.plots[1].soil=Soil.Ripe;
@@ -52,7 +52,7 @@ public static class AgricultureTests
         check(f.loose.Count==1 && f.loose[0].x==7 && f.hand.count==1 && f.rawStock.count==2 && f.Valid(),
             "Dron sięga na ścieżkę przy polu, omijając wiadro i odległe sztuki");
 
-        f=new Farm {workshop=true,land=3};
+        f=new Farm {workshop=true,steps=6,land=3};
         f.owns[Farm.Digger]=true;
         game=new Business(f,rules);
         for(int i=0;i<5;i++)
@@ -77,7 +77,7 @@ public static class AgricultureTests
         f.droneCycles[0]=float.NaN;
         check(!f.Valid(),"Uszkodzony zegar drona unieważnia zapis");
 
-        f=new Farm {workshop=true,land=3,cash=40};
+        f=new Farm {workshop=true,steps=6,land=3,cash=40};
         game=new Business(f,rules);
         f.owns[Farm.Worker]=f.owns[Farm.Digger]=true;
         f.plots[0].soil=f.plots[1].soil=Soil.Ripe;
@@ -87,7 +87,7 @@ public static class AgricultureTests
             f.loose.Count==4 && game.WorkerAction(workerBed) && f.workerLoad.count==4 && f.Valid(),
             "Kopaczka omija cel Mai, pracownica i automat zbierają dwa osobne plony");
 
-        f=new Farm {workshop=true,land=3,cash=3,xp=2};
+        f=new Farm {workshop=true,steps=6,land=3,cash=3,xp=2};
         game=new Business(f,rules);
         f.owns[Farm.Worker]=true;
         f.extra[Farm.Worker]=5;

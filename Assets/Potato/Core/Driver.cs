@@ -10,22 +10,22 @@ namespace Potato
         public const double TownBonus=1.2;
         // The van waits this long for more goods once something is on board.
         public const float LoadingTime=12;
-        public enum Goods { All, Packs, Potatoes }
+        public enum Goods { All, Products, Potatoes }
         public int truckGoods;            // Which goods the driver may take.
-        public int truckPacks, truckRaw;  // What is on board.
+        public int truckPacks, truckRaw, truckHalf;  // What is on board: packets, potatoes and goods from a shorter line.
         public double truckValue;         // What the town will pay for it.
         public float truckWait, truckTrip; // Seconds since the first piece, and the part of the trip behind the van.
 
         public int TruckLoad => 20+10*extra[Driver];
-        public int TruckCount => truckPacks+truckRaw;
+        public int TruckCount => truckPacks+truckRaw+truckHalf;
         public int TruckFree => TruckLoad-TruckCount;
         public bool TruckHome => truckTrip==0;
         public bool DriverTakes(Goods what) => Active(Driver) && (truckGoods==0 || truckGoods==(int)what);
-        // Somebody other than the player sells packets from the shelf.
-        public bool PacksCollected => autoCourier || Active(Kiosk) || DriverTakes(Goods.Packs) || PeopleAt(Post.Stall)>0;
+        // Somebody other than the player sells what lies on the shelf.
+        public bool GoodsCollected => autoCourier || Active(Kiosk) || DriverTakes(Goods.Products) || PeopleAt(Post.Stall)>0;
 
         bool DriverValid() =>
-            truckPacks>=0 && truckRaw>=0 && (truckPacks==0 || workshop) && TruckCount<=TruckLoad &&
+            truckPacks>=0 && truckRaw>=0 && truckHalf>=0 && (truckPacks==0 || FullLine) && (truckHalf==0 || workshop) && TruckCount<=TruckLoad &&
             truckValue>=0 && truckValue<MaxCash && (TruckCount>0 || truckValue==0) &&
             truckGoods>=0 && truckGoods<=2 && truckWait>=0 && truckWait<3600 && truckTrip>=0 && truckTrip<1 &&
             (owns[Driver] || TruckCount==0 && truckTrip==0 && truckGoods==0);
@@ -77,9 +77,9 @@ namespace Potato
                 money=TruckQuote;
                 if(f.truckRaw>0) f.CountRaw(f.truckRaw);
                 PalletsSent+=Pallets(f.truckPacks);
-                RecordSale(money,f.truckPacks);
+                RecordSale(money,f.truckPacks,f.truckHalf);
                 unattended+=money;
-                f.truckPacks=f.truckRaw=0;
+                f.truckPacks=f.truckRaw=f.truckHalf=0;
                 f.truckValue=0;
                 TownSales++;
             }
@@ -94,19 +94,19 @@ namespace Potato
             return true;
         }
 
-        // Packets go first, because they bring more. One place is served at a time.
+        // Goods go first, because they bring more. One place is served at a time.
         void LoadTruck()
         {
-            if(f.DriverTakes(Farm.Goods.Packs))
+            if(f.DriverTakes(Farm.Goods.Products))
             {
                 // Without a motor on the packer the driver walks up to the end of the belt.
                 if(!f.autoPack && f.outCount>0) { Stow(TakeOut(Math.Min(f.outCount,f.TruckFree))); return; }
                 for(int i=0;i<Farm.StockCount;i++)
                 {
                     ref Batch bin=ref f.Bin(i);
-                    int count=ReadyToShip(bin)?Math.Min(f.TruckFree,Math.Min(bin.count,Spare(bin.flavor))):0;
+                    int count=ReadyToShip(bin)?Math.Min(f.TruckFree,Spare(bin)):0;
                     if(count<=0) continue;
-                    var packs=new Batch(count,bin.quality,Stage.Packed) {flavor=bin.flavor};
+                    var packs=new Batch(count,bin.quality,bin.stage) {flavor=bin.flavor};
                     bin.count-=count;
                     if(bin.count==0) bin=default;
                     if(DispatchQuote(out _)==0) f.courierTimer=0;
@@ -121,25 +121,19 @@ namespace Potato
             Stow(crop);
         }
         // The cargo drone serves contracts, which pay even more. Leave it one flight.
-        int Spare(int flavor)
+        int Spare(Batch lot)
         {
+            if(!IsPacks(lot) || !f.Active(Farm.Cargo) || !Array.Exists(f.contracts,c => !c.Empty && c.flavor==lot.flavor)) return lot.count;
             int total=0;
-            for(int i=0;i<Farm.StockCount;i++) if(ReadyToShip(f.Stock(i)) && f.Stock(i).flavor==flavor) total+=f.Stock(i).count;
-            bool wanted=f.Active(Farm.Cargo) && Array.Exists(f.contracts,c => !c.Empty && c.flavor==flavor);
-            return total-(wanted?Math.Min(Farm.Capacity,f.CargoLoad):0);
+            for(int i=0;i<Farm.StockCount;i++) if(IsPacks(f.Stock(i)) && f.Stock(i).flavor==lot.flavor) total+=f.Stock(i).count;
+            return Math.Min(lot.count,total-Math.Min(Farm.Capacity,f.CargoLoad));
         }
         void Stow(Batch goods)
         {
-            if(goods.stage==Stage.Packed)
-            {
-                f.truckPacks+=goods.count;
-                f.truckValue+=Farm.TownBonus*f.PackPrice(rules,goods.quality,goods.flavor)*goods.count;
-            }
-            else
-            {
-                f.truckRaw+=goods.count;
-                f.truckValue+=Farm.TownBonus*f.RawPrice(rules,goods.quality)*goods.count;
-            }
+            if(goods.stage==Stage.Packed) f.truckPacks+=goods.count;
+            else if(goods.stage==Stage.Raw) f.truckRaw+=goods.count;
+            else f.truckHalf+=goods.count;
+            f.truckValue+=Farm.TownBonus*f.GoodsPrice(rules,goods.stage,goods.quality,goods.flavor)*goods.count;
             TruckLoaded+=goods.count;
         }
 
@@ -147,7 +141,7 @@ namespace Potato
         public int PreviewLoad()
         {
             if(!f.owns[Farm.Driver] || !f.TruckHome || f.grip.Present || !f.carrying) return 0;
-            bool fits=ReadyToShip(f.hand) || Intact(f.hand) && f.hand.stage==Stage.Raw;
+            bool fits=ReadyToShip(f.hand) || Intact(f.hand);
             return fits?Math.Min(f.hand.count,f.TruckFree):0;
         }
         public int LoadFromPail()
@@ -162,7 +156,7 @@ namespace Potato
             }
             else
             {
-                Stow(new Batch(count,f.hand.quality,Stage.Packed) {flavor=f.hand.flavor});
+                Stow(new Batch(count,f.hand.quality,f.hand.stage) {flavor=f.hand.flavor});
                 f.hand.count-=count;
                 if(f.hand.count==0) f.hand=default;
             }

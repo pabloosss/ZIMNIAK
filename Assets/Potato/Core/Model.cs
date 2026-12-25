@@ -2,9 +2,9 @@ using System;
 
 namespace Potato
 {
-    [Serializable] public class Product { public string label; public int price; }
+    [Serializable] public class Product { public string label; public float price; }
     [Serializable] public class Machine { public string label, description; public int cost, max=1; public float seconds, growth=1.5f; }
-    [Serializable] public class Recipe { public string station, verb; public float seconds; }
+    [Serializable] public class Recipe { public string station, verb, description; public int cost; public float seconds; }
 
     public sealed class Rules
     {
@@ -13,26 +13,27 @@ namespace Potato
         public readonly Recipe[] recipes;
         public readonly Level[] levels;
         public readonly Flavor[] flavors;
-        public readonly int workshop, land;
+        public readonly int land;
+        // The garage costs as much as the washer inside it.
+        public int workshop => recipes[0].cost;
         public readonly double landGrowth;
 
-        public Rules(Product[] p, Machine[] m, Recipe[] r, Level[] l, Flavor[] v, int workshopCost, int landCost, double landRise)
+        public Rules(Product[] p, Machine[] m, Recipe[] r, Level[] l, Flavor[] v, int landCost, double landRise)
         {
             land = landCost;
             landGrowth = landRise;
-            workshop = workshopCost;
             levels = l;
             flavors = v;
             products = p;
             machines = m;
             recipes = r;
-            if (workshopCost <= 0 || landCost <= 0 || !(landRise > 1) || l.Length != Farm.LevelCount || v.Length != Farm.FlavorCount ||
+            if (landCost <= 0 || !(landRise > 1) || l.Length != Farm.LevelCount || v.Length != Farm.FlavorCount ||
                 Array.Exists(l, x => x.cost <= 0 || x.growth <= 1 || x.max <= 0 || x.max > 1000) ||
                 Array.Exists(v, x => x.price < 0 || x.spice < 0))
                 throw new ArgumentException("Niekompletny katalog rozwoju");
             if (p.Length != 7 || m.Length != Farm.EquipmentCount || r.Length != 6 ||
                 Array.Exists(m, x => x.cost <= 0 || x.max < 1 || x.max > 100 || x.growth <= 1 || x.seconds <= 0) ||
-                Array.Exists(r, x => x.seconds <= 0))
+                Array.Exists(r, x => x.seconds <= 0 || x.cost <= 0) || Array.Exists(p, x => !(x.price > 0)))
                 throw new ArgumentException("Niekompletny katalog gospodarstwa");
         }
     }
@@ -87,15 +88,14 @@ namespace Potato
         {
             if (hand.Empty) return 0;
             if (hand.stage == Stage.Raw) return RawValue(rules, hand);
-            if (hand.stage != Stage.Packed) return 0;
-            return LotPrice(rules, hand) + BonusAt(hand.count);
+            return LotPrice(rules, hand) + (hand.stage == Stage.Packed ? BonusAt(hand.count) : 0);
         }
-        internal int LotPrice(Rules rules, Batch packs) =>
-            (int)Math.Round(PackPrice(rules, packs.quality, packs.flavor) * packs.count, MidpointRounding.AwayFromZero);
+        internal int LotPrice(Rules rules, Batch lot) =>
+            (int)Math.Round(GoodsPrice(rules, lot.stage, lot.quality, lot.flavor) * lot.count, MidpointRounding.AwayFromZero);
         // Round whole lots, not single packets. Otherwise small bonuses would vanish.
         public double PackPrice(Rules rules, int quality, int flavor = 0)
         {
-            int price = rules.products[6].price + Demand + (quality >= 95 ? 2 :
+            int price = (int)rules.products[6].price + Demand + (quality >= 95 ? 2 :
                         quality >= 80 ? 1 : quality >= 60 ? 0 : -3);
             price = TradePrice(price + rules.flavors[flavor].price, quality);
             return price * PriceFactor * (flavor > 0 && flavor == Trend ? 1.5 : 1);

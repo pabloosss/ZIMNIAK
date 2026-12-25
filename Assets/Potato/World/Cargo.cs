@@ -24,8 +24,7 @@ namespace Potato
             public Transform shape;
             public Stage stage;
             public string tint;
-            internal int count,first,total;
-            internal View finished;
+            internal int count;
         }
 
         // Three layers of up to seven pieces. The middle layer turns half a sector.
@@ -49,14 +48,8 @@ namespace Potato
         public void Show(View view,Batch b,Transform holder,Vector3 pos,float scale=1)
         {
             b.count=Mathf.Min(b.count,Farm.Capacity);
-            // Keep the entire footprint when a partially cut batch is put away. Shells
-            // and chips use the same positions, so no intact potato gets covered up.
-            int done=b.done>0 && b.stage>=Stage.Peeled?b.done:0;
-            if(done>0 && view.finished==null) view.finished=new View();
-            if(view.finished!=null)
-                Display(view.finished,b.stage+1,done,0,b.count,holder,pos,scale);
-            int visible=b.stage>Stage.Peeled?b.count-done:0;
-            Display(view,b.stage,visible,done,b.count,holder,pos,scale);
+            // Raw potatoes have bodies of their own.
+            Display(view,b.stage,b.stage==Stage.Raw?0:b.count,holder,pos,scale);
             if(b.stage==Stage.Packed) Wrap(view,rules.flavors[b.flavor].color);
         }
 
@@ -72,7 +65,7 @@ namespace Potato
             }
         }
 
-        void Display(View view,Stage stage,int count,int first,int total,Transform holder,Vector3 pos,float scale)
+        void Display(View view,Stage stage,int count,Transform holder,Vector3 pos,float scale)
         {
             if(view.shape && (count==0 || stage!=view.stage))
             {
@@ -95,10 +88,8 @@ namespace Potato
                 view.shape.localRotation=Quaternion.identity;
             }
             view.shape.localPosition=pos;
-            if(view.count==count && view.first==first && view.total==total) return;
+            if(view.count==count) return;
             view.count=count;
-            view.first=first;
-            view.total=total;
             var group=view.shape;
             while(group.childCount<count) AddPortion(group,stage);
             bool inPail=holder!=world;
@@ -107,12 +98,11 @@ namespace Potato
                 var portion=group.GetChild(i);
                 if(portion.gameObject.activeSelf!=(i<count)) portion.gameObject.SetActive(i<count);
                 if(i>=count) continue;
-                int index=i+first;
                 bool pack=stage==Stage.Packed;
                 Vector3 p;
                 if(inPail)
                 {
-                    p=PailPoint(index);
+                    p=PailPoint(i);
                     // The hand-off animation targets a point just above the bucket.
                     p.y-=.063f;
                     portion.localPosition=p/scale;
@@ -120,12 +110,12 @@ namespace Potato
                 }
                 else
                 {
-                    p=TrayPoint(index,total);
+                    p=TrayPoint(i,count);
                     p.y=pack?.098f:.014f;
                     portion.localPosition=p;
                     portion.localScale=Vector3.one*(pack?.83f:.8f);
                 }
-                portion.localRotation=pack?Quaternion.Euler(-5,0,(index%3-1)*3):Quaternion.identity;
+                portion.localRotation=pack?Quaternion.Euler(-5,0,(i%3-1)*3):Quaternion.identity;
             }
             // The fryer changes slice colour while cooking. Reset reused stacks too.
             if(stage==Stage.Sliced)
@@ -169,6 +159,12 @@ namespace Potato
                 m.Box(pack,0,-.076f,0,.17f,.015f,.082f,Gold);
                 m.Round(pack,0,0,-.039f,.126f,.123f,.019f,Gold);
                 m.Sign(pack,"PYRA",0,0,-.054f,.041f,Dark);
+                return;
+            }
+            if(stage<=Stage.Peeled)
+            {
+                var potato=m.Group(tr,"Ziemniak",Vector3.zero);
+                m.Soft(potato,0,.045f,0,.158f,.118f,.128f,stage==Stage.Washed?"E8AF59":"FFE8A1");
                 return;
             }
             int i=tr.childCount;

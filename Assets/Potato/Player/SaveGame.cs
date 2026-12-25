@@ -6,16 +6,20 @@ using UnityEngine;
 
 namespace Potato
 {
-    // The farm turns into text on the main thread. Files are written, checked and swapped
-    // in the background, one save after another, because a disk may take a long moment.
+    // Three farms, each in its own file. A farm turns into text on the main thread. Files are written,
+    // checked and swapped in the background, one save after another, because a disk may take a long moment.
     internal static class SaveGame
     {
-        static string path;
+        internal const int Slots=3;
+        static string folder;
         static Task<bool> last=Task.FromResult(true);
-        static int failures;
+        static int slot, failures;
+        // The farm being played. Every save and load below uses it.
+        internal static int Slot { get => slot; set => slot=Mathf.Clamp(value,0,Slots-1); }
         // The engine gives out this folder only on the main thread.
-        static string PathName => path??=Path.Combine(Application.persistentDataPath,"farma-v1.json");
-        internal static bool Exists => File.Exists(PathName)||File.Exists(PathName+".bak");
+        // The first farm keeps the name from the time when there was only one.
+        static string FileOf(int i) => Path.Combine(folder??=Application.persistentDataPath,i==0?"farma-v1.json":"farma-v1-"+(i+1)+".json");
+        internal static bool Exists(int i) => File.Exists(FileOf(i))||File.Exists(FileOf(i)+".bak");
         internal static long Now => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         // True once after a save in the background has failed.
         internal static bool TakeFailure() => Interlocked.Exchange(ref failures,0)>0;
@@ -25,7 +29,7 @@ namespace Potato
         {
             if(!f.Valid()) return false;
             f.savedAt=Now;
-            string file=PathName, text;
+            string file=FileOf(slot), text;
             try { text=JsonUtility.ToJson(f); }
             catch(Exception e) { Debug.LogWarning(e.Message); return false; }
             last=last.ContinueWith(_ =>
@@ -62,11 +66,21 @@ namespace Potato
             }
             catch(Exception e) { Debug.LogWarning(e.Message); return null; }
         }
-        internal static Farm Load()
+        internal static Farm Load(int i)
         {
             // The newest save may still be on its way to the disk.
             last.Wait();
-            return Read(PathName)??Read(PathName+".bak");
+            return Read(FileOf(i))??Read(FileOf(i)+".bak");
+        }
+        internal static bool Delete(int i)
+        {
+            last.Wait();
+            try
+            {
+                foreach(string end in new[]{"",".bak",".tmp"}) File.Delete(FileOf(i)+end);
+                return true;
+            }
+            catch(Exception e) { Debug.LogWarning(e.Message); return false; }
         }
     }
 }

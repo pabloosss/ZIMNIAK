@@ -11,7 +11,7 @@ static class WarehouseTests
 
     public static void Run(Rules rules, Action<bool,string> check)
     {
-        Farm f = new Farm {workshop=true,land=3,version=1, rack=new Batch(3,90,Stage.Washed), crate=new Batch(4) };
+        Farm f = new Farm {workshop=true,steps=6,land=3,version=1, rack=new Batch(3,90,Stage.Washed), crate=new Batch(4) };
         check(f.Upgrade() && f.version==Farm.SaveVersion && f.Stock(0).items.Length==3 &&
             f.Stock(1).items.Length==4 && f.nextId==8, "Stary magazyn zachowuje oba pojemniki");
         f.version=2;
@@ -61,7 +61,7 @@ static class WarehouseTests
         check(!f.Valid(), "Wykrycie powielonej sztuki także na nowych półkach");
         f.bins=new Batch[2];
         check(!f.Valid() && !b.Deposit(5), "Odrzucenie uszkodzonej liczby półek");
-        f=new Farm {workshop=true,hand=new Batch(6,100,Stage.Packed)};
+        f=new Farm {workshop=true,steps=6,hand=new Batch(6,100,Stage.Packed)};
         b=new Business(f,rules);
         f.Bin(0)=new Batch(4,80,Stage.Packed);
         f.Bin(1)=new Batch(4,80,Stage.Packed) {flavor=2};
@@ -69,7 +69,7 @@ static class WarehouseTests
             "Paczki jednego smaku łączą się w skrzyni, a jakość jest średnią");
 
         // Packets have more room than potatoes, and every level of the shelf adds some.
-        f=new Farm {workshop=true,cash=100000,autoPack=true};
+        f=new Farm {workshop=true,steps=6,cash=100000,autoPack=true};
         b=new Business(f,rules);
         f.Bin(0)=new Batch(50,80,Stage.Packed);
         f.Bin(1)=new Batch(20,80,Stage.Packed) {flavor=1};
@@ -79,7 +79,7 @@ static class WarehouseTests
         check(f.RackLimit==50 && f.Valid() && b.TickDocks(5)<0 && b.PackBlocked,"Pełna skrzynia na 50 paczek zatrzymuje odbiór z taśmy");
         check(b.Purchase(Farm.Rack) && f.RackLimit==100,"Pierwszy poziom regału podwaja miejsce");
         for(int i=0;i<200;i++) b.TickDocks(.1f);
-        check(f.Stock(0).count==60 && f.outCount==0 && f.PacksStored==100 && f.Valid(),"Po ulepszeniu taśma rusza dalej");
+        check(f.Stock(0).count==60 && f.outCount==0 && f.GoodsStored==100 && f.Valid(),"Po ulepszeniu taśma rusza dalej");
         check(b.Improve(Farm.Rack) && f.RackLimit==150,"Każdy kolejny poziom dodaje tyle samo");
         f.carrying=true;
         check(b.CanRetrieve(0) && b.Retrieve(0) && f.hand.count==Farm.Capacity && f.Stock(0).count==40 && !b.CanRetrieve(0) && f.Valid(),
@@ -90,7 +90,7 @@ static class WarehouseTests
         f.Bin(0)=new Batch(21,80);
         check(!f.Valid(),"Nieobranych ziemniaków nadal mieści się 20");
 
-        f=new Farm {workshop=true,land=3};
+        f=new Farm {workshop=true,steps=6,land=3};
         b=new Business(f,rules);
         f.owns[Farm.Worker]=true;
         f.plots[0].soil=Soil.Ripe;
@@ -109,7 +109,7 @@ static class WarehouseTests
 
         // Replay mixed inputs with intermittent reloads. Every transfer must preserve
         // all 25 unique IDs, their grades, and the original source on a blocked action.
-        f=new Farm {workshop=true,land=3};
+        f=new Farm {workshop=true,steps=6,land=3};
         b=new Business(f,rules);
         for(int i=0;i<3;i++)
         {
@@ -132,7 +132,7 @@ static class WarehouseTests
         }
         check(f.Valid(), "2000 losowych operacji i powrotów do zapisu bez utraty sztuk");
 
-        f=new Farm {workshop=true,land=3,cash=1200};
+        f=new Farm {workshop=true,steps=6,land=3,cash=1200};
         b=new Business(f,rules);
         check(!b.ToggleDock(0) && !b.ToggleDock(1) && !f.autoPack && !f.autoWash,
             "Bez pakowarki nie ma odbioru towaru");

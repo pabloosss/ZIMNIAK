@@ -14,20 +14,32 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   items:
   - station: "Myjka"
+    description: "Zmywa ziemię. Czyste ziemniaki są droższe."
+    cost: 80
     verb: "Umyj"
     seconds: 1.45
   - station: "Obieraczka"
+    description: "Zdejmuje skórkę. Obierki też sprzedasz."
+    cost: 50
     verb: "Obierz"
     seconds: 1.7
   - station: "Krajalnica"
+    description: "Kroi ziemniaki na cienkie plasterki."
+    cost: 75
     verb: "Pokrój"
     seconds: 1.35
   - station: "Frytkownica"
+    description: "Smaży plasterki w oleju na złote chipsy."
+    cost: 110
     verb: "Usmaż"
     seconds: 0.55
   - station: "Solniczka"
+    description: "Soli chipsy, a później dodaje smaki."
+    cost: 130
     verb: "Posól"
     seconds: 0.95
   - station: "Pakowarka"
+    description: "Pakuje chipsy w paczki. Otwiera zamówienia i umowy z miastem."
+    cost: 170
     verb: "Zapakuj"
     seconds: 1.4

@@ -8,7 +8,7 @@ namespace Potato
     {
         const float StaffWidth=308, StaffHeight=259;
         static readonly string[] postNames={"Pole","Taśma","Magazyn","Stoisko"};
-        static readonly string[] postWork={"sadzi, zbiera, strząsa stonkę","przyspiesza zapchaną maszynę","dosypuje do leja, nosi paczki","sprzedaje z regału po zwykłej cenie"};
+        static readonly string[] postWork={"sadzi, zbiera, strząsa stonkę","przyspiesza zapchaną maszynę","dosypuje do leja, nosi towar","sprzedaje z regału po zwykłej cenie"};
         static readonly Color button=Hex("8A6A48"), green=Hex("3F7F24");
 
         // The K key opens the window from anywhere and closes it again.
@@ -129,7 +129,7 @@ namespace Potato
             {
                 case Post.Field: return job<0?"Nie ma nic do zrobienia":"Pracuje na polu "+(job/3+1);
                 case Post.Belt: return !f.workshop?"Garaż jest zamknięty":job<0?"Taśma jest pusta":"Pomaga: "+rules.recipes[job].station.ToLower();
-                case Post.Store: return !f.workshop?"Garaż jest zamknięty":job<0?"Nie ma nic do noszenia":job==0?"Dosypuje do leja":"Nosi paczki na regał";
+                case Post.Store: return !f.workshop?"Garaż jest zamknięty":job<0?"Nie ma nic do noszenia":job==0?"Dosypuje do leja":"Nosi towar na regał";
                 default: return job<0?"Czeka na towar":"Sprzedaje w skupie";
             }
         }

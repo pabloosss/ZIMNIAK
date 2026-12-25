@@ -12,7 +12,7 @@ static class StaffTests
     static int Hire(Post talent) => Enumerable.Range(0,Farm.Hires).First(i=>Farm.Talent(i)==talent);
     static (Farm,Business) With(Rules rules,Post post,int land=3)
     {
-        var f=new Farm {workshop=true,land=land,cash=1000};
+        var f=new Farm {workshop=true,steps=6,land=land,cash=1000};
         f.owns[Farm.FirstHire+Hire(post)]=true;
         return (f,new Business(f,rules));
     }
@@ -32,7 +32,7 @@ static class StaffTests
 
     static void Posts(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm {workshop=true,cash=100000};
+        var f=new Farm {workshop=true,steps=6,cash=100000};
         var g=new Business(f,rules);
         check(!g.Assign(0,Post.Field) && f.PeopleAt(Post.Store)==0,"Niezatrudnionej osoby nie da się przydzielić");
         for(int i=0;i<Farm.Hires;i++) if(!g.Purchase(Farm.FirstHire+i)) throw new Exception("Zatrudnienie "+i);
@@ -78,7 +78,7 @@ static class StaffTests
         f.hopper=f.hopperGrades=0;
         f.outCount=12; f.outGrades=12*95; f.outFlavor=0;
         Work(g,40);
-        check(f.outCount==0 && f.PacksStored==12 && f.Valid(),"Magazynier odnosi paczki z taśmy na regał");
+        check(f.outCount==0 && f.GoodsStored==12 && f.Valid(),"Magazynier odnosi paczki z taśmy na regał");
     }
     static void Belt(Rules rules, Action<bool,string> check)
     {
@@ -106,7 +106,7 @@ static class StaffTests
         f.Bin(0)=new Batch(15,95,Stage.Packed);
         int cash=f.cash;
         Work(g,60);
-        check(f.PacksStored==0 && f.sold==15 && f.cash>cash && f.Valid(),"Sprzedawczyni sprzedaje paczki z regału");
+        check(f.GoodsStored==0 && f.sold==15 && f.cash>cash && f.Valid(),"Sprzedawczyni sprzedaje paczki z regału");
         f.rawStock=new Batch(Farm.RawReserve+10,90);
         f.Identify(ref f.rawStock);
         Work(g,60);
@@ -114,7 +114,7 @@ static class StaffTests
     }
     static void Pail(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm {workshop=true,cash=100000};
+        var f=new Farm {workshop=true,steps=6,cash=100000};
         var g=new Business(f,rules);
         check(f.PailLimit==20 && g.Purchase(Farm.Pail) && f.PailLimit==30 && g.Improve(Farm.Pail) && f.PailLimit==40,"Każdy poziom wiadra to 10 sztuk więcej");
         for(int i=0;i<45;i++) f.loose.Add(new Loose {item=new Tuber {id=f.nextId++,grade=90},x=0,y=.24f,z=-5});
@@ -142,7 +142,7 @@ static class StaffTests
     }
     static void Advice(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm {workshop=true,land=6,cash=5000,mission=Campaign.Count};
+        var f=new Farm {workshop=true,steps=6,land=6,cash=5000,mission=Campaign.Count};
         for(int i=0;i<Farm.Machines;i++) f.owns[i]=true;
         var g=new Business(f,rules);
         var tips=g.Tips();
@@ -164,7 +164,7 @@ static class StaffTests
     static void OldSave(Action<bool,string> check)
     {
         // Format 12 did not know employees or the pail.
-        var old=new Farm {version=12,workshop=true,cash=321,land=9,sold=80,order=2,mission=30};
+        var old=new Farm {version=12,workshop=true,steps=6,cash=321,land=9,sold=80,order=2,mission=30};
         old.owns[0]=old.owns[Farm.Driver]=old.owns[Farm.Rack]=true;
         old.hand=new Batch(20,80);
         old.Identify(ref old.hand);

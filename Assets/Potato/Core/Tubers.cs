@@ -8,7 +8,7 @@ namespace Potato
         public int id, grade;
         public Stage stage;
         public bool Present => id>0;
-        public bool Valid => Present && grade>0 && grade<=100 && stage>=Stage.Raw && stage<=Stage.Peeled;
+        public bool Valid => Present && grade>0 && grade<=100 && stage==Stage.Raw;
     }
 
     [Serializable] public sealed class Loose
@@ -39,7 +39,8 @@ namespace Potato
 
         internal void Identify(ref Batch b)
         {
-            if(b.Empty || b.stage>Stage.Peeled || b.items?.Length==b.count) return;
+            // Up to format 10 washed and peeled potatoes were counted one by one as well.
+            if(b.Empty || b.stage>(version<11?Stage.Peeled:Stage.Raw) || b.items?.Length==b.count) return;
             b.items=new Tuber[b.count];
             for(int i=0;i<b.count;i++)
                 b.items[i]=new Tuber { id=nextId++,grade=b.quality,stage=b.stage };
@@ -49,7 +50,7 @@ namespace Potato
         {
             if(version==SaveVersion) return Valid();
             if(version>=1 && version<13) WidenCatalog();
-            if(version==12 || version==11) return UpgradeCampaign();
+            if(version>=11 && version<=13) return UpgradeCampaign();
             if(version==10) return UpgradeLine();
             if(version==9) return UpgradeLine();
             if(version==8) return UpgradeLand();
@@ -212,6 +213,9 @@ namespace Potato
         }
         bool UpgradeCampaign()
         {
+            // Up to format 13 the garage came with all six machines.
+            steps=workshop?Machines:0;
+            SettleLots();
             version=SaveVersion;
             // New steps were added between the old ones, so find the first one still ahead.
             mission=0;
@@ -229,7 +233,7 @@ namespace Potato
             bool Inspect(Batch b)
             {
                 if(b.done<0 || (b.done!=0 && b.done>=b.count)) return false;
-                if(b.Empty || b.stage>Stage.Peeled) return (b.items?.Length??0)==0;
+                if(b.Empty || b.stage!=Stage.Raw) return (b.items?.Length??0)==0;
                 if(b.items?.Length!=b.count) return false;
                 int total=0;
                 foreach(var t in b.items)

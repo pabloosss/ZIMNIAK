@@ -205,6 +205,7 @@ namespace Potato
         {
             var dice=new System.Random(77);
             const float cell=9;
+            grass=m.Group(root,"Łąka",Vector3.zero);
             Color[] petals={Tone("FFF6E6"),Tone("F4C63C"),Tone("D94A3A"),Tone("6D86D6"),Tone("E7A6C4")};
             Color eye=Tone("E9A72E"), straw=Tone("C2C465");
             for(float cz=-41;cz<21;cz+=cell) for(float cx=-26;cx<32;cx+=cell)
@@ -232,7 +233,7 @@ namespace Potato
                             new Vector3(Between(dice,-.4f,.4f),1,Between(dice,-.6f,.1f)),.9f);
                     }
                 }
-                if(s.Count>0) m.Piece(root,m.Own(s.Build("Łąka")),m.GrassPaint,Vector3.zero,0,1,false);
+                if(s.Count>0) m.Piece(grass,m.Own(s.Build("Łąka")),m.GrassPaint,Vector3.zero,0,1,false);
             }
             // Beds that are not bought yet stay overgrown.
             var wild=new Sculpt();
@@ -243,6 +244,7 @@ namespace Potato
             for(int i=0;i<overgrown.Length;i++)
                 overgrown[i]=m.Piece(root,mesh,m.GrassPaint,new Vector3(FieldLayout.X(i),0,FieldLayout.Z(i)),i%2*180,1,false);
         }
+        Transform grass;
         readonly Transform[] overgrown=new Transform[Farm.MaxBeds];
 
         void Woods()

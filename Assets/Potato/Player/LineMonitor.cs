@@ -20,6 +20,15 @@ namespace Potato
             {
                 float at=x+first+Farm.Gate(i)*span;
                 bool on=f.owns[i];
+                if(i>=f.steps)
+                {
+                    // The next machine shows its price. Those behind it are only marked.
+                    bool next=i==f.steps;
+                    Paint.Symbol(i,at-(next?25:19),y+(next?12:22),next?50:38,new Color(1,1,1,next?.5f:.22f));
+                    Text(at-44,belt+16,88,20,rules.recipes[i].station,12.5f,Fade(cream,next?.8f:.4f),true,TextAnchor.MiddleCenter);
+                    if(next) Text(at-44,belt+34,88,20,Zl(game.StationCost),12.5f,yellow,true,TextAnchor.MiddleCenter);
+                    continue;
+                }
                 if(i==jam) Paint.Box(at-46,y+7,92,142,Fade(bad,.28f),12);
                 Paint.Symbol(i,at-29,y+9,58,on || f.Waiting(i)?Color.white:new Color(1,1,1,.72f));
                 Paint.Box(at-2,y+69,4,14,on?good:yellow,2);
@@ -37,8 +46,8 @@ namespace Potato
             Symbol(Icon.Raw,x+10,y+32,44);
             Text(x+4,belt+16,64,20,"Lej",12.5f,cream,true,TextAnchor.MiddleCenter);
             Text(x+4,belt+34,64,20,f.hopper+" / "+f.HopperLimit,12.5f,f.hopper==0?bad:muted,true,TextAnchor.MiddleCenter);
-            Symbol(Icon.Packed,x+w-54,y+32,44);
-            Text(x+w-66,belt+16,62,20,"Paczki",12.5f,cream,true,TextAnchor.MiddleCenter);
+            Symbol(Icon.Raw+(int)f.Made,x+w-54,y+32,44);
+            Text(x+w-66,belt+16,62,20,"Towar",12.5f,cream,true,TextAnchor.MiddleCenter);
             Text(x+w-66,belt+34,62,20,f.outCount+" / "+Farm.Capacity,12.5f,f.outCount==Farm.Capacity?bad:muted,true,TextAnchor.MiddleCenter);
 
             Symbol(Icon.Rise,x+14,y+152,28);
@@ -51,13 +60,13 @@ namespace Potato
         // One sentence about what holds the line back.
         string LineAdvice()
         {
-            if(!f.workshop) return "Chipsownię otworzysz za "+Zl(rules.workshop);
+            if(!f.workshop) return "Garaż z myjką otworzysz za "+Zl(rules.workshop);
             if(f.transferQueue.Length>0) return "Zwolnij skrzynię na regale dla starych zapasów";
-            if(f.OutBlocked) return f.autoPack?"Regał pełny. Wyślij paczki.":f.DriverTakes(Farm.Goods.Packs)?"Kierowca zabierze paczki po powrocie":"Zabierz paczki, bo taśma stoi";
+            if(f.OutBlocked) return f.autoPack?"Regał pełny. Wyślij towar.":f.DriverTakes(Farm.Goods.Products)?"Kierowca zabierze towar po powrocie":"Zabierz towar, bo taśma stoi";
             int jam=game.Bottleneck();
             if(jam>=0) return f.owns[jam]?"Najwolniejszy: "+rules.machines[jam].label.ToLower():"Zakręć: "+rules.recipes[jam].station.ToLower();
             if(f.OnLine==f.outCount) return f.rawStock.Empty?"Brakuje ziemniaków":"Wsyp ziemniaki do leja";
-            if(f.PacksCollected && f.owns[5] && !f.autoPack) return "Włącz odkładanie paczek na regał";
+            if(f.GoodsCollected && f.owns[5] && !f.autoPack) return "Włącz odkładanie na regał";
             if(f.CellarCount>=f.CellarLimit) return "Magazyn pełny. Linia jest za wolna na te pola.";
             if(f.owns[Farm.Intake] && !f.autoIntake) return "Podajnik do leja jest wyłączony";
             if(f.hopper==0) return "Lej jest pusty. Dosyp ziemniaków.";

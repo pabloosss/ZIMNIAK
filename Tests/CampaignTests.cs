@@ -56,6 +56,8 @@ static class CampaignTests
                     case Goal.Buy: ok=f.owns[m.id]?b.Improve(m.id):b.Purchase(m.id); break;
                     case Goal.Raise: ok=b.Raise(m.id); break;
                     case Goal.Workshop: ok=b.OpenWorkshop(); break;
+                    case Goal.Station: ok=b.BuildStation(); break;
+                    case Goal.Goods: f.hand=new Batch(2,90,Stage.Washed); ok=b.Sell(); break;
                     case Goal.SellPacks: case Goal.Order: f.hand=new Batch(20,90,Stage.Packed); ok=b.Sell(); break;
                     case Goal.Recipe: ok=b.ChooseFlavor(m.id); break;
                     case Goal.Star: f.stars=1; break;

@@ -6,7 +6,7 @@ static class TradeTests
 {
     public static void Run(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm {workshop=true,land=3,cash=100000, todaySold=11, sold=11, orderDone=11, day=3 };
+        var f=new Farm {workshop=true,steps=6,land=3,cash=100000, todaySold=11, sold=11, orderDone=11, day=3 };
         var b=new Business(f,rules);
         check(b.Purchase(Farm.Courier) && b.CourierInterval==30,"Zwykły odbiór trwa 30 s");
         foreach(int i in new[]{Farm.Surplus,Farm.Premium,Farm.Pallet,Farm.Kiosk})

@@ -4,17 +4,18 @@ namespace Potato
 {
     public sealed partial class Farm
     {
-        public const int StockCount=3, SaveVersion=13;
-        // Crates on the shelf start with room for 50 packets. Whole potatoes are bulky, so 20 fill a crate.
+        public const string GameVersion="0.6.0";
+        public const int StockCount=3, SaveVersion=14;
+        // Crates on the shelf start with room for 50 pieces of goods. Raw potatoes are bulky, so 20 fill a crate.
         public const int Rack=64;
         public int RackLimit => 50*(1+Rank(Rack));
-        internal int BinLimit(Batch lot) => lot.stage==Stage.Packed?RackLimit:Capacity;
-        public int PacksStored
+        internal int BinLimit(Batch lot) => lot.stage==Stage.Raw?Capacity:RackLimit;
+        public int GoodsStored
         {
             get
             {
                 int sum=0;
-                foreach(var b in bins) if(b.stage==Stage.Packed) sum+=b.count;
+                foreach(var b in bins) if(b.stage!=Stage.Raw) sum+=b.count;
                 return sum;
             }
         }
@@ -61,7 +62,7 @@ namespace Potato
 
     public sealed partial class Business
     {
-        static bool Intact(Batch b) => !b.Empty && b.done == 0 && b.stage <= Stage.Peeled;
+        static bool Intact(Batch b) => !b.Empty && b.done == 0 && b.stage == Stage.Raw;
 
         static bool Accepts(Batch target, Tuber item, int limit = Farm.Capacity) => item.Valid && target.count < limit &&
             (target.Empty || (Intact(target) && target.stage == item.stage));
@@ -71,7 +72,7 @@ namespace Potato
             if (source.Empty || (single && !Intact(source))) return false;
             if (target.Empty) return true;
             if (ReadyToShip(source) && ReadyToShip(target))
-                return source.flavor == target.flavor && target.count + source.count <= limit;
+                return Alike(source, target) && target.count + source.count <= limit;
             return Intact(source) && Intact(target) && source.stage == target.stage &&
                 target.count + (single ? 1 : source.count) <= limit;
         }
@@ -88,13 +89,13 @@ namespace Potato
 
         int FillUp(Batch bin, int limit)
         {
-            bool fits = bin.Empty || (ReadyToShip(f.hand) ? ReadyToShip(bin) && bin.flavor == f.hand.flavor :
+            bool fits = bin.Empty || (ReadyToShip(f.hand) ? ReadyToShip(bin) && Alike(bin, f.hand) :
                 Intact(f.hand) && Intact(bin) && bin.stage == f.hand.stage);
             return fits ? Math.Max(0, limit - bin.count) : 0;
         }
 
         int PreviewPacks(Batch bin) => !f.carrying || f.grip.Present ||
-            !f.hand.Empty && !(ReadyToShip(f.hand) && f.hand.flavor == bin.flavor) ? 0 : Math.Min(bin.count, f.PailLimit - f.hand.count);
+            !f.hand.Empty && !(ReadyToShip(f.hand) && Alike(f.hand, bin)) ? 0 : Math.Min(bin.count, f.PailLimit - f.hand.count);
 
         public bool CanRetrieve(int index, bool single = false)
         {
@@ -116,8 +117,8 @@ namespace Potato
             else if (!single && f.hand.count > f.BinLimit(f.hand))
             {
                 int count = FillUp(bin, f.BinLimit(f.hand));
-                if (f.hand.stage < Stage.Packed) { Pour(ref f.hand, ref bin, count); return true; }
-                AddPacks(ref bin, new Batch(count, f.hand.quality, Stage.Packed) { flavor = f.hand.flavor });
+                if (f.hand.stage == Stage.Raw) { Pour(ref f.hand, ref bin, count); return true; }
+                AddPacks(ref bin, new Batch(count, f.hand.quality, f.hand.stage) { flavor = f.hand.flavor });
                 f.hand.count -= count;
             }
             else Move(ref f.hand, ref bin, single);
@@ -132,7 +133,7 @@ namespace Potato
             {
                 // A crate holds more than a pail, so take what fits.
                 int count = PreviewPacks(bin);
-                AddPacks(ref f.hand, new Batch(count, bin.quality, Stage.Packed) { flavor = bin.flavor });
+                AddPacks(ref f.hand, new Batch(count, bin.quality, bin.stage) { flavor = bin.flavor });
                 bin.count -= count;
                 if (bin.count == 0) bin = default;
             }
@@ -171,7 +172,7 @@ namespace Potato
                 Transfer(ref source, ref target);
                 return;
             }
-            if (source.stage == Stage.Packed)
+            if (source.stage != Stage.Raw)
             {
                 AddPacks(ref target, source);
                 source = default;

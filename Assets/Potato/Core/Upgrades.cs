@@ -41,7 +41,7 @@ namespace Potato
         public int energyRemainder, powerBill;
 
         bool EquipmentValid() =>
-            energyRemainder>=0 && MissionsValid() && GrowthValid() && WorkshopValid() && energyRemainder<UnitsPerZloty && powerBill>=0 &&
+            energyRemainder>=0 && MissionsValid() && GrowthValid() && StationsValid() && energyRemainder<UnitsPerZloty && powerBill>=0 &&
             ExtraValid() && (!autoIntake || owns[Intake]) &&
             (!autoCourier || owns[Courier]) && (!autoPack || owns[5]) &&
             intakeTimer>=0 && intakeTimer<3600 && courierTimer>=0 && courierTimer<3600 &&
@@ -56,7 +56,8 @@ namespace Potato
         {
             if(id<0 || id>=Farm.EquipmentCount) return "Brak pozycji";
             if(Farm.Retired(id)) return "Wycofane";
-            if(!f.workshop && Farm.NeedsWorkshop(id)) return "Chipsownia";
+            int need=Farm.StepNeeded(id);
+            if(f.steps<need) return need==1?"Przetwórnia":rules.recipes[need-1].station;
             switch(id)
             {
                 case Farm.Squad: case Farm.Station: if(!f.owns[Farm.Drone]) return "Dron zbieracz"; break;

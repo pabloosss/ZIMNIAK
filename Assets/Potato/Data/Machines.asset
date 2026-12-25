@@ -398,13 +398,13 @@ MonoBehaviour:
     max: 10
     growth: 1.6
   - label: "Większy regał"
-    description: "Więcej miejsca na paczki."
+    description: "Więcej miejsca na towar."
     cost: 260
     seconds: 1
     max: 12
     growth: 1.9
   - label: "Bartek, magazynier"
-    description: "Dosypuje do leja i nosi paczki na regał."
+    description: "Dosypuje do leja i nosi towar na regał."
     cost: 280
     seconds: 8
     max: 10

@@ -36,13 +36,16 @@ namespace Potato
             int money = f.Quote(rules);
             if (!f.carrying || money == 0) return false;
             if(f.hand.stage==Stage.Raw) f.CountRaw(f.hand.count);
-            RecordSale(money, f.hand.stage == Stage.Packed ? f.hand.count : 0);
+            RecordSale(money, f.hand);
             f.hand = default;
             return true;
         }
 
-        void RecordSale(int money, int packs)
+        void RecordSale(int money, Batch lot) =>
+            RecordSale(money, lot.stage == Stage.Packed ? lot.count : 0, lot.stage == Stage.Packed || lot.stage == Stage.Raw ? 0 : lot.count);
+        void RecordSale(int money, int packs, int goods = 0)
         {
+            f.goodsSold = (int)Math.Min(Farm.MaxCash, (long)f.goodsSold + goods);
             f.sold += packs;
             f.todaySold += packs;
             f.AdvanceOrder(packs);
@@ -107,6 +110,7 @@ namespace Potato
         {
             f.RestoreTransfers();
             f.time += dt;
+            f.played += dt;
             if (f.time >= Farm.Day)
             {
                 f.time -= Farm.Day;

@@ -71,10 +71,11 @@ namespace Potato
             bool reserved=f.autoCourier && f.owns[Farm.Pallet] && count%Farm.PalletSize==0;
             if(!SaleDue(first>=0 && !reserved,ref f.kioskTimer,dt,rules.machines[Farm.Kiosk].seconds/f.LevelRate(Farm.Kiosk))) return 0;
             ref Batch stock=ref f.Bin(first);
-            int money=(int)Math.Round(f.PackPrice(rules,stock.quality,stock.flavor),MidpointRounding.AwayFromZero)+2+f.BonusAt(1);
+            int money=(int)Math.Round(f.GoodsPrice(rules,stock.stage,stock.quality,stock.flavor),MidpointRounding.AwayFromZero)+2+(IsPacks(stock)?f.BonusAt(1):0);
+            var piece=new Batch(1,stock.quality,stock.stage);
             if(--stock.count==0) stock=default;
             if(count==1) f.courierTimer=0;
-            RecordSale(money,1);
+            RecordSale(money,piece);
             KioskSales++;
             return money;
         }

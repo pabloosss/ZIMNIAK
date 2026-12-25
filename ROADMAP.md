@@ -288,6 +288,33 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 - [ ] W Unity zmierzyć płynność z pięcioma dronami, wszystkimi pracownikami i 30 grządkami.
 - [ ] Ocenić tempo końcówki. Od drugiej godziny zarobek rośnie bardzo szybko.
 
+## 0.6.0 • maszyna po maszynie i menu główne
+
+- [x] Na start tylko surowe ziemniaki. Garaż otwiera się z myjką za 80 zł, a pięć następnych maszyn kupuje się po kolei przy taśmie albo w sklepie.
+- [x] Każdy etap daje towar do sprzedania: umyte i obrane ziemniaki, plasterki, chipsy bez soli, solone chipsy i paczki.
+- [x] Miejsca na maszyny wzdłuż taśmy, skrzynia z ceną następnej i maszyna zjeżdżająca z góry po zakupie.
+- [x] Rozdział 3 kampanii prowadzi przez wszystkie maszyny. Kampania ma 80 kroków.
+- [x] Ekran tytułowy z logo i widokiem na farmę, trzy miejsca zapisu, autorzy.
+- [x] Wstęp: list od dziadka i trzy ujęcia najważniejszych miejsc.
+- [x] Ustawienia: jakość grafiki, pełny ekran, rozdzielczość i synchronizacja obrazu.
+- [x] Format zapisu 14 z migracją i testem zapisu 0.5.
+
+### Weryfikacja 0.6.0
+
+- [x] Testy logiki .NET: sprzedaż po każdej maszynie, przejazd obok pustych miejsc, blokady zamówień i smaków, migracja formatów 1–13, odrzucanie niemożliwych zapisów.
+- [x] Kompilacja skryptów gry poza Unity. Przejście gry w silniku zastępczym od pierwszej grządki przez sześć zakupów maszyn do paczki, losowe klikanie bez błędów.
+- [x] W silniku zastępczym: trzy zapisy, kontynuacja, usuwanie, uszkodzony plik, brak wolnego miejsca, pominięcie wstępu.
+- [x] Symulacja tempa: garaż po 18 minutach, komplet maszyn po 39, najdłuższa przerwa między zakupami około 4 minut.
+- [ ] W Unity sprawdzić czcionkę listu, ujęcia kamery na ekranie tytułowym i czas wczytywania farmy.
+- [ ] W wersji Windows sprawdzić zmianę rozdzielczości, pełny ekran i trzy poziomy grafiki.
+- [ ] Przed wydaniem na Steam ustalić nazwę firmy i produktu w ustawieniach projektu, a zapisy przenieść do nowego folderu.
+
+## 0.7.0 • tajemnica dziadka (w przygotowaniu)
+
+- [ ] Taśma zbierająca plony wprost z pól do magazynu.
+- [ ] Dwanaście pamiątek ukrytych na farmie i zamknięta piwnica, która kończy historię.
+- [ ] Osiągnięcia i statystyki farmy.
+
 ## 0.4.1 • płynna gra
 
 - [x] Odbiór paczek przez kuriera i wysyłka klawiszem F pokazują najwyżej 20 paczek z każdej skrzyni. Od 0.4.0 gra tworzyła naraz model każdej paczki z regału, razem ponad 1000 obiektów, i stawała co kilkadziesiąt sekund.

@@ -29,7 +29,7 @@ namespace Potato
         {
             if(contracts?.Length!=ContractCount || contractSeed<0 || contractsDone<0) return false;
             return Array.TrueForAll(contracts,c => c!=null && (c.size==0?c.done==0:
-                workshop && c.size>0 && c.size<=1000 && c.done>=0 && c.done<c.size && c.wait>=0 && c.wait<=Patience && c.client>=0 && c.client<Clients.Length &&
+                FullLine && c.size>0 && c.size<=1000 && c.done>=0 && c.done<c.size && c.wait>=0 && c.wait<=Patience && c.client>=0 && c.client<Clients.Length &&
                 c.flavor>=0 && c.flavor<FlavorCount && recipes[c.flavor]));
         }
     }
@@ -45,7 +45,7 @@ namespace Potato
                 MidpointRounding.AwayFromZero);
         public void TickContracts(float dt)
         {
-            if(!f.workshop) return;
+            if(!f.FullLine) return;
             for(int i=0;i<Farm.ContractCount;i++)
             {
                 var c=f.contracts[i];
@@ -82,7 +82,7 @@ namespace Potato
             var c=f.contracts[slot];
             if(c.Empty) return -1;
             for(int i=0;i<Farm.StockCount;i++)
-                if(ReadyToShip(f.Stock(i)) && f.Stock(i).flavor==c.flavor) return i;
+                if(IsPacks(f.Stock(i)) && f.Stock(i).flavor==c.flavor) return i;
             return -1;
         }
         // Packs on the shelf and in the pail that fit an offer.
@@ -90,9 +90,9 @@ namespace Potato
         {
             var c=f.contracts[slot];
             if(c.Empty) return 0;
-            int count=f.carrying && ReadyToShip(f.hand) && f.hand.flavor==c.flavor?f.hand.count:0;
+            int count=f.carrying && IsPacks(f.hand) && f.hand.flavor==c.flavor?f.hand.count:0;
             for(int i=0;i<Farm.StockCount;i++)
-                if(ReadyToShip(f.Stock(i)) && f.Stock(i).flavor==c.flavor) count+=f.Stock(i).count;
+                if(IsPacks(f.Stock(i)) && f.Stock(i).flavor==c.flavor) count+=f.Stock(i).count;
             return Math.Min(count,c.size-c.done);
         }
         // The first offer that takes the packs from the pail, or -1.
@@ -100,7 +100,7 @@ namespace Potato
         {
             get
             {
-                if(!f.carrying || !ReadyToShip(f.hand)) return -1;
+                if(!f.carrying || !IsPacks(f.hand)) return -1;
                 return Array.FindIndex(f.contracts,c => !c.Empty && c.flavor==f.hand.flavor);
             }
         }
@@ -109,7 +109,7 @@ namespace Potato
             if(slot<0 || slot>=Farm.ContractCount || PacksFor(slot)==0) return false;
             // A finished offer is replaced at once, so watch the counter.
             int done=f.contractsDone, flavor=f.contracts[slot].flavor;
-            if(f.carrying && ReadyToShip(f.hand) && f.hand.flavor==flavor) Deliver(slot,ref f.hand,f.hand.count);
+            if(f.carrying && IsPacks(f.hand) && f.hand.flavor==flavor) Deliver(slot,ref f.hand,f.hand.count);
             for(int bin=BinFor(slot);bin>=0 && f.contractsDone==done;bin=BinFor(slot))
                 Deliver(slot,ref f.Bin(bin),Farm.Capacity);
             return true;

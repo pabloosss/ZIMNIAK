@@ -32,7 +32,7 @@ namespace Potato
         public int RowsPerTurn => 1+Rank(Triple);
         public int HopperLimit => 20*RowSize;
         public int HopperFree => HopperLimit-hopper;
-        public Batch Outbox => outCount==0?default:new Batch(outCount,outGrades/outCount,Stage.Packed) {flavor=outFlavor};
+        public Batch Outbox => outCount==0?default:new Batch(outCount,outGrades/outCount,(Stage)outStage) {flavor=outFlavor};
         // Up to 30% faster while packets keep coming off the belt.
         public float Boost => 1+.3f*momentum;
         public float LineRate => 1+.1f*levels[Tuning];
@@ -45,18 +45,18 @@ namespace Potato
         public int Queue(int machine)
         {
             int n=0;
-            foreach(var row in line) if((int)row.stage==machine) n++;
+            foreach(var row in line) if((int)row.stage==machine && !Rides(row)) n++;
             return n;
         }
         // A row is close enough to be worked on.
         public bool Waiting(int machine)
         {
             foreach(var row in line)
-                if((int)row.stage==machine) return row.at>=Gate(machine)-1.6f*Gap;
+                if((int)row.stage==machine && !Rides(row)) return row.at>=Gate(machine)-1.6f*Gap;
             return false;
         }
-        // Packets stand at the very end, because the crate is full or holds another flavour.
-        public bool OutBlocked => line.Count>0 && line[0].stage==Stage.Packed && line[0].at>=Length-.01f;
+        // Goods stand at the very end, because the crate is full or holds something else.
+        public bool OutBlocked => line.Count>0 && line[0].at>=Length-.01f;
         public int Prize => line.FindIndex(row => row.prize);
         // Everything on the belt and at both of its ends.
         public int OnLine
@@ -79,13 +79,13 @@ namespace Potato
             foreach(var row in line)
             {
                 int s=(int)row.stage;
-                if(s<0 || s>Machines || row.count<1 || row.count>RowSize || row.quality<0 || row.quality>100 ||
+                if(s<0 || s>steps || row.count<1 || row.count>RowSize || row.quality<0 || row.quality>100 ||
                     row.flavor<0 || row.flavor>=FlavorCount || row.flavor>0 && row.stage<Stage.Salted ||
                     !(row.at>=0 && row.at<=ahead-Gap+.01f)) return false;
-                if(s<Machines && row.at>Gate(s)+.01f || s>0 && row.at<Gate(s-1)-.01f) return false;
+                if(s==0 && row.at>Gate(0)+.01f || s>0 && row.at<Gate(s-1)-.01f) return false;
                 ahead=row.at;
             }
-            return workshop || OnLine==0;
+            return true;
         }
     }
 
@@ -109,7 +109,7 @@ namespace Potato
             get
             {
                 float slowest=f.BeltSpeed/Farm.Gap;
-                for(int i=0;i<Farm.Machines;i++) slowest=Math.Min(slowest,RowRate(i));
+                for(int i=0;i<f.steps;i++) slowest=Math.Min(slowest,RowRate(i));
                 return slowest*f.RowSize;
             }
         }
@@ -118,13 +118,22 @@ namespace Potato
         public int Bottleneck()
         {
             if(f.OutBlocked) return -1;
-            for(int i=Farm.Machines-1;i>=0;i--) if(f.Queue(i)>=(i==0?3:5)) return i;
+            for(int i=f.steps-1;i>=0;i--) if(f.Queue(i)>=(i==0?3:5)) return i;
             return -1;
         }
 
         // Materials for one step, in hundredths of a złoty: oil, seasoning or film.
         int Materials(int machine) => machine==3?f.OilCost:machine==4?20*(1+rules.flavors[f.flavor].spice):machine==5?100:0;
-        public double PacketCost => (Materials(3)+Materials(4)+Materials(5))/100.0;
+        // Everything one potato uses up on its way through the machines that stand today.
+        public double PieceCost
+        {
+            get
+            {
+                int sum=0;
+                for(int i=0;i<f.steps;i++) sum+=Materials(i);
+                return sum/100.0;
+            }
+        }
         public double MaterialCost(int machine) => Materials(machine)/100.0;
         void PaySmall(int amount)
         {
@@ -175,7 +184,7 @@ namespace Potato
         {
             if(!f.carrying || f.grip.Present || f.outCount==0) return 0;
             if(f.hand.Empty) return f.outCount;
-            return f.hand.stage==Stage.Packed && f.hand.flavor==f.outFlavor?Math.Min(f.outCount,f.PailLimit-f.hand.count):0;
+            return (int)f.hand.stage==f.outStage && f.hand.flavor==f.outFlavor?Math.Min(f.outCount,f.PailLimit-f.hand.count):0;
         }
         public int TakePacks()
         {
@@ -194,11 +203,11 @@ namespace Potato
         }
         Batch TakeOut(int count)
         {
-            var packs=new Batch(count,Share(ref f.outGrades,f.outCount,count),Stage.Packed) {flavor=f.outFlavor};
+            var packs=new Batch(count,Share(ref f.outGrades,f.outCount,count),(Stage)f.outStage) {flavor=f.outFlavor};
             f.outCount-=count;
             return packs;
         }
-        // Packets of one flavour share a crate whatever their quality. The average is kept.
+        // Goods of one kind share a crate whatever their quality. The average is kept.
         static void AddPacks(ref Batch target,Batch packs)
         {
             if(target.Empty) { target=packs; return; }
@@ -218,7 +227,7 @@ namespace Potato
         }
 
         // A bonus for keeping an eye on the belt: about a tenth of what the line earns meanwhile.
-        public int PrizeValue => (int)Math.Round(4*f.RowSize*f.PackPrice(rules,100,f.flavor));
+        public int PrizeValue => (int)Math.Round(4*f.RowSize*f.MadePrice(rules,100));
         public int CatchPrize()
         {
             int i=f.Prize;
@@ -247,7 +256,7 @@ namespace Potato
             {
                 var row=f.line[k];
                 float to=Math.Max(row.at,Math.Min(row.at+move,ahead-Farm.Gap));
-                if(row.stage<Stage.Packed)
+                if(!f.Rides(row))
                 {
                     int i=(int)row.stage;
                     float gate=Farm.Gate(i);
@@ -292,7 +301,7 @@ namespace Potato
             if(machine==1) f.peels=Math.Min(Farm.PeelLimit,f.peels+row.count);
             if(machine==3 && golden>0) { golden--; row.quality=Math.Min(100,row.quality+GoldenFry); }
             if(machine==4) row.flavor=f.flavor;
-            if(machine==5) f.produced+=row.count;
+            if((int)row.stage==f.steps) f.produced+=row.count;
             // Oil, seasoning and film are invoiced on use, even on credit.
             PaySmall(Materials(machine)*row.count);
             if(!f.owns[machine]) return;
@@ -303,13 +312,14 @@ namespace Potato
             Pay(units/f.UnitsPerZloty);
         }
 
-        // Packets drop into the crate. True when the whole row has left the belt.
+        // Goods drop into the crate. True when the whole row has left the belt.
         bool Deliver(ref Row row)
         {
-            if(f.outCount>0 && f.outFlavor!=row.flavor) return false;
+            if(f.outCount>0 && (f.outFlavor!=row.flavor || f.outStage!=(int)row.stage)) return false;
             int count=Math.Min(row.count,Farm.Capacity-f.outCount);
             if(count<=0) return false;
             f.outFlavor=row.flavor;
+            f.outStage=(int)row.stage;
             f.outCount+=count;
             f.outGrades+=count*row.quality;
             row.count-=count;

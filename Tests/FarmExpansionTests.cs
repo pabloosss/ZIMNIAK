@@ -10,7 +10,7 @@ static class FarmExpansionTests
 
     public static void Run(Rules rules,Action<bool,string> check)
     {
-        var f=new Farm {workshop=true,land=3,cash=100000};
+        var f=new Farm {workshop=true,steps=6,land=3,cash=100000};
         var g=new Business(f,rules);
         check(f.Area==3 && !g.PlanCrop(1,2) && !g.ToggleField(1) && !g.Purchase(8) && !g.Field(3) && !g.Field(11) &&
             f.cash==100000,"Zamknięte pola nie przyjmują pracy ani opłat");
@@ -66,7 +66,7 @@ static class FarmExpansionTests
         }
         check(room,"Trzydzieści grządek mieści się w ogrodzeniu i nie nachodzi na siebie");
 
-        f=new Farm {workshop=true,land=6,cash=300};
+        f=new Farm {workshop=true,steps=6,land=6,cash=300};
         g=new Business(f,rules);
         f.owns[Farm.Digger]=true;
         g.ToggleField(0);
@@ -80,7 +80,7 @@ static class FarmExpansionTests
         check(f.loose.Count==24 && g.dugBed==3 && !g.Field(0,true) && f.Valid(),
             "Bulwy pozostawione na ręcznym polu nie wstrzymują kopaczki na sąsiedniej działce");
 
-        f=new Farm {workshop=true,land=3,cash=1500}; g=new Business(f,rules);
+        f=new Farm {workshop=true,steps=6,land=3,cash=1500}; g=new Business(f,rules);
         g.Purchase(0); g.Purchase(Farm.Width);
         f.hand=new Batch(15,95);
         f.Identify(ref f.hand);
@@ -109,7 +109,7 @@ static class FarmExpansionTests
 
     static void Legacy(Action<bool,string> check,Rules rules)
     {
-        var old=new Farm {workshop=true,land=3,version=5,cash=43,autoWash=true,workerToCellar=false,plots=new Plot[6]};
+        var old=new Farm {workshop=true,steps=6,land=3,version=5,cash=43,autoWash=true,workerToCellar=false,plots=new Plot[6]};
         old.plantingPlan=new int[4]; old.manualField=new bool[4];
         for(int i=0;i<6;i++) old.plots[i]=new Plot();
         old.owns[0]=old.owns[8]=true;
@@ -148,7 +148,7 @@ static class FarmExpansionTests
     static (int sales,int profit) Simulate(Rules rules,int rows)
     {
         const float dt=.0625f;
-        var f=new Farm {workshop=true,land=rows*3,cash=5000000,workerPaused=true};
+        var f=new Farm {workshop=true,steps=6,land=rows*3,cash=5000000,workerPaused=true};
         var g=new Business(f,rules);
         for(int i=0;i<Farm.EquipmentCount;i++)
         {

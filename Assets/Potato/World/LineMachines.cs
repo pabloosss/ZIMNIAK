@@ -10,11 +10,12 @@ namespace Potato
         static readonly string[] bodyColors={Blue,Gold,Red,"B9733C",Milk,"2E8577"};
         sealed class Machine
         {
-            public Transform moving, crank, motor, pulley, handle, crown;
+            public Transform moving, still, crank, motor, pulley, handle, crown;
             public MeshRenderer lamp;
             public TextMesh level;
             public float run, phase, pulse, spin, turn;
             public int seen, rank=-1;
+            public float drop;   // Metres above its place while a new machine comes down.
             public string light;
         }
         readonly Machine[] machines=new Machine[Farm.Machines];
@@ -36,7 +37,7 @@ namespace Potato
                 float x=MachineX(i);
                 var target=stations[i]=Hit(Kind.Station,i,new Vector3(x,.98f,BeltZ-.06f),new Vector3(1.56f,1.9f,1.42f),true);
                 var machine=machines[i]=new Machine {seen=game.processed[i]};
-                var t=m.Group(set,"Maszyna "+(i+1),new Vector3(x,0,BeltZ));
+                var t=machine.still=m.Group(root,"Maszyna "+(i+1),new Vector3(x,0,BeltZ));
                 var g=machine.moving=m.Group(root,"Mechanizm "+(i+1),new Vector3(x,0,BeltZ));
                 string body=bodyColors[i];
                 // Skirt below the belt with the number of the machine.
@@ -59,7 +60,9 @@ namespace Potato
                     case 4: BuildSalter(t,g); break;
                     default: BuildPacker(t,g); break;
                 }
+                m.Weld(t);
             }
+            BuildPlaces();
             MachinesView(0);
         }
 
@@ -318,10 +321,10 @@ namespace Potato
         float RowLift(Row row)
         {
             float near=row.at-Farm.Gate(0);
-            if(row.stage<=Stage.Washed && Mathf.Abs(near)<.45f)
+            if(f.steps>0 && row.stage<=Stage.Washed && Mathf.Abs(near)<.45f)
                 return .022f*machines[0].run*Mathf.Abs(Mathf.Sin(Time.time*17+row.at*9));
             near=Mathf.Abs(row.at-Farm.Gate(3));
-            if(near<.66f) return .035f+.012f*Mathf.Sin(Time.time*7+row.at*8);
+            if(f.steps>3 && near<.66f) return .035f+.012f*Mathf.Sin(Time.time*7+row.at*8);
             return 0;
         }
 
@@ -331,7 +334,11 @@ namespace Potato
             for(int i=0;i<Farm.Machines;i++)
             {
                 var k=machines[i];
-                bool owned=f.owns[i];
+                bool owned=f.owns[i], stands=i<f.steps;
+                SetVisible(k.still,stands);
+                SetVisible(k.moving,stands);
+                if(!stands) continue;
+                if(k.drop>0) Land(k,dt);
                 if(game.processed[i]!=k.seen) { k.seen=game.processed[i]; k.pulse=1; }
                 float rate=owned?game.RowRate(i):1.6f;
                 k.pulse=Mathf.Max(0,k.pulse-dt*Mathf.Max(2.6f,rate*2.2f));
@@ -354,12 +361,13 @@ namespace Potato
                 string light=!f.workshop?Tin:i==jam?owned && f.Queue(i)<8?Gold:"F2553D":busy?"94F869":owned?Gold:Tin;
                 if(light!=k.light) { k.light=light; k.lamp.sharedMaterial=m.Paint(light); }
             }
-            WasherView(machines[0]);
-            PeelerView(machines[1]);
-            SlicerView(machines[2]);
-            FryerView(machines[3]);
-            SalterView(machines[4]);
-            PackerView(machines[5]);
+            PlacesView();
+            if(f.steps>0) WasherView(machines[0]);
+            if(f.steps>1) PeelerView(machines[1]);
+            if(f.steps>2) SlicerView(machines[2]);
+            if(f.steps>3) FryerView(machines[3]);
+            if(f.steps>4) SalterView(machines[4]);
+            if(f.steps>5) PackerView(machines[5]);
         }
         void WasherView(Machine k)
         {
@@ -416,7 +424,7 @@ namespace Potato
         }
         void FryerView(Machine k)
         {
-            bool cooking=k.run>.03f || f.workshop && f.Queue(3)>0 && f.Waiting(3);
+            bool cooking=k.run>.03f || f.Queue(3)>0 && f.Waiting(3);
             for(int j=0;j<bubbles.Length;j++)
             {
                 SetVisible(bubbles[j],cooking);
@@ -427,7 +435,7 @@ namespace Potato
             }
             for(int j=0;j<flames.Length;j++)
             {
-                float h=(f.workshop?.07f:0)+.17f*k.run*(.75f+.25f*Mathf.Sin(Time.time*(13+j)+j*2));
+                float h=.07f+.17f*k.run*(.75f+.25f*Mathf.Sin(Time.time*(13+j)+j*2));
                 SetVisible(flames[j],h>.01f);
                 flames[j].localScale=new Vector3(.085f,h,.03f);
                 flames[j].localPosition=new Vector3(-.42f+.115f*j,.23f+h*.5f,-.625f);

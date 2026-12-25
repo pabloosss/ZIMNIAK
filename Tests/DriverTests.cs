@@ -12,7 +12,7 @@ static class DriverTests
     public static void Run(Rules rules, Action<bool,string> check)
     {
         const float dt=.1f;
-        var f=new Farm {workshop=true,cash=1000,orderDone=11};
+        var f=new Farm {workshop=true,steps=6,cash=1000,orderDone=11};
         var g=new Business(f,rules);
         int Drive(float seconds)
         {
@@ -48,7 +48,7 @@ static class DriverTests
         // Potatoes: keep the reserve for the line, respect the choice of goods.
         f.rawStock=new Batch(75); f.Identify(ref f.rawStock);
         int raw=f.rawSold;
-        check(g.ChooseGoods((int)Farm.Goods.Packs) && Drive(3)==0 && f.TruckCount==0,"Tylko paczki: ziemniaki zostają w magazynie");
+        check(g.ChooseGoods((int)Farm.Goods.Products) && Drive(3)==0 && f.TruckCount==0,"Tylko paczki: ziemniaki zostają w magazynie");
         g.ChooseGoods(0);
         Drive(1);
         check(f.truckRaw==15 && f.rawStock.count==Farm.RawReserve && Math.Abs(f.truckValue-1.2*15*f.RawPrice(rules,90))<.001 && f.Valid(),"Ziemniaki ponad zapas dla linii też jadą do miasta");
@@ -93,11 +93,11 @@ static class DriverTests
 
         var bad=Restore(f); bad.truckTrip=1;
         var over=Restore(f); over.truckPacks=500;
-        var empty=new Farm {workshop=true,truckPacks=1,truckValue=5};
+        var empty=new Farm {workshop=true,steps=6,truckPacks=1,truckValue=5};
         check(!bad.Valid() && !over.Valid() && !empty.Valid(),"Uszkodzony stan auta nie przechodzi kontroli");
 
         // Format 11 did not know the driver.
-        var old=new Farm {version=11,workshop=true,cash=70,land=6,sold=40,order=1,mission=25};
+        var old=new Farm {version=11,workshop=true,steps=6,cash=70,land=6,sold=40,order=1,mission=25};
         old.owns[0]=old.owns[1]=old.owns[2]=old.owns[Farm.Triple]=old.owns[Farm.Width]=true;
         old.dug=old.rawSold=old.fed=old.peelsSold=old.brushed=1000;
         foreach(int i in new[]{Farm.Rake,Farm.Sprinkler,Farm.Boots}) old.owns[i]=true;
