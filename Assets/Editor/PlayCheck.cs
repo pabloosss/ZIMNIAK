@@ -22,7 +22,7 @@ namespace Potato.Editor
         {
             Require(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset,"Brak URP");
             Require(Camera.main && Camera.main.GetComponentInParent<CharacterController>(),"Brak postaci FPP");
-            var actors=UnityEngine.Object.FindObjectsOfType<Target>(true);
+            var actors=UnityEngine.Object.FindObjectsByType<Target>(FindObjectsInactive.Include,FindObjectsSortMode.None);
             Require(Array.FindAll(actors,t=>t.kind==Kind.Station).Length==6,"Niepoprawna liczba stanowisk");
             Require(Array.FindAll(actors,t=>t.kind==Kind.Plot).Length==Farm.MaxBeds,"Niepoprawna liczba grządek");
             Require(Array.FindAll(actors,t=>t.kind==Kind.Stock).Length==Farm.StockCount,"Brak skrzyń magazynu");
@@ -105,7 +105,7 @@ namespace Potato.Editor
             modules.recipes[2]=true;
             modules.flavor=2;
             modules.levels[Farm.Brand]=3;
-            modules.Bin(0)=new Batch(4,90,Stage.Packed) {flavor=2};
+            modules.bins[0]=new Batch(4,90,Stage.Packed) {flavor=2};
             var grown=JsonUtility.FromJson<Farm>(JsonUtility.ToJson(modules));
             Require(grown.Valid() && grown.earned==1234.5 && grown.savedAt==1800000000 && grown.flavor==2 &&
                 grown.levels[Farm.Brand]==3 && grown.Stock(0).flavor==2,"Rozwój i smaki w zapisie");

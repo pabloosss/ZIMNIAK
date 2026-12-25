@@ -222,7 +222,7 @@ namespace Potato
             }
             position.y=Handling.Lip+.02f;
             v.body.position=position;
-            v.body.velocity=new Vector3(-2.1f,1.67f,.14f);
+            v.body.linearVelocity=new Vector3(-2.1f,1.67f,.14f);
             sound.Impact(3);
             return false;
         }

@@ -26,14 +26,14 @@ namespace Potato
         CharacterController player;
         Foley sound;
         int frame;
-        PhysicMaterial dirt;
+        PhysicsMaterial dirt;
 
         public void StartPhysics(CharacterController controller,Foley effects)
         {
             player=controller;
             sound=effects;
-            dirt=new PhysicMaterial("Ziemniak") {dynamicFriction=.72f,staticFriction=.77f,
-                bounciness=.23f,bounceCombine=PhysicMaterialCombine.Maximum};
+            dirt=new PhysicsMaterial("Ziemniak") {dynamicFriction=.72f,staticFriction=.77f,
+                bounciness=.23f,bounceCombine=PhysicsMaterialCombine.Maximum};
             BuildBench();
         }
         Bulb CreateBulb()
@@ -58,7 +58,7 @@ namespace Potato
             tr.gameObject.AddComponent<PotatoImpact>().sound=sound;
             view.body=tr.gameObject.AddComponent<Rigidbody>();
             view.body.mass=.18f;
-            view.body.drag=Handling.Drag;
+            view.body.linearDamping=Handling.Drag;
             view.body.angularDrag=1.48f;
             view.body.isKinematic=true;
             return view;
@@ -103,7 +103,7 @@ namespace Potato
             v.body.isKinematic=false;
             v.body.collisionDetectionMode=CollisionDetectionMode.ContinuousDynamic;
             v.body.interpolation=RigidbodyInterpolation.Interpolate;
-            v.body.velocity=new Vector3(p.vx,p.vy,p.vz);
+            v.body.linearVelocity=new Vector3(p.vx,p.vy,p.vz);
             v.body.angularVelocity=new Vector3(p.wx,p.wy,p.wz);
             v.body.WakeUp();
         }
@@ -222,7 +222,7 @@ namespace Potato
                     // A full or incompatible pail deflects the potato off the rim.
                     a.y=Handling.BucketLip+.04f;
                     v.body.position=a;
-                    v.body.velocity=new Vector3(a.x>=f.bucketX?1.38f:-1.38f,1.41f,.42f);
+                    v.body.linearVelocity=new Vector3(a.x>=f.bucketX?1.38f:-1.38f,1.41f,.42f);
                     sound.Impact(3);
                 }
                 if(Mathf.Abs(a.x)>9.86f || a.z>7.72f || a.z<SouthFence+.14f || a.y<-.3f || a.y>7f)
@@ -230,10 +230,10 @@ namespace Potato
                     // A throw over the fence returns to the accessible path.
                     a=new Vector3(Mathf.Clamp(a.x,-6,6),.48f,Mathf.Clamp(a.z,SouthFence+1.72f,2));
                     v.body.position=a;
-                    v.body.velocity=Vector3.zero;
+                    v.body.linearVelocity=Vector3.zero;
                     v.body.angularVelocity=Vector3.zero;
                 }
-                Vector3 vel=v.body.velocity,spin=v.body.angularVelocity,rot=v.body.rotation.eulerAngles;
+                Vector3 vel=v.body.linearVelocity,spin=v.body.angularVelocity,rot=v.body.rotation.eulerAngles;
                 p.x=a.x; p.y=a.y; p.z=a.z;
                 p.vx=vel.x; p.vy=vel.y; p.vz=vel.z;
                 p.rx=rot.x; p.ry=rot.y; p.rz=rot.z;

@@ -155,7 +155,7 @@ namespace Potato
             }
             position.y=Handling.CellarLip+.04f;
             v.body.position=position;
-            v.body.velocity=new Vector3(2.68f,1.77f,0);
+            v.body.linearVelocity=new Vector3(2.68f,1.77f,0);
             sound.Impact(3);
             return false;
         }

@@ -31,7 +31,7 @@ namespace Potato.Editor
                 ball.AddComponent<SphereCollider>().radius=Handling.Radius;
                 var body=ball.AddComponent<Rigidbody>();
                 body.mass=.18f;
-                body.drag=Handling.Drag;
+                body.linearDamping=Handling.Drag;
                 body.collisionDetectionMode=CollisionDetectionMode.ContinuousDynamic;
                 Physics.SyncTransforms();
                 var physics=test.GetPhysicsScene();
@@ -60,7 +60,7 @@ namespace Potato.Editor
             var delta=end-start;
             int n=Handling.FlightSteps(delta.magnitude,dt);
             body.position=start;
-            body.velocity=new Vector3(Handling.LaunchSpeed(delta.x,0,Handling.Drag,dt,n),
+            body.linearVelocity=new Vector3(Handling.LaunchSpeed(delta.x,0,Handling.Drag,dt,n),
                 Handling.LaunchSpeed(delta.y,Physics.gravity.y,Handling.Drag,dt,n),
                 Handling.LaunchSpeed(delta.z,0,Handling.Drag,dt,n));
             body.angularVelocity=new Vector3(4,2,-5);
