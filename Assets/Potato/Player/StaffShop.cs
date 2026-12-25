@@ -17,7 +17,7 @@ namespace Potato
         {
             if(panel==Panel.Store && shopPage==StaffPage) { Open(Panel.Play); return; }
             if(panel!=Panel.Play && panel!=Panel.Store) return;
-            if(!PageOpen(StaffPage)) { Notify("Pracownicy pojawią się w rozdziale "+(opensWith[StaffPage]+1)); return; }
+            if(!PageOpen(StaffPage)) { Notify("Pracownicy pojawią się w rozdziale 2"); return; }
             if(panel==Panel.Play) Open(Panel.Store);
             ShowPage(StaffPage);
         }
@@ -30,7 +30,7 @@ namespace Potato
             Text(side+10,y+90,wide-20,28,"Twoi ludzie",20,bark,true,TextAnchor.MiddleCenter);
             Text(side+12,y+128,wide-24,20,"Płace dzisiaj",14,soft,true,TextAnchor.MiddleCenter);
             Text(side+12,y+148,wide-24,32,Zl(f.wagesToday),24,bark,true,TextAnchor.MiddleCenter);
-            Paragraph(side+14,y+250,wide-28,250,"Rolnicy robią wszystko na grządkach: sadzą, podlewają, nawożą i zbierają. Kto nie ma nic do roboty na swoim miejscu, idzie im pomóc.\n\nGwiazdka pokazuje, w czym kto jest najlepszy: pracuje tam o połowę szybciej.\n\nNarzędzia rolników kupisz w dziale Pole.",14,soft);
+            Paragraph(side+14,y+250,wide-28,250,"Rolnicy robią wszystko na grządkach: sadzą, podlewają, nawożą i zbierają. Kto nie ma nic do roboty na swoim miejscu, idzie im pomóc.\n\nGwiazdka pokazuje, w czym kto jest najlepszy: pracuje tam o połowę szybciej.\n\nNarzędzia rolników kupisz w drzewku ulepszeń.",14,soft);
             bool rest=!AnyoneWorking;
             if(Button(side+12,y+192,wide-24,42,rest?"Do pracy!":"Przerwa",AnyoneHired,rest?leaf:button))
             {
@@ -46,7 +46,7 @@ namespace Potato
             for(int i=0;i<Farm.Hires;i++) HireCard(order[i],At(i+1));
             DriverCard(At(Farm.Hires+1));
         }
-        bool AnyoneHired => f.owns[Farm.Worker] || f.owns[Farm.Driver] || System.Array.Exists(catalog[StaffPage],id=>f.owns[id]);
+        bool AnyoneHired => f.owns[Farm.Worker] || f.owns[Farm.Driver] || System.Array.Exists(order,i => f.owns[Farm.HireId(i)]);
         bool AnyoneWorking
         {
             get

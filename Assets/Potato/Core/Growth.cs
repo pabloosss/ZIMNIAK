@@ -20,7 +20,7 @@ namespace Potato
         public long savedAt;            // Unix time in seconds.
 
         public int UnitsPerZloty => 10+5*levels[Grid];
-        public double PriceFactor => (1+.08*levels[Brand])*(1+.1*stars)*Heritage;
+        public double PriceFactor => (1+.08*levels[Brand])*(1+.1*stars)*Heritage*ZealFactor;
         // One paid recipe is in fashion each day. Selling it brings half as much again.
         public int Trend => 1+day*3%(FlavorCount-1);
 

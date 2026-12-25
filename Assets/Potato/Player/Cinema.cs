@@ -56,11 +56,11 @@ namespace Potato
         // Draws the farm when nobody walks on it.
         void ShowFarm(float dt)
         {
-            yard.Animate(null,0,false);
+            yard.Animate(false,dt);
             yard.FieldMotion(dt);
             yard.Refresh(eye,dt);
             UpdateEquipment(dt);
-            yard.DrawTubers(null);
+            yard.DrawTubers();
         }
         // Gives the camera back to the player.
         void CutToPlayer()

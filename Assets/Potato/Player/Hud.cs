@@ -35,7 +35,7 @@ namespace Potato
             }
             else
             {
-                Paint.Box(0,0,width,height,new Color(.1f,.05f,.02f,paused?.66f:.5f),0);
+                Paint.Box(0,0,width,height,new Color(.1f,.05f,.02f,panel==Panel.Store && shopPage==TreePage?.86f:paused?.66f:.5f),0);
                 if(panel==Panel.Store) Store();
                 else if(panel==Panel.Goods) GoodsWindow();
                 else if(panel==Panel.Options) Options();
@@ -53,7 +53,7 @@ namespace Potato
         {
             // Over the open shop there is room only on the bottom plank.
             bool play=panel==Panel.Play;
-            float w=play?380:300, x=width/2-w/2, y=play?height/2-150:panel==Panel.Store || panel==Panel.Chronicle?Mathf.Max(2,height/2-378):6;
+            float w=play?380:300, x=width/2-w/2, y=play?height/2-150:panel==Panel.Store?TopBar+4:panel==Panel.Chronicle?Mathf.Max(2,height/2-378):6;
             Card(x,y,w,play?92:38,play?dark:brick);
             if(!play) { Prompt(x+10,y,w-20,37,"Pauza   •   P   Wznów grę",16,cream,true); return; }
             Symbol(Icon.Pause,x+18,y+18,56);
@@ -72,193 +72,207 @@ namespace Potato
             // Slides in from above. In a large window it sits on the bottom plank, away from the buttons.
             bool store=panel==Panel.Store || panel==Panel.Chronicle;
             float wide=Mathf.Clamp(PromptWidth(Pieces(notice),17)+56,300,760), slide=Mathf.Clamp01(noticeLeft*5);
-            float top=store?height-43:20-62*(1-slide);
+            float top=store?height-43:(game!=null && game.chance!=Chance.None?100:20)-62*(1-slide);
             // The plan under Tab fills the top of the view.
             if(!store && Input.GetKey(KeyCode.Tab)) top=height-56;
             Card(width/2-wide/2,top,wide,store?36:46,store?ink:dark);
             Prompt(width/2-wide/2+18,top,wide-36,store?35:45,notice,17,cream,true);
         }
+        // The next step: where to go and what to do there.
         (Target focus,string title) Guide()
         {
-            if(!f.carrying) return (yard.bucket,f.grip.Present?"Włóż do wiadra":"Podnieś wiadro");
-            if(f.grip.Present) return (null,"Ziemniak w dłoni");
-            if(aim && aim.kind==Kind.Cellar && !f.hand.Empty && game.PreviewDeposit()>0)
-                return (aim,"Rozładuj wiadro   × "+game.PreviewDeposit());
+            bool raw=f.hand.stage==Stage.Raw;
             if(f.workshop && f.Prize>=0 && InGarage) return (yard.prize,"Rekordowa bulwa na taśmie!   +"+Zl(game.PrizeValue));
             if(f.workshop && InGarage && f.hand.Empty) { var job=LineJob(); if(job.focus) return job; }
             if(f.hand.Empty && !GoalAffordable && goalNow!=null && goalNow.goal==Goal.Peels && game.PeelValue>0) return (yard.barrel,"Oddaj obierki rolnikowi");
-            if(f.hand.Empty && f.mission<Campaign.Count && GoalAffordable)
-                return (goalNow.goal==Goal.Workshop?yard.gate:goalNow.goal==Goal.Station?yard.stations[f.steps]:goalNow.goal==Goal.Land?yard.landSign:yard.shop,MissionTitle(goalNow));
-            if(f.hand.Empty || f.hand.stage==Stage.Raw && f.hand.count<f.PailLimit)
+            if(f.hand.Empty && f.mission<Campaign.Count && GoalAffordable && (goalNow.goal==Goal.Land || goalNow.goal==Goal.Workshop || goalNow.goal==Goal.Station))
+                return (goalNow.goal==Goal.Workshop?yard.gate:goalNow.goal==Goal.Station?yard.stations[f.steps]:yard.landSign,MissionTitle(goalNow));
+            if(f.hand.Empty || raw && f.hand.count<f.PailLimit)
             {
                 var potato=yard.Closest(body.transform.position);
-                if(potato && (!f.Active(Farm.Drone) || aim && aim.kind==Kind.Potato || f.loose.Count>=16 || !f.hand.Empty)
-                    && (f.hand.Empty || (potato.transform.position-body.transform.position).sqrMagnitude<9))
-                    return (potato,"Zbierz ziemniaki   "+f.hand.count+" / "+f.PailLimit);
+                if(potato && (potato.transform.position-body.transform.position).sqrMagnitude<(f.hand.Empty?64:9)) return (potato,"Wciągnij ziemniaki");
             }
-            if(!f.hand.Empty)
+            if(!f.hand.Empty && (f.hand.count>=f.PailLimit*.6f || !raw))
             {
-                int i=(int)f.hand.stage;
-                if(!f.workshop) return (yard.sale,"Sprzedaj ziemniaki   × "+f.hand.count);
-                if(i>0 && game.HandOffer>=0) return (yard.board,"Zanieś paczki na tablicę MIASTO");
-                if(i>0) return (yard.sale,"Sprzedaj w skupie   •   "+rules.products[i].label);
-                if(game.PreviewPour()>0) return (yard.hopper,"Wsyp ziemniaki do leja   × "+game.PreviewPour());
-                if(game.PreviewDeposit()>0) return (yard.cellar,"Wsyp do skrzyni na plony");
-                return (yard.sale,"Lej i skrzynia pełne. Sprzedaj ziemniaki.");
+                if(!f.workshop) return (yard.sale,"Wystrzel ziemniaki w SKUP");
+                if(!raw && game.HandOffer>=0) return (yard.board,"Wystrzel paczki w tablicę MIASTO");
+                if(!raw) return (yard.sale,"Sprzedaj w SKUPIE   "+rules.products[(int)f.hand.stage].label);
+                if(game.PreviewPour()>0) return (yard.hopper,"Wystrzel ziemniaki do leja");
+                if(game.PreviewDeposit()>0) return (yard.cellar,"Wystrzel do skrzyni na plony");
+                return (yard.sale,"Lej i skrzynia pełne. Sprzedaj w SKUPIE");
             }
             var task=LineJob();
             if(task.focus) return task;
-            if(game.DispatchQuote(out int ready)>0 && !f.GoodsCollected) return (yard.sale,"Sprzedaj towar ze skrzyni   × "+ready);
-            if(!f.rawStock.Empty && (f.workshop?!f.autoIntake && f.HopperFree>0:!f.Active(Farm.Surplus) && !f.DriverTakes(Farm.Goods.Potatoes)) && game.PreviewWithdrawal()>0)
-                return (yard.cellar,(f.workshop?"Nabierz ziemniaki do leja   × ":"Weź ziemniaki na sprzedaż   × ")+game.PreviewWithdrawal());
-            // With farmers in the field and motors at the belt nothing waits for the player.
-            if(f.HasFarmers && !System.Array.Exists(f.manualField,on=>on) && f.autoIntake && f.GoodsCollected &&
-                System.Array.IndexOf(f.owns,false,0,6)<0 && f.CellarCount<f.CellarLimit)
-                return (null,"Farma działa sama   •   Tab   Szczegóły");
-            int best=0;
-            for(int i=1;i<f.Area;i++)
-                if(f.plots[i].soil>f.plots[best].soil ||
-                   f.plots[i].soil==Soil.Wet && f.plots[best].soil==Soil.Wet &&
-                   f.plots[i].growth>f.plots[best].growth) best=i;
-            var p=f.plots[best];
-            if(p.soil<=Soil.Dug && f.Broke) return (yard.sale,"Zlecenie ratunkowe w skupie");
-            string label=p.soil==Soil.Grass?"Przekop grządkę":p.soil==Soil.Dug?"Posadź ziemniaki":
-                p.soil==Soil.Planted?"Podlej pole":p.soil==Soil.Ripe?"Wykop ziemniaki":
-                "Do zbioru   "+Mathf.CeilToInt((1-p.growth)*f.GrowthFor(best))+" s";
-            return (yard.beds[best],label);
+            if(game.DispatchQuote(out int ready)>0 && f.ChestWaits) return (yard.sale,"Sprzedaj towar ze skrzyni   × "+ready);
+            if(!f.rawStock.Empty && f.workshop && !f.autoIntake && f.HopperFree>0 && game.PreviewWithdrawal()>0) return (yard.cellar,"Wciągnij plony i zanieś do leja");
+            int best=-1;
+            float nearest=float.MaxValue;
+            for(int i=0;i<f.Area;i++)
+            {
+                if(f.HasFarmers && f.Automated(i) || !game.BedReady(i) || f.plots[i].soil==Soil.Wet) continue;
+                float d=(yard.beds[i].transform.position-body.transform.position).sqrMagnitude-(f.plots[i].soil==Soil.Ripe?60:0);
+                if(d<nearest) { nearest=d; best=i; }
+            }
+            if(best<0) return (null,f.hand.Empty?"Wciągaj kopce z dzikimi ziemniakami":"");
+            var soil=f.plots[best].soil;
+            return (yard.beds[best],soil==Soil.Grass?"Przekop grządkę":soil==Soil.Dug?"Posadź ziemniaki":soil==Soil.Planted?"Podlej grządkę":"Zbierz plon");
         }
         void Overlay()
         {
             float cx=width/2,cy=height/2;
-            var guide=Guide();
-            Vector3 destination=guide.focus?guide.focus.transform.position:body.transform.position;
-            Vector3 screen=eye.WorldToViewportPoint(destination);
-            float distance=Vector3.Distance(body.transform.position,destination);
             bool details=Input.GetKey(KeyCode.Tab);
             if(details) PlanOverlay();
             else
             {
+                var guide=Guide();
                 CampaignPanel();
-                // The step to take right now sits below the longer goal.
-                Card(20,goalNow==null?100:168,376,44,dark);
-                Symbol(Icon.Goal,29,goalNow==null?105:173,34);
-                Prompt(70,goalNow==null?100:168,316,43,guide.title,17,cream);
-            }
-            if(!details && aim!=guide.focus && distance>1.3f)
-            {
-                bool behind=screen.z<0;
-                float px=behind?(Vector3.Dot(destination-body.transform.position,body.transform.right)<0?66:width-66):
-                    Mathf.Clamp(screen.x*width,66,width-66);
-                float py=behind?cy:Mathf.Clamp((1-screen.y)*height,140,height-190);
-                if(Mathf.Abs(px-cx)<76 && Mathf.Abs(py-cy)<100) py=cy-84;
-                py+=Mathf.Sin(Time.unscaledTime*4)*3;
-                Marker(px,py,Mathf.RoundToInt(distance)+" m",px<=66?-1:px>=width-66?1:0);
+                if(guide.title!="")
+                {
+                    // The step to take right now sits below the longer goal.
+                    float at=GoalBottom;
+                    Card(20,at,Mathf.Min(330,PromptWidth(Pieces(guide.title),16)+56),38,dark);
+                    Symbol(Icon.Goal,27,at+4,30);
+                    Prompt(62,at,280,37,guide.title,16,cream);
+                }
+                if(guide.focus && aim!=guide.focus) Pointer(guide.focus.transform.position,yellow,-1);
+                ChanceHud(cx);
             }
             Wallet();
-            if(!details || !f.workshop) Carried();   // With everybody hired the plan reaches down to the pail.
-            PickFeedback();
-            OrderBoard();
-            if(details) return;
-            var action=Describe(aim);
-            Paint.Box(cx-5,cy-5,10,10,Fade(line,.8f),5);
-            Paint.Box(cx-3,cy-3,6,6,action.duration>0?yellow:cream,3);
-            if(f.grip.Present && AimedThrow) AimArc();
-            if(aim && aim.kind==Kind.Cellar) CellarHud(cx,cy);
-            else if(aim && aim.kind==Kind.Outbox && f.workshop) DepotHud(cx,cy);
-            else if(aim && aim.kind==Kind.Station && aim.index<f.steps) MachineHud(aim.index,cx,cy);
-            else if(f.grip.Present || aim && aim.kind==Kind.Potato) GripHud(cx,cy);
-            else if(aim && aim.kind==Kind.Plot) FieldHud(cx,cy);
-            else if(aim && aim.kind==Kind.Bucket && bucketPick>0)
-            {
-                Card(cx-189,cy+54,378,50,dark);
-                Prompt(cx-178,cy+54,356,49,action.label,17,cream,true);
-            }
-            else if(aim)
-            {
-                float y=cy+52;
-                Card(cx-216,y,432,52,dark);
-                Prompt(cx-202,y,404,51,(action.duration>0?"E / LPM   ":"")+action.label,18,action.duration>0?cream:muted,true);
-                if(progress>0) Bar(cx-206,y+47,412,12,progress,yellow);
-            }
-            if(aim && aim.kind==Kind.Sale)
-            {
-                int revenue=game.DispatchQuote(out int n);
-                Card(cx-216,cy+114,432,44,dark);
-                Prompt(cx-204,cy+114,408,43,!f.workshop?"Surowy "+Money(f.RawPrice(rules,90))+"   •   jakość od 95   "+Money(f.RawPrice(rules,100)):n>0?"F   Sprzedaj wszystko ze skrzyni   •   "+n+" szt.   •   +"+Zl(revenue):
-                    "Klawiszem F sprzedasz stąd całą skrzynię towarów",16,n>0?yellow:muted,true);
-            }
+            if(details) { if(!f.workshop) TankCard(); OrderBoard(); PopupsHud(); return; }
+            TankCard();
+            Sight(cx,cy);
+            AimHud(cx,cy);
+            PopupsHud();
             // Once the player knows the basics, keep the bottom of the view clear.
-            if(f.sold>=24 || f.stars>0) return;
-            Card(cx-262,height-56,524,40,dark);
-            Prompt(cx-250,height-56,500,39,"WASD   Ruch   Shift   Bieg   E / LPM   Praca   Tab   Plan   K   Pracownicy   J   Kronika   P   Pauza   Esc   Menu",14,cream,true);
+            if(f.earned>120 || f.stars>0) return;
+            Card(cx-270,height-50,540,38,dark);
+            Prompt(cx-258,height-50,516,37,"LPM   Wciągaj    PPM   Wystrzel    WASD   Ruch    Shift   Bieg    Q   Ulepszenia    Tab   Plan    Esc   Menu",14,cream,true);
+        }
+        // The crosshair closes up in the stream and jumps with every shot.
+        void Sight(float cx,float cy)
+        {
+            float wide=drawing?13+3*Mathf.Sin(Time.time*30):shooting?25:19;
+            bool hot=Takes(aim) && !f.hand.Empty;
+            var color=hot?good:drawing?yellow:cream;
+            for(int i=0;i<4;i++)
+            {
+                float a=i*Mathf.PI/2+(drawing?Time.time*7:Mathf.PI/4), x=cx+wide*Mathf.Cos(a), y=cy+wide*Mathf.Sin(a);
+                Paint.Box(x-4,y-4,8,8,Fade(line,.75f),4);
+                Paint.Box(x-2.5f,y-2.5f,5,5,color,2.5f);
+            }
+            Paint.Box(cx-3.5f,cy-3.5f,7,7,Fade(line,.75f),3.5f);
+            Paint.Box(cx-2,cy-2,4,4,color,2);
+        }
+        // A tag at a place in the world. At the edge of the view it shows which way to turn.
+        void Pointer(Vector3 at,Color color,int icon)
+        {
+            float distance=Vector3.Distance(body.transform.position,at);
+            if(distance<1.6f || icon>=0 && distance<4 && Vector3.Dot(eye.transform.forward,(at-eye.transform.position).normalized)>.8f) return;
+            Vector3 screen=eye.WorldToViewportPoint(at);
+            bool behind=screen.z<0;
+            float x=behind?(Vector3.Dot(at-body.transform.position,body.transform.right)<0?66:width-66):Mathf.Clamp(screen.x*width,66,width-66);
+            float y=behind?height/2:Mathf.Clamp((1-screen.y)*height-20,150,height-150);
+            if(Mathf.Abs(x-width/2)<86 && y>height/2-60 && y<height/2+210) y=height/2-74;
+            Marker(x,y+Mathf.Sin(Time.unscaledTime*4)*3,Mathf.RoundToInt(distance)+" m",x<=66?-1:x>=width-66?1:0,color,icon);
         }
         // A bouncing price tag that points at the goal. Side is -1 or 1 when the goal is off screen.
-        static void Marker(float x,float y,string label,int side)
+        static void Marker(float x,float y,string label,int side,Color color,int icon)
         {
             Paint.Box(x-37,y-17,74,34,line,12);
-            Paint.Box(x-34,y-14,68,28,yellow,10);
-            if(side==0) { Paint.Box(x-5,y+14,10,10,line,5); Paint.Box(x-3,y+12,6,9,yellow,3); }
+            Paint.Box(x-34,y-14,68,28,color,10);
+            if(side==0) { Paint.Box(x-5,y+14,10,10,line,5); Paint.Box(x-3,y+12,6,9,color,3); }
+            if(icon>=0) { Paint.Box(x-24,y-62,48,48,line,24); Paint.Box(x-21,y-59,42,42,color,21); Symbol(icon,x-19,y-57,38); }
             Text(x-30,y-15,60,29,(side<0?"‹ ":"")+label+(side>0?" ›":""),16,bark,true,TextAnchor.MiddleCenter);
         }
         void Wallet()
         {
-            float x=width-268;
-            Card(x,18,248,90,dark);
-            Symbol(Icon.Coin,x+9,23,50);
-            Text(x+66,22,172,50,Zl(Mathf.Abs(shownCash-f.cash)<1?f.cash:Mathf.Round(shownCash)),31,yellow,true);
-            int minutes=(420+(int)(f.time*1440/Farm.Day))%1440;
-            bool night=minutes>=1140 || minutes<420;
-            Symbol(night?Icon.Moon:Icon.Sun,x+17,70,32);
-            Text(x+54,73,92,25,"Dzień "+f.day,15,cream,true);
-            Text(x+140,73,92,25,$"{minutes/60:00}:{minutes%60:00}",15,muted,true,TextAnchor.MiddleRight);
-            float below=116;
-            if(f.stars>0)
-            {
-                Card(x+140,below,108,36,dark);
-                Symbol(Icon.Golden,x+147,below+3,29);
-                Text(x+181,below,58,35,"× "+f.stars,17,yellow,true);
-            }
+            string money=Zl(Mathf.Abs(shownCash-f.cash)<1?f.cash:Mathf.Round(shownCash));
+            float pop=cashPop>1.6f && cashChange>0?1+(cashPop-1.6f)*.5f:1, size=32*pop;
+            float wide=Mathf.Max(190,Paint.Width(money,32,true)+84), x=width-20-wide;
+            Card(x,18,wide,56,dark);
+            Symbol(Icon.Coin,x+8,23,46);
+            Text(x+58,19,wide-72,53,money,size,yellow,true,TextAnchor.MiddleRight);
+            ZealHud(width-20,82);
             if(cashPop<=0 || cashChange==0) return;
             bool gain=cashChange>0;
             float alpha=Mathf.Clamp01(cashPop*1.6f), rise=8*Mathf.Clamp01((1.8f-cashPop)*5);
             string change=(gain?"+":"−")+Zl(Mathf.Abs(cashChange));
-            float wide=Paint.Width(change,20,true)+28, top=below-8+rise+(f.stars>0?42:0);
-            Paint.Box(x+248-wide,top,wide,34,Fade(line,alpha*.85f),12);
-            Text(x+248-wide,top,wide-13,33,change,20,Fade(gain?good:bad,alpha),true,TextAnchor.MiddleRight);
+            float room=Paint.Width(change,20,true)+28, top=24+rise;
+            Paint.Box(x-room-6,top,room,34,Fade(line,alpha*.85f),12);
+            Text(x-room-6,top,room-13,33,change,20,Fade(gain?good:bad,alpha),true,TextAnchor.MiddleRight);
+        }
+        static readonly Color[] heat={Hex("E0C7A0"),Hex("FFE07A"),Hex("FFC23C"),Hex("FF9E3D"),Hex("FF7440"),Hex("FF4B3E")};
+        // The streak: five steps of the bar, and by how much they raise all prices.
+        void ZealHud(float right,float y)
+        {
+            const float w=248;
+            float x=right-w;
+            int step=f.ZealStep;
+            bool cools=game.ZealCools;
+            Card(x,y,w,46,dark);
+            float flame=30+(step>0?3*Mathf.Sin(Time.time*(5+2*step)):0);
+            Paint.Symbol((int)Icon.Flame,x+25-flame/2,y+23-flame/2,flame,new Color(1,1,1,step>0?1:.45f));
+            Text(x+46,y+3,110,20,step==Farm.ZealSteps?"SERIA MAX!":cools?"Seria stygnie":"Seria",14.5f,step>0?heat[step]:muted,true);
+            Text(x+140,y+2,96,24,"ceny  × "+f.ZealFactor.ToString("0.0",digits),16,heat[step],true,TextAnchor.MiddleRight);
+            for(int i=0;i<Farm.ZealSteps;i++)
+            {
+                float each=(w-60)/Farm.ZealSteps, part=Mathf.Clamp01(f.zeal*Farm.ZealSteps-i);
+                Paint.Box(x+46+i*each,y+26,each-3,11,line,5);
+                Paint.Box(x+47.5f+i*each,y+27.5f,each-6,8,track,4);
+                if(part>.03f) Paint.Box(x+47.5f+i*each,y+27.5f,Mathf.Max(6,(each-6)*part),8,cools && Mathf.Sin(Time.time*9)<0?muted:heat[i+1],4);
+            }
+            // Upgrades are one key away wherever the player stands.
+            int ready=ReadyUpgrades();
+            float beat=ready>0?1.4f+1.4f*Mathf.Sin(Time.unscaledTime*4):0, top=y+54;
+            if(ready>0) Paint.Box(x-beat,top-beat,w+2*beat,38+2*beat,Fade(good,.45f),14);
+            Card(x,top,w,38,ready>0?Hex("4E9A2B"):dark);
+            Prompt(x+10,top,ready>0?170:w-20,37,"Q   Ulepszenia",16.5f,cream);
+            if(ready>0) { Paint.Box(x+w-50,top+6,40,26,line,13); Text(x+w-50,top+6,40,25,ready.ToString(),17,yellow,true,TextAnchor.MiddleCenter); }
+        }
+        // Something worth chasing, on top of the view until it is caught or gone.
+        void ChanceHud(float cx)
+        {
+            var kind=game.chance;
+            if(kind==Chance.None) return;
+            string title=kind==Chance.Runner?"Złoty uciekinier!":kind==Chance.Giant?"Olbrzym w ziemi!":kind==Chance.Mole?"Kret kradnie ziemniaki!":"Szał zakupów!";
+            string hint=kind==Chance.Runner?"LPM   Trzymaj go w strumieniu":kind==Chance.Giant?"LPM   Ciągnij, aż wyskoczy":kind==Chance.Mole?"PPM   Strzelaj, gdy wystawi głowę":"PPM   Skup płaci Ci trzy razy więcej";
+            int icon=(int)Icon.Runner+(int)kind-1;
+            float age=game.ChanceTime-game.ChanceLeft, slide=1-Mathf.Clamp01(age*3), w=430, x=cx-w/2, y=16-96*slide;
+            var tint=game.ChanceLeft<8 && Mathf.Sin(Time.time*12)<0?bad:yellow;
+            Paint.Box(x-3,y-3,w+6,82,tint,17);
+            Card(x,y,w,76,dark);
+            Symbol(icon,x+8,y+6,62);
+            Text(x+78,y+5,220,30,title,20.5f,yellow,true);
+            Prompt(x+78,y+34,250,24,hint,14.5f,cream);
+            if(game.ChancePrize>0) Text(x+w-140,y+5,126,30,"+"+Zl(game.ChancePrize),20,good,true,TextAnchor.MiddleRight);
+            Text(x+w-90,y+34,76,24,Mathf.CeilToInt(game.ChanceLeft)+" s",16,tint,true,TextAnchor.MiddleRight);
+            Bar(x+78,y+59,w-92,11,game.ChanceDone>0?game.ChanceDone:game.ChanceLeft/game.ChanceTime,game.ChanceDone>0?good:yellow);
+            Pointer(yard.ChancePoint+Vector3.up*.3f,yellow,icon);
         }
         // The bell can be rung from anywhere. The bar shows how long it still rings or rests.
         void BellCard(float y)
         {
-            Card(20,y,330,40,f.Ringing?Hex("7A5410"):dark);
+            Card(20,y,300,40,f.Ringing?Hex("7A5410"):dark);
             Symbol(Farm.Bell,28,y+4,32);
             if(game.CanRing) { Prompt(66,y,276,39,"B   Zadzwoń na pole",15,yellow,true); return; }
             Text(66,y,128,39,f.Ringing?"Pole 2 × szybciej":"Dzwon odpoczywa",15,f.Ringing?yellow:muted,true);
-            Bar(201,y+13,86,13,f.Ringing?f.bellTime/Farm.BellSeconds(f.Rank(Farm.Bell)):1-f.bellRest/Farm.BellRest,f.Ringing?yellow:track2);
-            Text(290,y,50,39,Mathf.CeilToInt(f.Ringing?f.bellTime:f.bellRest)+" s",14,f.Ringing?yellow:muted,true,TextAnchor.MiddleRight);
+            Bar(192,y+13,72,13,f.Ringing?f.bellTime/Farm.BellSeconds(f.Rank(Farm.Bell)):1-f.bellRest/Farm.BellRest,f.Ringing?yellow:track2);
+            Text(262,y,50,39,Mathf.CeilToInt(f.Ringing?f.bellTime:f.bellRest)+" s",14,f.Ringing?yellow:muted,true,TextAnchor.MiddleRight);
         }
         static readonly Color track2=Hex("B99A6A");
-        void Carried()
+        // The tank in the bottom left corner.
+        void TankCard()
         {
-            float y=height-106;
-            if(f.owns[Farm.Bell]) BellCard(y-92);
-            bool full=f.CellarCount>=f.CellarLimit, empty=f.hand.Empty;
-            Card(20,y-46,330,40,dark);
-            Symbol(Farm.Silo,28,y-42,32);
-            Text(66,y-46,128,39,"Skrzynia na plony",15,cream,true);
-            Bar(201,y-33,66,13,(float)f.CellarCount/f.CellarLimit,full?bad:yellow);
-            Text(268,y-46,72,39,f.CellarCount+" / "+f.CellarLimit,14,full?bad:muted,true,TextAnchor.MiddleRight);
-            Card(20,y,330,88,dark);
-            Symbol(empty?Icon.Bucket:Icon.Raw+(int)f.hand.stage,28,y+10,64);
-            string hand=!f.carrying?"Wiadro na ziemi":empty?"Puste wiadro":rules.products[(int)f.hand.stage].label;
-            Text(100,y+7,168,30,hand,19,cream,true);
-            Text(262,y+7,76,30,f.hand.count+" / "+f.PailLimit,18,f.hand.count>=f.PailLimit?yellow:cream,true,TextAnchor.MiddleRight);
-            float step=238f/f.PailLimit;
-            if(f.PailLimit>Farm.Capacity) Bar(100,y+36,236,13,(float)f.hand.count/f.PailLimit,yellow);
-            else for(int i=0;i<f.PailLimit;i++)
-                Paint.Box(100+i*step,y+38,step-2.6f,9,i<f.hand.count?yellow:track,3);
-            string detail=!f.carrying?"E   Podnieś":empty?"PPM   Odłóż wiadro":
-                "Jakość "+f.hand.quality+(f.hand.stage==Stage.Raw?"      Q   Wyjmij sztukę":"");
-            Prompt(100,y+50,238,32,detail,14,muted);
+            float y=height-92, part=(float)f.hand.count/f.PailLimit;
+            bool empty=f.hand.Empty, full=part>=1;
+            if(f.owns[Farm.Bell]) BellCard(y-48);
+            Card(20,y,300,74,dark);
+            if(full) Paint.Box(23,y+3,294,68,Fade(bad,.18f+.12f*Mathf.Sin(Time.time*7)),10);
+            float jump=popRest>0?popRest*9:0;
+            Symbol(empty?(int)Icon.Bucket:f.hand.stage==Stage.Packed?(int)Icon.Flavor+f.hand.flavor:(int)Icon.Raw+(int)f.hand.stage,28-jump/2,y+7-jump/2,60+jump);
+            Text(98,y+5,120,28,empty?"Zbiornik":rules.products[(int)f.hand.stage].label,17,cream,true);
+            Text(200,y+3,108,32,f.hand.count+" / "+f.PailLimit,21,full?bad:yellow,true,TextAnchor.MiddleRight);
+            Bar(98,y+40,210,18,part,full?bad:yellow);
         }
         void OrderBoard()
         {

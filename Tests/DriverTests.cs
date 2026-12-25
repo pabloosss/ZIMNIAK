@@ -85,7 +85,7 @@ static class DriverTests
         check(f.truckPacks==7 && f.DepotCount==3,"Kierowca zostawia dronowi paczki na umowę");
 
         // A new field farm can use the driver before the chip line is open.
-        var early=new Farm {cash=500,rawStock=new Batch(30)};
+        var early=new Farm {cash=rules.machines[Farm.Driver].cost,rawStock=new Batch(30)};
         early.Identify(ref early.rawStock);
         var e=new Business(early,rules);
         check(e.Purchase(Farm.Driver),"Kierowcę można mieć przed chipsownią");

@@ -3,35 +3,9 @@ using static Potato.Models;
 
 namespace Potato
 {
-    // Shop pages for the long game: recipes and a fresh farm.
+    // The page for the long game: a fresh farm with a lasting bonus.
     public sealed partial class Ranch
     {
-        // Below the recipes: what sells best today and the next orders.
-        void MarketBoards(float x,float y)
-        {
-            const float w=LeftWidth/2-Gap/2, h=220;
-            Sheet(x,y,w,h,sheet,line);
-            Heading((int)Icon.Star,x+16,y+10,"Moda dnia");
-            Symbol((int)Icon.Flavor+f.Trend,x+16,y+54,104);
-            Text(x+132,y+62,w-146,32,rules.flavors[f.Trend].label,21,bark,true);
-            Paragraph(x+132,y+96,w-150,60,f.recipes[f.Trend]?"Te paczki sprzedasz dzisiaj o 50% drożej.":"Nie masz jeszcze tego przepisu.",15,soft);
-            Text(x+18,y+178,w-36,24,"Moda zmienia się codziennie o 7:00.",13.5f,soft,true);
-            x+=w+Gap;
-            Sheet(x,y,w,h,sheet,line);
-            Heading((int)Icon.Order,x+16,y+10,"Zamówienia");
-            Text(x+w-190,y+10,174,38,f.orderDone+" / "+Farm.OrderSize(f.order)+" paczek",15,soft,true,TextAnchor.MiddleRight);
-            Bar(x+16,y+52,w-32,16,(float)f.orderDone/Farm.OrderSize(f.order),yellow);
-            for(int i=0;i<3;i++)
-            {
-                int n=f.order+i;
-                float top=y+78+i*46;
-                Paint.Box(x+16,top,w-32,41,i==0?Hex("F6DC93"):Hex("F0D9A8"),9);
-                Text(x+28,top,70,40,"Nr "+(n+1),16,i==0?bark:soft,true);
-                Text(x+100,top,140,40,Farm.OrderSize(n)+" paczek",14.5f,soft,true);
-                Text(x+w-180,top,118,40,"+"+Zl(f.OrderReward(n)),18,i==0?green:soft,true,TextAnchor.MiddleRight);
-                Symbol(Icon.Coin,x+w-54,top+6,29);
-            }
-        }
         void StarBoard(float x,float y)
         {
             const float w=LeftWidth/2-Gap/2, h=234;

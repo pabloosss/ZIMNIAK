@@ -52,15 +52,7 @@ namespace Potato
             Earn(money);
         }
 
-        public const int OddPay = 3, WorkerPay = 1;
-        // A helping hand for a player who cannot even pay for seed.
-        public bool OddJob()
-        {
-            if (!f.Broke) return false;
-            Earn(OddPay);
-            return true;
-        }
-
+        public const int WorkerPay = 1;
         public bool Field(int i, bool employee = false)
         {
             if (i < 0 || i >= f.Area || (employee && !f.Automated(i))) return false;
@@ -125,6 +117,9 @@ namespace Potato
             TickDrones(dt);
             float tempo=f.FieldTempo;
             TickBoosts(dt);
+            TickZeal(dt);
+            TickMounds(dt);
+            TickChances(dt);
             for (int i = 0; i < f.Area; i++)
             {
                 var p = f.plots[i];

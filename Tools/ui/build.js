@@ -125,6 +125,13 @@ function letter()
   await draw('Menu.png',460,640,2,menu());
   await draw('Logo.png',680,318,2,logo());
   await draw('Letter.png',640,580,2,letter());
+  await draw('Rings.png',5,5,128,Array.from({length:25},(_,i)=>
+  {
+    const x=i%5+.5, y=Math.floor(i/5)+.5, a=i/24*Math.PI*2;
+    if(i===0) return '';
+    if(i===24) return `<circle cx="${x}" cy="${y}" r=".44" fill="none" stroke="#fff" stroke-width=".085"/>`;
+    return `<path d="M${x} ${y-.44}A.44 .44 0 ${a>Math.PI?1:0} 1 ${x+.44*Math.sin(a)} ${y-.44*Math.cos(a)}" fill="none" stroke="#fff" stroke-width=".085"/>`;
+  }).join(''));
   await browser.close();
   console.log(icons.length+' ikon, '+rows+' wierszy');
 })();

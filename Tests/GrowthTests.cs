@@ -70,12 +70,13 @@ static class GrowthTests
 
     static void Levels(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm {workshop=true,steps=6,land=3,cash=119};
+        int first=rules.levels[Farm.Brand].cost, second=(int)Math.Round(first*rules.levels[Farm.Brand].growth);
+        var f=new Farm {workshop=true,steps=6,land=3,cash=first-1};
         var b=new Business(f,rules);
-        check(!b.Raise(-1) && !b.Raise(Farm.LevelCount) && !b.Raise(Farm.Brand) && f.cash==119,"Poziom bez pieniędzy lub poza listą");
-        f.cash=120+175;
-        check(b.LevelCost(0)==120 && b.Raise(0) && b.LevelCost(0)==175 && b.Raise(0) && f.cash==0 &&
-            f.expenses==295 && f.levels[0]==2,"Każdy kolejny poziom kosztuje więcej");
+        check(!b.Raise(-1) && !b.Raise(Farm.LevelCount) && !b.Raise(Farm.Brand) && f.cash==first-1,"Poziom bez pieniędzy lub poza listą");
+        f.cash=first+second;
+        check(b.LevelCost(0)==first && b.Raise(0) && b.LevelCost(0)==second && b.Raise(0) && f.cash==0 &&
+            f.expenses==first+second && f.levels[0]==2,"Każdy kolejny poziom kosztuje więcej");
         check(Math.Abs(f.PackPrice(rules,80)-6*1.16)<1e-9 && f.LotPrice(rules,new Batch(5,80,Stage.Packed))==35,
             "Marka podnosi cenę, a grosze zaokrągla się dopiero dla całej partii");
         for(int i=0;i<Farm.LevelCount;i++)
@@ -117,10 +118,11 @@ static class GrowthTests
 
     static void Flavors(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm {workshop=true,steps=6,land=3,cash=1199};
+        int recipe=rules.flavors[1].cost;
+        var f=new Farm {workshop=true,steps=6,land=3,cash=recipe-1};
         var b=new Business(f,rules);
-        check(!b.ChooseFlavor(1) && !b.ChooseFlavor(9) && f.flavor==0 && f.cash==1199,"Przepis trzeba kupić");
-        f.cash=1250;
+        check(!b.ChooseFlavor(1) && !b.ChooseFlavor(9) && f.flavor==0 && f.cash==recipe-1,"Przepis trzeba kupić");
+        f.cash=recipe+50;
         check(b.ChooseFlavor(1) && f.cash==50 && b.ChooseFlavor(0) && b.ChooseFlavor(1) && f.cash==50 && f.Valid(),
             "Za przepis płaci się raz, a smak zmienia się dowolnie");
         f.owns[4]=f.owns[5]=true;

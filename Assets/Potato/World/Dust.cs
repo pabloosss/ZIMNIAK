@@ -2,43 +2,50 @@ using UnityEngine;
 
 namespace Potato
 {
-    // Clods thrown up from a bed.
+    // Clods thrown up from the ground. A ring of them, so several places can burst at once.
     public sealed partial class Yard
     {
-        readonly Transform[] groundBits=new Transform[16];
-        readonly Vector3[] spray=new Vector3[16];
-        Vector3 burstOrigin;
-        float burstTime;
-        public void DirtBurst(int i)
+        const int Clods=72;
+        readonly Transform[] clods=new Transform[Clods];
+        readonly Vector3[] clodWay=new Vector3[Clods];
+        readonly float[] clodLife=new float[Clods];
+        int nextClod;
+        public void DirtBurst(int bed) => DirtBurst(beds[bed].transform.position+Vector3.up*.16f,12,1);
+        public void DirtBurst(Vector3 at,int count,float force)
         {
-            burstOrigin=beds[i].transform.position+Vector3.up*.16f;
-            burstTime=.6f;
-            for(int j=0;j<groundBits.Length;j++)
+            for(int j=0;j<count;j++)
             {
-                float angle=j*2.39f, speed=.55f+(j%4)*.36f;
-                spray[j]=new Vector3(Mathf.Cos(angle)*speed,1.25f+(j%5)*.32f,Mathf.Sin(angle)*speed);
+                int i=nextClod;
+                nextClod=(nextClod+1)%Clods;
+                float angle=i*2.39996f, speed=(.55f+(i%4)*.36f)*force;
+                clodWay[i]=new Vector3(Mathf.Cos(angle)*speed,(1.35f+(i%5)*.36f)*Mathf.Sqrt(force),Mathf.Sin(angle)*speed);
+                clodLife[i]=.95f;
+                clods[i].position=at+new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle))*(.1f+.05f*(i%4));
+                SetVisible(clods[i],true);
             }
         }
         void AnimateDirt(float dt)
         {
-            if(burstTime<=0) return;
-            burstTime-=dt;
-            float t=.6f-burstTime;
-            for(int i=0;i<groundBits.Length;i++)
+            for(int i=0;i<Clods;i++)
             {
-                var tr=groundBits[i];
-                Vector3 p=burstOrigin+spray[i]*t-Vector3.up*(4.9f*t*t);
-                tr.gameObject.SetActive(p.y>.2f && burstTime>0);
-                tr.position=p;
-                tr.Rotate(9,11,0);
+                if(clodLife[i]<=0) continue;
+                clodLife[i]-=dt;
+                var tr=clods[i];
+                clodWay[i].y-=9.8f*dt;
+                tr.position+=clodWay[i]*dt;
+                tr.Rotate(540*dt,660*dt,0);
+                if(tr.position.y>.03f && clodLife[i]>0) continue;
+                clodLife[i]=0;
+                SetVisible(tr,false);
             }
         }
         void BuildDirt()
         {
-            for(int i=0;i<groundBits.Length;i++)
+            for(int i=0;i<Clods;i++)
             {
-                var tr=groundBits[i]=m.Round(root,0,0,0,.074f,.048f,.066f,i%2==0?"755135":"503122");
-                tr.gameObject.SetActive(false);
+                float size=.7f+.2f*(i%4);
+                clods[i]=m.Round(root,0,0,0,.074f*size,.05f*size,.066f*size,i%3==0?"503122":i%3==1?"755135":"8A6240");
+                clods[i].gameObject.SetActive(false);
             }
         }
     }

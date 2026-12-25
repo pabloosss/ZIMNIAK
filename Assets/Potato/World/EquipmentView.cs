@@ -5,7 +5,7 @@ namespace Potato
 {
     public sealed partial class Yard
     {
-        Transform rake,dispatchCart;
+        Transform dispatchCart;
         MeshRenderer pickupBeacon;
         TextMesh dispatchText;
         int previousPickup=-2;
@@ -32,16 +32,6 @@ namespace Potato
             pickupBeacon=m.Can(van,0,1.698f,-.457f,.14f,.126f,Gold).GetComponent<MeshRenderer>();
         }
 
-        public void MakeRake()
-        {
-            rake=m.Group(pail,"Zbierak",new Vector3(0,-.14f,.241f));
-            m.Box(rake,0,0,0,.386f,.076f,.048f,Pine);
-            for(int j=-3;j<=3;j++)
-            {
-                m.Box(rake,j*.053f,.013f,.069f,.019f,.019f,.15f,Tin);
-                m.Box(rake,j*.053f,.031f,.147f,.019f,.055f,.025f,Gold);
-            }
-        }
         public void CourierDeparture()
         {
             ShowShipment();
@@ -50,7 +40,6 @@ namespace Potato
         void ExtrasView(float dt)
         {
             VanView(dt);
-            rake.gameObject.SetActive(f.owns[Farm.Rake]);
             dispatchCart.gameObject.SetActive(f.owns[Farm.Courier]);
             if(!f.owns[Farm.Courier]) return;
             cartTime=Mathf.Max(0,cartTime-dt);

@@ -53,19 +53,6 @@ namespace Potato
             if(!BuyCard(i)) return;
             Purchased(i);
         }
-        void Offer(int key,string verb,float x,float y,float w)
-        {
-            if(game.Maxed(key)) { Text(x,y,w,28,"Najwyższy poziom",15,muted,true,TextAnchor.MiddleCenter); return; }
-            int cost=CostOf(key);
-            Prompt(x,y,w,28,"F   "+verb+"   "+Zl(cost)+"   •   do "+Effect(key,f.Rank(key)+1),15,f.cash>=cost?yellow:muted,true);
-        }
-        void MotorOffer(int i,float x,float y,float w)
-        {
-            if(game.Maxed(i)) { Text(x,y,w,28,"Najszybszy silnik",15,muted,true,TextAnchor.MiddleCenter); return; }
-            int cost=CostOf(i), level=f.Rank(i);
-            Prompt(x,y,w,28,"F   "+(level==0?"Kup silnik":"Szybszy silnik")+"   "+Zl(cost)+"   •   "+(level==0?"kręci sam, ":"do ")+Effect(i,level+1),15,f.cash>=cost?yellow:muted,true);
-        }
-
         // The record potato rides inside the machines, so it wins over the machine around it.
         bool PrizeInSight(Ray ray)
         {
@@ -73,47 +60,12 @@ namespace Potato
             Vector3 way=yard.prize.transform.position-ray.origin;
             return way.sqrMagnitude<Reach*Reach && Vector3.Dot(way,ray.direction)>0 && Vector3.Cross(way,ray.direction).magnitude<.24f;
         }
-        void PourIn()
-        {
-            bool held=f.grip.Present;
-            var from=held?yard.GripPosition:yard.PailMouth;
-            int count=game.PourIn();
-            if(count==0) { Notify(f.HopperFree<=0?"Lej jest pełny":"Do leja wsypujesz surowe ziemniaki"); return; }
-            yard.PourIntoHopper(from,count);
-            sound.Bucket(count);
-        }
-        void FillBasket(int field)
-        {
-            bool held=f.grip.Present;
-            var from=held?yard.GripPosition:yard.PailMouth;
-            int count=game.LoadBasket(field);
-            if(count==0) { Notify(f.BasketRoom(field)==0?"Kosz jest pełny":"Do kosza wsypujesz surowe ziemniaki"); return; }
-            yard.PourIntoBasket(from,field,count);
-            sound.Bucket(count);
-        }
-        (string label,float duration) BasketLabel(int field)
-        {
-            int put=game.PreviewLoad(field);
-            if(put>0) return ("Wsyp do kosza   × "+put+"   •   taśma zawiezie je do skrzyni",.01f);
-            return (f.BasketRoom(field)==0?"Kosz jest pełny   •   "+Farm.BasketLimit+" szt.":
-                "Kosz pola "+(field+1)+"   "+f.baskets[field]+" / "+Farm.BasketLimit+"   •   przynieś ziemniaki",0);
-        }
-        (string label,float duration) HopperLabel()
-        {
-            int put=game.PreviewPour();
-            if(put>0) return ("Wsyp ziemniaki do leja   × "+put,.01f);
-            return (f.HopperFree<=0?"Lej jest pełny   •   "+f.hopper+" szt.":
-                !f.hand.Empty && f.hand.stage!=Stage.Raw?"Do leja trafiają tylko surowe ziemniaki":
-                "Lej   "+f.hopper+" / "+f.HopperLimit+"   •   przynieś surowe ziemniaki",0);
-        }
-
         // What the line needs from the player right now.
         (Target focus,string title) LineJob()
         {
             if(!f.workshop) return (null,"");
-            // Nobody else sells: the goods wait for the player.
             bool idle=f.OnLine==f.DepotCount, load=f.DepotCount>=f.PailLimit;
-            if(f.DepotCount>0 && !f.GoodsCollected && (idle || load || f.OutBlocked)) return (yard.sale,"Sprzedaj towar ze skrzyni   × "+f.DepotCount);
+            if(f.ChestWaits && (f.GoodsCollected || idle || load || f.OutBlocked)) return (yard.sale,"Sprzedaj towar ze skrzyni   × "+f.DepotCount);
             // A jam holds everything behind it, so it goes first. Then the longest queue,
             // where rows still on their way count a little less.
             int best=game.Bottleneck();
@@ -148,21 +100,21 @@ namespace Potato
             string waiting=queue==0?"taśma pusta":queue+(queue==1?" rząd czeka":queue<5?" rzędy czekają":" rzędów czeka");
             if(f.owns[i] && cranking!=i)
             {
-                Card(cx-216,cy+52,432,144,dark);
+                Card(cx-216,cy+52,432,158,dark);
                 Symbol(i,cx-207,cy+60,66);
                 Text(cx-132,cy+57,230,30,rules.recipes[i].station,19,cream,true);
                 Text(cx+80,cy+57,124,30,PerSecond(game.Throughput(i)),18,yellow,true,TextAnchor.MiddleRight);
                 Bar(cx-132,cy+89,336,12,f.Waiting(i)?Mathf.Clamp01(f.work[i]):0,jam?bad:good);
                 Text(cx-132,cy+104,336,26,jam?"Wąskie gardło   •   "+waiting:"Silnik poziom "+f.Rank(i)+"   •   "+waiting,14,jam?bad:muted,true);
                 Prompt(cx-206,cy+130,412,28,"LPM   Pomóż korbą",15,muted,true);
-                MotorOffer(i,cx-206,cy+158,412);
+                Tag(i,cx-206,cy+161,412);
                 return;
             }
             float x=cx-240, y=cy+52;
             int now=f.RowsPerTurn+crank.Extra;
             bool ours=cranking==i;
             if(!ours) now=f.RowsPerTurn;
-            Card(x,y,480,166,dark);
+            Card(x,y,480,182,dark);
             Symbol(i,x+9,y+8,60);
             Text(x+78,y+6,220,30,rules.recipes[i].station,20,cream,true);
             Text(x+286,y+6,180,30,waiting,15,queue==0?muted:jam?bad:good,true,TextAnchor.MiddleRight);
@@ -190,7 +142,7 @@ namespace Potato
                     lastBeat==Crank.Beat.Miss?"Za wcześnie":crankRows==0 && lastBeat!=Crank.Beat.None?f.Full(i)?"Dalej jest pełno":"Pusto":"";
                 Text(x+286,y+70,180,28,word,17,Fade(lastBeat==Crank.Beat.Good?good:yellow,Mathf.Clamp01(crankPop*3)),true,TextAnchor.MiddleRight);
             }
-            MotorOffer(i,x+12,y+130,456);
+            Tag(i,x+10,y+133,460,f.owns[i]?null:"Kup silnik, będzie kręcił sam");
             int ahead=game.Bottleneck();
             bool full=f.Full(i);
             Prompt(x+12,y+100,456,30,full && i==f.steps-1?"Skrzynia na towary jest pełna. Sprzedaj towar":

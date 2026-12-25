@@ -32,7 +32,7 @@ namespace Potato.Editor
             Physics.SyncTransforms();
             foreach(var t in actors)
             {
-                if(!t.isActiveAndEnabled || t.kind==Kind.Bucket || t.TryGetComponent<Collider>(out var solid) && !solid.enabled) continue;
+                if(!t.isActiveAndEnabled || t.TryGetComponent<Collider>(out var solid) && !solid.enabled) continue;
                 if(t.kind==Kind.Potato)
                 {
                     Require(t.TryGetComponent<Rigidbody>(out var rigid) && t.TryGetComponent<SphereCollider>(out var hull)
@@ -62,7 +62,7 @@ namespace Potato.Editor
                 Require(Resources.Load<AudioClip>("Foley/"+clip),"Brak dźwięku "+clip);
             var sign=Resources.Load<Shader>("Sign");
             Require(sign && sign.isSupported,"Brak shadera napisów na tablicach");
-            foreach(string picture in new[]{"Icons","Shop","Menu"})
+            foreach(string picture in new[]{"Icons","Rings","Logo","Letter","Menu"})
                 Require(Resources.Load<Texture2D>("Ui/"+picture),"Brak grafiki interfejsu "+picture);
             foreach(string face in new[]{"Baloo2-Regular","Baloo2-Bold"})
             {
@@ -126,7 +126,7 @@ namespace Potato.Editor
             Require(grown.Valid() && grown.earned==1234.5 && grown.savedAt==1800000000 && grown.flavor==2 &&
                 grown.levels[Farm.Brand]==3 && grown.Outbox.flavor==2,"Rozwój i smaki w zapisie");
             int flightCount=ThrowCheck.Run(actors);
-            Debug.Log("Potato Empire • URP, FPP, interakcje, NavMesh, zapis JSON i rzuty do skrzyń ("+flightCount+") działają.");
+            Debug.Log("Potato Empire • URP, FPP, interakcje, NavMesh, zapis JSON i strzały do skrzyń ("+flightCount+") działają.");
         }
     }
 }

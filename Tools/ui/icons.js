@@ -45,6 +45,12 @@ const arrowR=(k=gold)=>p('M-20-7H2V-19L22 0L2 19V7H-20Z',k)+hi('M-15-2H3',3);
 const mouse=(L,R)=>p('M0-28C16-28 21-19 21-6V8C21 22 12 29 0 29S-21 22-21 8V-6C-21-19-16-28 0-28Z',cream)
   +(L?p('M0-28C-16-28-21-19-21-6V-3H0Z',gold):'')+(R?p('M0-28C16-28 21-19 21-6V-3H0Z',gold):'')+l('M-21-3H21M0-28V-3')+r(-4,-20,8,13,4,'#6d5a4b');
 const bucket=(k=teal)=>l('M-24-8C-22-36 22-36 24-8',O,7)+l('M-24-8C-22-36 22-36 24-8',steelD,3)+p('M-26-8H26L20 28H-20Z',k)+e(0,-8,26,8,tealD)+f('M-20 2L-16 24H-9L-13 3Z','#fff',.3);
+// The vacuum: a cage for potatoes and a pipe with a horn.
+const tank=(k=teal)=>f('M-22-24H22V22H-22Z','#d9f1f4',.55)+at(-9,10,.52,-10,potato())+at(10,11,.52,16,potato())+at(-2,-3,.52,6,potato())+at(13,-6,.46,-20,potato())+l('M-22-20V22M-8-22V24M8-22V24M22-20V22',steelD,3)+r(-26,-30,52,11,5,cream)+r(-26,20,52,12,5,k)+l('M-14-30C-14-42 14-42 14-30',O,8)+l('M-14-30C-14-42 14-42 14-30',wood,3.6);
+const horn=(k=blue)=>l('M0 38V0',O,17)+l('M0 38V0',steel,9.5)+r(-9,14,18,10,3,dark)+p('M-9 2L-25-28H25L9 2Z',k)+r(-29,-37,58,12,5,gold)+hi('M-10-20L-5-4');
+const gust=(k='#9fe3f2')=>l('M-22 0C-10-10-4 8 8-2S22-8 24 2',O,7.5)+l('M-22 0C-10-10-4 8 8-2S22-8 24 2',k,3.6);
+const golem=()=>p('M-23 2C-25-22-10-32 3-31C20-30 27-16 25 4C23 22 11 29-1 28C-14 28-22 18-23 2Z',gold)+hi('M-15-10C-12-19-5-23 1-24',3)+[-8,9].map(x=>e(x,-6,5.4,7,'#fff')+dot(x+1.4,-5,2.6,O)).join('')+p('M-5 9C-1 7 5 7 8 9C7 16-3 16-5 9Z','#8e2f1d')+l('M0-31C-2-39-8-42-12-41M1-31C3-40 9-43 13-41',O,6.5)+l('M0-31C-2-39-8-42-12-41M1-31C3-40 9-43 13-41',leaf,3);
+const flame=()=>p('M0 38C-24 38-32 18-26 2C-22-8-16-10-16-22C-6-18-2-10-2-4C4-12 6-26-2-40C18-34 34-12 30 12C28 30 16 38 0 38Z',red)+p('M2 36C-12 36-17 24-13 13C-10 6-6 5-5-3C6 3 8 10 8 15C11 12 13 8 12 3C20 10 22 34 2 36Z',gold)+f('M2 34C-5 34-8 27-5 20C-2 24 4 20 3 14C10 20 11 33 2 34Z','#fff3c4');
 const arm=()=>r(-26,22,34,12,4,dark)+arc('M-10 20L-18-8L8-24',gold,9)+c(-18,-8,7,steel)+c(8,-24,6,steel)+l('M10-22L22-14',O,9)+l('M10-22L22-14',steelD,4)+l('M22-14L18-3M22-14L32-8',O,5);
 const at=(x,y,s,a,...q)=>g(x,y,s,a,...q);
 const copter=(k=teal,eye=water)=>l('M-26-18L-8-8M26-18L8-8',O,8)+e(-28,-22,18,5,steel)+e(28,-22,18,5,steel)+r(-31,-22,6,10,2,dark)+r(25,-22,6,10,2,dark)+r(-18,-16,36,22,10,k)+c(0,-5,6,eye);
@@ -86,7 +92,7 @@ const equipment=[
  // 12 silo III
  at(27,70,.88,0,crate())+at(70,70,.88,0,crate())+at(48,38,.88,0,crate('#d79a5a'))+at(38,20,.42,0,potato())+at(56,19,.42,20,potato())+txt(48,70,34,'3'),
  // 13 scoop
- at(36,62,.95,0,bucket())+at(27,46,.5,-10,potato())+at(45,46,.5,14,potato())+at(66,34,1,38,r(-4,-34,8,40,4,wood)+p('M-17 4H17V10H-17Z',steel)+l('M-14 10V24M-5 10V24M5 10V24M14 10V24',O,6)+l('M-14 10V24M-5 10V24M5 10V24M14 10V24',steel,2.6)),
+ at(60,60,1.02,-45,horn())+at(24,20,.7,45,gust())+at(16,42,.55,40,gust())+at(42,14,.55,50,gust())+at(20,72,.42,10,potato())+at(74,14,.42,-20,potato()),
  // 14 triple grips
  l('M48 14V28M20 44V30H76V44',O,10)+l('M48 14V28M20 44V30H76V44',steelD,4.5)+c(48,13,8,red)+[20,48,76].map((x,i)=>at(x,68,.62,i*14-12,potato())+p(`M${x-13} 58C${x-13} 46 ${x+13} 46 ${x+13} 58L${x+9} 60C${x+8} 52 ${x-8} 52 ${x-9} 60Z`,gold)).join('')+l('M48 30V46',O,10)+l('M48 30V46',steelD,4.5),
  // 15 feeder belt
@@ -198,7 +204,7 @@ const equipment=[
  // 68 stall keeper
  person('#b84b7a','#f2be98','#8a3b24',chef(),at(76,74,.8,0,coin()),1),
  // 69 bigger pail
- at(44,56,1.5,0,bucket())+at(30,38,.6,-10,potato())+at(48,34,.66,14,potato())+at(60,42,.55,-20,potato())+at(80,20,.8,0,plus(0,0)),
+ at(43,55,1.22,0,tank())+at(80,20,.8,0,plus(0,0)),
  // 70 belt from the field
  l('M20 36V88M76 36V88',O,9)+l('M20 36V88M76 36V88',steelD,4)+r(4,28,88,14,7,dark)+[14,32,50,68,83].map(x=>c(x,35,3.6,steel)).join('')+at(24,17,.62,-12,potato())+at(50,15,.62,8,potato('#eebd76','#cf9348'))+at(76,17,.62,-6,potato())+p('M30 60H66L60 88H36Z',wood)+l('M33 70H63M35 79H61',woodD,3)+at(41,57,.42,-10,potato())+at(56,57,.42,14,potato('#eebd76','#cf9348')),
  // 71 store of goods at the end of the belt
@@ -245,7 +251,7 @@ const single=[
  at(48,48,1.6,0,coin()),                                                                            // Coin
  Array.from({length:8},(_,i)=>g(48,48,1,i*45,p('M-6-31L0-44L6-31Z',gold))).join('')+c(48,48,24,gold)+hi('M34 42A15 15 0 0 1 44 33',4), // Sun
  at(48,46,1.5,0,moon()),                                                                            // Moon
- at(48,54,1.35,0,bucket()),                                                                         // Bucket
+ at(33,58,.98,0,tank())+at(74,54,.86,8,horn()),                                                      // Bucket, the vacuum since 0.11.0
  at(48,48,1.55,-10,potato()),                                                                       // Raw
  at(48,54,1.4,-10,potato('#eebd76','#cf9348'))+at(20,28,.7,0,drop())+at(72,22,.8,0,drop())+hi('M30 44L34 40',4), // Washed
  at(48,48,1.5,-10,potato('#ffe08d','#edbd58')),                                                     // Peeled
@@ -293,6 +299,12 @@ const single=[
  l('M26 26C6 22 10 54 34 50M70 26C90 22 86 54 62 50',O,11)+l('M26 26C6 22 10 54 34 50M70 26C90 22 86 54 62 50',goldD,5)+p('M24 14H72C74 44 64 58 48 60C32 58 22 44 24 14Z',gold)+r(43,58,10,14,2,goldD)+r(28,70,40,14,4,wood)+at(48,34,.6,-10,potato())+hi('M30 20C30 34 33 42 38 48'),
  r(10,24,76,52,5,cream)+l('M12 27L48 54L84 27')+l('M12 74L38 48M84 74L58 48',O,3)+c(48,56,12,red)+l('M43 56L47 60L54 52','#ffd9d0',3.4),
  p('M18 14H74C78 14 80 16 80 20V82C80 86 78 88 74 88H18Z','#b04a4c')+p('M24 20H72V82H24Z',cream)+r(14,14,12,74,3,'#8c3638')+at(50,40,.62,0,slice())+l('M34 62H64M34 72H56',woodD,4),
+ // What turns up on the farm and has to be caught.
+ l('M36 72L28 88H20M56 72L66 84L74 80',O,9)+l('M36 72L28 88H20M56 72L66 84L74 80',goldD,4)+l('M22 50L8 40M72 50L88 58',O,8)+l('M22 50L8 40M72 50L88 58',goldD,3.6)+at(47,48,1.02,8,golem()), // Runner
+ at(48,50,1.62,0,potato())+[40,57].map(x=>e(x,42,5.6,7.4,'#fff')+dot(x+1,43,2.8,O)).join('')+l('M42 56C46 60 52 60 56 56',O,3.6)+at(48,28,.9,-14,lf())+at(48,28,.9,-62,lf('#86c957'))+p('M4 76C16 62 28 72 48 68S82 64 92 76V90H4Z',soil)+l('M18 82H28M44 78H56M70 84H80',soilD,4), // Giant
+ p('M24 72C20 28 34 14 48 14S76 28 72 72Z','#5d4d62')+p('M34 72C32 48 38 40 48 40S64 48 62 72Z','#84728a')+c(37,38,9.5,'#bfe9f5')+c(59,38,9.5,'#bfe9f5')+l('M46 38H50',O,4)+dot(38,39,3.4,O)+dot(58,39,3.4,O)+e(48,51,7,5.4,'#ff8e9a')+r(43,57,10,7,2,'#fff')+p('M26 20C30 4 66 4 70 20C58 24 38 24 26 20Z',gold)+p('M4 78C18 62 34 72 48 70S80 64 92 78V90H4Z',soil)+l('M14 74L12 64M20 72L20 61M82 74L84 64M76 72L76 61',O,7)+l('M14 74L12 64M20 72L20 61M82 74L84 64M76 72L76 61','#ff8e9a',3.4), // Mole
+ p('M10 22H86V66H56L48 78L40 66H10Z',red)+r(16,28,64,32,4,gold)+txt(48,55,30,'×3','#fff')+at(16,16,.5,0,star())+at(82,14,.42,0,star()), // Rush
+ at(48,48,1.05,0,flame()), // Flame
 ];
 module.exports=[...equipment,...levels,...flavors,...single];
 if(equipment.length!==79||levels.length!==6||flavors.length!==5) throw Error('Zła liczba ikon '+equipment.length);

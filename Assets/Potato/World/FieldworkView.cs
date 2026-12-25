@@ -3,43 +3,30 @@ using static Potato.Models;
 
 namespace Potato
 {
+    // What a bed looks like, and what flies out of the nozzle while the stream works on it.
     public sealed partial class Yard
     {
         readonly MeshRenderer[,] fieldRows=new MeshRenderer[Farm.MaxBeds,3];
         readonly Transform[] readyBlooms=new Transform[Farm.MaxBeds], soilSpecks=new Transform[Farm.MaxBeds];
-        readonly Transform[] plantingSeeds=new Transform[6], feedGrains=new Transform[18];
-        readonly Transform[] plantingMarks=new Transform[3], droplets=new Transform[9];
-        readonly Irrigation[] fieldWater=new Irrigation[Farm.MaxBeds];
+        readonly Transform[] seeds=new Transform[Pieces], drops=new Transform[Pieces], feed=new Transform[Pieces];
         readonly Transform[,] mist=new Transform[Farm.MaxBeds,9];
         readonly Material[,] rowPaint=new Material[Farm.MaxBeds,3];
-        Transform seedInHand, feedBag;
-        int focusBed=-1;
-        Soil toolStage, hitStage;
-        Vector3 flowAt, hitAt, handOrigin, hitCenter;
-        bool working;
-        float leverage, follow;
+        readonly float[] bedPulse=new float[Farm.MaxBeds];
+        const int Pieces=30;
+        // One piece of seed, water or feed on its way from the nozzle to a bed.
+        struct Morsel { public Vector3 from, to; public float age, time; }
+        readonly Morsel[] seedWay=new Morsel[Pieces], dropWay=new Morsel[Pieces], feedWay=new Morsel[Pieces];
+        int nextSeed, nextDrop, nextFeed;
 
         public void InitFieldwork()
         {
-            for(int i=0;i<droplets.Length;i++)
+            for(int i=0;i<Pieces;i++)
             {
-                droplets[i]=m.Round(root,0,0,0,.025f,.055f,.025f,"6FDBF8");
-                droplets[i].gameObject.SetActive(false);
+                seeds[i]=m.Soft(root,0,0,0,.155f,.106f,.123f,"CD8B42");
+                drops[i]=m.Round(root,0,0,0,.05f,.085f,.05f,"6FDBF8");
+                feed[i]=m.Round(root,0,0,0,.05f,.045f,.05f,i%2==0?Oak:Milk);
+                foreach(var part in new[]{seeds[i],drops[i],feed[i]}) part.gameObject.SetActive(false);
             }
-            seedInHand=m.Group(right,"Sadzeniak",new Vector3(-.02f,.06f,.074f));
-            m.Soft(seedInHand,0,0,0,.142f,.107f,.118f,"D59244");
-            m.Box(seedInHand,-.018f,.06f,0,.018f,.054f,.014f,Leaf,23);
-            m.Round(seedInHand,.026f,.047f,.006f,.049f,.035f,.023f,"99BA54");
-            seedInHand.gameObject.SetActive(false);
-
-            feedBag=m.Group(right,"Nawóz",new Vector3(.012f,.056f,.09f));
-            m.Box(feedBag,0,0,0,.146f,.218f,.115f,Milk);
-            m.Box(feedBag,0,-.038f,0,.152f,.095f,.119f,Pine);
-            m.Box(feedBag,0,.106f,0,.16f,.018f,.127f,Oak);
-            m.Box(feedBag,0,.117f,0,.13f,.01f,.097f,"6C5033");
-            m.Round(feedBag,0,-.035f,-.062f,.059f,.074f,.013f,Gold);
-            feedBag.gameObject.SetActive(false);
-
             for(int i=0;i<beds.Length;i++)
             {
                 var t=beds[i].transform;
@@ -56,39 +43,6 @@ namespace Potato
                 readyBlooms[i].gameObject.SetActive(false);
                 soilSpecks[i].gameObject.SetActive(false);
             }
-            // One hand throws six small seed pieces regardless of the number of plots.
-            for(int i=0;i<plantingSeeds.Length;i++)
-            {
-                plantingSeeds[i]=m.Soft(root,0,0,0,.155f,.106f,.123f,"CD8B42");
-                plantingSeeds[i].gameObject.SetActive(false);
-            }
-            for(int i=0;i<3;i++)
-            {
-                plantingMarks[i]=m.Round(root,0,0,0,.166f,.028f,.14f,Gold);
-                plantingMarks[i].gameObject.SetActive(false);
-            }
-            for(int i=0;i<feedGrains.Length;i++)
-            {
-                feedGrains[i]=m.Round(root,0,0,0,.032f,.029f,.031f,i%2==0?Oak:Milk);
-                feedGrains[i].gameObject.SetActive(false);
-            }
-        }
-
-        public void HideFieldPose()
-        {
-            focusBed=-1;
-            working=false;
-            leverage=0;
-        }
-
-        public void FieldPose(int i, Soil stage, bool engaged, Vector3 point,float tension,Irrigation water=null)
-        {
-            focusBed=i;
-            working=engaged;
-            toolStage=stage;
-            flowAt=point;
-            leverage=tension;
-            if(water!=null) fieldWater[i]=water;
         }
 
         void PaintRow(int i,int j,string paint)
@@ -101,26 +55,47 @@ namespace Potato
             rowPaint[i,j]=next;
         }
 
-        public void BedImpact(int i,Soil stage,Vector3 contact)
+        // The stream has just finished one stage of a bed.
+        public void BedImpact(int i,Soil stage)
         {
-            hitStage=stage;
-            hitCenter=beds[i].transform.position;
-            hitAt=contact;
-            handOrigin=right.TransformPoint(-.01f,.066f,.108f);
-            follow=.46f;
+            bedPulse[i]=1;
+            Vector3 middle=beds[i].transform.position+Vector3.up*.13f, mouth=NozzleMouth;
+            void Spread(Morsel[] ways,ref int next,int count,float slow)
+            {
+                for(int j=0;j<count;j++)
+                {
+                    float x=count==6?(j%3-1)*.61f:.84f*Mathf.Sin(4.1f*j), z=count==6?(j<3?-.3f:.3f):.5f*Mathf.Cos(3.62f*j);
+                    ways[next]=new Morsel {from=mouth,to=middle+new Vector3(x,0,z),age=-.011f*j,time=slow};
+                    next=(next+1)%Pieces;
+                }
+            }
+            if(stage==Soil.Dug) Spread(seedWay,ref nextSeed,6,.24f);
+            else if(stage==Soil.Planted) Spread(dropWay,ref nextDrop,14,.26f);
+            else if(stage==Soil.Wet) Spread(feedWay,ref nextFeed,14,.26f);
+            else DirtBurst(middle,stage==Soil.Ripe?14:9,1);
+        }
+        void Scatter(Transform[] parts,Morsel[] ways,float arc,float dt)
+        {
+            for(int i=0;i<Pieces;i++)
+            {
+                ref var way=ref ways[i];
+                if(way.time<=0) continue;
+                way.age+=dt;
+                float t=way.age/way.time;
+                bool flies=t>0 && t<1;
+                SetVisible(parts[i],flies);
+                if(t>=1) way.time=0;
+                if(!flies) continue;
+                parts[i].position=Vector3.Lerp(way.from,way.to,t)+Vector3.up*(4*arc*t*(1-t));
+                parts[i].rotation=Quaternion.Euler(t*280,51*i,29*i);
+            }
         }
 
         public void FieldMotion(float dt)
         {
-            follow=Mathf.Max(0,follow-dt);
-            float phase=1-follow/.46f;
-            float bounce=Mathf.Sin(phase*Mathf.PI);
-            bool playing=follow>0;
-            bool pointed=focusBed>=0 && !f.grip.Present;
-            bool finishing=playing && phase<.76f && !working;
-            Soil tool=finishing?hitStage:toolStage;
-            bool spray=pointed && working && toolStage==Soil.Planted;
-
+            Scatter(seeds,seedWay,.22f,dt);
+            Scatter(drops,dropWay,.16f,dt);
+            Scatter(feed,feedWay,.2f,dt);
             for(int i=0;i<f.Area;i++)
             {
                 var plot=f.plots[i];
@@ -133,17 +108,14 @@ namespace Potato
                     readyBlooms[i].localPosition=Vector3.up*(Mathf.Sin(wobble)*.018f);
                     readyBlooms[i].localScale=Vector3.one*(1+.024f*Mathf.Cos(wobble));
                 }
-                if(plot.soil!=Soil.Planted && fieldWater[i]!=null)
+                // A bed squeezes together for a moment under every stage of the work.
+                if(bedPulse[i]>0)
                 {
-                    fieldWater[i].Clear();
-                    fieldWater[i]=null;
+                    bedPulse[i]=Mathf.Max(0,bedPulse[i]-dt*5);
+                    float pulse=Mathf.Sin(bedPulse[i]*Mathf.PI);
+                    beds[i].transform.localScale=new Vector3(1-.035f*pulse,1+.3f*pulse,1-.035f*pulse);
                 }
-                for(int j=0;j<3;j++)
-                {
-                    float wet=plot.soil>=Soil.Wet?1:fieldWater[i]?[j]??0;
-                    PaintRow(i,j,plot.soil==Soil.Grass?"8D9A4C":
-                        wet>.8f?"493029":wet>.32f?"674231":"966141");
-                }
+                for(int j=0;j<3;j++) PaintRow(i,j,plot.soil==Soil.Grass?"8D9A4C":plot.soil>=Soil.Wet?"493029":"966141");
                 bool irrigation=f.Automated(i) && f.owns[Farm.Sprinkler] && plot.soil==Soil.Wet && plot.growth<.08f;
                 if(irrigation) sprinklers[i].Rotate(0,dt*320,0);
                 for(int j=0;j<9;j++)
@@ -155,83 +127,6 @@ namespace Potato
                     var destination=new Vector3((j%3-1)*.612f,.136f,(j/3-1)*.454f);
                     drop.localPosition=Vector3.Lerp(new Vector3(.9f,.594f,.6f),destination,t)+Vector3.up*(1.41f*t*(1-t));
                 }
-            }
-
-            feedBag.gameObject.SetActive(pointed && tool==Soil.Wet &&
-                (finishing || !f.plots[focusBed].enriched && f.cash>=1));
-            seedInHand.gameObject.SetActive(pointed && tool==Soil.Dug && !finishing);
-            if(pointed)
-            {
-                spade.gameObject.SetActive(tool==Soil.Grass || tool==Soil.Ripe);
-                can.gameObject.SetActive(tool==Soil.Planted);
-                if(tool==Soil.Planted)
-                {
-                    if(spray)
-                    {
-                        right.localPosition=new Vector3(.205f,-.143f,.475f);
-                        right.localRotation=Quaternion.Euler(37,-16,13);
-                    }
-                }
-                else if(tool==Soil.Dug || tool==Soil.Wet)
-                {
-                    float cast=finishing?bounce:working?-.38f:0;
-                    right.localPosition=new Vector3(.234f-.125f*cast,-.185f+.065f*cast,.442f+.125f*cast);
-                    right.localRotation=Quaternion.Euler(tool==Soil.Wet?cast*84:-14+cast*34,-21,14+cast*35);
-                }
-                else
-                {
-                    bool lift=tool==Soil.Ripe;
-                    float strike=finishing?bounce:0;
-                    float pressure=lift && !finishing?leverage:0;
-                    right.localPosition=new Vector3(.239f-.123f*strike,-.21f-.06f*pressure+
-                        (lift?.125f:-.068f)*strike,.435f+.087f*pressure+.127f*strike);
-                    right.localRotation=Quaternion.Euler(5+pressure*24+(lift?-37:28)*strike,-17,8-strike*25);
-                }
-            }
-
-            for(int j=0;j<plantingMarks.Length;j++)
-            {
-                var marker=plantingMarks[j];
-                bool show=pointed && working && toolStage==Soil.Dug;
-                marker.gameObject.SetActive(show);
-                if(show) marker.position=beds[focusBed].transform.position+
-                    new Vector3((j-1)*.61f,.151f,flowAt.z*.5f);
-            }
-            for(int i=0;i<droplets.Length;i++)
-            {
-                var drop=droplets[i];
-                if(drop.gameObject.activeSelf!=spray) drop.gameObject.SetActive(spray);
-                if(!spray) continue;
-                float t=Mathf.Repeat(Time.time*3.1f+i/(float)droplets.Length,1);
-                Vector3 source=can.TransformPoint(-.07f,.1f,.51f);
-                Vector3 target=beds[focusBed].transform.position+flowAt+
-                    new Vector3(.13f*Mathf.Sin(7*i),0,.147f*Mathf.Cos(5*i));
-                Vector3 p=Vector3.Lerp(source,target,t);
-                p.y=Mathf.Lerp(source.y,target.y,t*t);
-                drop.position=p;
-            }
-
-            for(int j=0;j<plantingSeeds.Length;j++)
-            {
-                float t=Mathf.Clamp01(phase*1.52f-j*.087f);
-                var seed=plantingSeeds[j];
-                bool sow=playing && hitStage==Soil.Dug && t>0 && t<1;
-                seed.gameObject.SetActive(sow);
-                if(!sow) continue;
-                float row=j%3-1;
-                Vector3 target=hitCenter+new Vector3(row*.61f,.128f,(j<3?-.29f:.29f)+hitAt.z*.38f);
-                seed.position=Vector3.Lerp(handOrigin,target,t)+Vector3.up*(1.38f*t*(1-t));
-                seed.rotation=Quaternion.Euler(t*280,51*j,29*j);
-            }
-            for(int j=0;j<feedGrains.Length;j++)
-            {
-                var grain=feedGrains[j];
-                float t=Mathf.Clamp01(phase*1.36f-j*.019f);
-                bool scatter=playing && hitStage==Soil.Wet && t>0 && t<1;
-                grain.gameObject.SetActive(scatter);
-                if(!scatter) continue;
-                Vector3 target=hitCenter+new Vector3(.82f*Mathf.Sin(4.1f*j),.132f,.55f*Mathf.Cos(3.62f*j));
-                grain.position=Vector3.Lerp(handOrigin,target,t)+Vector3.up*(.95f*t*(1-t));
             }
         }
     }

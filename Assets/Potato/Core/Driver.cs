@@ -23,6 +23,8 @@ namespace Potato
         public bool DriverTakes(Goods what) => Active(Driver) && (truckGoods==0 || truckGoods==(int)what);
         // Somebody other than the player sells what lies in the chest.
         public bool GoodsCollected => autoCourier || Active(Kiosk) || DriverTakes(Goods.Products) || PeopleAt(Post.Stall)>0;
+        // Goods the player should sell: all of them while nobody else does, later a heap that the driver cannot keep up with.
+        public bool ChestWaits => DepotCount>0 && (!GoodsCollected || !autoCourier && DepotCount>=Math.Max(80,4*TruckLoad));
 
         bool DriverValid() =>
             truckPacks>=0 && truckRaw>=0 && truckHalf>=0 && (truckPacks==0 || FullLine) && (truckHalf==0 || workshop) && TruckCount<=TruckLoad &&

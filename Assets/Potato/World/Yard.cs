@@ -19,7 +19,7 @@ namespace Potato
         Light sun;
         const int RowCount=Farm.Rows;
         public readonly Target[] beds=new Target[Farm.MaxBeds], stations=new Target[6];
-        public Target shop,sale,bucket;
+        public Target shop,sale;
 
         public Yard(Transform parent,Business business,Material paint,GameObject cratePrefab)
         {
@@ -43,6 +43,8 @@ namespace Potato
             BuildLane();
             BuildBoosts();
             BuildHeirlooms();
+            BuildMounds();
+            BuildChances();
             m.Merge();
             BuildPaths();
             MakeWorker();

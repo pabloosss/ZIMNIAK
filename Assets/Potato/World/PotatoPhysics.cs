@@ -14,11 +14,11 @@ namespace Potato
             public SphereCollider hull;
             public MeshRenderer skin;
             public Transform marks,model;
-            public bool free,sleeping;
+            public bool free,sleeping,drawn;
             public string paint;
             public int frame;
             public Vector3 start;
-            public float flight,duration,arc;
+            public float flight,duration,arc,pull;
         }
         readonly Dictionary<int,Bulb> bodies=new Dictionary<int,Bulb>();
         readonly List<int> retired=new List<int>();
@@ -42,6 +42,7 @@ namespace Potato
             var view=new Bulb();
             view.target=tr.gameObject.AddComponent<Target>();
             view.target.kind=Kind.Potato;
+            tr.gameObject.layer=2; // Ignore Raycast. Potatoes on the ground never cover what the player aims at.
             view.model=m.Group(tr,"Bulwa",Vector3.zero);
             view.skin=m.Soft(view.model,0,0,0,.191f,.145f,.156f,Oak).GetComponent<MeshRenderer>();
             view.marks=m.Group(view.model,"Oczka",Vector3.zero);
@@ -63,7 +64,7 @@ namespace Potato
             view.body.isKinematic=true;
             return view;
         }
-        Bulb Resolve(Tuber t,bool highlight=false)
+        Bulb Resolve(Tuber t)
         {
             if(!bodies.TryGetValue(t.id,out var v))
             {
@@ -74,7 +75,7 @@ namespace Potato
                 bodies.Add(t.id,v);
             }
             v.frame=frame;
-            string tint=highlight?"FFCF5C":t.id%2==0?"B66B32":"C4803A";
+            string tint=t.id%2==0?"B66B32":"C4803A";
             if(v.paint!=tint)
             {
                 v.skin.sharedMaterial=m.Paint(tint);
@@ -82,9 +83,9 @@ namespace Potato
             }
             return v;
         }
-        void Free(Loose p,Target aim)
+        void Free(Loose p)
         {
-            Bulb v=Resolve(p.item,aim && aim.kind==Kind.Potato && aim.index==p.item.id);
+            Bulb v=Resolve(p.item);
             if(v.free) return;
             v.model.gameObject.SetActive(true);
             v.model.localScale=Vector3.one;
@@ -107,7 +108,7 @@ namespace Potato
 
         static void Park(Bulb v)
         {
-            v.free=false;
+            v.free=v.drawn=false;
             v.hull.enabled=false;
             v.body.collisionDetectionMode=CollisionDetectionMode.Discrete;
             v.body.interpolation=RigidbodyInterpolation.None;
@@ -115,7 +116,7 @@ namespace Potato
         }
         void Place(Tuber t,Vector3 position,Quaternion rotation,float scale=1)
         {
-            var v=Resolve(t,selected==t.id);
+            var v=Resolve(t);
             if(v.free)
             {
                 v.start=v.body.position;
@@ -133,13 +134,13 @@ namespace Potato
             if(v.model.localScale.x!=scale) v.model.localScale=Vector3.one*scale;
             v.target.transform.SetPositionAndRotation(position,rotation);
         }
-        // A batch on a machine occupies a broad tray. In a bucket the same bodies occupy
+        // A batch on a machine occupies a broad tray. In the tank the same bodies occupy
         // staggered layers; only the child mesh is resized, never a live collision hull.
         const float PailScale=.7f;
         void DisplayBatch(Batch b,Transform holder,Vector3 offset,bool inPail=false)
         {
             if(b.Empty || b.stage!=Stage.Raw) return;
-            // A larger pail is fuller only on paper. More than three layers would stick out of it.
+            // A larger tank is fuller only on paper. More than three layers would stick out of it.
             int shown=inPail?Mathf.Min(b.count,Farm.Capacity):b.count;
             for(int i=0;i<shown;i++)
             {
@@ -149,34 +150,6 @@ namespace Potato
                 Place(t,holder.TransformPoint(offset+p),holder.rotation*spin,inPail?PailScale:.75f);
             }
         }
-        int selected;
-        public int SelectFromPail(Ray ray)
-        {
-            selected=0;
-            if(f.carrying || f.hand.Empty || f.hand.stage!=Stage.Raw || f.grip.Present) return 0;
-            // Keep the side of the bucket available for picking up the whole container.
-            if(ray.direction.y>=-.01f) return 0;
-            Vector3 rim=ray.GetPoint((Handling.BucketLip-ray.origin.y)/ray.direction.y);
-            float x=rim.x-f.bucketX,z=rim.z-f.bucketZ;
-            if(x*x+z*z>.221f*.221f) return 0;
-            const float radius=.063f;
-            float best=float.PositiveInfinity;
-            foreach(Tuber t in f.hand.items)
-            {
-                if(!bodies.TryGetValue(t.id,out var v)) continue;
-                Vector3 d=v.target.transform.position-ray.origin;
-                float depth=Vector3.Dot(d,ray.direction);
-                float missSq=d.sqrMagnitude-depth*depth;
-                if(depth<=0 || missSq>radius*radius) continue;
-                // The first surface hit wins even if a buried tuber lines up exactly.
-                float entry=depth-Mathf.Sqrt(radius*radius-missSq);
-                if(entry>=best) continue;
-                best=entry;
-                selected=t.id;
-            }
-            return selected;
-        }
-        public void ClearSelection() => selected=0;
         public Target Closest(Vector3 at)
         {
             Target best=null;
@@ -197,7 +170,7 @@ namespace Potato
             for(int i=f.loose.Count-1;i>=0;i--)
             {
                 Loose p=f.loose[i];
-                if(!bodies.TryGetValue(p.item.id,out var v) || !v.free) continue;
+                if(!bodies.TryGetValue(p.item.id,out var v) || !v.free || v.drawn) continue;
                 bool asleep=v.body.IsSleeping();
                 if(asleep && v.sleeping) continue;
                 v.sleeping=asleep;
@@ -206,24 +179,6 @@ namespace Potato
                 if(CatchHopper(p,v,ref a)) continue;
                 if(CatchBasket(p,v,ref a)) continue;
                 if(CatchDepot(p,v,ref a)) continue;
-                if(!f.carrying && Business.ThroughRim(p.x-f.bucketX,p.y-Handling.BucketLip,p.z-f.bucketZ,
-                    a.x-f.bucketX,a.y-Handling.BucketLip,a.z-f.bucketZ))
-                {
-                    if(game.Catch(p.item.id))
-                    {
-                        sound.Bucket(f.hand.count);
-                        Park(v);
-                        v.start=a;
-                        v.flight=v.duration=.11f;
-                        v.arc=.03f;
-                        continue;
-                    }
-                    // A full or incompatible pail deflects the potato off the rim.
-                    a.y=Handling.BucketLip+.04f;
-                    v.body.position=a;
-                    v.body.linearVelocity=new Vector3(a.x>=f.bucketX?1.38f:-1.38f,1.41f,.42f);
-                    sound.Impact(3);
-                }
                 if(!Map.Inside(a.x,a.z,-.14f) || a.z>7.72f || a.y<-.3f || a.y>7f)
                 {
                     // A throw over the fence returns to the accessible path.
@@ -239,15 +194,11 @@ namespace Potato
                 p.wx=spin.x; p.wy=spin.y; p.wz=spin.z;
             }
         }
-        public Vector3 PailMouth => pail.TransformPoint(0,.02f,0);
-        public Vector3 GripPosition => right.TransformPoint(-.035f,.055f,.095f);
-        public void DrawTubers(Target aim)
+        public void DrawTubers()
         {
             ++frame;
             DeliveryVisual(Time.deltaTime);
-            foreach(var p in f.loose) Free(p,aim);
-            if(f.grip.Present)
-                Place(f.grip,GripPosition,right.rotation);
+            foreach(var p in f.loose) Free(p);
             DisplayBatch(f.hand,pail,Vector3.zero,true);
             RestingCellar();
             retired.Clear();

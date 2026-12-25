@@ -30,7 +30,7 @@ static class CampaignTests
 
         f=new Farm {cash=0};
         b=new Business(f,rules);
-        check(f.Broke && b.OddJob() && !b.OddJob() && f.cash==3,"Bez pieniędzy na sadzeniaka zostaje praca przy dostawie");
+        check(f.Broke && b.OpenMound(0) && f.loose.Count>=3 && b.Pick(f.loose[0].item.id,true) && b.Shoot(Into.Sale,1)==1 && f.cash==1 && !f.Broke,"Bez pieniędzy na sadzeniaka ratują dzikie ziemniaki z kopca");
 
         // Spend unlimited money strictly on the advice. Every step must be possible when it comes up.
         f=new Farm();

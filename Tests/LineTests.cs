@@ -74,9 +74,9 @@ static class LineTests
         check(f.Full(0)==(g.processed[0]==stood) && f.Valid(),"Pełne miejsce za maszyną jest zgłaszane");
 
         // The first motor is cheap and slow. The crank still helps it.
-        f=new Farm {workshop=true,steps=1,cash=30};
+        f=new Farm {workshop=true,steps=1,cash=rules.machines[0].cost};
         g=new Business(f,rules);
-        check(g.Purchase(0) && f.cash==0 && Near(f.MachineRate(0),Farm.FirstMotor),"Pierwszy silnik kosztuje 30 zł i pracuje powoli");
+        check(g.Purchase(0) && f.cash==0 && Near(f.MachineRate(0),Farm.FirstMotor),"Pierwszy silnik jest tani i pracuje powoli");
         Fill(20);
         Run(12);
         int alone=g.processed[0];
@@ -174,12 +174,12 @@ static class LineTests
         check(rejected,"Uszkodzony magazyn towarów nie przechodzi walidacji");
 
         int paid=f.cash, price=g.PriceOf(Farm.Depot);
-        check(price==80 && g.Purchase(Farm.Depot) && f.cash==paid-80 && f.DepotLimit==500,"Pierwsze powiększenie kosztuje 80 zł i podwaja miejsce");
+        check(price==rules.machines[Farm.Depot].cost && g.Purchase(Farm.Depot) && f.cash==paid-price && f.DepotLimit==500,"Pierwsze powiększenie kosztuje tyle, ile w danych, i podwaja miejsce");
         f.cash=Farm.MaxCash;
         while(g.Improve(Farm.Depot)) {}
         check(f.DepotLimit==3250 && g.Maxed(Farm.Depot) && f.Valid(),"Ostatni poziom mieści ponad trzy tysiące sztuk");
         f.Store(6,0,700,63000);
-        check(f.Valid() && g.PreviewPacks()==20 && Reload(f).Valid(),"Pełne wiadro nie zależy od wielkości magazynu");
+        check(f.Valid() && g.PreviewPacks()==20 && Reload(f).Valid(),"Pełny zbiornik nie zależy od wielkości magazynu");
         // A jam grows back from the slow machine.
         Reset(0,1,2);
         for(int i=0;i<2;i++) Fill(20);
