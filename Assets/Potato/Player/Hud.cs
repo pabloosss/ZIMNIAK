@@ -80,19 +80,16 @@ namespace Potato
             if(store) Card(width/2-wide/2,top,wide,36,ink); else Pill(width/2-wide/2,top,wide,44);
             Prompt(width/2-wide/2+18,top,wide-36,store?35:43,notice,17,cream,true);
         }
-        // The heap of earth closest to the player that is full again, or -1.
-        int NearMound()
+        // The patch closest to the player that is ripe, or one that waits for work. -1 when there is none.
+        int NearPatch(bool ripe)
         {
             int best=-1;
             float nearest=float.MaxValue;
-            for(int i=0;i<f.MoundsHere;i++)
+            for(int i=0;i<f.Area;i++)
             {
-                float x=Mounds.X(i)-body.transform.position.x, z=Mounds.Z(i)-body.transform.position.z, d=x*x+z*z;
-                // One that is in view is better than one behind the back.
-                if(x*body.transform.forward.x+z*body.transform.forward.z<0) d*=6;
-                if(!game.MoundReady(i) || d>=nearest) continue;
-                nearest=d;
-                best=i;
+                if(ripe?f.plots[i].soil!=Soil.Ripe:!game.BedReady(i) || f.plots[i].soil==Soil.Wet) continue;
+                float d=(yard.beds[i].transform.position-body.transform.position).sqrMagnitude;
+                if(d<nearest) { nearest=d; best=i; }
             }
             return best;
         }
@@ -103,47 +100,34 @@ namespace Potato
             if(f.workshop && f.Prize>=0 && InGarage) return (yard.prize,"LPM   Rekordowa bulwa!   +"+Zl(game.PrizeValue));
             if(f.workshop && InGarage && f.hand.Empty) { var job=LineJob(); if(job.focus) return job; }
             if(f.hand.Empty && GoalAffordable && f.mission<Campaign.Count && !InTree(goalNow))
-                return goalNow.goal==Goal.Land?(yard.landSign,"E   Kup grządkę"):goalNow.goal==Goal.Workshop?(yard.gate,"E   Otwórz garaż"):
+                return goalNow.goal==Goal.Land?(yard.landSign,"E   Kup wielkie pole"):goalNow.goal==Goal.Workshop?(yard.gate,"E   Otwórz garaż"):
                     (yard.stations[f.steps],"E   Postaw: "+rules.recipes[f.steps].station);
             if(f.hand.Empty || raw && f.hand.count<f.PailLimit)
             {
                 var potato=yard.Closest(body.transform.position);
-                if(potato && (potato.transform.position-body.transform.position).sqrMagnitude<(f.hand.Empty?64:9)) return (potato,"LPM   Wciągnij ziemniaki");
+                if(potato && (potato.transform.position-body.transform.position).sqrMagnitude<(f.hand.Empty?64:9)) return (potato,"LPM   Podnieś ziemniaki");
             }
-            // The first two goals are about the wild potatoes. The beds come after them.
-            if(goalNow!=null && (goalNow.goal==Goal.Dig || goalNow.goal==Goal.SellRaw) && !f.workshop)
+            if(!f.hand.Empty && (f.hand.count>=f.PailLimit || !raw))
             {
-                if(raw && goalNow.goal==Goal.SellRaw && f.hand.count>=goalNow.amount-f.Reached(goalNow)) return (yard.sale,"PPM   Strzelaj w SKUP");
-                int mound=NearMound();
-                if(mound>=0) return (yard.Mound(mound),"LPM   Wciągnij kopiec ziemi");
-            }
-            if(!f.hand.Empty && (f.hand.count>=f.PailLimit*.6f || !raw))
-            {
-                if(!f.workshop) return (yard.sale,"PPM   Strzelaj w SKUP");
+                if(!f.workshop) return (yard.sale,"PPM   Sprzedaj w SKUPIE");
                 if(!raw && game.HandOffer>=0) return (yard.board,"PPM   Paczki dla miasta");
                 if(!raw) return (yard.sale,"PPM   Sprzedaj w SKUPIE");
-                if(game.PreviewPour()>0) return (yard.hopper,"PPM   Strzelaj do leja");
+                if(game.PreviewPour()>0) return (yard.hopper,"PPM   Wrzuć do leja");
                 if(game.PreviewDeposit()>0) return (yard.cellar,"PPM   Do skrzyni na plony");
                 return (yard.sale,"PPM   Pełno. Sprzedaj w SKUPIE");
             }
             var task=LineJob();
             if(task.focus) return task;
             if(!f.rawStock.Empty && f.workshop && !f.owns[Farm.Intake] && f.HopperFree>0 && game.PreviewWithdrawal()>0) return (yard.cellar,"LPM   Weź plony do leja");
-            int best=-1;
-            float nearest=float.MaxValue;
-            for(int i=0;i<f.Area;i++)
-            {
-                if(f.HasFarmers || !game.BedReady(i) || f.plots[i].soil==Soil.Wet) continue;
-                float d=(yard.beds[i].transform.position-body.transform.position).sqrMagnitude-(f.plots[i].soil==Soil.Ripe?60:0);
-                if(d<nearest) { nearest=d; best=i; }
-            }
-            if(best<0)
-            {
-                int mound=Learning?NearMound():-1;
-                return mound<0?((Component)null,""):(yard.Mound(mound),"LPM   Wciągnij kopiec ziemi");
-            }
-            var soil=f.plots[best].soil;
-            return (yard.beds[best],soil==Soil.Grass?"LPM   Przekop grządkę":soil==Soil.Dug?"LPM   Posadź ziemniaki":soil==Soil.Planted?"LPM   Podlej grządkę":"LPM   Zbierz plon");
+            // A new player learns to plant when the campaign asks for it. Later the empty places come after the ripe ones.
+            bool plant=goalNow!=null && goalNow.goal==Goal.Feed && NearPatch(false)>=0;
+            int spot=plant?-1:NearPatch(true);
+            if(spot>=0) return (yard.beds[spot],"LPM   Zbieraj ziemniaki");
+            if(f.HasFarmers && !plant) return ((Component)null,"");
+            spot=NearPatch(false);
+            if(spot<0) return !f.hand.Empty && raw && !f.workshop?(yard.sale,"PPM   Sprzedaj w SKUPIE"):((Component)null,"");
+            var soil=f.plots[spot].soil;
+            return (yard.beds[spot],soil==Soil.Grass?"LPM   Przekop puste miejsce":soil==Soil.Dug?"LPM   Posadź ziemniaki":"LPM   Podlej ziemniaki");
         }
         void Overlay()
         {
@@ -161,7 +145,7 @@ namespace Potato
             PopupsHud();
             // Once the player knows the basics, keep the bottom of the view clear.
             if(f.earned>120 || f.stars>0) return;
-            const string keys="LPM   Wciągaj     PPM   Strzelaj     Q   Ulepszenia     Esc   Menu";
+            const string keys="LPM   Zbieraj     PPM   Wrzucaj     Q   Ulepszenia     Esc   Menu";
             float wide=PromptWidth(Pieces(keys),15)+52;
             Pill(cx-wide/2,height-48,wide,36,.85f);
             Prompt(cx-wide/2+20,height-48,wide-30,35,keys,15,cream);
@@ -284,7 +268,7 @@ namespace Potato
             var kind=game.chance;
             if(kind==Chance.None) return;
             string title=kind==Chance.Runner?"Złoty uciekinier!":kind==Chance.Giant?"Olbrzym w ziemi!":kind==Chance.Mole?"Kret złodziej!":"Szał zakupów!";
-            string hint=kind==Chance.Runner?"LPM   Trzymaj go w strumieniu":kind==Chance.Giant?"LPM   Ciągnij, aż wyskoczy":kind==Chance.Mole?"PPM   Strzelaj, gdy wystawi głowę":"PPM   Skup płaci trzy razy więcej";
+            string hint=kind==Chance.Runner?"LPM   Trzymaj go":kind==Chance.Giant?"LPM   Ciągnij, aż wyskoczy":kind==Chance.Mole?"PPM   Rzucaj, gdy wystawi głowę":"PPM   Skup płaci trzy razy więcej";
             float age=game.ChanceTime-game.ChanceLeft, slide=1-Mathf.Clamp01(age*3), w=340, x=cx-w/2, y=12-100*slide;
             bool hurry=game.ChanceLeft<8 && Mathf.Sin(Time.time*12)<0;
             Pill(x+30,y+7,w-30,54);
@@ -297,7 +281,7 @@ namespace Potato
             if(f.chances<4 && noticeLeft<=0) Hint(cx+15,y+68,hint);
             Pointer(yard.ChancePoint+Vector3.up*.3f,yellow,(int)Icon.Runner+(int)kind-1);
         }
-        // What the vacuum holds. An empty one needs no label.
+        // What the player carries. An empty one needs no label.
         void TankPill(float cx)
         {
             if(f.hand.Empty) return;

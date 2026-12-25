@@ -20,11 +20,11 @@ namespace Potato
         // A packet of seeds on a stick marks the end of every field, like in a garden.
         void BuildFieldSign(int row)
         {
-            var post=fieldPosts[row]=m.Group(root,"Pole "+(row+1),new Vector3(FieldLayout.Middle(row)+4.47f,0,FieldLayout.Z(row*3)));
+            var post=fieldPosts[row]=m.Group(root,"Pole "+(row+1),new Vector3(FieldLayout.East(row)?5.25f:1.35f,0,FieldLayout.Centre(row)-2.4f));
             m.Can(post,0,.3f,0,.05f,.6f,Oak);
             var packet=m.Group(post,"Nasiona",new Vector3(0,.74f,0));
             packet.localRotation=Quaternion.Euler(0,row%2*18-9,5-row%3*5);
-            m.Piece(packet,m.Bag,m.Paint(rowColors[row]),Vector3.zero,0,.52f);
+            m.Piece(packet,m.Bag,m.Paint(rowColors[row]),Vector3.zero,0,.62f);
             for(int s=-1;s<=1;s+=2)
             {
                 m.Round(packet,0,0,s*.088f,.23f,.23f,.03f,Milk);
@@ -79,12 +79,11 @@ namespace Potato
             StallView(delta);
             BoostsView(delta);
             HeirloomView(delta);
-            MoundsView(delta);
             ChancesView(delta);
             DayCycle(cam);
             AmbienceView();
             blades.Rotate(0,0,delta*16);
-            for(int row=0;row<RowCount;row++) SetVisible(fieldPosts[row],row*3<f.Area);
+            for(int row=0;row<RowCount;row++) { SetVisible(fieldPosts[row],row<f.Fields); SetVisible(fieldFrames[row],row<f.Fields); }
             BedsView(delta);
             ExtrasView(delta);
             GateView(delta);

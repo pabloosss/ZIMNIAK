@@ -38,7 +38,7 @@ namespace Potato
             new Feat("Ruch w powietrzu","Miej siedem dronów",Stat.Drones,7),
             new Feat("Kubki smakowe","Kup wszystkie przepisy",Stat.Flavors,5),
             new Feat("Pierwsze sto tysięcy","Zarób łącznie 100 000 zł",Stat.Money,100000),
-            new Feat("Po horyzont","Miej 30 grządek",Stat.Beds,30),
+            new Feat("Po horyzont","Miej 6 wielkich pól",Stat.Beds,6),
             new Feat("Dziesięć pól, jedna taśma","Podłącz do taśmy dziesięć pól",Stat.Linked,10),
             new Feat("Spadek po dziadku","Znajdź dwanaście pamiątek",Stat.Keepsakes,12),
             new Feat("Chipsowy baron","Sprzedaj 10 000 paczek",Stat.Packs,10000),
@@ -74,7 +74,7 @@ namespace Potato
                 case Stat.Motors: return Owned(0,1,2,3,4,5);
                 case Stat.People: return Owned(Worker)+Owned(hireIds);
                 case Stat.Drones: return Collectors+Owned(Guard,Cargo);
-                case Stat.Beds: return land;
+                case Stat.Beds: return Fields;
                 case Stat.Flavors: return Array.FindAll(recipes,r => r).Length;
                 case Stat.Linked: return Math.Min(Linked,Fields);
                 case Stat.Keepsakes: return KeepsakeCount;

@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2ff530729022b3175875787781536173, type: 3}
   m_Name: Progress
   m_EditorClassIdentifier:
-  land: 10
-  landGrowth: 1.43
+  land: 450
+  landGrowth: 5
   levels:
   - label: "Marka"
     description: "Droższy cały towar."
@@ -26,7 +26,7 @@ MonoBehaviour:
     max: 30
     growth: 1.6
   - label: "Żyzna gleba"
-    description: "Więcej ziemniaków z każdej grządki."
+    description: "Więcej ziemniaków z każdego pola."
     cost: 140
     max: 10
     growth: 4.2

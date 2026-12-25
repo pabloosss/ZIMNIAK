@@ -26,7 +26,7 @@ namespace Potato
             }
             Vector2 At(int n) => new Vector2(x+n%3*(StaffWidth+Gap),y+46+n/3*(StaffHeight+9));
             // The farmers first, then everyone around the belt and the goods.
-            if(PersonCard(Farm.Worker,At(0),"rolniczka",MajaState,!f.workerPaused)) Duty(At(0),FirstLevel+Farm.Compost,"Dba o grządki");
+            if(PersonCard(Farm.Worker,At(0),"rolniczka",MajaState,!f.workerPaused)) Duty(At(0),FirstLevel+Farm.Compost,"Dba o pole");
             for(int i=0;i<Farm.Hires;i++) HireCard(order[i],At(i+1));
             if(PersonCard(Farm.Driver,At(Farm.Hires+1),"wozi towar",DriverState(),f.Active(Farm.Driver) && (f.TruckCount>0 || !f.TruckHome)))
                 Duty(At(Farm.Hires+1),Farm.Fame,"W mieście sprzedaje o 20% drożej");
@@ -113,7 +113,7 @@ namespace Potato
             if(job>=0 && game.staffAt[hire]==Post.Field) return game.Helping(hire)?"Pomaga, "+FieldWork(job).ToLower():FieldWork(job);
             switch(f.PostOf(hire))
             {
-                case Post.Field: return "Dogląda grządek";
+                case Post.Field: return "Dogląda pola";
                 case Post.Belt: return job<0?"Taśma radzi sobie sama":"Pomaga: "+rules.recipes[job].station.ToLower();
                 case Post.Store: return job<0?"Nie ma co nosić":storeWork[job];
                 default: return job<0?"Czeka na towar":"Sprzedaje w skupie";
@@ -134,7 +134,7 @@ namespace Potato
             {
                 if(f.workerPaused) return "Ma przerwę";
                 int job=game.WorkerTarget();
-                return job<0?"Dogląda grządek":FieldWork(job);
+                return job<0?"Dogląda pola":FieldWork(job);
             }
         }
     }

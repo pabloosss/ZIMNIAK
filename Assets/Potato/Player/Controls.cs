@@ -67,7 +67,10 @@ namespace Potato
             Paint.Box(x+border,y+border,w-border*2,h-border*2,fill,12-border);
         }
         static void Symbol(Icon icon,float x,float y,float size) => Paint.Symbol((int)icon,x,y,size,Color.white);
-        static void Symbol(int icon,float x,float y,float size) => Paint.Symbol(icon,x,y,size,Color.white);
+        // The picture of the carrying upgrade shows what comes next: a bucket, a wheelbarrow or the vacuum.
+        static int gearIcon=(int)Icon.Pail;
+        static void Symbol(int icon,float x,float y,float size) => Paint.Symbol(PictureOf(icon),x,y,size,Color.white);
+        static int PictureOf(int key) => key==Farm.Pail?gearIcon:key==Farm.Rake?(int)Icon.Hands:key;
         static void Bar(float x,float y,float w,float h,float part,Color color)
         {
             Paint.Box(x,y,w,h,line,h);

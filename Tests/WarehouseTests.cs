@@ -16,7 +16,7 @@ static class WarehouseTests
         OldShelves(rules, check);
 
         // Everything fits into one chest, whatever it is.
-        var f = new Farm { workshop = true, steps = 6, land = 3 };
+        var f = new Farm {plots=Goods.Bare(), workshop = true, steps = 6, land = 6 }.Bucket();
         var b = new Business(f, rules);
         check(f.DepotLimit == 250 && b.PreviewPut() == 0 && b.PutGoods() == 0 && b.PreviewTake(0) == 0 && b.TakeGoods(0) == 0 && b.TakeGoods(-1) == 0,
             "Pusta skrzynia i puste wiadro nic nie robią");
@@ -54,10 +54,10 @@ static class WarehouseTests
         check(b.Purchase(Farm.Depot) && f.DepotLimit == 500 && b.PutGoods() == 15 && f.hand.Empty, "Każdy poziom to 250 miejsc więcej");
         f.carrying = false;
         check(b.PreviewTake(0) == 0, "Bez wiadra nie ma w co zabrać towaru");
-        check(new Business(new Farm { hand = new Batch(3, 90) }, rules).PutGoods() == 0, "Przed otwarciem przetwórni skrzyni jeszcze nie ma");
+        check(new Business(new Farm {plots=Goods.Bare(), hand = new Batch(3, 90) }.Bucket(), rules).PutGoods() == 0, "Przed otwarciem przetwórni skrzyni jeszcze nie ma");
 
         // Random hands and reloads.
-        f = new Farm { workshop = true, steps = 6, land = 3 };
+        f = new Farm {plots=Goods.Bare(), workshop = true, steps = 6, land = 6 }.Bucket();
         b = new Business(f, rules);
         var random = new Random(624);
         int total = 0;
@@ -80,8 +80,8 @@ static class WarehouseTests
     static void OldShelves(Rules rules, Action<bool,string> check)
     {
         // Format 1: potatoes without numbers.
-        var f = new Farm { workshop = true, steps = 6, land = 3, version = 1, rack = new Batch(3, 90, Stage.Washed), crate = new Batch(4) };
-        check(f.Upgrade() && f.version == Farm.SaveVersion && f.rawStock.count == 7 && f.nextId == 8 && f.bins.Length == 0 && f.DepotCount == 0,
+        var f = new Farm {plots=Goods.Bare(), workshop = true, steps = 6, land = 6, version = 1, rack = new Batch(3, 90, Stage.Washed), crate = new Batch(4) };
+        check(f.Upgrade() && f.version == Farm.SaveVersion && f.rawStock.count == 7 && f.nextId == 8 && f.Fields == 1 && f.bins.Length == 0 && f.DepotCount == 0,
             "Najstarszy regał oddaje ziemniaki do skrzyni na plony");
         // Format 2 with a half finished batch, a potato in hand and one in the air.
         f.version = 2;
@@ -92,11 +92,11 @@ static class WarehouseTests
         var legacy = JsonSerializer.SerializeToNode(f, Options).AsObject();
         legacy.Remove("shelves"); legacy.Remove("bins"); legacy.Remove("transferQueue");
         f = legacy.Deserialize<Farm>(Options);
-        check(f.Upgrade() && f.Upgrade() && f.rawStock.items.Select(t => t.id).SequenceEqual(new[] { 1, 2, 3, 4, 5, 6, 7 }) && f.rawStock.done == 0 && f.grip.id == 8 && f.loose[0].item.id == 9 && f.nextId == 10,
-            "Migracja wersji 2 zachowuje numery, a rozpoczęta partia wraca do surowych");
+        check(f.Upgrade() && f.Upgrade() && f.rawStock.items.Select(t => t.id).SequenceEqual(new[] { 1, 2, 3, 4, 5, 6, 7 }) && f.rawStock.done == 0 && f.grip.id == 8 && f.loose.Count == 0 && f.cash == Farm.StartCash + 1 && f.nextId == 10,
+            "Migracja wersji 2 zachowuje numery, rozpoczęta partia wraca do surowych, a ziemniak z ziemi zamienia się w złotówkę");
 
         // Format 19: three crates on a shelf beside the stand at the end of the belt, both upgraded apart.
-        Farm Old() => new Farm { version = 19, workshop = true, steps = 6, land = 3, cash = 100, outCount = 180, outGrades = 180 * 90 };
+        Farm Old() => new Farm {plots=Goods.Bare(), version = 19, workshop = true, steps = 6, land = 6, cash = 100, outCount = 180, outGrades = 180 * 90 };
         var old = Old();
         old.owns[64] = true; old.extra[64] = 11; old.owns[Farm.Depot] = true; old.extra[Farm.Depot] = 8;
         old.outCount = 1000; old.outGrades = 90000;
@@ -106,10 +106,10 @@ static class WarehouseTests
             "Największy regał i stojak z wersji 0.8.1 mieszczą się w jednej skrzyni");
         old = Old();
         old.bins = new[] { new Batch(50, 90, Stage.Packed), new Batch(20, 88), new Batch(50, 90, Stage.Packed) { flavor = 1 } };
-        old.nextId = 200;
-        old.rawStock = new Batch(90, 90); old.Identify(ref old.rawStock); old.Identify(ref old.bins[1]);
+        old.nextId = 700;
+        old.rawStock = new Batch(390, 90); old.Identify(ref old.rawStock); old.Identify(ref old.bins[1]);
         f = Restore(old);
-        check(f.Upgrade() && f.Valid() && f.rawStock.count == 100 && f.DepotCount == 250 && f.cash == 100 + 40 * 9 && Restore(f).Valid(),
+        check(f.Upgrade() && f.Valid() && f.rawStock.count == 400 && f.DepotCount == 250 && f.cash == 100 + 40 * 9 && Restore(f).Valid(),
             "Co się nie mieści w skrzyniach, zostaje sprzedane, więc nic nie przepada");
         f.bins = new Batch[3];
         check(!f.Valid(), "Nowy zapis nie ma już regału");

@@ -10,7 +10,7 @@ static class EmpireTests
     {
         const int opening=20000, hz=8;
         const float dt=1f/hz;
-        var f=new Farm {workshop=true,steps=6,land=6,cash=opening };
+        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=6,cash=opening }.Bucket();
         var game=new Business(f,rules);
         var json=new JsonSerializerOptions { IncludeFields=true, IgnoreReadOnlyProperties=true };
         int[] devices=Enumerable.Range(0,18).Where(i=>!Farm.Retired(i)).ToArray();
@@ -46,9 +46,10 @@ static class EmpireTests
             Require(game.Improve(Farm.Silo),"Poziom silosu");
         }
         expenses=investment;
-        check(f.owns.Length==Farm.EquipmentCount && devices.All(i=>f.owns[i]) && f.owns.Count(x=>x)==devices.Length && f.cash==opening-expenses && f.CellarLimit==400 &&
+        check(f.owns.Length==Farm.EquipmentCount && devices.All(i=>f.owns[i]) && f.owns.Count(x=>x)==devices.Length+1 && f.cash==opening-expenses && f.CellarLimit==4*Farm.CellarStep &&
             f.Active(Farm.Intake) && f.Active(Farm.Courier), "Cały podstawowy sprzęt i automatyczna trasa od pola do kuriera");
 
+        int daySteps=(int)(Farm.Day*hz), stop=5*daySteps;
         // A trip to the next job takes two seconds here. A real NavMesh run is separate.
         void Worker()
         {
@@ -64,7 +65,7 @@ static class EmpireTests
             if(soil==Soil.Wet) fertilized++;
             if(job>=f.Area || soil!=Soil.Ripe) return;
             crops++;
-            Require(f.workerLoad.count==held+(rich?5:4),"Niezgodny plon po zbiorze");
+            Require(f.workerLoad.count==held+(rich?50:40),"Niezgodny plon po zbiorze");
             foreach(var t in f.workerLoad.items.Skip(held))
             {
                 harvested++;
@@ -127,9 +128,11 @@ static class EmpireTests
 
         // Stop dispatch for three days, then let the line drain. Pause intake in the
         // middle of its cooldown while the courier continues to collect packages.
-        int daySteps=(int)(Farm.Day*hz), stop=5*daySteps;
-        for(step=0;step<stop+2*daySteps;step++)
+        
+        for(step=0;step<stop+12*daySteps;step++)
         {
+            // Nothing new ripens from here on, so she only brings the last load home.
+            if(step>=stop) foreach(var p in f.plots.Take(f.Area)) { p.soil=Soil.Wet; p.enriched=true; p.growth=0; }
             if(step>=stop && f.workerLoad.Empty) f.workerPaused=true;
             if(courierOn<0 && f.courierTimer>=5)
             {
@@ -171,7 +174,7 @@ static class EmpireTests
                 Require(f.sold==stoppedSales && value==0 && courierTime==f.courierTimer,"Kurier zadziałał podczas pauzy");
             if(blocked && value>0) resumed=true;
             peak=Math.Max(peak,f.CellarCount);
-            if(!f.Active(Farm.Courier) && f.CellarLimit-f.CellarCount<5 && game.WorkerTarget()==Farm.SellJob &&
+            if(!f.Active(Farm.Courier) && f.CellarLimit-f.CellarCount<50 && game.WorkerTarget()==Farm.SellJob &&
                 f.DepotCount==f.DepotLimit && f.HopperFree==0)
             {
                 blocked=true;
@@ -182,8 +185,8 @@ static class EmpireTests
         }
         check(sown>0 && fertilized>0 && crops>0 && delivered>0 && intakes>0,
             "Automatyczna uprawa i dostawy Mai do magazynu nieobranych");
-        check(courierOn>0 && peak>395 && peak<=400 && blocked && resumed && pickups>1,
-            "Trzy doby bez kuriera, pełne 400 miejsc i wznowienie odbiorów");
+        check(courierOn>0 && peak>4*Farm.CellarStep-50 && peak<=4*Farm.CellarStep && blocked && resumed && pickups>1,
+            "Trzy doby bez kuriera, pełny magazyn i wznowienie odbiorów");
         check(intakeOn>0 && resumedIntake && loadedFull && saved==3,
             "Zapis podczas obu pauz i przy pełnej linii, potem ponowne podawanie");
         check(f.day>=5 && f.workerPaused && sales==harvested &&

@@ -3,8 +3,8 @@ using static Potato.Models;
 
 namespace Potato
 {
-    // The hands in work gloves. The right one holds the vacuum all the time. The left one only comes
-    // up to turn a crank or to pressing something, so nothing covers the view without a reason.
+    // The hands in work gloves. What they carry before the vacuum is in GearView. With the vacuum the right one
+    // holds it, and the left one only comes up to turn a crank or to press something.
     public sealed partial class Yard
     {
         const string Knit="FFF0D2", Rubber="F2742B", Shirt="C7402F", ShirtDark="8E2B2A", Cuff="FFE0A3";
@@ -25,6 +25,7 @@ namespace Potato
             fist=m.Piece(left,m.Own(FreeGlove(false)),m.ClayPaint,Vector3.zero,0,1,false);
             pointer=m.Piece(left,m.Own(FreeGlove(true)),m.ClayPaint,Vector3.zero,0,1,false);
             SetVisible(left,false);
+            BuildGear();
         }
 
         // Fingers around the upright handle of the vacuum, thumb along its left side.
@@ -86,42 +87,44 @@ namespace Potato
             }
             s.Lathe(from,along,26,rings.ToArray());
         }
-        // The left hand by itself, fingers towards +Z and the palm down: a fist for cranks, a pointing finger for buttons.
-        static Mesh FreeGlove(bool points)
+        // A hand by itself, fingers towards +Z and the palm down: a fist for cranks and handles, a pointing finger
+        // for buttons. Side is 1 for the left one and -1 for the right one.
+        static Mesh FreeGlove(bool points,int side=1)
         {
             Color knit=Tone(Knit), rubber=Tone(Rubber), seam=Tone("6B3A2C");
+            Vector3 V(float x,float y,float z) => new Vector3(x*side,y,z);
             var c=new Clay();
-            var wrist=new Vector3(0,0,-.052f);
-            c.Blob(new Vector3(0,-.006f,-.004f),new Vector3(.047f,.024f,.045f),knit,.014f);
+            var wrist=V(0,0,-.052f);
+            c.Blob(V(0,-.006f,-.004f),new Vector3(.047f,.024f,.045f),knit,.014f);
             for(int i=0;i<4;i++)
             {
                 // The first finger is next to the thumb, which is on the right side of a left hand.
                 float x=.0345f-.0232f*i, thick=i==3?.0125f:.0142f, reach=.036f-.003f*Mathf.Abs(i-1.2f);
-                var knuckle=new Vector3(x,.004f,reach);
-                c.Bone(new Vector3(x*.55f,0,-.03f),knuckle,.019f,thick+.003f,knit,.012f);
+                var knuckle=V(x,.004f,reach);
+                c.Bone(V(x*.55f,0,-.03f),knuckle,.019f,thick+.003f,knit,.012f);
                 if(points && i==0)
                 {
-                    c.Bone(knuckle,knuckle+new Vector3(.001f,-.001f,.036f),thick+.001f,thick,rubber,.006f);
-                    c.Bone(knuckle+new Vector3(.001f,-.001f,.036f),knuckle+new Vector3(-.001f,-.005f,.066f),thick,thick-.0014f,rubber,.004f);
+                    c.Bone(knuckle,knuckle+V(.001f,-.001f,.036f),thick+.001f,thick,rubber,.006f);
+                    c.Bone(knuckle+V(.001f,-.001f,.036f),knuckle+V(-.001f,-.005f,.066f),thick,thick-.0014f,rubber,.004f);
                     continue;
                 }
-                Vector3 one=knuckle+new Vector3(0,-.010f,.021f), two=knuckle+new Vector3(0,-.036f,.014f), three=knuckle+new Vector3(0,-.038f,-.012f);
+                Vector3 one=knuckle+V(0,-.010f,.021f), two=knuckle+V(0,-.036f,.014f), three=knuckle+V(0,-.038f,-.012f);
                 c.Bone(knuckle,one,thick+.0018f,thick+.0008f,rubber,.006f);
                 c.Bone(one,two,thick+.0008f,thick,rubber,.004f);
                 c.Bone(two,three,thick,thick-.001f,rubber,.004f);
             }
-            c.Bone(new Vector3(.022f,-.008f,-.03f),new Vector3(.046f,-.02f,.004f),.021f,.0175f,knit,.014f);
-            c.Bone(new Vector3(.046f,-.02f,.004f),new Vector3(points?.03f:.034f,-.036f,.036f),.0168f,.0145f,rubber,.007f);
-            c.Bone(new Vector3(points?.03f:.034f,-.036f,.036f),new Vector3(.008f,-.04f,.05f),.0145f,.013f,rubber,.004f);
+            c.Bone(V(.022f,-.008f,-.03f),V(.046f,-.02f,.004f),.021f,.0175f,knit,.014f);
+            c.Bone(V(.046f,-.02f,.004f),V(points?.03f:.034f,-.036f,.036f),.0168f,.0145f,rubber,.007f);
+            c.Bone(V(points?.03f:.034f,-.036f,.036f),V(.008f,-.04f,.05f),.0145f,.013f,rubber,.004f);
             c.Bone(wrist+Vector3.forward*.02f,wrist-Vector3.forward*.012f,.029f,.032f,knit,.014f);
             for(int i=0;i<3;i++)
             {
                 float x=.023f-.0232f*i;
-                c.Draw(new Vector3(x,.021f,.028f),new Vector3(x*.8f,.02f,-.012f),.0014f,seam);
+                c.Draw(V(x,.021f,.028f),V(x*.8f,.02f,-.012f),.0014f,seam);
             }
             var s=new Sculpt();
             c.Into(s,.0033f);
-            Sleeve(s,wrist-Vector3.forward*.004f,new Vector3(-.16f,-.34f,-.93f).normalized,.42f);
+            Sleeve(s,wrist-Vector3.forward*.004f,V(-.16f,-.34f,-.93f).normalized,.42f);
             return s.Build(points?"Rękawica z palcem":"Pięść");
         }
 
@@ -167,6 +170,7 @@ namespace Potato
                 }
             }
             VacuumView(dt);
+            GearView(dt);
         }
         float aside;
     }

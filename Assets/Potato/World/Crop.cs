@@ -7,9 +7,10 @@ namespace Potato
     // with thick leaves and an ink line. A bed jumps from stage to stage with a small bounce.
     public sealed partial class Yard
     {
-        const int Weeds=0, Planted=1, Sprouts=2, Ripe=5, Bloomings=3;
-        // The last stage comes in three colours of flowers, one for each field in turn.
-        readonly Mesh[] cropMeshes=new Mesh[Ripe+Bloomings];
+        const int Weeds=0, Planted=1, Sprouts=2, Ripe=5, Bloomings=3, Shares=8, Shrubs=20;
+        // The last stage comes in three colours of flowers, one for each field in turn, and in eight
+        // sizes: the more potatoes have been picked from a patch, the fewer plants are left on it.
+        readonly Mesh[] cropMeshes=new Mesh[Ripe+Bloomings*Shares];
         readonly MeshFilter[] plants=new MeshFilter[Farm.MaxBeds];
         readonly MeshRenderer[] soils=new MeshRenderer[Farm.MaxBeds];
         readonly Transform[] sprinklers=new Transform[Farm.MaxBeds], sprays=new Transform[Farm.MaxBeds], pellets=new Transform[Farm.MaxBeds];
@@ -17,49 +18,31 @@ namespace Potato
         readonly float[] cropJump=new float[Farm.MaxBeds], bedPulse=new float[Farm.MaxBeds];
         static readonly string[] soilPaint={"8D9A4C","966141","966141","493029","493029"};
 
-        // Six plants in three rows, on top of the ridges.
-        static Vector3 PlantAt(int n) => new Vector3((n%3-1)*.61f,.12f,n<3?-.33f:.33f);
+        const float Furrow=FieldLayout.Width/5, PatchX=FieldLayout.Width/2, PatchZ=FieldLayout.Depth/2;
+        // Twenty plants in five rows, on top of the ridges.
+        static Vector3 PlantAt(int n) => new Vector3((n%5-2)*Furrow,.13f,(n/5-1.5f)*FieldLayout.Depth/4);
+        // How many eighths of a ripe crop still stand.
+        int ShareOf(int i) => Mathf.Clamp(Mathf.CeilToInt(Shares*(float)f.CropLeft(i)/f.CropSize(i)),1,Shares);
         // -1 is bare soil.
         static int StageOf(Plot p) => p.soil==Soil.Grass?Weeds:p.soil==Soil.Dug?-1:p.soil==Soil.Planted?Planted:
             p.soil==Soil.Ripe?Ripe:p.growth<.24f?Sprouts:p.growth<.6f?Sprouts+1:Sprouts+2;
 
         void Field()
         {
-            for(int row=0;row<RowCount;row++) BuildFieldSign(row);
+            for(int row=0;row<RowCount;row++) { BuildFieldFrame(row); BuildFieldSign(row); }
             BuildCrops();
             var ground=m.Own(SoilRows());
-            Transform frame=null;
-            Mesh plate=null, sprinkler=m.Own(SprinklerShape()), spray=m.Own(SprayShape()), specks=m.Own(PelletShape());
+            Mesh sprinkler=m.Own(SprinklerShape()), spray=m.Own(SprayShape()), specks=m.Own(PelletShape());
             for(int i=0;i<beds.Length;i++)
             {
                 float x=FieldLayout.X(i), z=FieldLayout.Z(i);
-                beds[i]=Hit(Kind.Plot,i,new Vector3(x,.08f,z),new Vector3(2.06f,.19f,1.53f));
+                beds[i]=Hit(Kind.Plot,i,new Vector3(x,.08f,z),new Vector3(FieldLayout.Width,.19f,FieldLayout.Depth));
                 var t=beds[i].transform;
-                Ground(new Vector3(x,.18f,z),new Vector3(2,.42f,1.4f),1);
                 soils[i]=m.Piece(t,ground,m.Paint(soilPaint[0]),Vector3.zero).GetComponent<MeshRenderer>();
-                var planks=m.Group(t,"Rama",Vector3.zero);
-                if(i==0)
-                {
-                    // Thick planks and four posts keep the soil together.
-                    for(int s=-1;s<=1;s+=2)
-                    {
-                        m.Box(planks,0,.03f,s*.765f,2.1f,.25f,.085f,Oak);
-                        m.Box(planks,s*1.04f,.03f,0,.085f,.25f,1.46f,Oak);
-                        for(int e=-1;e<=1;e+=2) m.Box(planks,s*1.045f,.055f,e*.77f,.14f,.3f,.14f,Wood);
-                    }
-                    frame=m.Weld(planks);
-                    var both=new Sculpt();
-                    var board=new Sculpt(m.Block(.6f,.12f,.03f));
-                    for(int s=-1;s<=1;s+=2)
-                        both.Append(board,Matrix4x4.TRS(new Vector3(0,.055f,s*.815f),Quaternion.identity,new Vector3(.6f,.12f,.03f)),1,Vector2.zero,false);
-                    plate=m.Own(both.Build("Tabliczka pola"));
-                }
-                else Copy(frame,planks);
-                m.Piece(t,plate,m.Paint(rowColors[i/3]),Vector3.zero,0,1,false);
                 plants[i]=m.Piece(t,cropMeshes[Weeds],m.CropPaint,Vector3.zero,i%2*180).GetComponent<MeshFilter>();
                 pellets[i]=m.Piece(t,specks,m.ClayPaint,Vector3.zero,i%2*180,1,false);
-                sprinklers[i]=m.Piece(t,sprinkler,m.ClayPaint,new Vector3(.9f,.12f,.6f));
-                sprays[i]=m.Piece(sprinklers[i],spray,m.Paint("83DBF4"),Vector3.zero,0,1,false);
+                sprinklers[i]=m.Piece(t,sprinkler,m.ClayPaint,new Vector3(Furrow*.5f,.1f,0),0,1.5f);
+                sprays[i]=m.Piece(sprinklers[i],spray,m.Paint("83DBF4"),Vector3.zero,0,1.25f,false);
                 SetVisible(pellets[i],false);
                 SetVisible(sprays[i],false);
                 cropShown[i]=Weeds;
@@ -82,13 +65,14 @@ namespace Potato
                     soilShown[i]=soil;
                     soils[i].sharedMaterial=m.Paint(soilPaint[soil]);
                 }
-                if(cropShown[i]!=stage)
+                int look=stage<Ripe?stage:Ripe+Farm.FieldOf(i)%Bloomings*Shares+ShareOf(i)-1;
+                if(cropShown[i]!=look)
                 {
                     // Time zero means a farm that has just been opened: everything stands still.
-                    cropJump[i]=dt>0?1:0;
-                    cropShown[i]=stage;
-                    SetVisible(plants[i].transform,stage>=0);
-                    if(stage>=0) plants[i].sharedMesh=cropMeshes[stage<Ripe?stage:Ripe+i/3%Bloomings];
+                    cropJump[i]=dt<=0?0:stage==Ripe && cropShown[i]>=Ripe?.3f:1;
+                    cropShown[i]=look;
+                    SetVisible(plants[i].transform,look>=0);
+                    if(look>=0) plants[i].sharedMesh=cropMeshes[look];
                 }
                 SetVisible(sprinklers[i],f.owns[Farm.Sprinkler]);
                 SetVisible(pellets[i],p.enriched);
@@ -117,66 +101,93 @@ namespace Potato
             }
         }
 
-        // Flat furrows with three heaped rows between them, in a single mesh.
+        // Low boards around a whole field, cut into short pieces.
+        void BuildFieldFrame(int field)
+        {
+            var t=fieldFrames[field]=m.Group(root,"Rama pola "+(field+1),new Vector3(FieldLayout.Middle(field),0,FieldLayout.Centre(field)));
+            if(field>0) { Copy(fieldFrames[0],t); return; }
+            const float w=FieldLayout.FieldWidth/2, d=FieldLayout.FieldDepth/2;
+            for(int s=-1;s<=1;s+=2)
+            {
+                for(int j=0;j<6;j++) m.Box(t,-w+(j+.5f)*w/3,.07f,s*(d+.05f),w/3-.02f,.2f,.09f,j%2==0?Oak:"D7954F");
+                for(int j=0;j<4;j++) m.Box(t,s*(w+.05f),.07f,-d+(j+.5f)*d/2,.09f,.2f,d/2-.02f,j%2==0?"D7954F":Oak);
+                for(int e=-1;e<=1;e+=2) m.Box(t,s*(w+.05f),.16f,e*(d+.05f),.2f,.44f,.2f,Wood);
+            }
+            m.Weld(t);
+        }
+        readonly Transform[] fieldFrames=new Transform[RowCount];
+
+        // Flat furrows with five heaped rows between them, in a single mesh. Patches of a field join without a gap.
         Mesh SoilRows()
         {
             var s=new Sculpt();
             var dark=new Color(.62f,.62f,.62f,0);
-            int first=s.Add(new Vector3(-1.02f,.08f,-.74f),Vector3.up,dark,new Vector2(-1,-.74f));
-            s.Add(new Vector3(1.02f,.08f,-.74f),Vector3.up,dark,new Vector2(1,-.74f));
-            s.Add(new Vector3(-1.02f,.08f,.74f),Vector3.up,dark,new Vector2(-1,.74f));
-            s.Add(new Vector3(1.02f,.08f,.74f),Vector3.up,dark,new Vector2(1,.74f));
+            int first=s.Add(new Vector3(-PatchX,.08f,-PatchZ),Vector3.up,dark,new Vector2(-PatchX,-PatchZ));
+            s.Add(new Vector3(PatchX,.08f,-PatchZ),Vector3.up,dark,new Vector2(PatchX,-PatchZ));
+            s.Add(new Vector3(-PatchX,.08f,PatchZ),Vector3.up,dark,new Vector2(-PatchX,PatchZ));
+            s.Add(new Vector3(PatchX,.08f,PatchZ),Vector3.up,dark,new Vector2(PatchX,PatchZ));
             s.Quad(first,first+1,first+2,first+3);
-            var ridge=new Sculpt(m.Ridge(.56f,.14f,1.4f));
-            for(int j=-1;j<=1;j++)
-                s.Append(ridge,Matrix4x4.TRS(new Vector3(j*.61f,.072f,0),Quaternion.Euler(0,j*180,0),Vector3.one),1,new Vector2(j*.37f,j*.21f),false);
-            return s.Build("Ziemia w grządce");
+            var ridge=new Sculpt(m.Ridge(.74f,.16f,FieldLayout.Depth/2));
+            for(int j=-2;j<=2;j++) for(int e=-1;e<=1;e+=2)
+                s.Append(ridge,Matrix4x4.TRS(new Vector3(j*Furrow,.072f,e*PatchZ/2),Quaternion.Euler(0,(j+e)%2*180,0),Vector3.one),1,new Vector2(j*.37f,j*.21f+e),false);
+            return s.Build("Ziemia na polu");
         }
 
+        void Copy(Transform from,Transform to)
+        {
+            foreach(var part in from.GetComponentsInChildren<MeshFilter>())
+                if(part.sharedMesh && part.GetComponent<MeshRenderer>().enabled)
+                    m.Piece(to,part.sharedMesh,part.GetComponent<MeshRenderer>().sharedMaterial,Vector3.zero);
+        }
         void BuildCrops()
         {
             var dice=new System.Random(29);
             var up=Vector3.up;
             Color low=Tone("4C8A2B"), high=Tone("9ED24A"), yellow=Tone("FFC93A"), eye=Tone("F08A24");
             var s=new Sculpt();
-            // Weeds between two cropMeshes: thick tufts and a few dandelions.
-            for(int i=0;i<17;i++)
+            // Weeds between two crops: thick tufts and a few dandelions.
+            for(int i=0;i<48;i++)
             {
-                var at=new Vector3((i%6-2.5f)*.34f+Between(dice,-.09f,.09f),.12f,(i/6-1)*.48f+Between(dice,-.14f,.14f));
-                Tuft(s,dice,at,Between(dice,.15f,.27f),low,high);
-                if(i%5==2) Flower(s,at+new Vector3(.08f,Between(dice,.2f,.27f),.06f),new Vector3(.2f,1,-.3f),.055f,9,yellow,eye,low);
+                var at=new Vector3((i%8-3.5f)*FieldLayout.Width/8+Between(dice,-.17f,.17f),.12f,(i/8-2.5f)*FieldLayout.Depth/6+Between(dice,-.2f,.2f));
+                Tuft(s,dice,at,Between(dice,.18f,.34f),low,high);
+                if(i%6==2) Flower(s,at+new Vector3(.08f,Between(dice,.22f,.32f),.06f),new Vector3(.2f,1,-.3f),.07f,9,yellow,eye,low);
             }
             cropMeshes[Weeds]=m.Own(s.Build("Chwasty"));
             // Planted: pieces of potato look out of the rows and wait for water.
             s=new Sculpt();
-            for(int n=0;n<6;n++)
+            for(int n=0;n<Shrubs;n++)
             {
-                var at=PlantAt(n)+up*.075f;
-                Tuber(s,dice,at,.95f);
-                for(int e=-1;e<=1;e+=2) Blade(s,at+up*.035f,new Vector3(e*.55f,1,.3f*e).normalized,.075f,.024f,.1f,Tone("8CC63F"),Tone("C6EB6B"),at,.3f);
+                var at=PlantAt(n)+up*.08f;
+                Tuber(s,dice,at,1.25f);
+                for(int e=-1;e<=1;e+=2) Blade(s,at+up*.045f,new Vector3(e*.55f,1,.3f*e).normalized,.1f,.032f,.1f,Tone("8CC63F"),Tone("C6EB6B"),at,.3f);
             }
             cropMeshes[Planted]=m.Own(s.Build("Sadzeniaki"));
             for(int stage=Sprouts;stage<cropMeshes.Length;stage++)
             {
                 s=new Sculpt();
-                int rings=Mathf.Min(3,stage-Sprouts+1);
-                float size=stage==Sprouts?.62f:stage==Sprouts+1?.74f:stage<Ripe?1.05f:1.2f;
-                for(int n=0;n<6;n++)
+                bool ripe=stage>=Ripe;
+                int rings=Mathf.Min(3,stage-Sprouts+1), colour=(stage-Ripe)/Shares, share=ripe?(stage-Ripe)%Shares+1:Shares;
+                float size=stage==Sprouts?.86f:stage==Sprouts+1?1.12f:!ripe?1.45f:1.62f;
+                var petal=Tone(colour==0?"FFFDF4":colour==1?"E3C4FF":"FFD0DC");
+                for(int k=0;k<Mathf.CeilToInt(Shrubs*(float)share/Shares);k++)
                 {
+                    // Seven steps through twenty places, so gaps open all over the patch. Every plant keeps its shape.
+                    int n=k*7%Shrubs;
+                    var own=new System.Random(n*31+5);
                     var at=PlantAt(n);
-                    float turn=n*1.13f+stage*.4f, own=size*Between(dice,.93f,1.08f);
-                    Shrub(s,at,own,turn,rings);
-                    if(stage<Ripe) continue;
-                    // Flowers on top, and potatoes that push out of the ground beside the plant.
-                    var petal=Tone(stage==Ripe?"FFFDF4":stage==Ripe+1?"E3C4FF":"FFD0DC");
-                    for(int k=0;k<3;k++)
+                    float turn=n*1.13f+(ripe?2:stage*.4f), big=size*Between(own,.93f,1.08f);
+                    Shrub(s,at,big,turn,rings);
+                    if(!ripe) continue;
+                    // Flowers on top, and big potatoes that lie on the ground beside the plant.
+                    for(int j=0;j<3;j++)
                     {
-                        float a=turn+k*2.1f;
-                        Flower(s,at+new Vector3(.12f*Mathf.Cos(a),.40f*own+.035f*k,.12f*Mathf.Sin(a)),new Vector3(Mathf.Cos(a)*.5f,1,Mathf.Sin(a)*.5f),.062f,5,petal,yellow,low);
+                        float a=turn+j*2.1f;
+                        Flower(s,at+new Vector3(.12f*Mathf.Cos(a),.40f*big+.035f*j,.12f*Mathf.Sin(a)),new Vector3(Mathf.Cos(a)*.5f,1,Mathf.Sin(a)*.5f),.075f,5,petal,yellow,low);
                     }
                     float side=n%2==0?1:-1;
-                    Tuber(s,dice,at+new Vector3(.20f*side,.035f,n<3?-.27f:.27f),1.12f);
-                    Tuber(s,dice,at+new Vector3(-.13f*side,.045f,n<3?-.33f:.33f),.92f);
+                    Tuber(s,own,at+new Vector3(.30f*side,.03f,-.34f),1.75f);
+                    Tuber(s,own,at+new Vector3(-.24f*side,.03f,-.40f),1.5f);
+                    Tuber(s,own,at+new Vector3(-.05f*side,.05f,.42f),1.6f);
                 }
                 cropMeshes[stage]=m.Own(s.Build("Krzaki"));
             }
@@ -310,8 +321,8 @@ namespace Potato
         {
             var s=new Sculpt();
             var dice=new System.Random(17);
-            for(int j=0;j<21;j++)
-                s.Lump(new Vector3((j%3-1)*.61f+Between(dice,-.13f,.13f),.2f,(j/3-3)*.19f+Between(dice,-.05f,.05f)),Vector3.one*Between(dice,.017f,.024f),4,6,
+            for(int j=0;j<70;j++)
+                s.Lump(new Vector3((j%5-2)*Furrow+Between(dice,-.17f,.17f),.22f,(j/5-6.5f)*FieldLayout.Depth/14+Between(dice,-.08f,.08f)),Vector3.one*Between(dice,.024f,.033f),4,6,
                     Tone(j%2==0?"E9A13B":"FFF0C8"),Tone(j%2==0?"FFC765":"FFFFFF"));
             return s.Build("Nawóz");
         }

@@ -8,11 +8,11 @@ static class DroneTests
 {
     static readonly JsonSerializerOptions Options=new() {IncludeFields=true,IgnoreReadOnlyProperties=true};
     static Farm Restore(Farm f) => JsonSerializer.Deserialize<Farm>(JsonSerializer.Serialize(f,Options),Options);
-    static Farm Open(int land=3) => new Farm {workshop=true,steps=6,land=land,cash=1000};
+    static Farm Open(int land=6) => new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=land,cash=1000}.Bucket();
 
     public static void Run(Rules rules, Action<bool,string> check)
     {
-        var top=new Farm {workshop=true,steps=6,land=6,cash=Farm.MaxCash};
+        var top=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=6,cash=Farm.MaxCash}.Bucket();
         var boss=new Business(top,rules);
         boss.Purchase(Farm.Drone);
         while(boss.Improve(Farm.Drone)) {}
@@ -87,7 +87,7 @@ static class DroneTests
 
     static void Town(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm();
+        var f=new Farm {plots=Goods.Bare()}.Bucket();
         var g=new Business(f,rules);
         g.TickContracts();
         check(f.contracts.All(c=>c.Empty) && !g.ShipContract(0) && g.PacksFor(0)==0,"Przed otwarciem chipsowni miasto nie składa ofert");

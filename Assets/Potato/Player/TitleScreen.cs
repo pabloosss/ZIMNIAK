@@ -188,7 +188,7 @@ namespace Potato
                     Text(x+150,top,w-172,27,value,16,bark,true,TextAnchor.MiddleRight);
                 }
                 Fact(0,Icon.Coin,"Pieniądze",Zl(save.cash));
-                Fact(1,Icon.Raw,"Grządki",save.land+" z "+Farm.MaxBeds);
+                Fact(1,Icon.Raw,"Pola",save.Fields+" z "+Farm.Rows);
                 Fact(2,Icon.Gear,"Maszyny",save.steps+" z "+Farm.Machines);
                 Fact(3,Icon.Clock,"Czas gry",save.played<60?"Dzień "+save.day:Duration(save.played));
                 Fact(4,Icon.Save,"Zapis",Moment(save.savedAt));

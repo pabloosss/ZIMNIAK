@@ -3,11 +3,11 @@ using static Potato.Models;
 
 namespace Potato
 {
-    // Golden beds, the hives with their bees, the bell by the lane and the old fence behind the tenth field.
+    // Golden beds, the hives with their bees, the bell by the lane and the old fence behind the sixth field.
     public sealed partial class Yard
     {
         const int Bees=16, HiveCount=3, GoldSparks=4;
-        static readonly Vector3 BellAt=new Vector3(6.75f,0,-8.05f), HivesAt=new Vector3(-8.55f,0,-10.6f);
+        static readonly Vector3 BellAt=new Vector3(6.75f,0,-8.05f), HivesAt=new Vector3(-12.3f,0,-1.6f);
         static readonly Vector3[] bellBeams={new Vector3(-.78f,0,0),new Vector3(.78f,0,0)};
         public Target bell;
         Transform bellSwing, oldFence;
@@ -27,16 +27,16 @@ namespace Potato
             Color low=new Color(.72f,.72f,.72f,0), high=new Color(1,1,1,0);
             for(int s=-1;s<=1;s+=2)
             {
-                frame.Tube(new Vector3(-1.1f,.15f,s*.8f),new Vector3(1.1f,.15f,s*.8f),.05f,.05f,8,low,high);
-                frame.Tube(new Vector3(s*1.08f,.15f,-.8f),new Vector3(s*1.08f,.15f,.8f),.05f,.05f,8,low,high);
+                frame.Tube(new Vector3(-PatchX,.17f,s*(PatchZ-.06f)),new Vector3(PatchX,.17f,s*(PatchZ-.06f)),.05f,.05f,8,low,high);
+                frame.Tube(new Vector3(s*(PatchX-.06f),.17f,-PatchZ),new Vector3(s*(PatchX-.06f),.17f,PatchZ),.05f,.05f,8,low,high);
                 for(int j=-1;j<=1;j+=2)
                 {
-                    var corner=new Vector3(s*1.08f,0,j*.8f);
+                    var corner=new Vector3(s*(PatchX-.06f),0,j*(PatchZ-.06f));
                     frame.Tube(corner,corner+Vector3.up*.3f,.06f,.06f,10,low,high);
                     frame.Lump(corner+Vector3.up*.36f,Vector3.one*.1f,8,12,low,high,0,1);
                 }
             }
-            var gold=m.Own(frame.Build("Złota grządka"));
+            var gold=m.Own(frame.Build("Złote pole"));
             for(int i=0;i<goldBeds.Length;i++) goldBeds[i]=m.Piece(beds[i].transform,gold,m.Paint(Gold),Vector3.down*.02f);
             for(int i=0;i<goldSparks.Length;i++) goldSparks[i]=m.Round(root,0,0,0,.05f,.05f,.05f,Lamp);
         }
@@ -107,10 +107,10 @@ namespace Potato
             }
         }
 
-        // Grandpa's farm ended here. The fence goes down with the first bed bought behind it.
+        // Grandpa's farm ended here. The fence goes down with the first field bought behind it.
         void BuildOldFence()
         {
-            const float z=-28.55f;
+            const float z=FieldLayout.First-FieldLayout.Step*2.5f;
             var t=oldFence=m.Group(root,"Stary płot",Vector3.zero);
             void Run(float from,float to)
             {
@@ -124,8 +124,8 @@ namespace Potato
                 var wall=m.Group(t,"Kolizja",new Vector3((from+to)*.5f,.6f,z));
                 wall.gameObject.AddComponent<BoxCollider>().size=new Vector3(to-from,1.2f,.2f);
             }
-            Run(Map.West+.2f,1.9f);
-            Run(4.7f,Map.East-.2f);
+            for(int j=0;j<4;j++) Run(Mathf.Lerp(Map.West+.2f,1.9f,j/4f),Mathf.Lerp(Map.West+.2f,1.9f,(j+1)/4f));
+            for(int j=0;j<4;j++) Run(Mathf.Lerp(4.7f,Map.East-.2f,j/4f),Mathf.Lerp(4.7f,Map.East-.2f,(j+1)/4f));
             var board=m.Group(t,"Tablica",new Vector3(5.75f,.95f,z+.1f));
             m.Box(board,0,0,0,1.75f,.72f,.06f,Pine);
             m.Box(board,0,.38f,0,1.85f,.07f,.1f,Oak);
@@ -134,12 +134,12 @@ namespace Potato
             var face=m.Group(t,"Napis",new Vector3(5.75f,.95f,z+.1f));
             face.localRotation=Quaternion.Euler(0,180,0);
             m.Sign(face,"ZA PŁOTEM",0,.14f,-.04f,.19f);
-            m.Sign(face,"jeszcze "+(Farm.MaxBeds-Farm.OldLand)+" grządki",0,-.15f,-.04f,.13f,Gold);
+            m.Sign(face,"jeszcze "+(Farm.Rows-Farm.OldLand)+" pól",0,-.15f,-.04f,.13f,Gold);
         }
 
         void BoostsView(float dt)
         {
-            SetVisible(oldFence,f.land<=Farm.OldLand);
+            SetVisible(oldFence,f.Fields<=Farm.OldLand);
             BellView(dt);
             BeesView(dt);
             GoldView();
@@ -163,7 +163,7 @@ namespace Potato
             {
                 seenFlights=game.BeeFlights;
                 beeTrip=0;
-                beeGoal=new Vector3(FieldLayout.Middle(game.beeField),.75f,FieldLayout.Z(game.beeField*3));
+                beeGoal=new Vector3(FieldLayout.Middle(game.beeField),.75f,FieldLayout.Centre(game.beeField));
             }
             const float work=1.7f;
             float away=Vector3.Distance(HivesAt,beeGoal)/14+.3f;
@@ -201,7 +201,7 @@ namespace Potato
                     float k=Mathf.Repeat(t*.45f+j*.25f+i*.37f,1);
                     float a=j*2.4f+i;
                     SetVisible(goldSparks[next],true);
-                    goldSparks[next].position=beds[i].transform.position+new Vector3(Mathf.Cos(a)*.8f,.25f+k*.95f,Mathf.Sin(a)*.55f);
+                    goldSparks[next].position=beds[i].transform.position+new Vector3(Mathf.Cos(a)*1.7f,.25f+k*1.2f,Mathf.Sin(a)*1.5f);
                     goldSparks[next].localScale=Vector3.one*(.075f*Mathf.Sin(k*Mathf.PI));
                 }
             }

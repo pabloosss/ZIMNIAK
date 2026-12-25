@@ -11,6 +11,8 @@ namespace Potato
         public int chances;                     // How many of them the player has won.
         // The guard drone catches what the player is too late for and brings a part of the prize.
         public static int GuardShare(int rank) => rank<=0?0:Math.Min(100,40+10*rank);
+        // How many potatoes such a thing leaves on the ground.
+        internal int WildCrop => 6+2*levels[Compost]+Fields;
         bool ChancesValid() => chances>=0;
     }
 
@@ -115,7 +117,7 @@ namespace Potato
             float best=float.MaxValue, bx=ChanceX, bz=ChanceZ;
             for(int n=0;n<40;n++)
             {
-                float x=Roll(-7.5f,5.4f), z=Roll(South+.8f,-1.7f);
+                float x=Roll(Map.West+5,Map.East-2), z=Roll(South+.8f,-1.7f);
                 if(!Open(x,z)) continue;
                 float d=(float)Math.Sqrt((x-f.playerX)*(x-f.playerX)+(z-f.playerZ)*(z-f.playerZ));
                 float miss=d<near?near-d:d>far?d-far:0;
@@ -126,11 +128,15 @@ namespace Potato
             ChanceX=bx; ChanceZ=bz;
         }
         // The southern edge of the land that the player already uses.
-        float South => FieldLayout.Z((f.Fields-1)*3)-2.4f<-8.6f?FieldLayout.Z((f.Fields-1)*3)-2.4f:-8.6f;
+        float South => FieldLayout.Centre(f.Fields-1)-FieldLayout.FieldDepth/2-1.2f;
+        const float Yard=-9.2f;
         bool Open(float x,float z)
         {
-            for(int i=0;i<f.Area;i++)
-                if(Math.Abs(x-FieldLayout.X(i))<1.35f && Math.Abs(z-FieldLayout.Z(i))<1.05f) return false;
+            // The stall and the town board stand north of the first field.
+            if(z>Yard && x>5.4f) return false;
+            // So does the crop chest, on the other side.
+            if(z>-5.2f && x<-4.6f) return false;
+            for(int i=0;i<f.Fields;i++) if(FieldLayout.Inside(i,x,z)>-.35f) return false;
             for(int i=0;i<f.Fields;i++)
                 if(Math.Abs(x-LaneLayout.BasketX(i))<.8f && Math.Abs(z-LaneLayout.BasketZ(i))<.8f) return false;
             return true;
@@ -144,11 +150,12 @@ namespace Potato
             float turn=(wish-ChanceTurn+9*(float)Math.PI)%(2*(float)Math.PI)-(float)Math.PI;
             ChanceTurn+=Math.Max(-5*dt,Math.Min(5*dt,turn));
             float x=ChanceX+(float)Math.Sin(ChanceTurn)*speed*dt, z=ChanceZ+(float)Math.Cos(ChanceTurn)*speed*dt;
-            if(x<-8.4f || x>5.6f || z<South || z>-1.5f)
+            float east=z>Yard?5.6f:Map.East-1.6f, west=z>Yard?-6.4f:Map.West+1.6f;
+            if(x<west || x>east || z<South || z>-1.5f)
             {
                 // At the edge he turns back towards the middle.
                 ChanceTurn=(float)Math.Atan2(-1.4f-x,(South-1.5f)/2-z);
-                x=Math.Max(-8.4f,Math.Min(5.6f,x));
+                x=Math.Max(west,Math.Min(east,x));
                 z=Math.Max(South,Math.Min(-1.5f,z));
             }
             ChanceX=x; ChanceZ=z;
@@ -163,12 +170,28 @@ namespace Potato
             if(chance==Chance.Giant && ChanceDone>=(burst+1)*.25f && burst<3)
             {
                 burst++;
-                Spill(4+f.MoundCrop/2,95,ChanceX,ChanceZ);
+                Spill(4+f.WildCrop/2,95,ChanceX,ChanceZ);
             }
             if(ChanceDone<1) return false;
-            if(chance==Chance.Giant) Spill(Math.Min(40,8+2*f.MoundCrop),100,ChanceX,ChanceZ);
+            if(chance==Chance.Giant) Spill(Math.Min(40,8+2*f.WildCrop),100,ChanceX,ChanceZ);
             Win();
             return true;
+        }
+        // Potatoes fly up out of one spot and fall around it.
+        internal void Spill(int count,int grade,float x,float z)
+        {
+            Harvested(count);
+            f.dug=(int)Math.Min(Farm.MaxCash,(long)f.dug+count);
+            for(int i=0;i<count;i++)
+            {
+                double turn=i*2.39996, wide=.12+.05*Math.Sqrt(i);
+                float dx=(float)(Math.Cos(turn)*wide), dz=(float)(Math.Sin(turn)*wide);
+                f.loose.Add(new Loose {
+                    item=new Tuber {id=f.nextId++,grade=grade,stage=Stage.Raw},
+                    x=x+dx,z=z+dz,y=.3f+.03f*(i%9),
+                    vx=dx*3.6f,vz=dz*3.6f,vy=2.7f+.35f*(i%4),wx=dz*20,wy=i%5,wz=-dx*20
+                });
+            }
         }
         // A potato shot at the mole. True when it was the last one he needed.
         public bool HitMole()
@@ -179,7 +202,7 @@ namespace Potato
             moleClock=.9f;
             Cheer(.05f);
             if(ChanceDone<1) return false;
-            Spill(6+f.MoundCrop,95,ChanceX,ChanceZ);
+            Spill(6+f.WildCrop,95,ChanceX,ChanceZ);
             Win();
             return true;
         }

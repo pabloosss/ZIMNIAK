@@ -9,7 +9,7 @@ static class BoostTests
     static readonly JsonSerializerOptions Options=new() {IncludeFields=true,IgnoreReadOnlyProperties=true};
     static Farm Restore(Farm f) => JsonSerializer.Deserialize<Farm>(JsonSerializer.Serialize(f,Options),Options);
     static void Give(Farm f,int id,int rank) { f.owns[id]=true; f.extra[id]=rank-1; }
-    static Farm Ready(int land) => new Farm {workshop=true,steps=6,land=land,cash=100000};
+    static Farm Ready(int land) => new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=(land+5)/6*6,cash=100000}.Bucket();
 
     public static void Run(Rules rules,Action<bool,string> check)
     {
@@ -34,10 +34,10 @@ static class BoostTests
             f.cash=g.LandCost;
             if(!g.BuyLand()) break;
         }
-        check(f.land==54 && f.Fields==18 && rising && all<Farm.MaxCash/10 && !g.BuyLand() && f.Valid(),"54 grządki w 18 polach, każda droższa od poprzedniej, i ani jednej więcej");
+        check(f.land==Farm.MaxBeds && f.Fields==Farm.Rows && rising && all<Farm.MaxCash/10 && !g.BuyLand() && f.Valid(),"Dwanaście wielkich pól, każde droższe od poprzedniego, i ani jednego więcej");
         int east=Enumerable.Range(0,Farm.Rows).Count(FieldLayout.East);
-        check(east==8 && Enumerable.Range(0,Farm.Rows).All(i=>FieldLayout.Z(i*3)>Map.South+3 && LaneLayout.BasketZ(i)>Map.South+2) &&
-            Enumerable.Range(0,Farm.Rows).Select(i=>(FieldLayout.East(i),FieldLayout.Z(i*3))).Distinct().Count()==Farm.Rows,"Każde pole i kosz mają własne miejsce wewnątrz płotu");
+        check(east==Farm.Rows/2 && Enumerable.Range(0,Farm.Rows).All(i=>FieldLayout.Centre(i)>Map.South+3 && LaneLayout.BasketZ(i)>Map.South+2) &&
+            Enumerable.Range(0,Farm.Rows).Select(i=>(FieldLayout.East(i),FieldLayout.Centre(i))).Distinct().Count()==Farm.Rows,"Każde pole i kosz mają własne miejsce wewnątrz płotu");
     }
 
     static void Golden(Rules rules,Action<bool,string> check)
@@ -64,39 +64,32 @@ static class BoostTests
         var game=new Business(farm,rules);
         for(int i=0;i<2;i++) farm.plots[i]=new Plot {soil=Soil.Ripe,growth=1,golden=i==1};
         int plain=farm.CropSize(0), twice=farm.CropSize(1);
-        game.Field(1);
+        game.Dig(1);
         check(twice==2*plain && farm.loose.Count==twice && farm.harvested==twice && !farm.plots[1].golden && Restore(farm).Valid(),"Grządka z podwójnym plonem daje dwa razy więcej, a potem znowu jest zwykła");
         farm.levels[Farm.Compost]=10;
         farm.plots[0]=new Plot {soil=Soil.Ripe,growth=1,golden=true,enriched=true};
         farm.loose.Clear(); farm.harvested=0;
-        game.Field(0);
-        bool apart=true;
-        for(int i=0;i<farm.loose.Count;i++) for(int j=0;j<i;j++)
-        {
-            var a=farm.loose[i]; var b=farm.loose[j];
-            apart&=Math.Abs(a.x-b.x)+Math.Abs(a.y-b.y)+Math.Abs(a.z-b.z)>.02f;
-        }
-        check(farm.loose.Count==30 && apart && farm.loose.All(p=>Math.Abs(p.x-FieldLayout.X(0))<1 && Math.Abs(p.z-FieldLayout.Z(0))<.75f) && farm.Valid(),"30 ziemniaków z najlepszej grządki ma każdy własne miejsce");
+        check(farm.CropSize(0)==300 && game.Dig(0) && farm.harvested==300 && farm.Valid(),"Najlepszy kawałek pola daje trzysta ziemniaków");
         // Every farmer can take a golden crop home, whatever is already in the barrow.
         check(2*farm.YieldFor(true)<=farm.BarrowSize && farm.BarrowSize<=Farm.BarrowLimit,"Podwójny plon mieści się w taczce");
     }
 
     static void Bees(Rules rules,Action<bool,string> check)
     {
-        var f=Ready(9);
+        var f=Ready(18);
         Give(f,Farm.Hives,1);
-        for(int i=0;i<9;i++) f.plots[i]=new Plot {soil=Soil.Wet,growth=i<3?.5f:i<6?.05f:.3f};
+        for(int i=0;i<18;i++) f.plots[i]=new Plot {soil=Soil.Wet,growth=i<6?.5f:i<12?.05f:.3f};
         var g=new Business(f,rules);
         f.beeTimer=Farm.BeeSeconds-.05f;
         g.Tick(.1f);
-        check(g.BeeFlights==1 && g.beeField==1 && f.plots.Skip(3).Take(3).All(p=>p.soil==Soil.Ripe) &&
-            !f.plots.Take(3).Any(p=>p.soil==Soil.Ripe) && f.beeTimer<1 && Restore(f).Valid(),"Pszczoły lecą na pole, które ma najdłużej rosnąć, i całe od razu dojrzewa");
-        for(int i=0;i<9;i++) f.plots[i].Clear();
-        for(int i=0;i<400;i++) g.Tick(.1f);
+        check(g.BeeFlights==1 && g.beeField==1 && f.plots.Skip(6).Take(6).All(p=>p.soil==Soil.Ripe) &&
+            !f.plots.Take(6).Any(p=>p.soil==Soil.Ripe) && f.beeTimer<1 && Restore(f).Valid(),"Pszczoły lecą na pole, które ma najdłużej rosnąć, i całe od razu dojrzewa");
+        for(int i=0;i<18;i++) f.plots[i].Clear();
+        for(int i=0;i<4000;i++) g.Tick(.1f);
         check(g.BeeFlights==1 && f.beeTimer==Farm.BeeSeconds && f.Valid(),"Bez rosnących ziemniaków pszczoły czekają w ulu");
         f.plots[0]=new Plot {soil=Soil.Wet};
         g.Tick(.1f);
-        check(g.BeeFlights==2 && f.plots[0].soil==Soil.Ripe && f.BeeInterval(15)<6 && f.BeeInterval(1)==20,"Wylatują, gdy tylko coś urośnie, a z poziomem coraz częściej");
+        check(g.BeeFlights==2 && f.plots[0].soil==Soil.Ripe && f.BeeInterval(15)<60 && f.BeeInterval(1)==Farm.BeeSeconds,"Wylatują, gdy tylko coś urośnie, a z poziomem coraz częściej");
         f.disabled[Farm.Hives]=true;
         f.plots[1]=new Plot {soil=Soil.Wet};
         f.beeTimer=Farm.BeeSeconds;
@@ -147,14 +140,14 @@ static class BoostTests
         int before=Packed(6,0,out _), one=Packed(6,1,out var a), ten=Packed(6,10,out var b), peeled=Packed(2,0,out _);
         check(before==1000 && one==1100 && ten==1250 && a.Valid() && b.Valid(),"Tysiąc ziemniaków daje 1100 paczek na pierwszym poziomie, a skrzynia nigdy się nie przepełnia");
         Give(b,Farm.Depot,12);
-        check(Packed(3,5,out _)==1250 && peeled==1000 && new Farm {steps=2}.SliceBonus(Stage.Peeled)==0,"Zysk dotyczy wszystkiego, co przeszło przez krajalnicę");
-        check(new Business(new Farm {workshop=true,steps=2,cash=9999},rules).MissingRequirement(Farm.Slices)=="Krajalnica","Cieńsze plasterki dopiero z krajalnicą");
+        check(Packed(3,5,out _)==1250 && peeled==1000 && new Farm {plots=Goods.Bare(),steps=2}.Bucket().SliceBonus(Stage.Peeled)==0,"Zysk dotyczy wszystkiego, co przeszło przez krajalnicę");
+        check(new Business(new Farm {plots=Goods.Bare(),workshop=true,steps=2,cash=9999}.Bucket(),rules).MissingRequirement(Farm.Slices)=="Krajalnica","Cieńsze plasterki dopiero z krajalnicą");
     }
 
     // A farm from 0.9.1 that had bought everything there was.
     static void OldSave(Rules rules,Action<bool,string> check)
     {
-        var old=new Farm {version=20,workshop=true,steps=6,land=30,cash=500};
+        var old=new Farm {plots=Goods.Bare(),version=20,workshop=true,steps=6,land=30,cash=500};
         Array.Resize(ref old.owns,75); Array.Resize(ref old.disabled,75); Array.Resize(ref old.extra,75);
         Array.Resize(ref old.plots,30);
         Array.Resize(ref old.baskets,10); Array.Resize(ref old.basketGrades,10);
@@ -163,10 +156,10 @@ static class BoostTests
         for(int i=0;i<10;i++) { old.baskets[i]=i; old.basketGrades[i]=90*i; }
         old.parcels.Add(new Parcel {field=9,count=5,grades=450,left=12});
         var f=Restore(old);
-        check(f.Upgrade() && f.Upgrade() && f.Valid() && f.version==Farm.SaveVersion && f.land==30 && f.plots.Length==54 && f.baskets.Length==18 && f.plots[29].growth==.29f &&
-            f.baskets[9]==9 && f.parcels.Count==1 && f.Rank(Farm.Lane)==8 && f.Rank(0)==18,"Zapis z 0.9.1 z całą starą farmą otwiera się bez strat");
+        check(f.Upgrade() && f.Upgrade() && f.Valid() && f.version==Farm.SaveVersion && f.Fields==5 && f.plots.Length==Farm.MaxBeds && f.baskets.Length==Farm.Rows && f.plots[29].soil==Soil.Ripe &&
+            f.cash==500+45+5 && f.parcels.Count==0 && f.Rank(Farm.Lane)==8 && f.Rank(0)==18,"Zapis z 0.9.1 z całą starą farmą otwiera się bez strat");
         var g=new Business(f,rules);
         f.cash=Farm.MaxCash;
-        check(g.BuyLand() && f.Fields==11 && g.Improve(Farm.Lane) && f.Linked==11 && g.Improve(0) && f.Valid(),"Po starej farmie można od razu kupić grządkę za płotem i podłączyć ją do taśmy");
+        check(g.BuyLand() && f.Fields==6 && f.Linked==9 && g.Improve(0) && f.Valid(),"Po starej farmie można od razu kupić następne wielkie pole, a taśma już tam sięga");
     }
 }

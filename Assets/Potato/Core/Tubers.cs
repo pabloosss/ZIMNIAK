@@ -19,24 +19,24 @@ namespace Potato
 
     public static class FieldLayout
     {
-        // Two columns of fields, one on each side of the lane. The first bed of a field
-        // is the middle one, so signs and roofs stand by a bed that is always there.
-        // The first two fields lie by the garage. Farther south come blocks of four: two west of the lane, two east of it.
-        public const int Blocks=(Farm.Rows-2)/4;
-        public static bool East(int field) => field>1 && (field-2)%4>1;
-        public static float Middle(int field) => East(field)?8.9f:-2.4f;
-        public static float X(int i) => Middle(i/3)+(i%3==0?0:i%3==1?-2.4f:2.4f);
-        public static float Z(int i)
-        {
-            int field=i/3;
-            return field==0?-3.65f:field==1?-.55f:-10.6f-10*((field-2)/4)-3.1f*(field%2);
-        }
+        // Two columns of large fields, one on each side of the lane. The first one lies to the east, next to
+        // the buying station. A field is three patches wide and two deep, and they touch each other.
+        public const float Width=4.3f, Depth=3.9f, FieldWidth=3*Width, FieldDepth=2*Depth, Step=FieldDepth+2.2f, First=-13.5f;
+        public const int Lines=Farm.Rows/2;
+        public static bool East(int field) => field%2==0;
+        public static float Middle(int field) => East(field)?12.15f:-5.55f;
+        public static float Centre(int field) => First-Step*(field/2);
+        public static float X(int i) => Middle(Farm.FieldOf(i))+(i%3-1)*Width;
+        public static float Z(int i) => Centre(Farm.FieldOf(i))+(i%Farm.Patches<3?.5f:-.5f)*Depth;
+        // How deep a point lies inside a field, in metres from its edge. Negative outside.
+        public static float Inside(int field,float x,float z) =>
+            Math.Min(FieldWidth/2-Math.Abs(x-Middle(field)),FieldDepth/2-Math.Abs(z-Centre(field)));
     }
 
     public sealed partial class Farm
     {
         public const int Capacity=20, Pail=69;
-        // Crates and lots hold 20 potatoes. So does the first tank of the vacuum.
+        // Crates and lots hold 20 potatoes. So does the first bucket.
         public int nextId=1;
         public Tuber grip;
         public List<Loose> loose=new List<Loose>();
@@ -54,7 +54,7 @@ namespace Potato
         {
             if(version==SaveVersion) return Valid();
             if(version>=1 && version<21) { WidenCatalog(); WidenStaff(); WidenLand(); }
-            if(version>=11 && version<=21) return UpgradeCampaign();
+            if(version>=11 && version<=22) return UpgradeCampaign();
             if(version==10) return UpgradeLine();
             if(version==9) return UpgradeLine();
             if(version==8) return UpgradeLand();
@@ -63,7 +63,7 @@ namespace Potato
             if(version<1 || version>5 || owns==null || plots==null || slots==null) return false;
             int expected=version<4?9:version==4?18:EquipmentCount;
             if(owns.Length!=expected && owns.Length!=EquipmentCount) return false;
-            if(plots.Length!=6 && plots.Length!=OldBeds && plots.Length!=MaxBeds) return false;
+            if(plots.Length!=6 && plots.Length!=OldBeds && plots.Length!=SmallBeds && plots.Length!=MaxBeds) return false;
             Array.Resize(ref owns,EquipmentCount);
             if(version<5) disabled=new bool[EquipmentCount];
             if(disabled?.Length!=EquipmentCount) return false;
@@ -235,6 +235,32 @@ namespace Potato
             energyRemainder%=UnitsPerZloty;
             if(past?.Length==Summed) past[(int)Stat.Chances]=0;
         }
+        // Up to format 22 a field was three small beds and there were up to eighteen of them. Six small
+        // beds make up one large field now. What was in the baskets and on the belt is sold.
+        const int SmallBeds=54;
+        void JoinFields()
+        {
+            if(version>22 || plots==null) return;
+            land=Math.Min(Rows,(Math.Max(1,land)+5)/6)*Patches;
+            plots=Array.ConvertAll(new int[MaxBeds],_ => new Plot());
+            for(int i=0;i<land;i++) { plots[i].soil=Soil.Ripe; plots[i].growth=1; }
+            if(baskets!=null) foreach(int n in baskets) cash=(int)Math.Min(MaxCash,(long)cash+Math.Max(0,n));
+            if(parcels!=null) foreach(var p in parcels) cash=(int)Math.Min(MaxCash,(long)cash+Math.Max(0,p.count));
+            baskets=new int[Rows];
+            basketGrades=new int[Rows];
+            parcels=new List<Parcel>();
+            if(extra?.Length==EquipmentCount) extra[Lane]=Math.Min(extra[Lane],Rows-2);
+            // The tank of the vacuum used to hold this much at each level. Now the bucket comes first.
+            int[] old={20,30,45,65,90,120,160,220,300};
+            int held=old[Math.Min(Rank(Pail),old.Length-1)], gear=1;
+            while(TankAt(gear)<held) gear++;
+            owns[Pail]=true;
+            extra[Pail]=gear-1;
+            // Loose potatoes might lie where a field is now. The player walks out of the way too.
+            if(loose!=null) foreach(var p in loose) if(p!=null) cash=Math.Min(MaxCash,cash+1);
+            loose=new List<Loose>();
+            playerX=3.25f; playerZ=-7; workerX=-6; workerZ=-1;
+        }
         bool UpgradeCampaign()
         {
             // Up to format 13 the garage came with all six machines.
@@ -247,6 +273,7 @@ namespace Potato
             MergeMachines();
             JoinBundles();
             if(!EmptyShelf()) return false;
+            JoinFields();
             version=SaveVersion;
             // New steps were added between the old ones, so find the first one still ahead.
             mission=0;
@@ -288,30 +315,22 @@ namespace Potato
 
     public sealed partial class Business
     {
-        void Unearth(Batch crop,int plot)
+        // The player picks potatoes straight from a ripe patch. Returns how many went into the hands,
+        // the bucket, the wheelbarrow or the vacuum.
+        public int Gather(int bed,int most)
         {
-            f.dug=(int)Math.Min(Farm.MaxCash,(long)f.dug+crop.count);
-            for(int i=0;i<crop.count;i++)
-            {
-                Tuber t=crop.items[i];
-                float side=(i%2==0?-1:1);
-                // Rich soil brings many potatoes, a golden bed even more. Each one needs a spot of its own.
-                float dx=i<4?side*.39f:i<7?0:i<9?-side*.72f:(i%4<2?.76f:-.76f);
-                float dz=i<4?(i<2?-.23f:.23f):i==5?-.39f:i==6?.39f:i<9?0:side*.4f;
-                float dy=.33f+.027f*i;
-                if(i>12)
-                {
-                    dx=((i-13)%7-3)*.25f;
-                    dz=((i-13)/7%3-1)*.34f;
-                    dy=.9f+.22f*((i-13)/21);
-                }
-                f.loose.Add(new Loose {
-                    item=t, x=FieldLayout.X(plot)+dx,
-                    z=FieldLayout.Z(plot)+dz,y=dy,
-                    vx=side*.19f,vy=1.47f+(t.id%3)*.14f,vz=((t.id%5)-2)*.10f,
-                    wx=side*4, wy=i, wz=side*2
-                });
-            }
+            if(bed<0 || bed>=f.Area || f.plots[bed].soil!=Soil.Ripe || !f.carrying || f.grip.Present || !f.hand.Empty && f.hand.stage!=Stage.Raw) return 0;
+            var p=f.plots[bed];
+            int left=f.CropLeft(bed), count=Math.Min(Math.Min(most,left),f.PailLimit-f.hand.count);
+            if(count<=0) return 0;
+            var crop=new Batch(count,Farm.GradeFor(p.enriched));
+            f.Identify(ref crop);
+            Move(ref crop,ref f.hand,false);
+            Harvested(count);
+            f.dug=(int)Math.Min(Farm.MaxCash,(long)f.dug+count);
+            p.picked+=count;
+            if(count==left) p.Clear();
+            return count;
         }
         public Loose Find(int id)
         {

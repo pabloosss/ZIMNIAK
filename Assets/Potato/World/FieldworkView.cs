@@ -33,12 +33,12 @@ namespace Potato
             {
                 for(int j=0;j<count;j++)
                 {
-                    float x=count==6?(j%3-1)*.61f:.84f*Mathf.Sin(4.1f*j), z=count==6?(j<3?-.3f:.3f):.5f*Mathf.Cos(3.62f*j);
+                    float x=count==8?((j*7%20)%5-2)*Furrow:1.8f*Mathf.Sin(4.1f*j), z=count==8?((j*7%20)/5-1.5f)*FieldLayout.Depth/4:1.5f*Mathf.Cos(3.62f*j);
                     ways[next]=new Morsel {from=mouth,to=middle+new Vector3(x,0,z),age=-.011f*j,time=slow};
                     next=(next+1)%Pieces;
                 }
             }
-            if(stage==Soil.Dug) Spread(seedWay,ref nextSeed,6,.24f);
+            if(stage==Soil.Dug) Spread(seedWay,ref nextSeed,8,.24f);
             else if(stage==Soil.Planted) Spread(dropWay,ref nextDrop,14,.26f);
             else if(stage==Soil.Wet) Spread(feedWay,ref nextFeed,14,.26f);
             else DirtBurst(middle,stage==Soil.Ripe?14:9,1);
@@ -72,7 +72,7 @@ namespace Potato
                 {
                     bedPulse[i]=Mathf.Max(0,bedPulse[i]-dt*5);
                     float pulse=Mathf.Sin(bedPulse[i]*Mathf.PI);
-                    beds[i].transform.localScale=new Vector3(1-.035f*pulse,1+.3f*pulse,1-.035f*pulse);
+                    beds[i].transform.localScale=new Vector3(1,1+.3f*pulse,1);
                 }
                 var plot=f.plots[i];
                 bool irrigation=f.owns[Farm.Sprinkler] && plot.soil==Soil.Wet && plot.growth<.08f;

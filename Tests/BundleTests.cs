@@ -10,7 +10,7 @@ static class BundleTests
 
     public static void Run(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm {workshop=true,steps=6,land=6,cash=Farm.MaxCash};
+        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=6,cash=Farm.MaxCash}.Bucket();
         var g=new Business(f,rules);
         int Buy(int id,int level) { while(f.Rank(id)<level) if(!(f.owns[id]?g.Improve(id):g.Purchase(id))) throw new Exception("Zakup "+id); f.cash=Farm.MaxCash; return f.Rank(id); }
         void Raise(int id,int level) { while(f.levels[id]<level) if(!g.Raise(id)) throw new Exception("Poziom "+id); f.cash=Farm.MaxCash; }
@@ -35,14 +35,14 @@ static class BundleTests
         check(f.Valid() && Restore(f).Valid(),"Połączone ulepszenia przechodzą przez zapis");
 
         // The brand may be known before there is a packer. The bonus waits for it.
-        f=new Farm {workshop=true,steps=5,cash=Farm.MaxCash};
+        f=new Farm {plots=Goods.Bare(),workshop=true,steps=5,cash=Farm.MaxCash}.Bucket();
         g=new Business(f,rules);
         Raise(Farm.Brand,Farm.QualityLevel);
         bool early=f.owns[Farm.Premium];
         check(!early && g.BuildStation() && f.owns[Farm.Premium] && f.Valid(),"Dopłata do paczek czeka na pakowarkę");
 
         // Format 18: parts bought on their own.
-        var old=new Farm {version=18,workshop=true,steps=6,land=9,cash=77,sold=40};
+        var old=new Farm {plots=Goods.Bare(),version=18,workshop=true,steps=6,land=12,cash=77,sold=40};
         foreach(int id in new[]{64,Farm.Driver,Farm.Truck,Farm.Drone,Farm.Squad,Farm.Greenhouse,Farm.Premium,Farm.Fame}) old.owns[id]=true;
         old.extra[64]=4; old.extra[Farm.Truck]=2; old.extra[Farm.Squad]=1; old.extra[Farm.Premium]=2;
         old.disabled[Farm.Greenhouse]=true;

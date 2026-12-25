@@ -248,7 +248,7 @@ namespace Potato
                 case Kind.Land:
                     if(Dear(game.LandCost) || !game.BuyLand()) return false;
                     sound.Fanfare();
-                    Notify("Nowa grządka!   Masz "+Effect(LandCard,f.land));
+                    Notify("Nowe wielkie pole!   Masz "+Effect(LandCard,f.Fields));
                     RefreshTips();
                     Save(false);
                     return true;

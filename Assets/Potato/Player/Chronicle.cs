@@ -231,7 +231,7 @@ namespace Potato
                 Text(side+120,y+52+row*32,130,28,value,16,bark,true,TextAnchor.MiddleRight);
             }
             Fact(0,"Dzień",f.day.ToString());
-            Fact(1,"Grządki",f.land+" z "+Farm.MaxBeds);
+            Fact(1,"Pola",f.Fields+" z "+Farm.Rows);
             Fact(2,"Pola na taśmie",Mathf.Min(f.Linked,f.Fields)+" z "+f.Fields);
             Fact(3,"Maszyny",f.steps+" z "+Farm.Machines);
             Fact(4,"Zarobione",Zl(f.earned));
@@ -264,7 +264,7 @@ namespace Potato
             Sheet(x,y,w,h,sheet,line);
             Symbol(Icon.Golden,x+w/2-60,y+16,120);
             Text(x,y+138,w,46,"Dziękujemy za grę!",34,bark,true,TextAnchor.MiddleCenter);
-            Text(x,y+182,w,28,"Od jednej grządki do ziemniaczanego imperium",18,soft,true,TextAnchor.MiddleCenter);
+            Text(x,y+182,w,28,"Od jednego pola do ziemniaczanego imperium",18,soft,true,TextAnchor.MiddleCenter);
             void Fact(int i,Icon icon,string name,string value)
             {
                 float left=x+40+i%2*316, top=y+228+i/2*58;

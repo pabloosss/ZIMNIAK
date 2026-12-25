@@ -8,7 +8,7 @@ namespace Potato
         Level=Potato.Farm.EquipmentCount, Flavor=Level+Potato.Farm.LevelCount,
         Coin=Flavor+Potato.Farm.FlavorCount, Sun, Moon, Bucket, Raw, Washed, Peeled, Sliced, Fried, Salted, Packed, Golden,
         Lock, Check, Goal, Crate, Clock, LeftClick, RightClick, Gear, Star, Switch, Warning,
-        Shop, Chart, Cross, Next, Rise, Order, Save, Farm, Beetle, Peels, Pause, Key, Book, Medal, Unknown, Keepsake, Runner=Keepsake+12, Giant, Mole, Rush, Flame, Count
+        Shop, Chart, Cross, Next, Rise, Order, Save, Farm, Beetle, Peels, Pause, Key, Book, Medal, Unknown, Keepsake, Runner=Keepsake+12, Giant, Mole, Rush, Flame, Hands, Pail, Cart, Count
     }
     enum Art { Icons, Shop, Menu, Logo, Letter, Rings }
 

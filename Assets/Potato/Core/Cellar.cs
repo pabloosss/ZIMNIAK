@@ -7,7 +7,8 @@ namespace Potato
         // Washed potatoes were stored apart up to format 10.
         public Batch rawStock, washedStock;
         public int CellarCount => rawStock.count;
-        public int CellarLimit => 100*(1+Rank(Silo));
+        public const int CellarStep=400;
+        public int CellarLimit => CellarStep*(1+Rank(Silo));
 
         // Use the same ID set as the rest of the save, including loose tubers.
         bool CellarValid(Func<Batch, bool> inspect) =>

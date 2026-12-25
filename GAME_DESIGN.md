@@ -8,35 +8,44 @@ Zasada prostoty: każda rzecz na farmie robi jedno, każdy skutek widać, a wybo
 
 ## Świat i pierwsza partia
 
-Na początku masz jedną grządkę, 5 zł, odkurzacz dziadka, kopce z dzikimi ziemniakami, garaż zamknięty drewnianą bramą i stragan kupca. Kolejne grządki dokupujesz pojedynczo, aż do 54 na osiemnastu polach. Każda bulwa ma identyfikator, jakość, położenie, obrót i prędkość.
+Na początku masz jedno wielkie pole pełne ziemniaków, 5 zł, puste ręce, garaż zamknięty drewnianą bramą i stragan kupca. Kolejne pola kupujesz w całości, aż do dwunastu. Każda bulwa ma identyfikator, jakość, położenie, obrót i prędkość.
 
-### Odkurzacz
+### Ręce, wiadro, taczka, odkurzacz
 
-Gracz ma jedno narzędzie, dwa przyciski myszy i jeden klawisz (`Core/Vacuum`, `Player/Suction`, `Player/Interaction`, `World/VacuumView`).
+Gracz ma dwa przyciski myszy i jeden klawisz (`Core/Vacuum`, `Player/Suction`, `Player/Interaction`, `World/GearView`, `World/VacuumView`).
 
 | Przycisk | Działanie |
 | --- | --- |
-| Trzymany LPM | Wciąga wszystko w strumieniu: ziemniaki z ziemi, plony i towar ze skrzyń. Na grządce wykonuje po kolei każdy etap pracy, na kopcu wydmuchuje ziemię, na maszynie kręci korbą |
-| Trzymany PPM | Strzela zawartością zbiornika w to, co jest pod celownikiem: skup, lej, skrzynię na plony, skrzynię na towary, kosz, auto kierowcy, tablicę MIASTO. Gdzie indziej ziemniaki lecą na farmę |
+| Trzymany LPM | Zbiera: ziemniaki z pola i z ziemi oraz towar ze skrzyń. Na pustym miejscu pola wykonuje po kolei każdy etap pracy, na maszynie kręci korbą |
+| Trzymany PPM | Wrzuca to, co gracz niesie, w to, co jest pod celownikiem: skup, lej, skrzynię na plony, skrzynię na towary, kosz, auto kierowcy, tablicę MIASTO. Gdzie indziej ziemniaki lecą na farmę |
 | E | Wszystko inne: kupuje to, co stoi pod celownikiem, albo jego następny poziom, otwiera, sprzedaje całą skrzynię, dzwoni, podnosi pamiątkę |
 
-- Zbiornik mieści 20, 30, 45, 65, 90, 120, 160, 220 i 300 sztuk na kolejnych poziomach. Opróżnia się zawsze w około dwie sekundy.
-- Strumień sięga 3,9 m i ma promień 0,75 m, a każdy poziom **Mocy ssania** dodaje 0,4 m i 0,27 m. Etap pracy na grządce trwa 0,2 s, z każdym poziomem krócej.
-- W zbiorniku jest jeden rodzaj towaru naraz. Paczki o różnych smakach mają jedną cenę, więc mogą leżeć razem. Jakość partii to średnia ocen bulw zaokrąglona w dół.
-- Sprzedaż idzie po jednej sztuce. Grosze poniżej złotówki czekają w `change`, więc nic nie przepada.
-- Każda kolejna wciągnięta sztuka brzmi trochę wyżej od poprzedniej.
-- Naciśnięty na maszynie LPM najpierw wciąga to, co potoczyło się pod taśmę, a potem kręci korbą.
+Jedno ulepszenie zmienia to, w czym gracz nosi ziemniaki. Każdy poziom widać w dłoniach.
 
-### Kopce i okazje
+| Poziom | Sprzęt | Mieści | Zbiera na sekundę | Zasięg |
+| ---: | --- | ---: | ---: | --- |
+| 0 | Ręce | 5 | 6 | 3,4 m |
+| 1 | Wiadro | 20 | 10 | 3,4 m |
+| 2, 3, 4 | Taczka | 100, 150, 220 | 22 | 3,4 m |
+| 5, 6, 7, 8 | Odkurzacz | 400, 600, 850, 1200 | 70 | 6,5 m, całe rzędy |
 
-Kopce (`Core/Mounds`) leżą przy drodze. Dają co najmniej trzy ziemniaki, odrastają po 45–53 s, a od trzeciego pola przybywa jeden na każde pole. Średnio co siódmy kryje słoik dziadka: 3 zł, złotówka za każdą grządkę i pięć sekund zarobku farmy.
+- **Zwinne ręce** przyspieszają zbieranie i uprawę o 25% na poziom. Etap pracy trwa 0,45 s, z odkurzaczem 0,3 s.
+- Odkurzacz jest późną nagrodą. Na początku gry nie pasował: gracz miał od razu najlepsze narzędzie.
+- Gracz niesie jeden rodzaj towaru naraz. Paczki o różnych smakach mają jedną cenę, więc mogą leżeć razem. Jakość partii to średnia ocen bulw zaokrąglona w dół.
+- Pełny ładunek opuszcza ręce w około dwie sekundy, bez względu na wielkość. Sprzedaż idzie po jednej sztuce. Grosze poniżej złotówki czekają w `change`, więc nic nie przepada.
+- Każda kolejna zebrana sztuka brzmi trochę wyżej od poprzedniej.
+- Naciśnięty na maszynie LPM najpierw podnosi to, co potoczyło się pod taśmę, a potem kręci korbą.
+
+### Okazje
+
+Kopce z dzikimi ziemniakami zniknęły w 0.13.0. Graczowi się nie podobały, a wielkie pole samo daje dość do zbierania.
 
 Okazje (`Core/Chances`) pojawiają się co 35–60 s, nigdy dwa razy z rzędu ta sama.
 
 | Okazja | Zadanie | Nagroda |
 | --- | --- | --- |
-| Złoty uciekinier | Utrzymać go w strumieniu | 4 zł, złotówka za grządkę i 16 s zarobku farmy |
-| Olbrzym | Ciągnąć strumieniem, aż wyskoczy | Jak wyżej, 22 s zarobku |
+| Złoty uciekinier | Podejść i trzymać na nim LPM | 4 zł, złotówka za każdą część pola i 16 s zarobku farmy |
+| Olbrzym | Ciągnąć, aż wyskoczy | Jak wyżej, 22 s zarobku |
 | Kret | Trafić trzy razy, gdy wystawi głowę | Jak uciekinier |
 | Gorączka na skupie | Sprzedać jak najwięcej, zanim minie | Ceny razy trzy przy sprzedaży ręcznej, także pod E |
 
@@ -62,11 +71,11 @@ Na starcie skup kupuje tylko surowe ziemniaki. Garaż otwiera się razem z myjk�
 
 Rząd mija puste miejsca bez zatrzymania i trafia do skrzyni na towary. Umyte, obrane i pokrojone ziemniaki leżą w skrzyni, w zbiorniku i na aucie kierowcy tak samo jak paczki. Zamówienia i miasto przyjmują tylko paczki.
 
-Nowa farma po zdobyciu złotych ziemniaków też zaczyna od jednej grządki.
+Nowa farma po zdobyciu złotych ziemniaków też zaczyna od jednego pola.
 
 ### Kampania
 
-Panel w lewym górnym rogu zawsze pokazuje jeden następny krok: co zrobić lub kupić, dlaczego warto, ile już uzbierano i gdzie to kupić. Pod nim widać czynność do wykonania w tej chwili, a żółta strzałka prowadzi na miejsce. Przy dwóch pierwszych krokach jest to najbliższy pełny kopiec, potem skup. Kampania ma 99 kroków w dziewięciu rozdziałach: Jedna grządka (6), Małe pole (7), Od ziemniaka do chipsa (20), Maszyny zamiast rąk (14), Pole bez rąk (9), Eskadra dronów (10), Duża farma (15), Imperium (10), Za starym płotem (8).
+Panel w lewym górnym rogu zawsze pokazuje jeden następny krok: co zrobić lub kupić, dlaczego warto, ile już uzbierano i gdzie to kupić. Pod nim widać czynność do wykonania w tej chwili, a żółta strzałka prowadzi na miejsce. Przy pierwszych krokach jest to najbliższy dojrzały kawałek pola, potem skup. Kampania ma 101 kroków w dziewięciu rozdziałach: Jedno wielkie pole (8), Drugie pole (6), Od ziemniaka do chipsa (20), Maszyny zamiast rąk (15), Pole bez rąk (10), Eskadra dronów (10), Duża farma (15), Imperium (9), Za starym płotem (8).
 
 - Za każdy krok jest nagroda, przy zakupach 10% ceny.
 - Krok wykonany wcześniej zalicza się od razu.
@@ -78,7 +87,7 @@ Panel w lewym górnym rogu zawsze pokazuje jeden następny krok: co zrobić lub 
 
 Gra zaczyna się ekranem tytułowym. W tle kamera ogląda ostatnio zapisaną farmę, a przed pierwszą grą dużą, pracującą farmę pokazową (`Farm.Showcase`), której nikt nie zapisuje. Są trzy miejsca na farmy. **Kontynuuj** otwiera najnowszą, **Nowa gra** zajmuje pierwsze wolne miejsce i nigdy nie nadpisuje istniejącej. Usunięcie farmy wymaga potwierdzenia.
 
-Nowa farma zaczyna się listem od dziadka Stefana: zostawił jedną grządkę, odkurzacz i pięć złotych, a maszyny z garażu musiał kiedyś sprzedać. To tłumaczy, dlaczego gracz odkupuje je po kolei. Dopisek na końcu listu mówi o dwunastu pamiątkach i piwnicy. Po liście trzy krótkie ujęcia pokazują pole, skup i garaż. Esc pomija wstęp.
+Nowa farma zaczyna się listem od dziadka Stefana: zostawił jedno wielkie pole i pięć złotych, a maszyny z garażu musiał kiedyś sprzedać. To tłumaczy, dlaczego gracz odkupuje je po kolei. Dopisek na końcu listu mówi o dwunastu pamiątkach i piwnicy. Po liście trzy krótkie ujęcia pokazują pole, skup i garaż. Esc pomija wstęp.
 
 ### Pamiątki i piwnica dziadka
 
@@ -109,18 +118,18 @@ Farma wygląda jak film rysunkowy: grube, okrągłe kształty, czyste kolory i c
 
 ### Działki
 
-Grządki kupuje się pojedynczo przy tabliczce z plusem na polu albo w środku drzewka. Druga kosztuje 10 zł, a każda następna o 43% więcej. Trzy grządki tworzą pole ze wspólnym koszem na taśmę. Pierwsze 30 grządek leży na dziesięciu polach przed starym płotem. Trzydziesta pierwsza zdejmuje płot i otwiera osiem kolejnych pól, razem 54 grządki. Za płotem cena rośnie wolniej, o 16% za grządkę.
+Wielkie pole ma 12,9 na 7,8 metra i kupuje się je w całości: przy tabliczce z plusem na drodze albo w środku drzewka. Składa się z sześciu części, które rosną osobno, więc zawsze jest gdzie zbierać. Nowe pole jest od razu dojrzałe. Drugie kosztuje 450 zł, każde do szóstego pięć razy więcej od poprzedniego, a dalsze, za starym płotem, 1,9 raza więcej. Razem jest dwanaście pól po obu stronach drogi.
 
 Do 0.11.0 gracz wybierał na każdym polu odmianę ziemniaka i tryb pracy. Prawie każdy zostawał przy pierwszej odmianie, a pole w trybie ręcznym wyglądało jak zepsute, dlatego 0.12.0 usuwa oba wybory.
 
-| Jedna grządka | Bez nawozu | Z nawozem za 1 zł |
+| Jedna część pola | Bez nawozu | Z nawozem za 1 zł |
 | --- | --- | --- |
-| Plon | 4 sztuki o jakości 90 | 5 sztuk o jakości 100 |
-| Czas od podlania | 22 s | 22 s |
+| Plon | 40 sztuk o jakości 90 | 50 sztuk o jakości 100 |
+| Czas od podlania | 130 s | 130 s |
 
-**Żyzna gleba** dodaje jednego ziemniaka z każdej grządki na poziom, najwyżej dziesięć. **Zraszacze** i **szklarnia** skracają wzrost.
+**Żyzna gleba** dodaje dziesięć ziemniaków z każdej części pola na poziom, najwyżej dziesięć. **Zraszacze** i **szklarnia** skracają wzrost.
 
-Stan grządki widać z daleka bez napisów (`World/Crop`): trawa i chwasty, równe bruzdy, sadzonki, dwa rozmiary krzaków i wielkie krzaki z ziemniakami wystającymi z ziemi. Między stanami grządka podskakuje, a gotowa do zbioru lekko się kołysze.
+Stan pola widać z daleka bez napisów (`World/Crop`): trawa i chwasty, równe bruzdy, sadzonki, dwa rozmiary krzaków i wielkie krzaki z ziemniakami wystającymi z ziemi. Podczas ręcznego zbioru krzaki i ziemniaki znikają stopniowo, a pasek przy celowniku pokazuje, ile zostało.
 
 ### Więcej z tego samego pola
 
@@ -130,14 +139,14 @@ Cztery ulepszenia działają każde inaczej, żeby nie zlewały się ze sobą (`
 | --- | --- | --- | ---: |
 | Dzwon na polu | Dzwon na słupie przy alejce, a nad nim znaczek, gdy jest gotowy | Gracz dzwoni klawiszem **E** przy dzwonie. Uprawy rosną, a rolnicy pracują dwa razy szybciej przez 15–50 s. Potem minuta przerwy | 4 |
 | Cieńsze plasterki | Więcej sztuk w skrzyni na towary | 10% więcej towaru na poziom, od plasterków aż po paczki | 4 |
-| Podwójny plon | Złota rama i iskry przy grządce | Losowana przy sadzeniu: 5% na poziom, najwyżej 50%. Grządka daje dwa razy więcej | 5 |
+| Podwójny plon | Złota rama i iskry na części pola | Losowana przy sadzeniu: 5% na poziom, najwyżej 50%. Ta część daje dwa razy więcej | 5 |
 | Ule | Trzy ule i pszczoły lecące na pole | Kończą wzrost na polu, na którym najwięcej zostało do zbioru | 6 |
 
 Dzwon wymaga co najmniej jednego rolnika.
 
 ### Praca ręczna
 
-Trzymany LPM na grządce wykonuje następny potrzebny etap: kopanie, sadzenie, podlewanie, nawożenie albo zbiór. Każdy etap ma własny odgłos i wybuch ziemi, wody albo liści. Szerszy strumień obrabia kilka grządek naraz. Zebrany plon wyskakuje z ziemi prosto w strumień. Gdy zbiornik jest zajęty innym towarem, zbiór czeka, a gra mówi dlaczego.
+Trzymany LPM zbiera z najbliższej dojrzałej części pola, a na pustej wykonuje następny etap: kopanie, sadzenie, podlewanie albo nawożenie. Każdy etap ma własny odgłos i wybuch ziemi, wody albo liści. Odkurzacz obrabia kilka części naraz. Zebrane ziemniaki lecą prosto w ręce, do wiadra, na taczkę albo do trąby. Gdy nie ma miejsca lub gracz niesie inny towar, gra mówi dlaczego. Bez pieniędzy gracz sadzi za darmo, więc nigdy nie utknie.
 
 ## Taśma
 
@@ -188,24 +197,24 @@ Rodzaje leżą obok siebie na kupce, a każdy zajmuje miejsce zgodne ze swoją l
 
 ## Taśma z pola
 
-Druga taśma w grze wiezie plon z pól do skrzyni na plony. Biegnie na słupach nad drogą między polami, na wysokości 2,6 m, więc nikt jej nie obchodzi. Przy każdym podłączonym polu stoi kosz na 120 sztuk z otwartym podnośnikiem.
+Druga taśma w grze wiezie plon z pól do skrzyni na plony. Biegnie na słupach nad drogą między polami, na wysokości 2,6 m, więc nikt jej nie obchodzi. Przy każdym podłączonym polu stoi kosz na 600 sztuk z otwartym podnośnikiem.
 
 | Zasada | Wartość |
 | --- | --- |
-| Podłączone pola | 3 na pierwszym poziomie, potem po jednym, do 18 |
-| Porcja | Od 4 ziemniaków, z pełnego kosza więcej, najwyżej 80. Odstęp co najmniej 0,6 m. Kosz dosypuje też do porcji, która go mija, więc dalekie pola nie blokują bliskich |
-| Szybkość | 2,4 m/s, około 6 s z najbliższego i 23 s z najdalszego pola |
+| Podłączone pola | 2 na pierwszym poziomie, potem po jednym, do 12 |
+| Porcja | Od 20 ziemniaków, z pełnego kosza więcej, najwyżej 400. Odstęp co najmniej 0,6 m. Kosz dosypuje też do porcji, która go mija, więc dalekie pola nie blokują bliskich |
+| Szybkość | 2,4 m/s |
 | Pełna skrzynia na plony | Nadmiar idzie od razu do skupu, taśma jedzie dalej |
 
-Do kosza wsypują gracz (PPM), rolnicy i drony. Dron leci do najbliższego kosza, więc z koszem przy polu robi krótszy kurs. Ziemniaki na taśmie są liczone jako sztuki z sumą jakości, a w skrzyni dostają nowe numery. Następny poziom czeka, aż gracz kupi grządkę na kolejnym polu, żeby nie dało się zapłacić za nic.
+Do kosza wsypują gracz (PPM), rolnicy i drony. Dron leci do najbliższego kosza, więc z koszem przy polu robi krótszy kurs. Ziemniaki na taśmie są liczone jako sztuki z sumą jakości, a w skrzyni dostają nowe numery. Następny poziom czeka, aż gracz kupi kolejne pole, żeby nie dało się zapłacić za nic.
 
 ## Skrzynia na plony
 
-Przy polu stoi jedna szeroka skrzynia na 100 surowych ziemniaków. Każdy z ośmiu poziomów dodaje 100, do 900. **PPM** wsypuje tylko tyle sztuk, ile się zmieści, a **LPM** je wciąga. **E** kupuje następny poziom. Podajnik do leja bierze z niej sam. Skrzynia zapamiętuje każdą sztukę i jej ocenę. Widoczna jest górna warstwa. Cały zapas trafia do zapisu.
+Przy polu stoi jedna szeroka skrzynia na 400 surowych ziemniaków. Każdy z ośmiu poziomów dodaje 400, do 3600. **PPM** wsypuje tylko tyle sztuk, ile się zmieści, a **LPM** je zabiera. **E** kupuje następny poziom. Podajnik do leja bierze z niej sam. Skrzynia zapamiętuje każdą sztukę i jej ocenę. Widoczna jest górna warstwa. Cały zapas trafia do zapisu.
 
 Do 0.8.1 plony miały dwie komory, a towar leżał w stojaku na końcu taśmy i w trzech skrzyniach na regale. Gracz nie wiedział, czemu jest ich kilka, dlatego od 0.9.0 każdy rodzaj zapasu ma jedno miejsce.
 
-W skupie **PPM** sprzedaje towar ze zbiornika, a **E** wszystko ze skrzyni na towary. Każda partia ma własną cenę zależną od jakości. Każda droga sprzedaży zalicza paczki do jednej serii zamówień.
+W skupie **PPM** sprzedaje to, co gracz niesie, a **E** wszystko ze skrzyni na towary. Każda partia ma własną cenę zależną od jakości. Każda droga sprzedaży zalicza paczki do jednej serii zamówień.
 
 ## Finanse
 
@@ -214,15 +223,14 @@ W skupie **PPM** sprzedaje towar ze zbiornika, a **E** wszystko ze skrzyni na to
 | Kapitał początkowy | 5 zł |
 | Sadzeniaki / nawóz | 1 zł / 1 zł |
 | Surowy ziemniak / o jakości od 95 | 1 zł / 1,50 zł |
-| Druga grządka | 10 zł |
+| Drugie wielkie pole | 450 zł |
 | Garaż z myjką / pięć następnych maszyn | 190 zł / razem 1 280 zł |
 | Bazowa cena paczki | 5 zł |
 | Olej / sól za każdą paczkę | 0,40 zł / 0,20 zł |
 | Folia za każdą paczkę | 1 zł |
 | Prąd za każde 10 sztuk obrobionych przez silnik | 1 zł |
-| Maja za zbiór z grządki | 1 zł |
+| Maja za zbiór z jednej części pola | 1 zł |
 | Pierwsze zamówienie na 12 paczek | 18 zł |
-| Pomoc przy dostawie, gdy brakuje na sadzeniaki | 3 zł |
 
 Doba trwa osiem minut i zaczyna się o 7 rano. Ceny nie zależą od dnia. Jakość od 95 dodaje 2 zł, od 80 dodaje 1 zł, od 60 nie zmienia ceny, niższa odejmuje 3 zł. Wartość surowych ziemniaków zaokrągla się w dół dla całej partii.
 
@@ -232,9 +240,9 @@ Pięć nawożonych ziemniaków daje na surowo 7 zł, a jako paczki 35 zł. Sadze
 
 ### Tempo
 
-Symulacja z powolnym graczem: garaż po 5 minutach, sześć maszyn po 11, pierwsze 30 grządek po 1 godzinie i 20 minutach, wszystkie 54 po 2 godzinach i 52 minutach. Po drodze jest około 550 zakupów, a najdłuższa przerwa między nimi to 4,8 minuty. Uproszczenia z 0.12.0 nie zmieniły tempa, więc ceny zostały takie jak w 0.11.0.
+Symulacja z powolnym graczem: wiadro w pierwszej minucie, taczka w drugiej, garaż i drugie pole po 5–6 minutach, trzecie po 17, szóste po godzinie, dziewiąte po dwóch, a jedenaste po 2 godzinach i 40 minutach. Najdłuższa przerwa między zakupami to 8 minut, pod sam koniec.
 
-Druga próba prowadzi prawdziwe sterowanie (mysz, klawisze Q i E, drzewko) przez 40 minut gry. Garaż po 4–5 minutach, wszystkie maszyny po 12, a po drugiej minucie najdłuższa chwila bez zajęcia trwała dwie sekundy. Liczby są orientacyjne, bo żadna próba nie zna ruchów prawdziwego gracza.
+Druga próba prowadzi prawdziwe sterowanie (mysz, klawisze Q i E, drzewko). Pokazała, że przy wzroście trwającym 220 s gracz w trzeciej minucie zbierał całe pole i czekał. Dlatego pole odrasta w 130 s, a Maja jest tańsza. Liczby są orientacyjne, bo żadna próba nie zna ruchów prawdziwego gracza.
 
 ## Rozwój długoterminowy
 
@@ -276,7 +284,7 @@ Farma pracuje także wtedy, gdy drzewko lub menu jest otwarte. Zatrzymuje ją ty
 
 Do 0.10.0 sklep był listą działów, półek i kart. Gracz trzy razy zgłaszał, że zlewa się w całość, dlatego 0.11.0 zastępuje go jednym obrazem (`Player/UpgradeTree`, `Player/TreeCard`). Otwiera go **Q** z każdego miejsca.
 
-- W środku jest **Nowa grządka**. Siedem gałęzi ma własne kolory i nazwy: Pole, Ty, Ludzie, Maszyny, Sprzedaż, Drony i Smaki.
+- W środku jest **Nowe wielkie pole**. Siedem gałęzi ma własne kolory i nazwy: Pole, Ty, Ludzie, Maszyny, Sprzedaż, Drony i Smaki.
 - Widać tylko to, co można kupić, i jeden krok dalej. Zakup odsłania następne kółka z animacją, iskrami i dźwiękiem coraz wyższym przy kolejnych poziomach.
 - Kółko pokazuje obrazek, nazwę i cenę. Zielona cena: stać Cię. Żółta: jeszcze nie. Kłódka: rozdział. Łuk wokół kółka to poziom, chorągiewka to cel kampanii.
 - Kliknięcie kupuje, przytrzymanie kupuje dalej, coraz szybciej.
@@ -324,21 +332,21 @@ Okno to zakładka **Ludzie** pod **Q**. Maja zawsze pracuje na polu, kierowca za
 | Noszenie | 7 s | Robi pierwszą z prac, której nie wykonuje maszyna: dosypuje do leja po 10 (bez podajnika), sprzedaje po 10 ziemniaków, gdy skrzynia na plony jest pełna w ponad 80% (bez nadwyżki do skupu), zbiera do 10 rozsypanych ziemniaków (bez drona) |
 | Stoisko | 10 s | Sprzedaje po 10 sztuk towaru ze skrzyni po zwykłej cenie, a bez towaru nadmiar ziemniaków ponad 60 |
 
-Podane czasy dotyczą pierwszego poziomu. Każdy poziom szkolenia dodaje 20% szybkości, a ulubiona praca przyspiesza o połowę. Skończone zadanie kosztuje 1 zł. Przy pustej kasie zbiór i sprzedaż idą dalej bez wypłaty, więc farma nie staje, a płace nie robią długu. Kto przez 3 sekundy nie ma pracy na swoim stanowisku, pomaga na polu, kończy zaczętą grządkę i wraca. Rolnicy bez zadania obchodzą grządki. Pracownicy omijają grządki, przy których jest gracz, Maja lub inny pracownik. Postacie na farmie pokazują pracę, a o jej wyniku decydują zegary w `Staff`.
+Podane czasy dotyczą pierwszego poziomu. Każdy poziom szkolenia dodaje 20% szybkości, a ulubiona praca przyspiesza o połowę. Skończone zadanie kosztuje 1 zł. Przy pustej kasie zbiór i sprzedaż idą dalej bez wypłaty, więc farma nie staje, a płace nie robią długu. Kto przez 3 sekundy nie ma pracy na swoim stanowisku, pomaga na polu, kończy zaczętą część pola i wraca. Rolnicy bez zadania obchodzą części pola. Pracownicy omijają części pola, przy których jest gracz, Maja lub inny pracownik. Postacie na farmie pokazują pracę, a o jej wyniku decydują zegary w `Staff`.
 
-### Od grządki do garażu
+### Od pola do garażu
 
-Na grządkach pracują tylko ludzie. Do 0.8.1 robiły to też sadzarka, dozownik i kopaczka, więc trzy systemy wchodziły sobie w drogę. Od 0.9.0 to **Narzędzia rolników**, które każdy rolnik ma przy taczce.
+Na polach pracują tylko ludzie. Do 0.8.1 robiły to też sadzarka, dozownik i kopaczka, więc trzy systemy wchodziły sobie w drogę. Od 0.9.0 to **Narzędzia rolników**, które każdy rolnik ma przy taczce.
 
 | Poziom narzędzi | Co daje |
 | --- | --- |
 | Każdy, razem 12 | +20% szybkości pracy na polu dla wszystkich rolników |
-| 3 | Rolnik robi całą grządkę za jednym podejściem: zbiór, kopanie, sadzenie, podlewanie i nawożenie |
-| 6 | Rolnik robi całe pole, czyli trzy grządki, za jednym podejściem |
+| 3 | Rolnik robi całą część pola za jednym podejściem: zbiór, kopanie, sadzenie, podlewanie i nawożenie |
+| 6 | Rolnik robi za jednym podejściem tyle części pola, ile zmieści taczka |
 
-Podział pracy jest stały: rolnik obsługuje grządki, zraszacze podlewają, dron zbiera to, co leży na ziemi, taśma z pola wozi. Co szósty wykopany ziemniak rolnik przeoczy: dostajesz go dodatkowo, obok grządki. Dron po niego przyleci, a bez drona zabierze go rolnik. Rolnicy czekają ze zbiorem tylko wtedy, gdy na ziemi leży za dużo ziemniaków: 40, a z każdym dronem o 10 więcej.
+Podział pracy jest stały: rolnik obsługuje części pola, zraszacze podlewają, dron zbiera to, co leży na ziemi, taśma z pola wozi. Raz na trzydzieści wykopanych ziemniaków rolnik jeden przeoczy: dostajesz go dodatkowo, leży na polu. Dron po niego przyleci, a bez drona zabierze go rolnik. Rolnicy czekają ze zbiorem tylko wtedy, gdy na ziemi leży za dużo ziemniaków: 40, a z każdym dronem o 10 więcej.
 
-Maja wybiera grządkę według tej samej kolejności co inni rolnicy: zbiór, podlewanie, sadzenie, nawożenie. Zostaje przy niej, dopóki jest tam coś do zrobienia, i nie zawraca w pół drogi. Omija grządki zajęte przez gracza i innych rolników. Po zbiorze od razu kopie, sadzi i podlewa tę samą grządkę, a plon wozi w **taczce**. Taczka mieści plon z sześciu grządek, najmniej 30 sztuk. Rozładować się jedzie dopiero z pełną albo wtedy, gdy nie ma już nic do zrobienia. Jeśli jakaś grządka dojrzeje w ciągu 5 sekund, czeka na nią. Cel wybiera sama: kosz przy polu, potem lej, dopóki nie ma podajnika, potem skrzynia na plony. Gdy wszędzie jest pełno, sprzedaje ładunek w skupie. Pozostali rolnicy robią to samo i mają własne taczki. Dopóki nie działa żaden dron zbieracz, rolnicy zabierają też ziemniaki leżące przy grządkach. Każda dostawa zwiększa tempo pracy i ruchu Mai o 10 punktów procentowych, maksymalnie o 60%. Od 0.8.0 nie robi przerw po dostawach.
+Maja wybiera część pola według tej samej kolejności co inni rolnicy: zbiór, podlewanie, sadzenie, nawożenie. Zostaje przy niej, dopóki jest tam coś do zrobienia, i nie zawraca w pół drogi. Omija części pola zajęte przez gracza i innych rolników. Po zbiorze od razu kopie, sadzi i podlewa tę samą część pola, a plon wozi w **taczce**. Taczka mieści plon z trzech części pola, najmniej 150 sztuk. Rozładować się jedzie dopiero z pełną albo wtedy, gdy nie ma już nic do zrobienia. Jeśli jakaś część pola dojrzeje w ciągu 5 sekund, czeka na nią. Cel wybiera sama: kosz przy polu, potem lej, dopóki nie ma podajnika, potem skrzynia na plony. Gdy wszędzie jest pełno, sprzedaje ładunek w skupie. Pozostali rolnicy robią to samo i mają własne taczki. Dopóki nie działa żaden dron zbieracz, rolnicy zabierają też ziemniaki leżące przy polach. Każda dostawa zwiększa tempo pracy i ruchu Mai o 10 punktów procentowych, maksymalnie o 60%. Od 0.8.0 nie robi przerw po dostawach.
 
 ### Linia i wysyłka
 
@@ -365,7 +373,7 @@ Wszystkie drony startują z pomostu **DRONY** przy skrzyni na plony.
 
 | Dron | Co robi |
 | --- | --- |
-| Zbieracz | Zabiera do najbliższego kosza albo skrzyni na plony ziemniaki rozsypane obok grządek i w całym obejściu. Omija grządkę, przy której pracuje gracz, i wnętrze garażu. Dolatuje na miejsce, zabiera wszystko w promieniu półtora metra i dopiero wtedy wraca z ładunkiem. Pierwszy poziom unosi 4 sztuki, każdy następny o 2 więcej i leci o 5% szybciej. Zbiera też ziemniaki leżące na innych ziemniakach. Przy pełnej skrzyni oddaje ładunek w skupie, więc nic nie zostaje na ziemi. Co drugi poziom dochodzi kolejny dron, najwyżej pięć naraz. Dwa drony nigdy nie lecą w to samo miejsce. |
+| Zbieracz | Zabiera do najbliższego kosza albo skrzyni na plony ziemniaki rozsypane na polach i w całym obejściu. Omija część pola, przy której pracuje gracz, i wnętrze garażu. Dolatuje na miejsce, zabiera wszystko w promieniu półtora metra i dopiero wtedy wraca z ładunkiem. Pierwszy poziom unosi 4 sztuki, każdy następny o 2 więcej i leci o 5% szybciej. Zbiera też ziemniaki leżące na innych ziemniakach. Przy pełnej skrzyni oddaje ładunek w skupie, więc nic nie zostaje na ziemi. Co drugi poziom dochodzi kolejny dron, najwyżej pięć naraz. Dwa drony nigdy nie lecą w to samo miejsce. |
 | Strażnik | Łapie okazję, na którą gracz nie zdążył, i przynosi od 50% do 100% nagrody. Bez pracy patroluje pola. |
 | Dostawczy | Co 10 s zabiera ze skrzyni na towary 3 paczki na poziom i wiezie je pierwszemu klientowi z umową. |
 
@@ -385,23 +393,23 @@ Na tablicy **MIASTO** i na zakładce **Miasto** są zawsze trzy oferty. Każdy k
 
 Każdy obrany ziemniak zostawia jedną obierkę w beczce obok leja. Beczka mieści 500 sztuk i po zapełnieniu nie zatrzymuje pracy. Rolnik ze wsi zabiera je sam co 6 s i płaci 2 zł za każde 10 obierek. Gracz niczego przy nich nie robi.
 
-## Ulepszenia w wersji 0.12.0
+## Ulepszenia w wersji 0.13.0
 
 | Gałąź | Zakup | Pierwszy poziom | Wzrost ceny | Poziomy | Działanie |
 | --- | --- | ---: | ---: | ---: | --- |
-| Pole | Nowa grządka | 10 zł | ×1,43, od 31. grządki ×1,16 | 54 | Kolejne miejsce na ziemniaki. Trzy grządki to jedno pole. |
-| Pole | Żyzna gleba | 140 zł | ×4,2 | 10 | Każdy poziom: jeden ziemniak więcej z każdej grządki. |
-| Pole | Zraszacze | 70 zł | ×1,7 | 17 | Podlewają same. Każdy poziom: wzrost szybszy o 5%, od ósmego o 15%. |
-| Pole | Podwójny plon | 1 800 zł | ×2,1 | 10 | Każdy poziom: 5% szans, że grządka urodzi dwa razy więcej. |
-| Pole | Ule | 7 500 zł | ×1,55 | 15 | Pszczoły co chwilę kończą wzrost całego pola. Na początku co 20 s, każdy poziom: 20% częściej. |
-| Pole | Skrzynia na plony | 600 zł | ×1,9 | 8 | Każdy poziom: 100 miejsc więcej na surowe ziemniaki. |
+| Pole | Nowe wielkie pole | 450 zł | ×5, od siódmego pola ×1,9 | 12 | Całe pole naraz, od razu pełne ziemniaków. |
+| Pole | Żyzna gleba | 140 zł | ×4,2 | 10 | Każdy poziom: dziesięć ziemniaków więcej z każdej części pola. |
+| Pole | Zraszacze | 110 zł | ×1,7 | 17 | Podlewają same. Każdy poziom: wzrost szybszy o 5%, od ósmego o 15%. |
+| Pole | Podwójny plon | 1 800 zł | ×2,1 | 10 | Każdy poziom: 5% szans, że część pola urodzi dwa razy więcej. |
+| Pole | Ule | 7 500 zł | ×1,55 | 15 | Pszczoły co chwilę kończą wzrost całego pola. Na początku co 200 s, każdy poziom: 20% częściej. |
+| Pole | Skrzynia na plony | 600 zł | ×1,9 | 8 | Każdy poziom: 400 miejsc więcej na surowe ziemniaki. |
 | Pole | Dzwon na polu | 300 zł | ×1,9 | 8 | Klawisz E przy dzwonie: całe pole pracuje dwa razy szybciej przez 15 s. Każdy poziom: 5 s dłużej. Potem minuta przerwy. |
-| Pole | Narzędzia rolników | 950 zł | ×1,75 | 12 | Każdy poziom: rolnicy pracują o 20% szybciej. Od trzeciego cała grządka, od szóstego całe pole za jednym podejściem. |
-| Pole | Taśma z pola | 600 zł | ×1,6 | 16 | Kosze przy polach i taśma nad drogą. Trzy pola, potem po jednym. |
-| Ty | Zbiornik | 80 zł | ×1,9 | 8 | Mieści 30, 45, 65, 90, 120, 160, 220 i 300 sztuk. |
-| Ty | Moc ssania | 16 zł | ×2 | 10 | Każdy poziom: strumień dłuższy, szerszy i szybszy na grządkach. |
+| Pole | Narzędzia rolników | 950 zł | ×1,75 | 12 | Każdy poziom: rolnicy pracują o 20% szybciej. Od trzeciego wszystko za jednym podejściem, od szóstego kilka części pola naraz. |
+| Pole | Taśma z pola | 600 zł | ×1,9 | 11 | Kosze przy polach i taśma nad drogą. Dwa pola, potem po jednym. |
+| Ty | Wiadro, taczka, odkurzacz | 40 zł | ×5 | 8 | Uniesiesz 20, 100, 150, 220, 400, 600, 850 i 1200 sztuk. |
+| Ty | Zwinne ręce | 60 zł | ×2,1 | 10 | Każdy poziom: zbierasz i sadzisz o 25% szybciej. |
 | Ty | Buty | 65 zł | ×1,9 | 6 | Chodzisz szybciej. Każdy poziom: +10%. |
-| Ludzie | Maja, rolniczka | 110 zł | ×1,85 | 10 | Sadzi, podlewa, nawozi i zbiera. Każdy poziom: +20% szybkości. |
+| Ludzie | Maja, rolniczka | 150 zł | ×1,85 | 10 | Sadzi, podlewa, nawozi i zbiera. Każdy poziom: +20% szybkości. |
 | Ludzie | Olek, rolnik | 380 zł | ×1,85 | 10 | Sadzi, podlewa, nawozi i zbiera. Każdy poziom: +20% szybkości. |
 | Ludzie | Franek, rolnik | 1 100 zł | ×1,85 | 10 | Sadzi, podlewa, nawozi i zbiera. Każdy poziom: +20% szybkości. |
 | Ludzie | Zosia, rolniczka | 5 400 zł | ×1,85 | 10 | Sadzi, podlewa, nawozi i zbiera. Każdy poziom: +20% szybkości. |
@@ -479,7 +487,7 @@ Sklep miał 54 jednorazowe zakupy. Zostały 24 urządzenia, każde z jednym dzia
 
 ## Architektura
 
-- `Vacuum`, `Mounds`, `Chances` i `Zeal` zawierają reguły odkurzacza, kopców, okazji i serii. `Suction` łączy je ze sterowaniem, a `VacuumView` i `ChanceView` rysują strumień, lecące sztuki i postacie. Pola `change`, `chances` i `zeal` mają w starym zapisie zero.
+- `Vacuum`, `Chances` i `Zeal` zawierają reguły noszenia, okazji i serii. `Suction` łączy je ze sterowaniem, `GearView` rysuje ręce, wiadro i taczkę w dłoniach gracza, a `VacuumView` i `ChanceView` strumień, lecące sztuki i postacie. Pola `change`, `chances` i `zeal` mają w starym zapisie zero.
 - `Clay` buduje obłe modele: kolejne bryły dodają się do pola odległości z miękkim szwem, a powierzchnia powstaje z siatki. Każdy kolor to osobna zamknięta bryła, więc krawędzie między kolorami są ostre. Siatki powstają raz, przy budowie farmy.
 - Obrys to osobne przejście `Ink` w `World.shader`: ta sama siatka powiększona wzdłuż normalnych i widziana od środka. Grubość zależy od odległości każdego wierzchołka, dlatego bardzo długie elementy (droga, tory, ogrodzenia) trzeba składać z krótkich kawałków.
 - Ziemia na farmie to mapa liczb, a nie obraz: głębokość w ścieżce, odcień trawy, odcień ziemi i przejście w łąkę (`Yard.GroundMap`). `World.shader` rysuje z niej krawędzie przy każdej klatce, więc są ostre także tuż pod nogami.
@@ -496,6 +504,7 @@ Sklep miał 54 jednorazowe zakupy. Zostały 24 urządzenia, każde z jednym dzia
 - `SaveGame` ma trzy miejsca: `farma-v1.json`, `farma-v1-2.json` i `farma-v1-3.json`. Pierwsze zachowuje dawną nazwę, więc zapis sprzed 0.6.0 jest po prostu Farmą 1. Folder zależy od nazwy firmy i produktu w ustawieniach projektu, dlatego ich zmiana wymaga przeniesienia zapisów.
 - `TitleScreen`, `Intro` i `Options` to osobne ekrany gracza, a `Cinema` prowadzi kamerę. W tym czasie postać stoi, a gra nie zapisuje stanu.
 - `Lane` liczy kosze i porcje na taśmie z pola, a `LaneView` ją rysuje. `Keepsakes` i `Chronicle` zawierają pamiątki, osiągnięcia i statystyki, `Heirlooms` kryjówki i piwnicę, a okno kroniki jest w `Player/Chronicle`.
+- Format 23 wprowadza wielkie pola. `land` liczy części pól, po sześć na pole, a `picked` w każdej części mówi, ile ziemniaków gracz już zebrał. Sześć starych grządek to jedno pole, od razu dojrzałe. Zawartość koszy, porcje na taśmie i ziemniaki z ziemi zamieniają się w pieniądze, a poziom dawnego zbiornika w sprzęt, który mieści co najmniej tyle samo.
 - Format 22 usuwa z zapisu to, co wycofała wersja 0.12.0: odmiany, plany i tryby pól, stonkę, modę, wybór smaku, przełączniki urządzeń, cel Mai i towar kierowcy. Zwraca pieniądze za pozycje 47 (Automat z chipsami), 52 (Oszczędne maszyny) i 60 (Skrobiarnia). Rozpoczęte umowy biorą odtąd paczki o dowolnym smaku. Kampania wraca do pierwszego nowego kroku.
 - Format 18 dodaje pozycje 72–74 (Franek, Zosia, Staszek) i miejsca dla siedmiu pracowników w listach stanowisk, postępu i zadań. Przerwa Mai (`rest`) znika z zapisu.
 - `Boosts` zawiera dzwon, ule, podwójny plon i cieńsze plasterki, a `BoostsView` ich modele i stary płot. Format 21 dodaje pozycje 75–78, grządki 31–54, pola 11–18 z koszami i zegary dzwonu i uli. Zapis z formatu 20 zachowuje wszystko, a kampania wraca do pierwszego nowego kroku.

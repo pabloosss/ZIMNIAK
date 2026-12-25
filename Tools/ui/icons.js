@@ -305,6 +305,10 @@ const single=[
  p('M24 72C20 28 34 14 48 14S76 28 72 72Z','#5d4d62')+p('M34 72C32 48 38 40 48 40S64 48 62 72Z','#84728a')+c(37,38,9.5,'#bfe9f5')+c(59,38,9.5,'#bfe9f5')+l('M46 38H50',O,4)+dot(38,39,3.4,O)+dot(58,39,3.4,O)+e(48,51,7,5.4,'#ff8e9a')+r(43,57,10,7,2,'#fff')+p('M26 20C30 4 66 4 70 20C58 24 38 24 26 20Z',gold)+p('M4 78C18 62 34 72 48 70S80 64 92 78V90H4Z',soil)+l('M14 74L12 64M20 72L20 61M82 74L84 64M76 72L76 61',O,7)+l('M14 74L12 64M20 72L20 61M82 74L84 64M76 72L76 61','#ff8e9a',3.4), // Mole
  p('M10 22H86V66H56L48 78L40 66H10Z',red)+r(16,28,64,32,4,gold)+txt(48,55,30,'×3','#fff')+at(16,16,.5,0,star())+at(82,14,.42,0,star()), // Rush
  at(48,48,1.05,0,flame()), // Flame
+ // What the player carries potatoes with, before the vacuum.
+ at(35,34,.72,-14,potato())+at(61,34,.72,16,potato())+at(48,24,.72,4,potato())+p('M8 50C8 42 18 42 22 50L30 60H46V80C46 88 22 90 16 78Z',cream)+p('M88 50C88 42 78 42 74 50L66 60H50V80C50 88 74 90 80 78Z',cream)+l('M46 60V80M50 60V80',O,2), // Hands
+ l('M22 36C22 4 74 4 74 36',O,10)+l('M22 36C22 4 74 4 74 36',steelD,4)+at(36,34,.62,-14,potato())+at(60,34,.62,16,potato())+at(48,27,.62,4,potato())+p('M16 38H80L72 88H24Z',teal)+r(13,34,70,11,5,gold)+hi('M28 54L32 78',4), // Pail
+ at(38,28,.62,-14,potato())+at(60,28,.62,16,potato())+at(49,18,.62,4,potato())+p('M20 32H82L72 62H32Z',teal)+l('M24 36L6 24',O,9)+l('M24 36L6 24',wood,4.5)+l('M38 62L30 84',O,8)+l('M38 62L30 84',wood,4)+c(68,72,15,dark)+c(68,72,6,gold), // Cart
 ];
 module.exports=[...equipment,...levels,...flavors,...single];
 if(equipment.length!==79||levels.length!==6||flavors.length!==5) throw Error('Zła liczba ikon '+equipment.length);

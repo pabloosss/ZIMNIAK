@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using Potato;
 
@@ -11,6 +12,27 @@ static class Goods
         return kind < 0 ? 0 : f.DepotLot(kind).count;
     }
     public static void Clear(this Farm f) { while (f.DepotCount > 0) f.TakeLot(0, int.MaxValue); }
+
+    // Empty fields. A new farm starts with the first one full.
+    public static Plot[] Bare() => Array.ConvertAll(new int[Farm.MaxBeds], _ => new Plot());
+    // Room for twenty potatoes. Two bare hands hold only five.
+    public static Farm Bucket(this Farm f) { f.owns[Farm.Pail] = true; return f; }
+    // Picks a whole ripe patch and leaves the crop lying on the ground.
+    public static bool Dig(this Business g, int bed)
+    {
+        var f = g.f;
+        if (bed < 0 || bed >= f.Area || f.plots[bed].soil != Soil.Ripe) return false;
+        while (f.plots[bed].soil == Soil.Ripe)
+        {
+            var kept = f.hand; f.hand = default;
+            bool carried = f.carrying; f.carrying = true;
+            int got = g.Gather(bed, 99);
+            for (int i = 0; i < got; i++) if (!g.Eject(new Loose { x = 1, y = 1, z = -5 })) throw new Exception("Ziemia jest pełna");
+            f.carrying = carried;
+            f.hand = kept;
+        }
+        return true;
+    }
 
     // Every potato that has ever been dug up is in one of these places.
     public static long Everywhere(this Farm f) => f.loose.Count + f.CellarCount + f.InTransit + f.OnLine + f.DroneCrop + f.staffLoad.Sum() + f.workerLoad.count +

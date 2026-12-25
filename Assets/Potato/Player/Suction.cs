@@ -2,12 +2,12 @@ using UnityEngine;
 
 namespace Potato
 {
-    // The vacuum. Left button: everything in front of the nozzle flies in, and beds get their work done.
-    // Right button: the tank empties into whatever is under the crosshair, or out into the open.
+    // Carrying. Left button: picks up what is in front of the player and works on the field, whether with
+    // bare hands or the vacuum. Right button: throws the load into whatever is under the crosshair.
     public sealed partial class Ranch
     {
         readonly float[] bedWork=new float[Farm.MaxBeds];
-        float drawDebt, shotDebt, moundWork, popRest, complaint;
+        float drawDebt, shotDebt, popRest, complaint;
         int popRun, workingBed=-1;
         bool drawing, shooting;
         int saleSum;
@@ -17,7 +17,7 @@ namespace Potato
         {
             drawing=shooting=false;
             workingBed=-1;
-            drawDebt=shotDebt=moundWork=0;
+            drawDebt=shotDebt=0;
             yard?.LetGo();
             sound?.Hum(0);
         }
@@ -55,14 +55,14 @@ namespace Potato
             var dir=eye.transform.forward;
             Vector3 end=from+dir*f.PickupReach;
             if(dir.y<0) end=from+dir*Mathf.Min(f.PickupReach,(from.y-.12f)/-dir.y);
-            if(drawing && !draw) { yard.LetGo(); System.Array.Clear(bedWork,0,bedWork.Length); moundWork=0; }
+            if(drawing && !draw) { yard.LetGo(); System.Array.Clear(bedWork,0,bedWork.Length); }
             drawing=draw;
             workingBed=-1;
             if(draw) DrawIn(from,dir,end,dt);
             shooting=shoot && !f.hand.Empty;
             if(shoot) ShootOut(from,dir,dt);
             yard.VacuumPose(end,draw,dt);
-            sound.Hum(draw?1:0);
+            sound.Hum(draw && f.Gear==Gear.Vacuum?1:0);
         }
         void DrawIn(Vector3 from,Vector3 dir,Vector3 end,float dt)
         {
@@ -70,13 +70,12 @@ namespace Potato
             if(got>0) Swallow(got);
             if(aim && aim.kind==Kind.Prize) { Use(aim); handsBusy=true; return; }
             if(aim && near && aim.kind==Kind.Keepsake) { Use(aim); handsBusy=true; return; }
-            if(aim && (aim.kind==Kind.Cellar || aim.kind==Kind.Outbox)) { DrawFromChest(dt); return; }
-            if(blocked) Complain(f.hand.count>=f.PailLimit?"Zbiornik jest pełny   •   PPM   Wystrzel":"W zbiorniku jest inny towar   •   PPM   Wystrzel");
             if(Chase(from,dir,dt)) return;
-            // The end of the stream on the ground works on beds and heaps, unless the player looks up.
-            if(end.y>.6f) return;
-            TendBeds(end,dt);
-            TendMounds(end,dt);
+            if(aim && (aim.kind==Kind.Cellar || aim.kind==Kind.Outbox)) { DrawFromChest(dt); return; }
+            if(blocked) Complain(FullText);
+            // Whoever looks at the field from a step away reaches the plants in front, unless the player looks up.
+            if(end.y>1.25f) return;
+            WorkField(end,dt);
         }
         void DrawFromChest(float dt)
         {
@@ -86,7 +85,7 @@ namespace Potato
             int got=crop?game.Draw(n):game.DrawGoods(n);
             if(got==0)
             {
-                Complain(f.hand.count>=f.PailLimit?"Zbiornik jest pełny   •   PPM   Wystrzel":(crop?f.rawStock.Empty:f.DepotCount==0)?"Skrzynia jest pusta":"W zbiorniku jest inny towar");
+                Complain(f.hand.count<f.PailLimit && (crop?f.rawStock.Empty:f.DepotCount==0)?"Skrzynia jest pusta":FullText);
                 return;
             }
             var mouth=crop?yard.CellarMouth:yard.DepotMouth;
@@ -114,79 +113,76 @@ namespace Potato
             Pop(at+Vector3.up*.6f,"+"+Zl(game.ChanceWon),yellow,46);
             Notify(text+"   +"+Zl(game.ChanceWon));
         }
-        void TendBeds(Vector3 end,float dt)
+        // Work on the ground around the end of the reach: ripe patches are picked, the rest gets its next stage.
+        void WorkField(Vector3 end,float dt)
         {
-            float nearest=float.MaxValue;
+            float nearest=float.MaxValue, ripeNear=float.MaxValue;
+            int ripe=-1;
             for(int i=0;i<f.Area;i++)
             {
                 var bed=yard.beds[i].transform.position;
-                // From the edge of the bed, not from its middle.
-                float dx=Mathf.Max(0,Mathf.Abs(end.x-bed.x)-1), dz=Mathf.Max(0,Mathf.Abs(end.z-bed.z)-.74f), off=Mathf.Sqrt(dx*dx+dz*dz);
+                // From the edge of the patch, not from its middle.
+                float dx=Mathf.Max(0,Mathf.Abs(end.x-bed.x)-FieldLayout.Width/2), dz=Mathf.Max(0,Mathf.Abs(end.z-bed.z)-FieldLayout.Depth/2), off=Mathf.Sqrt(dx*dx+dz*dz);
                 if(off>f.StreamWidth*.5f) { bedWork[i]=0; continue; }
-                if(off<nearest) { nearest=off; workingBed=i; }
                 var soil=f.plots[i].soil;
-                if(!game.BedReady(i))
+                if(soil==Soil.Ripe)
                 {
-                    if(soil==Soil.Dug && off==0) Complain("Sadzeniaki kosztują "+Farm.SeedPrice+" zł   •   Sprzedaj ziemniaki z kopców");
+                    if(off<ripeNear) { ripeNear=off; ripe=i; }
                     continue;
                 }
-                if(soil==Soil.Ripe && (f.hand.count>=f.PailLimit || !f.hand.Empty && f.hand.stage!=Stage.Raw))
-                {
-                    if(off==0) Complain("Zbiornik jest zajęty   •   PPM   Wystrzel");
-                    continue;
-                }
+                // Hands do one patch at a time. The wide stream of the vacuum does all it reaches.
+                if(f.Gear!=Gear.Vacuum && off>0) { bedWork[i]=0; continue; }
+                if(off<nearest) { nearest=off; workingBed=i; }
+                if(!game.BedReady(i)) continue;
                 bedWork[i]+=dt;
                 if(bedWork[i]<f.BedSeconds) continue;
                 bedWork[i]=0;
                 Finish(i,soil);
             }
+            if(ripe>=0) PickCrop(ripe,end,dt);
         }
+        void PickCrop(int bed,Vector3 end,float dt)
+        {
+            workingBed=-1;
+            if(!f.hand.Empty && f.hand.stage!=Stage.Raw || f.hand.count>=f.PailLimit) { Complain(FullText); return; }
+            int n=Portion(ref drawDebt,f.PickRate,dt);
+            if(n==0) return;
+            bool golden=f.plots[bed].golden;
+            int crop=f.CropSize(bed), got=game.Gather(bed,n);
+            if(got==0) return;
+            var middle=yard.beds[bed].transform.position;
+            for(int i=0;i<Mathf.Min(got,3);i++)
+            {
+                float a=Random.value*6.28f, r=Random.value*f.StreamWidth*.6f;
+                var at=new Vector3(Mathf.Clamp(end.x+Mathf.Cos(a)*r,middle.x-1.9f,middle.x+1.9f),.25f,Mathf.Clamp(end.z+Mathf.Sin(a)*r,middle.z-1.7f,middle.z+1.7f));
+                yard.Fly(at,yard.NozzleMouth,Stage.Raw,0,true,.05f);
+            }
+            pickDirt-=got;
+            if(pickDirt<=0) { pickDirt=8; yard.DirtBurst(new Vector3(end.x,.2f,end.z),5,.7f); }
+            Swallow(got);
+            if(f.plots[bed].soil==Soil.Ripe) return;
+            // The last potato of a patch.
+            sound.Dig();
+            yard.DirtBurst(middle+Vector3.up*.2f,18,1.4f);
+            Pop(middle+Vector3.up*.6f,"+"+crop,golden?yellow:cream,golden?38:28,Icon.Raw);
+            if(golden) yard.Sparkle(middle+Vector3.up*.5f,1.6f);
+        }
+        int pickDirt;
         void Finish(int i,Soil soil)
         {
-            var p=f.plots[i];
-            bool golden=p.golden;
-            int first=f.loose.Count;
             if(!game.Tend(i)) return;
-            var at=yard.beds[i].transform.position+Vector3.up*.5f;
             yard.BedImpact(i,soil);
-            switch(soil)
-            {
-                case Soil.Grass: sound.Dig(); break;
-                case Soil.Dug: sound.Click(); break;
-                case Soil.Planted: sound.Water(); break;
-                case Soil.Wet: sound.Soil(); break;
-                default:
-                    sound.Dig();
-                    // The crop jumps up, straight into the stream.
-                    for(int n=first;n<f.loose.Count;n++) f.loose[n].vy+=1.1f;
-                    Pop(at,"+"+(f.loose.Count-first),golden?yellow:cream,golden?36:26,Icon.Raw);
-                    if(golden) yard.Sparkle(at,1.4f);
-                    break;
-            }
+            if(soil==Soil.Dug) sound.Click();
+            else if(soil==Soil.Planted) sound.Water();
+            else if(soil==Soil.Wet) sound.Soil();
+            else sound.Dig();
         }
-        void TendMounds(Vector3 end,float dt)
-        {
-            for(int i=0;i<f.MoundsHere;i++)
-            {
-                float dx=end.x-Mounds.X(i), dz=end.z-Mounds.Z(i), reach=.55f+f.StreamWidth*.4f;
-                if(dx*dx+dz*dz>reach*reach || !game.MoundReady(i)) continue;
-                yard.ShakeMound(i);
-                moundWork+=dt*(1+.12f*f.Rank(Farm.Rake));
-                if(moundWork<.35f) return;
-                moundWork=0;
-                if(!game.OpenMound(i)) return;
-                var at=new Vector3(Mounds.X(i),.25f,Mounds.Z(i));
-                yard.DirtBurst(at,16,1.3f);
-                sound.Dig();
-                Pop(at+Vector3.up*.5f,"+"+f.MoundCrop,cream,26,Icon.Raw);
-                if(game.Treasure==0) return;
-                sound.Fanfare();
-                yard.Sparkle(at+Vector3.up*.3f,1.5f);
-                Pop(at+Vector3.up*.95f,"+"+Zl(game.Treasure),yellow,38);
-                Notify("Słoik dziadka pod kopcem!   +"+Zl(game.Treasure));
-                return;
-            }
-        }
+
+        // What the player holds, in words.
+        string FullText => !f.hand.Empty && f.hand.stage!=Stage.Raw?HeldIn+" jest już inny towar   •   PPM   Wrzuć":
+            (f.Gear==Gear.Hands?"Masz pełne ręce":f.Gear==Gear.Bucket?"Wiadro jest pełne":f.Gear==Gear.Barrow?"Taczka jest pełna":"Zbiornik jest pełny")+"   •   PPM   Wrzuć do SKUPU";
+        string HeldIn => f.Gear==Gear.Hands?"W rękach":f.Gear==Gear.Bucket?"W wiadrze":f.Gear==Gear.Barrow?"Na taczce":"W zbiorniku";
+        string EmptyText => f.Gear==Gear.Hands?"Masz puste ręce":f.Gear==Gear.Bucket?"Wiadro jest puste":f.Gear==Gear.Barrow?"Taczka jest pusta":"Zbiornik jest pusty";
 
         static bool Place(Target t,out Into place)
         {
@@ -208,14 +204,14 @@ namespace Potato
             place==Into.Goods?yard.DepotMouth:place==Into.Town?yard.board.transform.position:place==Into.Van?yard.truck.transform.position:yard.StallTop;
         void ShootOut(Vector3 from,Vector3 dir,float dt)
         {
-            if(f.hand.Empty) { if(Input.GetMouseButtonDown(1)) Complain("Zbiornik jest pusty   •   LPM   Wciągaj"); return; }
+            if(f.hand.Empty) { if(Input.GetMouseButtonDown(1)) Complain(EmptyText+"   •   LPM   Zbieraj"); return; }
             if(HitMole(from,dir,dt)) return;
             if(Place(aim,out var place) && (place!=Into.Goods || f.workshop))
             {
                 ShootInto(place,aim.index,dt);
                 return;
             }
-            if(f.hand.stage!=Stage.Raw) { if(Input.GetMouseButtonDown(1)) Complain("Towar wystrzel w SKUP albo do skrzyni"); return; }
+            if(f.hand.stage!=Stage.Raw) { if(Input.GetMouseButtonDown(1)) Complain("Towar wrzuć w SKUP albo do skrzyni"); return; }
             // Into the open one by one. Whatever flies over the rim of a chest falls in.
             if(Portion(ref shotDebt,12,dt)==0) return;
             var speed=dir*13+Vector3.up*1.2f;

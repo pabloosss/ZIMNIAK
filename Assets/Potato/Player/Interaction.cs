@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Potato
 {
-    // Looking, walking and everything done with a key or a single click. The vacuum has its own file.
+    // Looking, walking and everything done with a key or a single click. Carrying has its own file.
     public sealed partial class Ranch
     {
         const float ShotReach=7.5f;

@@ -19,7 +19,7 @@ namespace Potato
             Paint.Symbol((int)Icon.Golden,x+left/2-92*glow,y+124-92*glow,184*glow,gain>0?Color.white:new Color(1,1,1,.55f));
             Outlined(x+left/2+36,y+150,200,70,"+"+gain,54,gain>0?yellow:muted);
             Text(x+20,y+234,left-40,34,"Każdy złoty ziemniak to na zawsze +10% do cen",20,bark,true,TextAnchor.MiddleCenter);
-            Text(x+20,y+264,left-40,26,"Zaczynasz od jednej grządki. Pamiątki i osiągnięcia zostają.",15.5f,soft,true,TextAnchor.MiddleCenter);
+            Text(x+20,y+264,left-40,26,"Zaczynasz od jednego pola. Pamiątki i osiągnięcia zostają.",15.5f,soft,true,TextAnchor.MiddleCenter);
             double from=Farm.StarIncome*gain*gain, to=Farm.StarIncome*(gain+1)*(gain+1);
             Bar(x+90,y+306,left-180,22,(float)((f.earned-from)/(to-from)),yellow);
             Text(x+20,y+330,left-40,26,"Następny, gdy zarobisz jeszcze "+Zl(System.Math.Max(0,to-f.earned)),15,soft,true,TextAnchor.MiddleCenter);

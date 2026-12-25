@@ -57,8 +57,9 @@ namespace Potato
             {
                 case Soil.Grass: p.soil = Soil.Dug; break;
                 case Soil.Dug:
-                    if (f.cash < (employee ? WorkerPay+Farm.SeedPrice : Farm.SeedPrice)) return false;
-                    Pay(Farm.SeedPrice);
+                    // Without a penny left the player plants a few of the own potatoes, so nobody ever gets stuck.
+                    if (employee && f.cash < WorkerPay+Farm.SeedPrice) return false;
+                    if (f.cash >= Farm.SeedPrice) Pay(Farm.SeedPrice);
                     PlantLuck(p);
                     p.soil = Soil.Planted;
                     break;
@@ -70,18 +71,16 @@ namespace Potato
                     p.enriched = true;
                     break;
                 case Soil.Ripe:
-                    Batch crop = new Batch(f.CropSize(i), Farm.GradeFor(p.enriched));
-                    if(employee && !Fits(f.workerLoad.count,i)) return false;
+                    // The player picks by hand, see Gather.
+                    if(!employee) return false;
+                    Batch crop = new Batch(f.CropLeft(i), Farm.GradeFor(p.enriched));
+                    if(!Fits(f.workerLoad.count,i)) return false;
                     f.Identify(ref crop);
                     Harvested(crop.count);
-                    if (employee)
-                    {
-                        PayWage(WorkerPay);
-                        LeaveSome(i,crop.count,crop.quality);
-                        Move(ref crop,ref f.workerLoad,false);
-                        carriedFrom = i;
-                    }
-                    else Unearth(crop,i);
+                    PayWage(WorkerPay);
+                    LeaveSome(i,crop.count,crop.quality);
+                    Move(ref crop,ref f.workerLoad,false);
+                    carriedFrom = i;
                     p.Clear();
                     break;
                 default: return false;
@@ -112,7 +111,6 @@ namespace Potato
             float tempo=f.FieldTempo;
             TickBoosts(dt);
             TickZeal(dt);
-            TickMounds(dt);
             TickChances(dt);
             for (int i = 0; i < f.Area; i++)
             {

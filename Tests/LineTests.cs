@@ -17,7 +17,7 @@ static class LineTests
         Business g=null;
         void Reset(params int[] devices)
         {
-            f=new Farm {workshop=true,steps=6,land=6,cash=100000};
+            f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=6,cash=100000}.Bucket();
             g=new Business(f,rules);
             foreach(int id in devices) if(!g.Purchase(id)) throw new Exception("Nie można kupić "+id);
             // The rhythm below is counted for motors of the fourth level, which run at the base speed.
@@ -72,7 +72,7 @@ static class LineTests
         check(f.Full(0)==(g.processed[0]==stood) && f.Valid(),"Pełne miejsce za maszyną jest zgłaszane");
 
         // The first motor is cheap and slow. The crank still helps it.
-        f=new Farm {workshop=true,steps=1,cash=rules.machines[0].cost};
+        f=new Farm {plots=Goods.Bare(),workshop=true,steps=1,cash=rules.machines[0].cost}.Bucket();
         g=new Business(f,rules);
         check(g.Purchase(0) && f.cash==0 && Near(f.MachineRate(0),Farm.FirstMotor),"Pierwszy silnik jest tani i pracuje powoli");
         Fill(20);
@@ -194,7 +194,7 @@ static class LineTests
         int cash=f.cash;
         check(f.Prize==0 && g.PrizeValue==56 && g.CatchPrize()==56 && g.CatchPrize()==0 && f.cash==cash+56 && f.Valid(),"Rekordową bulwę z taśmy można złapać tylko raz");
 
-        f=new Farm {hand=new Batch(5)};
+        f=new Farm {plots=Goods.Bare(),hand=new Batch(5)}.Bucket();
         g=new Business(f,rules);
         f.Identify(ref f.hand);
         g.Withdraw();

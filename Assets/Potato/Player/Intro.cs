@@ -12,14 +12,14 @@ namespace Potato
         static readonly string[] letter=
         {
             "Cześć!",
-            "Jeśli to czytasz, gospodarstwo jest już Twoje. Zostało niewiele: jedna grządka, mój odkurzacz do ziemniaków i pięć złotych w słoiku po ogórkach.",
-            "Zacznij tak jak ja kiedyś. Wciągnij dzikie ziemniaki z kopców, sprzedaj je w skupie i obsiej grządkę. Za pierwsze zarobione grosze kup drugą grządkę.",
+            "Jeśli to czytasz, gospodarstwo jest już Twoje. Zostało niewiele: jedno wielkie pole pełne ziemniaków i pięć złotych w słoiku po ogórkach.",
+            "Zacznij tak jak ja kiedyś. Bierz ziemniaki w ręce i biegaj z nimi do skupu. Potem kup wiadro, później taczkę. A kiedyś odkupisz też mój odkurzacz do ziemniaków.",
             "Potem zajrzyj do garażu. Na tej taśmie robiłem najlepsze chipsy w powiecie. Maszyny musiałem sprzedać, ale odkupisz je jedną po drugiej.",
             "Wierzę w Ciebie. Ziemniak zawsze się odwdzięczy."
         };
         static readonly (string title,string text)[] stops=
         {
-            ("Twoje pole","Na razie jedna grządka. Miejsca wystarczy na pięćdziesiąt cztery."),
+            ("Twoje pole","Jedno, ale wielkie. Miejsca wystarczy na dwanaście takich."),
             ("Skup","Tu sprzedasz surowe ziemniaki, a później coraz droższy towar z taśmy."),
             ("Garaż dziadka","Za bramą czeka pusta taśma. Kupisz myjkę, obieraczkę, krajalnicę… aż do paczek chipsów.")
         };
@@ -37,7 +37,7 @@ namespace Potato
         {
             CutToPlayer();
             Open(Panel.Play);
-            Notify("WASD   Podejdź do kopca      LPM   Wciągaj ziemniaki");
+            Notify("WASD   Podejdź do pola      LPM   Zbieraj ziemniaki");
             noticeLeft=7;
         }
         void IntroTick(float dt)

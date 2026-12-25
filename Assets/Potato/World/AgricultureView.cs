@@ -17,8 +17,8 @@ namespace Potato
 
         public void BuildAgriculture()
         {
-            // Each row of equipment inherits visibility from its central bed.
-            for(int row=0;row<RowCount;row++) BuildTunnel(row,beds[row*3].transform);
+            for(int row=0;row<RowCount;row++)
+                BuildTunnel(row,m.Group(root,"Osprzęt pola "+(row+1),new Vector3(FieldLayout.Middle(row),0,FieldLayout.Centre(row))));
             BuildFleet();
             BuildTown();
             BuildThermos();
@@ -29,36 +29,41 @@ namespace Potato
         {
             var roof=tunnels[row]=m.Group(at,"Tunel szklarniowy",Vector3.zero);
             var light=lamps[row]=m.Group(at,"Lampy nocne",Vector3.zero);
-            var flag=qualityFlags[row]=m.Group(at,"Selekcja odmian",new Vector3(3.48f,0,-.66f));
+            var flag=qualityFlags[row]=m.Group(at,"Selekcja odmian",new Vector3(FieldLayout.East(row)?-6.75f:6.75f,0,-1.5f));
             // The first field is built from pieces, the others share its meshes.
             if(row>0) { Copy(tunnels[0],roof); Copy(lamps[0],light); Copy(qualityFlags[0],flag); }
             else BuildCover(roof,light,flag);
-            var glow=growLights[row]=m.Group(light,"Światło",new Vector3(0,1.83f,.38f)).gameObject.AddComponent<Light>();
+            var glow=growLights[row]=m.Group(light,"Światło",new Vector3(0,2.5f,0)).gameObject.AddComponent<Light>();
             glow.type=LightType.Point;
             glow.color=Hex("FFF0A3");
             glow.intensity=2.7f;
-            glow.range=4.8f;
+            glow.range=9;
             glow.shadows=LightShadows.None;
         }
         void BuildCover(Transform roof,Transform light,Transform flag)
         {
-            for(int s=-1;s<=1;s+=2)
+            // Five gables over the whole field. Glass covers only the strip under the ridge, so the crop stays in view.
+            const float w=FieldLayout.FieldWidth/2+.2f, d=FieldLayout.FieldDepth/2+.2f, eave=2.1f, top=3.35f;
+            for(int j=0;j<5;j++)
             {
-                m.Box(roof,s*3.51f,2.1f,0,.08f,.1f,1.84f,Pine);
-                m.Box(roof,s*1.76f,2.52f,0,3.63f,.048f,1.85f,"8DB8AC",-s*13);
-                for(int j=-1;j<=1;j+=2)
+                float x=-w+j*w/2;
+                for(int s=-1;s<=1;s+=2)
                 {
-                    m.Can(roof,s*3.51f,1.025f,j*.84f,.064f,2.2f,Tin);
-                    m.Can(roof,s*3.51f,.18f,j*.84f,.108f,.49f,Pine);
-                    m.Box(roof,s*1.76f,2.526f,j*.9f,3.69f,.099f,.08f,Milk,-s*13);
+                    m.Can(roof,x,eave*.5f,s*d,.1f,eave,Tin);
+                    m.Can(roof,x,.2f,s*d,.17f,.5f,Pine);
+                    m.Limb(roof,new Vector3(x,eave,s*d),new Vector3(x,(eave+top)*.5f,s*d*.5f),.09f,Milk);
+                    m.Limb(roof,new Vector3(x,(eave+top)*.5f,s*d*.5f),new Vector3(x,top,0),.09f,Milk);
+                    if(j==4) continue;
+                    m.Box(roof,x+w/4,eave,s*d,w/2,.1f,.09f,Pine);
+                    var pane=m.Box(roof,x+w/4,top-.22f,s*.72f,w/2-.06f,.04f,1.45f,"8DB8AC");
+                    pane.localRotation=Quaternion.Euler(s*Mathf.Atan2(top-eave,d)*Mathf.Rad2Deg,0,0);
                 }
-                m.Box(light,s*3.36f,1.03f,.795f,.046f,2.06f,.045f,Dark);
-                m.Box(light,s*2.88f,2.06f,.795f,1,.082f,.16f,Tin);
-                m.Box(light,s*2.88f,2.006f,.795f,.87f,.035f,.138f,Milk);
+                if(j==4) continue;
+                m.Box(roof,x+w/4,top,0,w/2,.12f,.14f,Pine);
+                m.Box(light,x+w/4,top-.5f,0,w/2-.5f,.08f,.2f,Tin);
+                m.Box(light,x+w/4,top-.56f,0,w/2-.7f,.05f,.16f,Milk);
+                for(int s=-1;s<=1;s+=2) m.Box(light,x+w/4+s*(w/4-.5f),top-.25f,0,.03f,.5f,.03f,Dark);
             }
-            m.Box(roof,0,2.927f,0,.119f,.102f,1.94f,Pine);
-            m.Box(light,0,2.062f,.795f,5.08f,.032f,.037f,Dark);
-            m.Box(light,0,2.006f,.795f,.96f,.075f,.146f,Milk);
             m.Weld(roof);
             m.Weld(light);
             m.Can(flag,0,.33f,0,.042f,.71f,Wood);
@@ -80,12 +85,13 @@ namespace Potato
         public void AgricultureView(float dt)
         {
             bool lit=f.Rank(Farm.Greenhouse)>=ShownRank;
-            for(int row=0;row<f.Fields;row++)
+            for(int row=0;row<RowCount;row++)
             {
-                SetVisible(tunnels[row],f.Active(Farm.Greenhouse));
-                SetVisible(qualityFlags[row],f.levels[Farm.Compost]>0);
-                SetVisible(lamps[row],lit);
-                growLights[row].enabled=lit && f.time>=Farm.Day*.5f;
+                bool mine=row<f.Fields;
+                SetVisible(tunnels[row],mine && f.Active(Farm.Greenhouse));
+                SetVisible(qualityFlags[row],mine && f.levels[Farm.Compost]>0);
+                SetVisible(lamps[row],mine && lit);
+                growLights[row].enabled=mine && lit && f.time>=Farm.Day*.5f;
             }
             for(int i=0;dt>0 && i<f.Area;i++)
             {

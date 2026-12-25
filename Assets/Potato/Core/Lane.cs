@@ -16,8 +16,8 @@ namespace Potato
         public const float X=2.6f, Height=2.62f, TurnZ=-5.1f, EndX=-7.4f, StoreZ=-3.05f, Drop=1.25f, BasketLip=.92f;
         public const float Run=X-EndX, Slope=2.4f;
         public static float BasketX(int field) => FieldLayout.East(field)?4.85f:1.75f;
-        // Baskets stand on the outer side of each pair of fields and leave the way between them free.
-        public static float BasketZ(int field) => FieldLayout.Z(field*3)+(field==0?-.95f:field==1?.95f:field%2==0?.95f:-.95f);
+        // Baskets stand by the lane, halfway along the side of their field.
+        public static float BasketZ(int field) => FieldLayout.Centre(field);
         public static float Rise => Height-BasketLip;
         public static float Spur(int field) => Math.Abs(BasketX(field)-X);
         public static float Length(int field) => Rise+Spur(field)+Math.Abs(BasketZ(field)-TurnZ)+Run+Slope;
@@ -25,16 +25,16 @@ namespace Potato
 
     public sealed partial class Farm
     {
-        public const int Lane=70, BasketLimit=120, Portion=4, FullPortion=80;
+        public const int Lane=70, BasketLimit=600, Portion=20, FullPortion=400;
         public const float LaneSpeed=2.4f, LaneGap=.6f;
         // What lies in each basket. Potatoes on the belt lose their numbers and get new ones in the store.
         public int[] baskets=new int[Rows], basketGrades=new int[Rows];
         public List<Parcel> parcels=new List<Parcel>();
 
-        // The first purchase covers three fields, every next one adds the following field.
-        public static int LaneFields(int rank) => rank<=0?0:Math.Min(Rows,2+rank);
+        // The first purchase covers two fields, every next one adds the following field.
+        public static int LaneFields(int rank) => rank<=0?0:Math.Min(Rows,1+rank);
         public int Linked => LaneFields(Rank(Lane));
-        public bool OnLane(int bed) => bed>=0 && bed/3<Linked && Active(Lane);
+        public bool OnLane(int bed) => bed>=0 && FieldOf(bed)<Linked && Active(Lane);
         public int BasketRoom(int field) => BasketLimit-baskets[field];
         // Everything between the fields and the store: the baskets and the belt.
         public int InTransit

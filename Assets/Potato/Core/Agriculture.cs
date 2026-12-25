@@ -20,8 +20,8 @@ namespace Potato
         // around it, including the paths, without touching stock in the yard.
         static bool OnBed(Loose p,int bed,float margin)
         {
-            float dx=Math.Max(0,Math.Abs(p.x-FieldLayout.X(bed))-1.03f);
-            float dz=Math.Max(0,Math.Abs(p.z-FieldLayout.Z(bed))-.765f);
+            float dx=Math.Max(0,Math.Abs(p.x-FieldLayout.X(bed))-FieldLayout.Width/2);
+            float dz=Math.Max(0,Math.Abs(p.z-FieldLayout.Z(bed))-FieldLayout.Depth/2);
             return dx*dx+dz*dz<=margin*margin;
         }
 
