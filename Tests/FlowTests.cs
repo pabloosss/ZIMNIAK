@@ -8,12 +8,12 @@ static class FlowTests
     public static void Run(Rules rules, Action<bool,string> check)
     {
         const float dt=.125f;
-        const int opening=1500, perCrop=4;
+        const int opening=5000, perCrop=4;
         var json=new JsonSerializerOptions { IncludeFields=true, IgnoreReadOnlyProperties=true };
-        var f=new Farm {workshop=true,cash=opening };
+        var f=new Farm {workshop=true,land=6,cash=opening };
         var b=new Business(f,rules);
-        int investments=rules.machines.Take(9).Sum(m=>m.cost);
-        for(int i=0;i<9;i++)
+        int investments=rules.machines.Take(8).Sum(m=>m.cost);
+        for(int i=0;i<8;i++)
             if(!b.Purchase(i)) throw new Exception("Nieudany zakup maszyny "+i);
         f.workerToCellar=false;
         // Reserve 96 spaces with washed goods, so each pass can buffer one harvest.
@@ -64,15 +64,17 @@ static class FlowTests
         {
             int units=shipped, work=shipped*6;
             packed=shipped;
-            expenses=investments+2*sown+4*crops+(3+perCrop)*(shipped/perCrop);
+            expenses=investments+sown+crops+(3+perCrop)*(shipped/perCrop);
             void Count(Batch batch)
             {
                 if(batch.Empty) return;
-                Require(batch.count==perCrop && batch.quality==90,"Uszkodzona partia");
+                // Finished packs of one quality share a crate. Everything else moves in whole harvests.
+                Require(batch.quality==90 && (batch.stage==Stage.Packed?batch.count%perCrop==0:batch.count==perCrop),"Uszkodzona partia");
+                int lots=batch.count/perCrop;
                 units+=batch.count;
                 work+=batch.count*(int)batch.stage;
-                if(batch.stage>=Stage.Fried) expenses+=2;
-                if(batch.stage>=Stage.Salted) expenses++;
+                if(batch.stage>=Stage.Fried) expenses+=2*lots;
+                if(batch.stage>=Stage.Salted) expenses+=lots;
                 if(batch.stage==Stage.Packed) { expenses+=batch.count; packed+=batch.count; }
             }
             Count(f.workerLoad);
@@ -118,7 +120,7 @@ static class FlowTests
             if(waitingForRestart && moved==0) { restarts++; waitingForRestart=false; }
             if(!savedBelt && f.slots.Any(s=>s.belt>0)) { Reload(); savedBelt=true; }
 
-            bool blocked=!f.Stock(0).Empty && !f.Stock(2).Empty && !f.Stock(1).Empty && !f.rawStock.Empty;
+            bool blocked=Enumerable.Range(0,3).All(i=>f.Stock(i).count==Farm.Capacity) && !f.rawStock.Empty;
             for(int i=0;blocked && i<f.slots.Length;i++) blocked=f.slots[i].Ready(i);
             if(blocked && !drain)
             {
@@ -141,7 +143,7 @@ static class FlowTests
             "Maja dostarczyła ziemniaki bezpośrednio i przez magazyn przy polu. Każda dostawa trafiła do myjki");
         check(savedBlock && savedBelt && reloads==2,
             "Wczytanie podczas ruchu taśmy i przy pełnych buforach zachowało cały stan");
-        check(jams>=20 && restarts==jams,
+        check(jams>=8 && restarts==jams,
             "Pełne magazyny wstrzymują produkcję. Każda wysyłka wznawia linię");
         check(f.day>=5 && bonuses>=4 && revenue>expenses && f.cash==opening+revenue-expenses,
             "Cztery doby produkcji z uwzględnieniem kosztów, dziennych cen i zamówień");

@@ -19,8 +19,13 @@ namespace Potato
 
     public static class FieldLayout
     {
-        public static float X(int i) => -4.8f+2.4f*(i%3);
-        public static float Z(int i) => i<3?-3.65f:i<6?-.55f:i<9?-10.6f:-13.7f;
+        // Two columns of fields, one on each side of the lane. The first bed of a field
+        // is the middle one, so signs and roofs stand by a bed that is always there.
+        static readonly float[] Rows={-3.65f,-.55f,-10.6f,-13.7f,-10.6f,-13.7f,-20.6f,-23.7f,-20.6f,-23.7f};
+        public static bool East(int field) => field==4 || field==5 || field>=8;
+        public static float Middle(int field) => East(field)?8.9f:-2.4f;
+        public static float X(int i) => Middle(i/3)+(i%3==0?0:i%3==1?-2.4f:2.4f);
+        public static float Z(int i) => Rows[i/3];
     }
 
     public sealed partial class Farm
@@ -41,17 +46,15 @@ namespace Potato
         public bool Upgrade()
         {
             if(version==SaveVersion) return Valid();
+            if(version==8) return UpgradeLand();
             if(version==7) return UpgradeWorkshop();
             if(version==6) return UpgradeOrders();
             if(version<1 || version>5 || owns==null || plots==null || slots==null) return false;
             int expected=version<4?9:version==4?18:EquipmentCount;
             if(owns.Length!=expected && owns.Length!=EquipmentCount) return false;
-            if(plots.Length!=6 && plots.Length!=MaxBeds) return false;
-            int oldSize=plots.Length;
-            Array.Resize(ref plots,MaxBeds);
-            for(int i=oldSize;i<MaxBeds;i++) plots[i]=new Plot();
+            if(plots.Length!=6 && plots.Length!=OldBeds && plots.Length!=MaxBeds) return false;
             plantingPlan=new[]{0,0,1,2};
-            manualField=new bool[Rows];
+            manualField=new bool[4];
             Array.Resize(ref owns,EquipmentCount);
             if(version<5) disabled=new bool[EquipmentCount];
             if(disabled?.Length!=EquipmentCount) return false;
@@ -66,6 +69,7 @@ namespace Potato
                     owns[36+i]=disabled[36+i]=false;
                 }
             }
+            OpenLand();
             if(version<4 && (!rawStock.Empty || !washedStock.Empty)) return false;
             if(version<4 || !owns[0]) workerToCellar=true;
             if(!BaseValid()) return false;
@@ -106,7 +110,43 @@ namespace Potato
         bool UpgradeWorkshop()
         {
             workshop=true;
+            return UpgradeLand();
+        }
+        // Up to format 8 whole fields were bought from the catalog, twelve beds at most.
+        const int OldBeds=12, OldSilo3=12, OldField2=8, OldField3=36, OldField4=37;
+        void OpenLand()
+        {
+            Array.Resize(ref plantingPlan,Rows);
+            Array.Resize(ref manualField,Rows);
+            if(plots==null || plots.Length==MaxBeds) return;
+            var wide=new Plot[MaxBeds];
+            // Beds used to be counted from the left. Now the middle one comes first.
+            for(int i=0;i<MaxBeds;i++)
+            {
+                int from=i%3==0?i+1:i%3==1?i-1:i;
+                wide[i]=from<plots.Length && plots[from]!=null?plots[from]:new Plot();
+            }
+            plots=wide;
+            land=owns[OldField4]?12:owns[OldField3]?9:owns[OldField2]?6:3;
+            nextDig=nextPlant=0;
+        }
+        bool UpgradeLand()
+        {
+            if(owns?.Length!=EquipmentCount || disabled?.Length!=EquipmentCount) return false;
+            OpenLand();
+            extra=new int[EquipmentCount];
+            // The large silo is now the third level of the first one.
+            if(owns[OldSilo3]) { owns[Silo]=true; extra[Silo]=2; }
+            for(int i=0;i<EquipmentCount;i++)
+            {
+                if(!Retired(i)) continue;
+                if(owns[i]) cash+=RefundFor(i);
+                owns[i]=disabled[i]=false;
+            }
+            // The first lessons are behind anyone who has already played.
+            dug=rawSold=fed=1000;
             version=SaveVersion;
+            SkipMissions();
             return Valid();
         }
         public bool Valid()
@@ -133,7 +173,7 @@ namespace Potato
             if(grip.id!=0 && !Unique(grip)) return false;
             foreach(var p in loose)
             {
-                if(p==null || !Unique(p.item) || !(Math.Abs(p.x)<=12 && p.z>=-19 && p.z<=12 &&
+                if(p==null || !Unique(p.item) || !(Map.Inside(p.x,p.z,4) &&
                     p.y>=-1 && p.y<=12 && Math.Abs(p.vx)+Math.Abs(p.vy)+Math.Abs(p.vz)<100 &&
                     Math.Abs(p.rx)+Math.Abs(p.ry)+Math.Abs(p.rz)<1200 &&
                     Math.Abs(p.wx)+Math.Abs(p.wy)+Math.Abs(p.wz)<200)) return false;
@@ -149,12 +189,14 @@ namespace Potato
     {
         void Unearth(Batch crop,int plot)
         {
+            f.dug=(int)Math.Min(Farm.MaxCash,(long)f.dug+crop.count);
             for(int i=0;i<crop.count;i++)
             {
                 Tuber t=crop.items[i];
                 float side=(i%2==0?-1:1);
-                float dx=i<4?side*.39f:i==7?.72f:0;
-                float dz=i<4?(i<2?-.23f:.23f):i==5?-.39f:i==6?.39f:0;
+                // Rich soil brings up to 13 potatoes. Each one needs a spot of its own.
+                float dx=i<4?side*.39f:i<7?0:i<9?-side*.72f:(i%4<2?.76f:-.76f);
+                float dz=i<4?(i<2?-.23f:.23f):i==5?-.39f:i==6?.39f:i<9?0:side*.4f;
                 f.loose.Add(new Loose {
                     item=t, x=FieldLayout.X(plot)+dx,
                     z=FieldLayout.Z(plot)+dz,y=.33f+.027f*i,

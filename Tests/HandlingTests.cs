@@ -5,7 +5,7 @@ static class HandlingTests
 {
     public static void Run(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm {workshop=true};
+        var f=new Farm {workshop=true,land=3};
         var g=new Business(f,rules);
         f.plots[0].soil=Soil.Ripe;
         g.Field(0);

@@ -4,37 +4,35 @@ namespace Potato
 {
     public sealed partial class Farm
     {
-        public const int Greenhouse=18, SeedStore=19, SeedDrill=20, Composter=21, Selector=22,
-            NightLights=23, Digger=24, Drone=25, Radar=26, MultiClaw=27, Wheelbarrow=28, Thermos=29;
+        public const int Greenhouse=18, Digger=24, Drone=25;
+        public const int SeedPrice=1, FeedPrice=1;
         public float digCycle, droneCycle;
         public int droneTargetId;
-        public bool compostReady;
 
-        public int SeedPrice => Active(SeedStore)?1:2;
-        public bool NightLightsOn => Active(NightLights) && time>=Day*.5f;
-        public float GrowthSeconds => (Active(Greenhouse)?18:Growth)/(NightLightsOn?1.25f:1);
-        public float WorkerPace => Active(Wheelbarrow)?1.4f:1;
-        public float BreakSeconds => Active(Thermos)?4:12;
+        // Sprinklers and tunnels add up. Maja walks faster and rests less with every level.
+        public float GrowthRate => 1+.05f*extra[Sprinkler]+.1f*Rank(Greenhouse);
+        public float WorkerPace => 1+.2f*extra[Worker];
+        public float BreakSeconds => 12/WorkerPace;
+        // The drone carries one potato more with every level.
+        public int DroneLoad => Math.Min(Rank(Drone),MaxLoad);
+        internal const int MaxLoad=10;
 
         // A player may have picked up the target just before saving. Only store its ID.
         public bool AgricultureValid() =>
             digCycle>=0 && digCycle<1 && droneCycle>=0 && droneCycle<1 &&
             droneTargetId>=0 && droneTargetId<nextId &&
-            (!owns[SeedDrill] || owns[Planter]) && (!owns[Composter] || owns[Feeder]) &&
-            (!(owns[Wheelbarrow] || owns[Thermos]) || owns[Worker]) &&
-            (!(owns[Radar] || owns[MultiClaw]) || owns[Drone]) &&
-            (!compostReady || owns[Composter]) && (digCycle==0 || owns[Digger]) &&
+            (digCycle==0 || owns[Digger]) &&
             (droneTargetId==0 ? droneCycle==0 : owns[Drone]);
     }
 
     public sealed partial class Business
     {
         internal int diggingBed=-1, dugBed=-1, gatheredCount;
-        internal readonly int[] gathered=new int[4];
+        internal readonly int[] gathered=new int[Farm.MaxLoad];
         internal Loose droneTarget;
 
-        // Measure from the edge of the physical bed. The radar adds a round one-metre
-        // margin, including the paths, without reaching stock in the yard.
+        // Measure from the edge of the physical bed. Machines also reach one metre
+        // around it, including the paths, without touching stock in the yard.
         static bool OnBed(Loose p,int bed,float margin)
         {
             float dx=Math.Max(0,Math.Abs(p.x-FieldLayout.X(bed))-1.03f);
@@ -60,7 +58,7 @@ namespace Potato
             if(p.item.stage!=Stage.Raw || p.y<0 || p.y>.34f ||
                 p.vx*p.vx+p.vy*p.vy+p.vz*p.vz>.09f) return false;
             if(workingBed>=0 && OnBed(p,workingBed,.1f)) return false;
-            return OnMachineField(p,f.Active(Farm.Radar)?1:0);
+            return OnMachineField(p,1);
         }
 
         void Gather(float dt,int workingBed)
@@ -86,11 +84,10 @@ namespace Potato
             f.droneCycle=0;
             if(!CatchInCellar(target)) return;
             gathered[gatheredCount++]=target;
-            if(!f.Active(Farm.MultiClaw)) return;
 
             // Revalidate each neighbour and available space. CatchInCellar removes the
             // current item from the loose list, so visit it in reverse.
-            for(int i=f.loose.Count-1;i>=0 && gatheredCount<gathered.Length;i--)
+            for(int i=f.loose.Count-1;i>=0 && gatheredCount<f.DroneLoad;i--)
             {
                 var p=f.loose[i];
                 float dx=p.x-droneTarget.x, dz=p.z-droneTarget.z;
@@ -123,7 +120,7 @@ namespace Potato
                 var plot=f.plots[i];
                 if(!f.Automated(i) || i==workingBed || i==workerBed || plot.soil!=Soil.Ripe || space<f.CropSize(i)) continue;
                 diggingBed=i;
-                if(Cycle(ref f.digCycle,dt*f.FieldRate,Farm.Digger) && Field(i))
+                if(Cycle(ref f.digCycle,dt*f.FieldRate*f.LevelRate(Farm.Digger),Farm.Digger) && Field(i))
                 {
                     dugBed=i;
                     f.nextDig=(i+1)%f.Area;

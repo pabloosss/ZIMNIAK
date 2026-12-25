@@ -35,6 +35,7 @@ namespace Potato
         {
             int money = f.Quote(rules);
             if (!f.carrying || money == 0) return false;
+            if(f.hand.stage==Stage.Raw) f.CountRaw(f.hand.count);
             RecordSale(money, f.hand.stage == Stage.Packed ? f.hand.count : 0);
             f.hand = default;
             return true;
@@ -48,10 +49,12 @@ namespace Potato
             Earn(money);
         }
 
+        public const int OddPay = 3, WorkerPay = 1;
+        // A helping hand for a player who cannot even pay for seed.
         public bool OddJob()
         {
-            if (f.cash >= 2) return false;
-            Earn(10);
+            if (!f.Broke) return false;
+            Earn(OddPay);
             return true;
         }
 
@@ -63,24 +66,25 @@ namespace Potato
             {
                 case Soil.Grass: p.soil = Soil.Dug; break;
                 case Soil.Dug:
-                    if (f.cash < (employee ? 4+f.SeedPrice : f.SeedPrice)) return false;
-                    Pay(f.SeedPrice);
+                    if (f.cash < (employee ? WorkerPay+Farm.SeedPrice : Farm.SeedPrice)) return false;
+                    Pay(Farm.SeedPrice);
                     p.variety=f.plantingPlan[i/3];
                     p.soil = Soil.Planted;
                     break;
                 case Soil.Planted: p.soil = Soil.Wet; break;
                 case Soil.Wet:
-                    if (employee || p.enriched || f.cash < 1) return false;
-                    Pay(1);
+                    if (employee || p.enriched || f.cash < Farm.FeedPrice) return false;
+                    Pay(Farm.FeedPrice);
+                    f.fed++;
                     p.enriched = true;
                     break;
                 case Soil.Ripe:
                     Batch crop = new Batch(f.CropSize(i), f.GradeFor(i,p.enriched));
-                    if(employee && (!f.workerLoad.Empty || f.cash<4)) return false;
+                    if(employee && (!f.workerLoad.Empty || f.cash<WorkerPay)) return false;
                     f.Identify(ref crop);
                     if (employee)
                     {
-                        Pay(4);
+                        Pay(WorkerPay);
                         f.workerLoad = crop;
                     }
                     else Unearth(crop,i);
@@ -136,7 +140,7 @@ namespace Potato
         void Finish(ref Batch batch)
         {
             // Oil, seasoning and film are invoiced on use, even on credit.
-            Pay(FinishSupplies(ref batch));
+            Pay(SupplyCost(batch));
             if(batch.stage==Stage.Fried) batch.flavor=f.flavor;
             if(batch.stage==Stage.Salted) f.produced+=batch.count;
             batch.done=0;
@@ -213,7 +217,7 @@ namespace Potato
         {
             if (!f.owns[Farm.Worker] || f.workerPaused || f.rest > 0) return -1;
             if (!f.workerLoad.Empty) return UnloadTarget(f.workerLoad.count);
-            if (f.cash < 4 || UnloadTarget(3)<0) return -1;
+            if (f.cash < WorkerPay || UnloadTarget(3)<0) return -1;
             for (int i = 0; i < f.Area; i++)
                 if (f.Automated(i) && f.plots[i].soil==Soil.Ripe && UnloadTarget(f.CropSize(i))>=0) return i;
             for (int i = 0; i < f.Area; i++)
@@ -221,7 +225,7 @@ namespace Potato
                 if(!f.Automated(i) || UnloadTarget(f.YieldFor(i,false))<0) continue;
                 Soil soil = f.plots[i].soil;
                 if ((soil == Soil.Planted && !f.owns[Farm.Sprinkler]) ||
-                    (f.cash >= 4+f.SeedPrice && (soil == Soil.Dug || soil == Soil.Grass))) return i;
+                    (f.cash >= WorkerPay+Farm.SeedPrice && (soil == Soil.Dug || soil == Soil.Grass))) return i;
             }
             return -1;
         }

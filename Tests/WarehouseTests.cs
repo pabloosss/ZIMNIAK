@@ -11,7 +11,7 @@ static class WarehouseTests
 
     public static void Run(Rules rules, Action<bool,string> check)
     {
-        Farm f = new Farm {workshop=true,version=1, rack=new Batch(3,90,Stage.Washed), crate=new Batch(4) };
+        Farm f = new Farm {workshop=true,land=3,version=1, rack=new Batch(3,90,Stage.Washed), crate=new Batch(4) };
         check(f.Upgrade() && f.version==Farm.SaveVersion && f.Stock(0).items.Length==3 &&
             f.Stock(1).items.Length==4 && f.nextId==8, "Stary magazyn zachowuje oba pojemniki");
         f.version=2;
@@ -69,7 +69,7 @@ static class WarehouseTests
         f.bins=new Batch[2];
         check(!f.Valid() && !b.Deposit(5), "Odrzucenie uszkodzonej liczby półek");
 
-        f=new Farm {workshop=true};
+        f=new Farm {workshop=true,land=3};
         b=new Business(f,rules);
         f.owns[Farm.Worker]=true; f.workerToCellar=false;
         f.plots[0].soil=Soil.Ripe;
@@ -88,7 +88,7 @@ static class WarehouseTests
 
         // Replay mixed inputs with intermittent reloads. Every transfer must preserve
         // all 25 unique IDs, their grades, and the original source on a blocked action.
-        f=new Farm {workshop=true};
+        f=new Farm {workshop=true,land=3};
         b=new Business(f,rules);
         for(int i=0;i<3;i++)
         {
@@ -111,7 +111,7 @@ static class WarehouseTests
         }
         check(f.Valid(), "2000 losowych operacji i powrotów do zapisu bez utraty sztuk");
 
-        f=new Farm {workshop=true,cash=1200};
+        f=new Farm {workshop=true,land=3,cash=1200};
         b=new Business(f,rules);
         check(!b.ToggleDock(0) && !b.ToggleDock(1) && !f.autoPack && !f.autoWash,
             "Bez pakowarki nie ma odbioru towaru");

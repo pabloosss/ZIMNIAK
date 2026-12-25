@@ -4,15 +4,16 @@ namespace Potato
 {
     public sealed partial class Farm
     {
-        public const int Surplus=42, Express=43, Premium=44, Guarantee=45, Pallet=46, Kiosk=47;
+        public const int Surplus=42, Premium=44, Pallet=46, Kiosk=47;
         public const int RawReserve=60, PalletSize=20;
+        public int SurplusLoad => 10*Rank(Surplus);
+        public int PalletBonus => 10*Rank(Pallet);
         public float surplusTimer, kioskTimer;
 
-        bool TradeValid() => (!owns[Express] || owns[Courier]) &&
-            surplusTimer>=0 && surplusTimer<3600 && kioskTimer>=0 && kioskTimer<3600;
+        bool TradeValid() => surplusTimer>=0 && surplusTimer<3600 && kioskTimer>=0 && kioskTimer<3600;
 
         int TradePrice(int price, int quality) =>
-            Math.Max(Active(Guarantee) && quality>=80?8:2,price) + (quality>=95 && Active(Premium)?1:0);
+            Math.Max(2,price) + (quality>=95?Rank(Premium):0);
     }
 
     public sealed partial class Business
@@ -21,7 +22,7 @@ namespace Potato
         public int SurplusSales { get; private set; }
         public int KioskSales { get; private set; }
         public int PalletsSent { get; private set; }
-        public float CourierInterval => rules.machines[f.Active(Farm.Express)?Farm.Express:Farm.Courier].seconds;
+        public float CourierInterval => rules.machines[Farm.Courier].seconds/f.LevelRate(Farm.Courier);
 
         public int TickTrade(float dt)
         {
@@ -31,10 +32,9 @@ namespace Potato
             return money;
         }
 
-        bool SaleDue(int id, bool ready, ref float timer, float dt)
+        bool SaleDue(bool ready, ref float timer, float dt, float interval)
         {
             if(!ready) { timer=0; return false; }
-            var interval=rules.machines[id].seconds;
             timer+=dt;
             if(timer<interval) return false;
             timer%=interval;
@@ -45,11 +45,12 @@ namespace Potato
         {
             if(!f.Active(Farm.Surplus)) return 0;
             int extra=f.rawStock.count-f.RawKept;
-            if(!SaleDue(Farm.Surplus,extra>0 && Intact(f.rawStock) && f.rawStock.stage==Stage.Raw,
-                ref f.surplusTimer,dt)) return 0;
+            if(!SaleDue(extra>0 && Intact(f.rawStock) && f.rawStock.stage==Stage.Raw,
+                ref f.surplusTimer,dt,rules.machines[Farm.Surplus].seconds)) return 0;
             Batch sold=default;
-            Pour(ref f.rawStock,ref sold,Math.Min(10,extra));
+            Pour(ref f.rawStock,ref sold,Math.Min(f.SurplusLoad,extra));
             int money=f.RawValue(rules,sold);
+            f.CountRaw(sold.count);
             RecordSale(money,0);
             SurplusSales++;
             return money;
@@ -67,8 +68,8 @@ namespace Potato
                 count+=batch.count;
             }
             // Reserve complete pallets only while a courier is actually collecting.
-            bool reserved=f.autoCourier && f.Active(Farm.Pallet) && count%Farm.PalletSize==0;
-            if(!SaleDue(Farm.Kiosk,first>=0 && !reserved,ref f.kioskTimer,dt)) return 0;
+            bool reserved=f.autoCourier && f.owns[Farm.Pallet] && count%Farm.PalletSize==0;
+            if(!SaleDue(first>=0 && !reserved,ref f.kioskTimer,dt,rules.machines[Farm.Kiosk].seconds/f.LevelRate(Farm.Kiosk))) return 0;
             ref Batch stock=ref f.Bin(first);
             int money=(int)Math.Round(f.PackPrice(rules,stock.quality,stock.flavor),MidpointRounding.AwayFromZero)+2+f.BonusAt(1);
             if(--stock.count==0) stock=default;

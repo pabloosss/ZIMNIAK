@@ -1,0 +1,183 @@
+using System;
+
+namespace Potato
+{
+    public enum Goal { Dig, SellRaw, Feed, Land, Buy, Raise, Workshop, SellPacks, Order, Recipe, Star }
+
+    // One step of the campaign: something to do or to buy, and why it is worth it.
+    public sealed class Mission
+    {
+        public readonly int chapter, id, amount, reward;
+        public readonly Goal goal;
+        public readonly string hint;
+        public Mission(int part, Goal what, int which, int count, string why, int prize=0)
+        { chapter=part; goal=what; id=which; amount=count; hint=why; reward=prize; }
+        public bool Paid => goal==Goal.Land || goal==Goal.Buy || goal==Goal.Raise || goal==Goal.Workshop || goal==Goal.Recipe;
+    }
+
+    public static class Campaign
+    {
+        public static readonly string[] Chapters={
+            "Jedna grządka","Małe pole","Pierwsze chipsy","Maszyny zamiast rąk","Pole bez rąk","Duża farma","Imperium"
+        };
+        static readonly Mission[] missions=
+        {
+            new Mission(0,Goal.Dig,0,1,"Przekop, posadź, podlej i poczekaj, aż zaświeci złota lampka.",2),
+            new Mission(0,Goal.SellRaw,0,4,"Zanieś wiadro do czerwonego stoiska SKUP.",2),
+            new Mission(0,Goal.Feed,0,1,"Kliknij podlaną grządkę. Nawóz to 1 zł, a ziemniaki będą warte o połowę więcej.",2),
+            new Mission(0,Goal.Land,0,2,"Dwie grządki rosną naraz, więc zarabiasz dwa razy szybciej."),
+            new Mission(0,Goal.Buy,Farm.Rake,1,"Zbierzesz ziemniaki z daleka, bez schylania się po każdy."),
+            new Mission(0,Goal.Land,0,3,"Trzecia grządka zamyka pierwsze pole."),
+
+            new Mission(1,Goal.Buy,Farm.Sprinkler,1,"Koniec z konewką. Zraszacze same podlewają każdą grządkę."),
+            new Mission(1,Goal.Land,0,5,"Więcej ziemi to więcej ziemniaków z jednego obchodu."),
+            new Mission(1,Goal.Buy,Farm.Boots,1,"Mniej czasu na chodzenie między polem a skupem."),
+            new Mission(1,Goal.Raise,Farm.Compost,1,"Każda grządka da o jednego ziemniaka więcej."),
+            new Mission(1,Goal.Workshop,0,1,"Paczka chipsów jest warta kilka razy więcej niż ziemniak."),
+
+            new Mission(2,Goal.SellPacks,0,5,"Umyj, obierz, pokrój, usmaż, posól i zapakuj. Paczki sprzedasz w skupie.",15),
+            new Mission(2,Goal.Buy,Farm.Triple,1,"Każdy ruch przy blacie obrobi dwie sztuki zamiast jednej."),
+            new Mission(2,Goal.Order,0,1,"Każda sprzedana paczka liczy się do zamówienia w prawym dolnym rogu.",20),
+            new Mission(2,Goal.Buy,Farm.Thermostat,1,"Sam wyjmie chipsy w złotym momencie. Koniec przypaleń."),
+            new Mission(2,Goal.Raise,Farm.Brand,1,"Marka podnosi cenę wszystkich paczek."),
+
+            new Mission(3,Goal.Land,0,6,"Dwa pełne pola wykarmią maszyny."),
+            new Mission(3,Goal.Buy,0,1,"Wsyp ziemniaki i idź dalej. Myjka zrobi resztę."),
+            new Mission(3,Goal.Buy,1,1,"Myjka sama poda ziemniaki do obieraczki."),
+            new Mission(3,Goal.Buy,2,1,"Trzy stanowiska pracują już bez Ciebie."),
+            new Mission(3,Goal.Buy,Farm.Worker,1,"Maja sama sadzi, zbiera i nosi plon do magazynu."),
+            new Mission(3,Goal.Buy,3,1,"Smażenie bez pilnowania garnka."),
+            new Mission(3,Goal.Buy,4,1,"Zostanie Ci już tylko pakowanie."),
+            new Mission(3,Goal.Buy,5,1,"Cała linia działa sama, od mycia do paczki."),
+            new Mission(3,Goal.Buy,Farm.Intake,1,"Ziemniaki z magazynu same trafią do myjki."),
+            new Mission(3,Goal.Buy,Farm.Courier,1,"Kurier sprzedaje paczki z regału, nawet gdy nie grasz."),
+
+            new Mission(4,Goal.Land,0,9,"Linia przerobi więcej, niż daje obecne pole."),
+            new Mission(4,Goal.Buy,Farm.Planter,1,"Kopie i sadzi na wszystkich polach."),
+            new Mission(4,Goal.Buy,Farm.Feeder,1,"Lepsza jakość i większy plon bez chodzenia z nawozem."),
+            new Mission(4,Goal.Recipe,1,1,"Paczki o smaku papryki są droższe."),
+            new Mission(4,Goal.Buy,Farm.Digger,1,"Wykopuje dojrzałe ziemniaki za Ciebie."),
+            new Mission(4,Goal.Buy,Farm.Drone,1,"Zabiera wykopane ziemniaki prosto do magazynu."),
+            new Mission(4,Goal.Buy,Farm.Silo,1,"Nadmiar plonu poczeka na linię zamiast blokować pole."),
+            new Mission(4,Goal.Raise,Farm.Tuning,1,"Wszystkie maszyny naraz przyspieszają o 10%."),
+
+            new Mission(5,Goal.Land,0,12,"Cztery pola pracują już bez Ciebie."),
+            new Mission(5,Goal.Buy,3,3,"Frytkownica jest najwolniejsza. Szybsza podniesie tempo całej linii."),
+            new Mission(5,Goal.Buy,Farm.Greenhouse,1,"Pod dachem ziemniaki rosną szybciej."),
+            new Mission(5,Goal.Buy,Farm.Kiosk,1,"Sprzedaje pojedyncze paczki o 2 zł drożej."),
+            new Mission(5,Goal.Buy,Farm.Drone,3,"Trzy ziemniaki w jednym locie."),
+            new Mission(5,Goal.Recipe,2,1,"Ser i cebula to jeszcze droższa paczka."),
+            new Mission(5,Goal.Buy,Farm.Premium,1,"Dopłata do każdej paczki o jakości od 95."),
+            new Mission(5,Goal.Land,0,18,"Połowa mapy jest już Twoja."),
+            new Mission(5,Goal.Order,0,10,"Kolejne zamówienia są coraz większe i lepiej płatne.",500),
+
+            new Mission(6,Goal.Buy,Farm.Pallet,1,"Dopłata do każdych 20 paczek w wysyłce."),
+            new Mission(6,Goal.Recipe,3,1,"Ostre chilli. Sprawdzaj codzienną modę, bo podnosi cenę o połowę."),
+            new Mission(6,Goal.Raise,Farm.Tuning,5,"Szybsza linia nadąży za nowymi polami."),
+            new Mission(6,Goal.Land,0,24,"Osiem pól z rzędu."),
+            new Mission(6,Goal.Recipe,4,1,"Trufla to najdroższy smak w grze."),
+            new Mission(6,Goal.Land,0,30,"Wszystkie pola na mapie."),
+            new Mission(6,Goal.Star,0,1,"Załóż nową farmę. Złoty ziemniak na stałe podnosi ceny o 10%.")
+        };
+        public static int Count => missions.Length;
+        public static Mission At(int i) => i>=0 && i<missions.Length?missions[i]:null;
+        public static int First(int chapter) => Array.FindIndex(missions,m => m.chapter==chapter);
+        public static int Size(int chapter) => Array.FindAll(missions,m => m.chapter==chapter).Length;
+    }
+
+    public sealed partial class Farm
+    {
+        // Counters for the first lessons and the number of finished campaign steps.
+        public int mission, dug, rawSold, fed;
+
+        public bool Broke => cash<SeedPrice;
+        public int Chapter => mission<Campaign.Count?Campaign.At(mission).chapter:Campaign.Chapters.Length-1;
+        public int Reached(Mission m)
+        {
+            switch(m.goal)
+            {
+                case Goal.Dig: return dug;
+                case Goal.SellRaw: return rawSold;
+                case Goal.Feed: return fed;
+                case Goal.Land: return land;
+                case Goal.Buy: return Rank(m.id);
+                case Goal.Raise: return levels[m.id];
+                case Goal.Workshop: return workshop?1:0;
+                case Goal.SellPacks: return sold;
+                case Goal.Order: return order;
+                case Goal.Recipe: return recipes[m.id]?1:0;
+                default: return stars;
+            }
+        }
+        public bool Done(Mission m) => Reached(m)>=m.amount;
+        // An older save goes straight to the first step it has not reached yet.
+        internal void SkipMissions()
+        {
+            while(mission<Campaign.Count && Done(Campaign.At(mission))) mission++;
+        }
+        internal void CountRaw(int count) => rawSold=(int)Math.Min(MaxCash,(long)rawSold+count);
+        bool MissionsValid() => mission>=0 && mission<=Campaign.Count && dug>=0 && rawSold>=0 && fed>=0;
+    }
+
+    public sealed partial class Business
+    {
+        // What the missing part of a step costs right now. Zero when there is nothing to pay.
+        public int PriceOf(Mission m)
+        {
+            switch(m.goal)
+            {
+                case Goal.Land: return LandCost;
+                case Goal.Buy: return PriceOf(m.id);
+                case Goal.Raise: return LevelCost(m.id);
+                case Goal.Workshop: return rules.workshop;
+                case Goal.Recipe: return rules.flavors[m.id].cost;
+                default: return 0;
+            }
+        }
+        // Paid steps give back a tenth of the price of the last level they asked for.
+        public int RewardFor(Mission m)
+        {
+            int price=0;
+            switch(m.goal)
+            {
+                case Goal.Land: price=PriceOfLand(m.amount-1); break;
+                case Goal.Buy: price=PriceAt(m.id,m.amount-1); break;
+                case Goal.Raise: price=LevelPrice(m.id,m.amount-1); break;
+                case Goal.Workshop: price=rules.workshop; break;
+                case Goal.Recipe: price=rules.flavors[m.id].cost; break;
+            }
+            return m.reward>0?m.reward:Math.Max(2,price/10);
+        }
+        // Finishes at most one step at a time, so each gets its own message.
+        public Mission FinishMission()
+        {
+            var m=Campaign.At(f.mission);
+            if(m==null || !f.Done(m)) return null;
+            f.mission++;
+            Earn(RewardFor(m));
+            return m;
+        }
+
+        // After the campaign the panel keeps pointing at the cheapest thing left to buy.
+        public Mission Advice()
+        {
+            var m=Campaign.At(f.mission);
+            if(m!=null) return m;
+            long best=long.MaxValue;
+            void Offer(Goal goal,int id,int amount,int price,string why)
+            {
+                if(price>=best) return;
+                best=price;
+                m=new Mission(Campaign.Chapters.Length-1,goal,id,amount,why);
+            }
+            if(f.land<Farm.MaxBeds) Offer(Goal.Land,0,f.land+1,LandCost,"Więcej ziemniaków dla linii.");
+            for(int i=0;i<Farm.FlavorCount;i++)
+                if(!f.recipes[i]) Offer(Goal.Recipe,i,1,rules.flavors[i].cost,"Droższe paczki.");
+            for(int i=0;i<Farm.EquipmentCount;i++)
+                if(MissingRequirement(i)=="" && !Maxed(i)) Offer(Goal.Buy,i,f.Rank(i)+1,PriceOf(i),"Najtańsze ulepszenie, jakie zostało.");
+            for(int i=0;i<Farm.LevelCount;i++)
+                if(f.levels[i]<rules.levels[i].max) Offer(Goal.Raise,i,f.levels[i]+1,LevelCost(i),"Najtańsze ulepszenie, jakie zostało.");
+            return m;
+        }
+    }
+}

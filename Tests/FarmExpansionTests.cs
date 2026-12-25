@@ -10,28 +10,33 @@ static class FarmExpansionTests
 
     public static void Run(Rules rules,Action<bool,string> check)
     {
-        var f=new Farm {workshop=true,cash=2500};
+        var f=new Farm {workshop=true,land=3,cash=100000};
         var g=new Business(f,rules);
-        check(f.Area==3 && !g.PlanCrop(1,2) && !g.Purchase(Farm.LandIII) && !g.Purchase(Farm.LandIV) &&
-            !g.Field(6) && !g.Field(11) && f.cash==2500,"Zamknięte pola nie przyjmują pracy ani opłat");
-        check(g.Purchase(Farm.Land) && f.Area==6 && g.Purchase(Farm.LandIII) && f.Area==9 &&
-            !g.ToggleDevice(Farm.LandIII) && g.Purchase(Farm.LandIV) && f.Area==12 && f.FieldRate==1.4f &&
-            !g.ToggleDevice(Farm.LandIV) && !g.ToggleField(4) && !g.PlanCrop(3,3) && f.Valid(),
-            "Kolejność pól 3, 6, 9, 12 grządek i niezależne tryby pracy");
+        check(f.Area==3 && !g.PlanCrop(1,2) && !g.ToggleField(1) && !g.Purchase(8) && !g.Field(3) && !g.Field(11) &&
+            f.cash==100000,"Zamknięte pola nie przyjmują pracy ani opłat");
+        while(f.land<12) if(!g.BuyLand()) throw new Exception("Ziemia");
+        check(f.Fields==4 && f.FieldRate==1.75f && !g.ToggleField(4) && !g.PlanCrop(3,3) && f.Valid(),
+            "Cztery pola po trzy grządki i niezależne tryby pracy");
         check(g.PlanCrop(3,2) && g.Field(11) && g.Field(11) && g.PlanCrop(3,1) && g.Field(11) &&
             g.Field(11) && f.VarietyName(11)=="Olbrzym" && f.VarietyName(10)=="Wczesna" &&
             f.GrowthFor(10)==15 && f.GrowthFor(11)==34,"Zmiana odmiany dotyczy następnego sadzenia");
         g.Tick(17);
-        f.playerZ=-15.3f; f.bucketZ=-16; f.workerZ=-15;
+        f.playerX=14; f.playerZ=-26.3f; f.bucketX=13; f.bucketZ=-24; f.workerX=11; f.workerZ=-25;
         f=Reload(f); g=new Business(f,rules);
         check(f.Valid() && f.plots[11].growth==.5f && f.Variety(11)==2 && f.plantingPlan[3]==1,
-            "Południowa część mapy zapamiętuje zasiew, gracza, wiadro i pracownicę");
+            "Południowy wschód mapy zapamiętuje zasiew, gracza, wiadro i pracownicę");
         g.Tick(17);
-        check(g.Purchase(Farm.Selector) && g.Field(11) && f.loose.Count==8 &&
-            f.loose.Select(p=>(p.x,p.z)).Distinct().Count()==8 &&
-            f.loose.All(p=>p.z< -13 && p.item.grade==97) && f.Valid(),"Osiem różnych bulw z tej samej grządki");
+        f.levels[Farm.Compost]=6;
+        check(g.Field(11) && f.loose.Count==13 &&
+            f.loose.All(p=>f.loose.Count(q=>Math.Abs(p.x-q.x)<.3f && Math.Abs(p.z-q.z)<.3f)==1) &&
+            f.loose.All(p=>Math.Abs(p.x-FieldLayout.X(11))<1 && Math.Abs(p.z-FieldLayout.Z(11))<.7f && p.item.grade==97) && f.Valid(),
+            "Trzynaście bulw z jednej grządki, każda na swoim miejscu");
+        f.loose.RemoveRange(8,5);
+        f.levels[Farm.Compost]=0;
+        f.nextId=9;
         foreach(var p in f.loose) { p.vx=p.vy=p.vz=0; p.y=.25f; }
-        f.owns[Farm.Drone]=f.owns[Farm.Radar]=f.owns[Farm.MultiClaw]=true;
+        f.owns[Farm.Drone]=true;
+        f.extra[Farm.Drone]=3;
         f.owns[Farm.Sprinkler]=f.owns[Farm.Worker]=f.owns[Farm.Digger]=true;
         f.owns[Farm.Planter]=f.autoPlant=f.owns[Farm.Feeder]=f.autoFeed=true;
         g.ToggleField(3);
@@ -50,9 +55,19 @@ static class FarmExpansionTests
         g.TickAgriculture(2,-1);
         check(f.rawStock.count==8 && f.loose.Count==4 && f.Valid(),"Dron zbiera po wznowieniu pola 4");
 
-        f=new Farm {workshop=true,cash=300};
+        // Beds must not overlap each other, the yard buildings or the fence.
+        bool room=true;
+        for(int i=0;i<Farm.MaxBeds;i++)
+        {
+            float x=FieldLayout.X(i),z=FieldLayout.Z(i);
+            room&=Map.Inside(x,z,-1.5f);
+            for(int j=0;j<i;j++) room&=Math.Abs(x-FieldLayout.X(j))>2.2f || Math.Abs(z-FieldLayout.Z(j))>1.9f;
+        }
+        check(room,"Trzydzieści grządek mieści się w ogrodzeniu i nie nachodzi na siebie");
+
+        f=new Farm {workshop=true,land=6,cash=300};
         g=new Business(f,rules);
-        f.owns[Farm.Land]=f.owns[Farm.Digger]=true;
+        f.owns[Farm.Digger]=true;
         g.ToggleField(0);
         for(int i=0;i<5;i++)
         {
@@ -64,7 +79,7 @@ static class FarmExpansionTests
         check(f.loose.Count==24 && g.dugBed==3 && !g.Field(0,true) && f.Valid(),
             "Bulwy pozostawione na ręcznym polu nie wstrzymują kopaczki na sąsiedniej działce");
 
-        f=new Farm {workshop=true,cash=1500}; g=new Business(f,rules);
+        f=new Farm {workshop=true,land=3,cash=1500}; g=new Business(f,rules);
         g.Purchase(0);
         f.hand=new Batch(20,95){done=5};
         f.Identify(ref f.hand);
@@ -83,7 +98,7 @@ static class FarmExpansionTests
         check(f.powerBill==1 && f.energyRemainder==0 && f.cash==before-2 && f.Valid(),"Podział partii nie obchodzi opłaty");
         Legacy(check,rules);
         int prev=0;
-        for(int rows=1;rows<=Farm.Rows;rows++)
+        foreach(int rows in new[]{1,2,4,7,10})
         {
             var result=Simulate(rules,rows);
             check(result.sales>prev && result.profit>0,"Więcej sprzedaży po rozbudowie do "+(rows*3)+" grządek");
@@ -93,9 +108,10 @@ static class FarmExpansionTests
 
     static void Legacy(Action<bool,string> check,Rules rules)
     {
-        var old=new Farm {workshop=true,version=5,cash=43,autoWash=true,workerToCellar=false,plots=new Plot[6]};
+        var old=new Farm {workshop=true,land=3,version=5,cash=43,autoWash=true,workerToCellar=false,plots=new Plot[6]};
+        old.plantingPlan=new int[4]; old.manualField=new bool[4];
         for(int i=0;i<6;i++) old.plots[i]=new Plot();
-        old.owns[0]=old.owns[Farm.Land]=true;
+        old.owns[0]=old.owns[8]=true;
         old.plots[4].soil=Soil.Wet; old.plots[4].growth=.72f;
         old.rawStock=new Batch(100,96); old.Identify(ref old.rawStock);
         old.rack=new Batch(12,99,Stage.Packed);
@@ -107,11 +123,11 @@ static class FarmExpansionTests
         for(int i=36;i<=39;i++) old.owns[i]=true;
         old.disabled[37]=true;
         var doc=JsonSerializer.SerializeToNode(old,Options).AsObject();
-        foreach(string name in new[]{"bins","manualField","plantingPlan","transferQueue","powerBill","energyRemainder"})
+        foreach(string name in new[]{"bins","manualField","plantingPlan","transferQueue","powerBill","energyRemainder","land","extra","mission"})
             doc.Remove(name);
         var f=doc.Deserialize<Farm>(Options);
         check(f.Upgrade() && f.Upgrade() && f.cash==465 && f.income==0 && f.Area==6 &&
-            f.plots[4].growth==.72f && f.plots.Length==12 && !f.owns.Skip(36).Take(4).Any(x=>x) &&
+            f.plots[3].growth==.72f && f.plots.Length==Farm.MaxBeds && !f.owns.Skip(36).Take(4).Any(x=>x) &&
             !f.disabled[37] && f.owns[0] && !f.autoWash && f.rawStock.count==100,
             "Zapis 0.1.4 zachowuje pole i oddaje dokładnie raz 422 zł za cztery usunięte urządzenia");
         check(f.transferQueue.Length==3 && f.Stock(0).count==12 && f.Stock(1).count==5 && f.Stock(2).count==15 &&
@@ -137,12 +153,14 @@ static class FarmExpansionTests
     static (int sales,int profit) Simulate(Rules rules,int rows)
     {
         const float dt=.0625f;
-        var f=new Farm {workshop=true,cash=20000,workerPaused=true};
+        var f=new Farm {workshop=true,land=rows*3,cash=1000000,workerPaused=true};
         var g=new Business(f,rules);
         for(int i=0;i<Farm.EquipmentCount;i++)
         {
-            if(i==Farm.Land && rows<2 || i==Farm.LandIII && rows<3 || i==Farm.LandIV && rows<4) continue;
+            if(Farm.Retired(i)) continue;
             if(!g.Purchase(i)) throw new Exception("Nieudany zakup "+i);
+            // The same improved line on every farm, so that only the land differs.
+            for(int n=0;n<6 && !g.Maxed(i) && (i<6 || i==Farm.Courier || i==Farm.Drone || i==Farm.Digger);n++) g.Improve(i);
         }
         g.LinkDocks();
         int cash=f.cash,excess=0,energy=0,harvested=0;
@@ -159,7 +177,7 @@ static class FarmExpansionTests
             g.TickAgriculture(dt,-1);
             if(g.dugBed>=0) yields[g.dugBed]++;
             harvested+=g.gatheredCount;
-            g.TickDocks(dt); g.TickIntake(dt); g.TickFactory(dt);
+            g.TickDocks(dt); g.TickIntake(dt);
             int raw=f.rawStock.count;
             g.TickTrade(dt); g.TickCourier(dt);
             excess+=raw-f.rawStock.count;

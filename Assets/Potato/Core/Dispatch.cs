@@ -4,7 +4,7 @@ namespace Potato
     {
         static bool ReadyToShip(Batch batch) => !batch.Empty && batch.stage == Stage.Packed && batch.done == 0;
 
-        int Pallets(int count) => f.Active(Farm.Pallet) ? count / Farm.PalletSize : 0;
+        int Pallets(int count) => f.owns[Farm.Pallet] ? count / Farm.PalletSize : 0;
 
         public int DispatchQuote(out int count)
         {
@@ -18,7 +18,7 @@ namespace Potato
                 money += f.LotPrice(rules, batch);
             }
             // The daily order is a single threshold across all bins and hand sales.
-            return money + f.BonusAt(count) + 20 * Pallets(count);
+            return money + f.BonusAt(count) + f.PalletBonus * Pallets(count);
         }
 
         public int Dispatch()

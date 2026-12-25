@@ -17,17 +17,18 @@ namespace Potato
         int goal=-1;
         float task, stride;
 
-        static readonly string[] rowColors={Pine,Blue,"974548","6F568F"};
+        static readonly string[] rowColors={Pine,Blue,"974548","6F568F","B0702C","4E7A3A","2F6F8F","A04B6A","7A5B34","54608F"};
         readonly TextMesh[,] varietySigns=new TextMesh[RowCount,2], yieldSigns=new TextMesh[RowCount,2];
         readonly MeshRenderer[] fieldLights=new MeshRenderer[Farm.MaxBeds];
-        readonly bool[] extraYield=new bool[RowCount];
+        readonly int[] extraYield=new int[RowCount];
         readonly MeshRenderer[] blossoms=new MeshRenderer[Farm.MaxBeds];
         readonly Transform[] manualBadges=new Transform[RowCount];
+        readonly Transform[] fieldPosts=new Transform[RowCount];
         readonly string[] displayedVariety=new string[RowCount];
 
         void BuildFieldSign(int row)
         {
-            var post=m.Group(set,"Pole "+(row+1),new Vector3(2.07f,0,FieldLayout.Z(row*3)));
+            var post=fieldPosts[row]=m.Group(root,"Pole "+(row+1),new Vector3(FieldLayout.Middle(row)+4.47f,0,FieldLayout.Z(row*3)));
             m.Box(post,0,.39f,0,.103f,.78f,.103f,Wood);
             m.Box(post,0,.84f,0,1.14f,.67f,.086f,Dark);
             m.Box(post,0,1.054f,0,1.16f,.246f,.099f,rowColors[row]);
@@ -44,11 +45,11 @@ namespace Potato
             m.Box(badge,0,0,0,.85f,.198f,.119f,Gold);
             m.Sign(badge,"RĘCZNIE",0,0,-.064f,.122f,Dark);
             m.Sign(badge,"RĘCZNIE",0,0,.064f,.122f,Dark).transform.localRotation=Quaternion.Euler(0,180,0);
-            // The three lamps follow the beds from west to east. Keep them out of the static merge.
+            // The three lamps follow the beds from west to east.
             for(int j=0;j<3;j++)
             {
-                Vector3 p=post.TransformPoint((j-1)*.31f,1.246f,0);
-                fieldLights[row*3+j]=m.Round(root,p.x,p.y,p.z,.127f,.104f,.127f,Tin).GetComponent<MeshRenderer>();
+                float side=(FieldLayout.X(row*3+j)-FieldLayout.Middle(row))/2.4f;
+                fieldLights[row*3+j]=m.Round(post,side*.31f,1.246f,0,.127f,.104f,.127f,Tin).GetComponent<MeshRenderer>();
             }
         }
 
@@ -58,26 +59,28 @@ namespace Potato
             {
                 int i=row*3;
                 bool active=i<f.Area;
+                SetVisible(fieldPosts[row],active);
                 SetVisible(manualBadges[row],active && !f.Automated(i));
                 // The board previews the next planting. Existing plants retain their own variety.
-                string variety=active?Farm.Cultivar(f.plantingPlan[row]):"Do kupienia";
-                bool selected=f.Active(Farm.Selector);
-                if(displayedVariety[row]!=variety || extraYield[row]!=selected)
+                if(!active) continue;
+                string variety=Farm.Cultivar(f.plantingPlan[row]);
+                int bonus=f.levels[Farm.Compost];
+                if(displayedVariety[row]!=variety || extraYield[row]!=bonus)
                 {
                     displayedVariety[row]=variety;
-                    extraYield[row]=selected;
-                    int count=Farm.BaseYield(f.plantingPlan[row]);
-                    string hint=active?"Plon "+count+"   •   Nawóz "+(count+(selected?2:1)):"Sklep   •   SPRZĘT";
+                    extraYield[row]=bonus;
+                    int count=Farm.BaseYield(f.plantingPlan[row])+bonus;
+                    string hint="Plon "+count+"   •   Nawóz "+(count+1);
                     for(int face=0;face<2;face++)
                     {
-                        varietySigns[row,face].text=active?"Siew   "+variety:variety;
+                        varietySigns[row,face].text="Siew   "+variety;
                         yieldSigns[row,face].text=hint;
                     }
                 }
                 for(int j=i;j<i+3;j++)
                 {
                     Soil stage=f.plots[j].soil;
-                    var lamp=m.Paint(!active?Dark:stage==Soil.Ripe?Gold:stage==Soil.Wet?"9BEC6C":
+                    var lamp=m.Paint(j>=f.Area?Dark:stage==Soil.Ripe?Gold:stage==Soil.Wet?"9BEC6C":
                         stage==Soil.Planted?"6FDBF8":Tin);
                     if(fieldLights[j].sharedMaterial!=lamp) fieldLights[j].sharedMaterial=lamp;
                 }
@@ -451,6 +454,7 @@ namespace Potato
             }
             ExtrasView(delta);
             GateView(delta);
+            LandSignView();
             StockVisuals(delta);
             FryVisual(delta);
             Steam();

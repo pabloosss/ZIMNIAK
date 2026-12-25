@@ -68,7 +68,6 @@ namespace Potato
                 yard.PourEffect(batch,batch.count,true);
                 if((body.transform.position-yard.CellarMouth(lane)).sqrMagnitude<20) sound.Store();
             }
-            game.TickFactory(dt,showDelivery<=0);
             game.TickTrade(dt);
             int orders=f.order, income=game.TickCourier(dt,courierPickup);
             if(income>0)
@@ -111,7 +110,7 @@ namespace Potato
             if(take>0 && Offering) other+="      R   Dobierz "+take;
             if(!f.grip.Present && put>0 && put<f.hand.count) other+="      W wiadrze zostanie "+(f.hand.count-put);
             Prompt(x+16,y+131,458,28,other,15,cream,true);
-            string info=!f.owns[Farm.Intake]?"Podajnik do maszyn kupisz w sklepie":
+            string info=!f.owns[Farm.Intake]?f.workshop?"Podajnik do myjki kupisz w sklepie":"Sprzedasz je w skupie albo później zrobisz z nich chipsy":
                 f.autoIntake?"F   Wyłącz podajnik do maszyn":"F   Włącz podajnik do maszyn";
             Prompt(x+16,y+158,458,26,info,14,muted,true);
         }

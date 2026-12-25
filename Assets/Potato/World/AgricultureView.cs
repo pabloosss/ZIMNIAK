@@ -9,7 +9,6 @@ namespace Potato
             compostBins=new Transform[RowCount], qualityFlags=new Transform[RowCount], ploughs=new Transform[Farm.MaxBeds],
             diggers=new Transform[Farm.MaxBeds], fans=new Transform[4];
         readonly Light[] growLights=new Light[RowCount];
-        readonly MeshRenderer[] compostMeters=new MeshRenderer[RowCount];
         static readonly Vector3 DroneHome=new Vector3(-6.62f,2.18f,-5.25f);
         Transform copter, scanner, claws, wheelbarrow, cartWheel, thermos;
         MeshRenderer droneLed;
@@ -25,7 +24,7 @@ namespace Potato
         public void BuildAgriculture()
         {
             // Each row of equipment inherits visibility from its central bed.
-            for(int row=0;row<RowCount;row++) BuildTunnel(row,beds[row*3+1].transform);
+            for(int row=0;row<RowCount;row++) BuildTunnel(row,beds[row*3].transform);
             for(int i=0;i<beds.Length;i++) BuildDiggers(i);
             BuildDrone();
             BuildCart();
@@ -76,7 +75,7 @@ namespace Potato
             m.Round(compost,0,.505f,0,.428f,.141f,.433f,"643723");
             m.Box(compost,.06f,.545f,0,.158f,.055f,.1f,Leaf,35);
             m.Box(compost,-.09f,.564f,0,.178f,.058f,.095f,"98B954",-21);
-            compostMeters[row]=m.Box(compost,0,.27f,-.21f,.134f,.044f,.039f,Dark).GetComponent<MeshRenderer>();
+            m.Box(compost,0,.27f,-.21f,.134f,.044f,.039f,Dark);
 
             var flag=qualityFlags[row]=m.Group(at,"Selekcja odmian",new Vector3(3.48f,0,-.66f));
             m.Can(flag,0,.33f,0,.042f,.71f,Wood);
@@ -151,15 +150,15 @@ namespace Potato
 
         public void AgricultureView(float dt)
         {
-            for(int row=0;row<f.Area/3;row++)
+            bool lit=f.Rank(Farm.Greenhouse)>=ShownRank;
+            for(int row=0;row<f.Fields;row++)
             {
                 SetVisible(tunnels[row],f.Active(Farm.Greenhouse));
-                SetVisible(seedBins[row],f.Active(Farm.SeedStore));
-                SetVisible(compostBins[row],f.Active(Farm.Composter));
-                compostMeters[row].sharedMaterial=m.Paint(f.compostReady?"ADFF99":Dark);
-                SetVisible(qualityFlags[row],f.Active(Farm.Selector));
-                SetVisible(lamps[row],f.Active(Farm.NightLights));
-                growLights[row].enabled=f.NightLightsOn;
+                SetVisible(seedBins[row],f.owns[Farm.Planter]);
+                SetVisible(compostBins[row],f.owns[Farm.Feeder]);
+                SetVisible(qualityFlags[row],f.levels[Farm.Compost]>0);
+                SetVisible(lamps[row],lit);
+                growLights[row].enabled=lit && f.time>=Farm.Day*.5f;
             }
             if(dt>0 && game.dugBed>=0)
             {
@@ -171,7 +170,7 @@ namespace Potato
             if(forkTime>=.57f) lifting=-1;
             for(int i=0;i<f.Area;i++)
             {
-                SetVisible(ploughs[i],f.Active(Farm.SeedDrill));
+                SetVisible(ploughs[i],f.owns[Farm.Planter]);
                 SetVisible(diggers[i],f.Automated(i) && f.Active(Farm.Digger) && !(working && focusBed==i));
                 if(!f.Active(Farm.Digger)) continue;
                 float t=forkTime/.57f;
@@ -182,9 +181,9 @@ namespace Potato
                 diggers[i].localEulerAngles=Vector3.right*(68*(1-reach)+pop*28);
             }
             DroneFlight(dt);
-            bool rolling=f.Active(Farm.Wheelbarrow);
+            bool rolling=f.Rank(Farm.Worker)>=ShownRank;
             SetVisible(wheelbarrow,rolling);
-            SetVisible(thermos,f.Active(Farm.Thermos));
+            SetVisible(thermos,f.Rank(Farm.Worker)>1);
             if(rolling) cartWheel.Rotate(Vector3.right,Vector3.Distance(cartLast,worker.position)*277);
             cartLast=worker.position;
             workerPail.localPosition=rolling?unit.InverseTransformPoint(worker.TransformPoint(0,.492f,.695f)):
@@ -196,8 +195,8 @@ namespace Potato
             bool active=f.Active(Farm.Drone);
             SetVisible(copter,active);
             if(!active) { shipment=0; return; }
-            SetVisible(scanner,f.Active(Farm.Radar));
-            SetVisible(claws,f.Active(Farm.MultiClaw));
+            SetVisible(scanner,f.Rank(Farm.Drone)>=ShownRank);
+            SetVisible(claws,f.Rank(Farm.Drone)>1);
             scanner.Rotate(0,dt*225,0);
             for(int j=0;j<fans.Length;j++) fans[j].Rotate(0,dt*(j%2==0?1610:-1610),0);
             droneLed.sharedMaterial=m.Paint(f.CellarCount>=f.CellarLimit?Red:game.droneTarget==null?Gold:"ADFF99");

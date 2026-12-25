@@ -8,12 +8,13 @@ static class EmpireTests
 {
     public static void Run(Rules rules, Action<bool,string> check)
     {
-        const int opening=5000, hz=8;
+        const int opening=20000, hz=8;
         const float dt=1f/hz;
-        var f=new Farm {workshop=true,cash=opening };
+        var f=new Farm {workshop=true,land=6,cash=opening };
         var game=new Business(f,rules);
         var json=new JsonSerializerOptions { IncludeFields=true, IgnoreReadOnlyProperties=true };
-        int investment=rules.machines.Take(18).Sum(m=>m.cost);
+        int[] devices=Enumerable.Range(0,18).Where(i=>!Farm.Retired(i)).ToArray();
+        int investment=devices.Sum(i=>rules.machines[i].cost);
         int expenses=investment, sales=0, income=0, soldCosts=0;
         int step=0, day=1, oldSales=0, oldIncome=0, oldExpenses=0, oldPacked=0, packed=0;
         int crops=0, delivered=0, sown=0, fertilized=0, intakes=0, pickups=0, saved=0, peak=0;
@@ -38,10 +39,16 @@ static class EmpireTests
             saved++;
         }
 
-        for(int i=0;i<18;i++) Require(game.Purchase(i),"Zakup "+i);
-        check(f.owns.Length==Farm.EquipmentCount && f.owns.Take(18).All(x=>x) && !f.owns.Skip(18).Any(x=>x) && f.cash==opening-expenses && f.CellarLimit==400 &&
+        foreach(int i in devices) Require(game.Purchase(i),"Zakup "+i);
+        for(int i=0;i<2;i++)
+        {
+            investment+=game.PriceOf(Farm.Silo);
+            Require(game.Improve(Farm.Silo),"Poziom silosu");
+        }
+        expenses=investment;
+        check(f.owns.Length==Farm.EquipmentCount && devices.All(i=>f.owns[i]) && f.owns.Count(x=>x)==devices.Length && f.cash==opening-expenses && f.CellarLimit==400 &&
             f.autoFeed && f.autoPlant && f.autoIntake && f.autoCourier && (f.workerToCellar || game.ToggleDevice(Farm.Worker)) &&
-            game.ToggleDock(0) && f.autoPack, "Wszystkie 18 zakupów i automatyczna trasa od pola do kuriera");
+            game.ToggleDock(0) && f.autoPack, "Cały podstawowy sprzęt i automatyczna trasa od pola do kuriera");
 
         // A trip to the next job takes two seconds here. A real NavMesh run is separate.
         void Worker()
@@ -89,7 +96,7 @@ static class EmpireTests
         {
             seen.Clear();
             int units=sales, goods=sales, work=sales*6;
-            expenses=investment+2*sown+fertilized+4*crops+soldCosts;
+            expenses=investment+sown+fertilized+crops+soldCosts;
             void Count(Batch lot)
             {
                 if(lot.Empty) return;
@@ -168,7 +175,7 @@ static class EmpireTests
             }
             if(step%(2*hz)==0) Worker();
             game.TickFieldMachines(dt,-1);
-            if(game.plantedBed>=0 && !game.tilling) sown++;
+            if(game.plantedBed>=0) sown++;
             if(game.fedBed>=0) fertilized++;
             game.TickDocks(dt);
             int lane=game.TickIntake(dt);

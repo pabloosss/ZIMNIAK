@@ -28,7 +28,7 @@ namespace Potato
 
         void Start()
         {
-            rules=new Rules(products.items,machines.items,recipes.items,growth.levels,growth.flavors,growth.workshop);
+            rules=new Rules(products.items,machines.items,recipes.items,growth.levels,growth.flavors,growth.workshop,growth.land,growth.landGrowth);
             LoadSettings();
             var data=SaveGame.Load();
             bool failed=data==null && SaveGame.Exists;
@@ -62,7 +62,7 @@ namespace Potato
             yard=new Yard(scene,game,paint,cratePrefab);
             var player=new GameObject("Gracz").transform;
             player.SetParent(scene,false);
-            player.position=new Vector3(Mathf.Clamp(f.playerX,-9.4f,9.4f),.09f,Mathf.Clamp(f.playerZ,Yard.SouthFence+.55f,7));
+            player.position=new Vector3(Mathf.Clamp(f.playerX,Map.West+.6f,Map.East-.6f),.09f,Mathf.Clamp(f.playerZ,Map.South+.55f,7));
             player.gameObject.layer=2; // Ignore Raycast. Keep the controller out of interaction probes.
             body=player.gameObject.AddComponent<CharacterController>();
             body.height=1.8f; body.radius=.31f; body.center=Vector3.up*.92f;
@@ -98,6 +98,8 @@ namespace Potato
             yard.DrawTubers(false,null);
             shownCash=-1;
             starConfirm=false;
+            goalNow=game.Advice();
+            goalClock=goalPop=0;
             aim=last=null;
             progress=saveClock=noticeLeft=0;
             canSave=true;
@@ -107,7 +109,13 @@ namespace Potato
         void Open(Panel p)
         {
             CancelField();
-            game.TickScan(-1,0);
+            if(p==Panel.Store && panel==Panel.Play)
+            {
+                goalNow=game.Advice();
+                int page=MissionPage(goalNow);
+                if(!PageOpen(shopPage)) shopPage=FieldPage;
+                if(page>=0 && GoalAffordable) shopPage=page;
+            }
             panel=p;
             progress=0;
             waitRelease=true;
@@ -169,6 +177,7 @@ namespace Potato
             if(Input.GetKeyDown(KeyCode.F5)) Save(true);
             float dt=Mathf.Min(.1f,Time.deltaTime);
             gainTime-=dt;
+            WatchMissions(dt);
             game.Tick(dt);
             yard.Work(dt);
             if(panFocus) WatchPan(dt);
@@ -210,7 +219,7 @@ namespace Potato
                 float angle=(i%3==0?0:i%3==1?1:-1)*(i<3?19:i<6?33:57);
                 Vector3 dir=Quaternion.AngleAxis(angle,Vector3.up)*body.transform.forward;
                 Vector3 point=origin+dir*distance;
-                if(Mathf.Abs(point.x)>9.48f || point.z<Yard.SouthFence+.52f || point.z>7) continue;
+                if(!Map.Inside(point.x,point.z,-.52f) || point.z>7) continue;
                 if(Physics.CheckBox(point,new Vector3(.29f,.31f,.29f),Quaternion.identity,
                     Physics.DefaultRaycastLayers,QueryTriggerInteraction.Collide)) continue;
                 if(Physics.SphereCast(origin,.13f,dir,out _,distance,Physics.DefaultRaycastLayers,
@@ -229,6 +238,12 @@ namespace Potato
                 case Kind.Bucket: sound.Bucket(f.hand.count); f.carrying=true; break;
                 case Kind.Shop: Open(Panel.Store); break;
                 case Kind.Gate: OpenWorkshop(); break;
+                case Kind.Land:
+                    if(!game.BuyLand()) break;
+                    sound.Store();
+                    Notify("Nowa grządka!   Masz "+Effect(LandCard,f.land));
+                    Save(false);
+                    break;
                 case Kind.Sale:
                     int money=f.cash, orders=f.order;
                     sound.Click();
@@ -257,9 +272,11 @@ namespace Potato
             if(t.kind==Kind.Stock || t.kind==Kind.Cellar) return ("Magazyn",.01f);
             if(t.kind==Kind.Bucket) return (bucketPick>0?"E   Wiadro       LPM   Ziemniak":"Podnieś wiadro",.15f);
             if(t.kind==Kind.Shop) return ("Sprzęt i finanse",.13f);
-            if(t.kind==Kind.Sale && f.Quote(rules)==0 && f.cash<2) return ("Pomóż rozładować dostawę   +10 zł",3);
+            if(t.kind==Kind.Sale && f.Quote(rules)==0 && f.Broke) return ("Pomóż rozładować dostawę   +"+Zl(Business.OddPay),3);
             if(t.kind==Kind.Gate) return f.cash>=rules.workshop?("Otwórz chipsownię   •   "+Zl(rules.workshop),.1f):
                 ("Chipsownia "+Zl(rules.workshop)+"   •   brakuje "+Zl(rules.workshop-f.cash),0);
+            if(t.kind==Kind.Land) return f.cash>=game.LandCost?("Kup grządkę   •   "+Zl(game.LandCost),.35f):
+                ("Nowa grządka "+Zl(game.LandCost)+"   •   brakuje "+Zl(game.LandCost-f.cash),0);
             if(!f.carrying && t.kind!=Kind.Plot) return ("Najpierw podnieś wiadro",0);
             switch(t.kind)
             {

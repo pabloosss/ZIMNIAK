@@ -5,15 +5,16 @@ namespace Potato
 {
     public sealed partial class Yard
     {
+        const int FastCart=43, FastRank=3;
         readonly Transform[] tradeModels=new Transform[6];
         readonly MeshRenderer[] tradeLamps=new MeshRenderer[6];
-        Transform sack, rotor, medal, priceTag, palletLoad, snack;
+        Transform sack, rotor, medal, palletLoad, snack;
         float sackTime, liftTime, snackTime, tradeClock;
         int seenSacks, seenPallets, seenSnacks;
 
         Transform TradeModel(int id, Vector3 at, float yaw=90)
         {
-            var parent=id==Farm.Express?dispatchCart:root;
+            var parent=id==FastCart?dispatchCart:root;
             var model=m.Group(parent,game.rules.machines[id].label,at);
             model.localRotation=Quaternion.Euler(0,yaw,0);
             tradeModels[id-Farm.Surplus]=model;
@@ -39,7 +40,7 @@ namespace Potato
             m.Can(sack,0,.45f,0,.24f,.06f,Wood);
             for(int i=-1;i<=1;i++) m.Round(sack,.102f*i,.51f-.044f*i*i,0,.15f,.129f,.16f,Gold);
 
-            var fast=TradeModel(Farm.Express,new Vector3(0,1.4f,.12f),0);
+            var fast=TradeModel(FastCart,new Vector3(0,1.4f,.12f),0);
             for(int s=-1;s<=1;s+=2)
             {
                 m.Box(fast,.52f*s,-.17f,0,.064f,.52f,.09f,Tin);
@@ -48,7 +49,7 @@ namespace Potato
             }
             m.Box(fast,0,.191f,0,1.17f,.08f,.112f,Dark);
             rotor=m.Group(fast,"Lampa",new Vector3(0,.325f,0));
-            TradeLamp(Farm.Express,m.Box(rotor,0,0,0,.328f,.153f,.098f,Leaf));
+            TradeLamp(FastCart,m.Box(rotor,0,0,0,.328f,.153f,.098f,Leaf));
             m.Box(rotor,0,0,0,.098f,.14f,.281f,Milk);
 
             var seal=TradeModel(Farm.Premium,new Vector3(7.797f,2.185f,.731f));
@@ -57,13 +58,6 @@ namespace Potato
             for(int j=0;j<5;j++) m.Box(medal,0,0,0,.351f,.085f,.033f,Gold,j*36);
             TradeLamp(Farm.Premium,m.Round(seal,0,0,-.062f,.301f,.301f,.05f,Leaf));
             m.Sign(seal,"95+",0,0,-.093f,.105f);
-
-            var price=TradeModel(Farm.Guarantee,new Vector3(7.79f,2.309f,2.694f));
-            priceTag=m.Group(price,"Gwarancja",Vector3.zero);
-            m.Box(priceTag,0,-.176f,0,.65f,.321f,.057f,Dark);
-            TradeLamp(Farm.Guarantee,m.Round(priceTag,0,0,-.025f,.076f,.076f,.036f,Leaf));
-            m.Sign(priceTag,"MIN. 8 zł",0,-.119f,-.035f,.098f,Gold);
-            m.Sign(priceTag,"JAKOŚĆ 80+",0,-.24f,-.035f,.078f);
 
             var pallet=TradeModel(Farm.Pallet,new Vector3(8.552f,1.015f,2.691f));
             for(int i=-1;i<=1;i++) m.Box(pallet,i*.222f,.05f,0,.079f,.1f,.441f,Wood);
@@ -110,18 +104,18 @@ namespace Potato
         {
             for(int i=0;i<tradeModels.Length;i++)
             {
-                var obj=tradeModels[i].gameObject;
+                if(!tradeModels[i]) continue;
                 int id=Farm.Surplus+i;
-                if(obj.activeSelf!=f.owns[id]) obj.SetActive(f.owns[id]);
-                if(!f.owns[id]) continue;
-                var lamp=m.Paint(f.Active(id) && (id!=Farm.Express || f.autoCourier)?Leaf:Red);
+                bool cart=id==FastCart, shown=cart?f.Rank(Farm.Courier)>=FastRank:f.owns[id];
+                SetVisible(tradeModels[i],shown);
+                if(!shown) continue;
+                var lamp=m.Paint((cart?f.autoCourier:f.Active(id))?Leaf:Red);
                 if(tradeLamps[i].sharedMaterial!=lamp) tradeLamps[i].sharedMaterial=lamp;
             }
             tradeClock+=dt;
             if(f.Active(Farm.Premium)) medal.Rotate(0,0,dt*22);
-            if(f.Active(Farm.Express) && f.autoCourier && (f.courierTimer>0 || cartTime>0))
+            if(f.Rank(Farm.Courier)>=FastRank && f.autoCourier && (f.courierTimer>0 || cartTime>0))
                 rotor.Rotate(0,dt*425,0);
-            priceTag.localRotation=Quaternion.Euler(0,0,f.Active(Farm.Guarantee)?Mathf.Sin(tradeClock*2)*5:0);
             float Pulse(int counter,ref int previous,ref float time)
             {
                 time=counter!=previous?1:Mathf.Max(0,time-dt*1.35f);

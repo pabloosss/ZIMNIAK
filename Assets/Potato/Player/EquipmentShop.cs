@@ -5,88 +5,136 @@ namespace Potato
 {
     public sealed partial class Ranch
     {
-        static readonly string[] shopTabs={
-            "Pole","Produkcja","Rozbudowa","Uprawy","Zbiory",
-            "Moduły","Logistyka","Handel","Ekwipunek","Sterowanie","Rozwój","Smaki"
-        };
-        // Pages in the order shown. The numbers above also decide which items they list.
-        static readonly int[] tabOrder={0,1,2,3,4,LevelPage,5,6,7,8,9,FlavorPage};
-        const int ControlPage=9, LevelPage=10, FlavorPage=11;
+        // A card is named by its icon: an equipment ID, LandCard, or Icon.Level plus a level index.
+        const int LandCard=8, FirstLevel=(int)Icon.Level;
+        const int FieldPage=0, HelpPage=1, MachinePage=2, LinePage=3, SalePage=4, FlavorPage=5, FreshPage=6, ControlPage=7;
+        static readonly string[] shopTabs={"Pole","Pomocnicy","Maszyny","Linia","Sprzedaż","Smaki","Nowa farma","Sterowanie"};
         static readonly int[] tabIcons={
-            Farm.Land,3,Farm.Intake,Farm.Greenhouse,Farm.Digger,(int)Icon.Gear,Farm.Courier,(int)Icon.Coin,Farm.Boots,
-            (int)Icon.Switch,(int)Icon.Level+Farm.Tuning,(int)Icon.Flavor+1
+            LandCard,Farm.Worker,3,Farm.Intake,(int)Icon.Coin,(int)Icon.Flavor+1,(int)Icon.Golden,(int)Icon.Switch
         };
         static readonly Color[] tabTints={
-            Hex("A9D47C"),Hex("8FD0C2"),Hex("F0C17C"),Hex("B9DC8A"),Hex("E3B98A"),Hex("BFCBD6"),
-            Hex("F2B48C"),Hex("F6D77A"),Hex("9CCFE6"),Hex("D8C7A8"),Hex("F6D77A"),Hex("F4B08A")
+            Hex("A9D47C"),Hex("F0C17C"),Hex("8FD0C2"),Hex("9CCFE6"),Hex("F6D77A"),Hex("F4B08A"),Hex("F6D77A"),Hex("D8C7A8")
         };
         static readonly string[] tabHints={
-            "Grządki, podlewanie i pomoc Mai","Każdy automat przejmuje jedno stanowisko","Magazyn, podajnik i odbiór paczek",
-            "Szybszy wzrost i lepszy plon","Wykopywanie i zbieranie bez Ciebie","Dodatki do maszyn, które już masz",
-            "Nowe pola i transport między maszynami","Wyższe ceny i dodatkowa sprzedaż","Wygoda przy pracy ręcznej",
-            "Włączaj i zatrzymuj automaty","Kupuj wiele razy, każdy poziom działa dalej","Droższe paczki i codzienna moda"
+            "Więcej ziemi i większy plon","Pracują na polu zamiast Ciebie","Każda przejmuje jedno stanowisko",
+            "Szybsza praca od zlewu do paczki","Więcej pieniędzy za to samo","Droższe paczki i codzienna moda",
+            "Zacznij od nowa ze stałą premią","Włączaj i zatrzymuj automaty"
         };
         static readonly int[][] catalog={
-            new[]{Farm.Rake,Farm.Sprinkler,Farm.Land,Farm.Planter,Farm.Feeder,Farm.Worker},
+            new[]{LandCard,Farm.Sprinkler,Farm.Rake,Farm.Boots,FirstLevel+Farm.Compost,Farm.Greenhouse},
+            new[]{Farm.Worker,Farm.Planter,Farm.Feeder,Farm.Digger,Farm.Drone,Farm.Silo},
             new[]{0,1,2,3,4,5},
-            new[]{Farm.Triple,Farm.SiloII,Farm.SiloIII,Farm.Intake,Farm.Drive,Farm.Courier}
+            new[]{Farm.Triple,Farm.Thermostat,Farm.Intake,Farm.Courier,FirstLevel+Farm.Tuning,FirstLevel+Farm.Grid},
+            new[]{Farm.Surplus,FirstLevel+Farm.Brand,FirstLevel+Farm.Orders,Farm.Kiosk,Farm.Premium,Farm.Pallet},
+            new int[0],
+            new[]{FirstLevel+Farm.NightShift},
+            new int[0]
         };
-        static readonly int[] controls={Farm.Planter,Farm.Feeder,Farm.Worker,Farm.Intake,5,Farm.Courier};
-        int shopPage;
+        // New tabs open with the chapters of the campaign, so the first visit is not a wall of cards.
+        static readonly int[] opensWith={0,2,1,2,1,3,4,3};
+        static readonly int[] controls={Farm.Worker,Farm.Planter,Farm.Feeder,Farm.Digger,Farm.Drone,Farm.Intake,5,Farm.Courier,Farm.Surplus,Farm.Kiosk};
+        int shopPage, planPage;
 
-        static int ItemId(int page,int row) => page<catalog.Length?catalog[page][row]:page*6+row;
-        static int PageFor(int id)
+        bool PageOpen(int page) => f.Chapter>=opensWith[page] || f.stars>0 || System.Array.Exists(catalog[page],key=>RankOf(key)>(key==LandCard?1:0));
+        static int PageFor(int key)
         {
-            if(id>=Farm.FirstModule) return id/6;
-            for(int i=0;i<catalog.Length;i++) if(System.Array.IndexOf(catalog[i],id)>=0) return i;
-            return 1;
+            for(int i=0;i<catalog.Length;i++) if(System.Array.IndexOf(catalog[i],key)>=0) return i;
+            return FieldPage;
         }
-        int OwnedCount()
+
+        int RankOf(int key) => key==LandCard?f.land:key>=FirstLevel?f.levels[key-FirstLevel]:f.Rank(key);
+        int MaxOf(int key) => key==LandCard?Farm.MaxBeds:key>=FirstLevel?rules.levels[key-FirstLevel].max:rules.machines[key].max;
+        int CostOf(int key) => key==LandCard?game.LandCost:key>=FirstLevel?game.LevelCost(key-FirstLevel):game.PriceOf(key);
+        string TitleOf(int key) => key==LandCard?"Nowa grządka":key>=FirstLevel?rules.levels[key-FirstLevel].label:rules.machines[key].label;
+        string AboutOf(int key) => key==LandCard?"Kolejne miejsce na ziemniaki. Trzy grządki to jedno pole.":
+            key>=FirstLevel?rules.levels[key-FirstLevel].description:rules.machines[key].description;
+        string NeedOf(int key) => key==LandCard?"":key<FirstLevel?f.owns[key]?"":game.MissingRequirement(key):
+            !f.workshop && Farm.LevelNeedsWorkshop(key-FirstLevel)?"Chipsownia":"";
+        bool Busy(int key) => key<6 && !f.owns[key] && !f.slots[key].batch.Empty;
+        bool CanBuy(int key) => RankOf(key)<MaxOf(key) && f.cash>=CostOf(key) && NeedOf(key)=="" && !Busy(key);
+        bool BuyCard(int key) => key==LandCard?game.BuyLand():key>=FirstLevel?game.Raise(key-FirstLevel):
+            f.owns[key]?game.Improve(key):game.Purchase(key);
+
+        // The one number that a level changes, in the words of the player.
+        string Effect(int key,int level)
         {
-            int n=0;
-            foreach(bool bought in f.owns) if(bought) n++;
-            return n;
+            string Seconds(float n) => "co "+n.ToString("0.#",digits)+" s";
+            float pace=1+.2f*(level-1);
+            if(key==LandCard) return level+(level==1?" grządka":level<5?" grządki":" grządek");
+            if(key>=FirstLevel)
+                switch(key-FirstLevel)
+                {
+                    case Farm.Brand: return "+"+8*level+"%";
+                    case Farm.Tuning: return "+"+10*level+"%";
+                    case Farm.Compost: return "+"+level+" szt.";
+                    case Farm.Grid: return 10+5*level+" szt.";
+                    case Farm.Orders: return "+"+15*level+"%";
+                    default: return 10+5*level+"%, "+(2+level)+" h";
+                }
+            switch(key)
+            {
+                case Farm.Rake: return (3.35f+.45f*level).ToString("0.0",digits)+" m";
+                case Farm.Boots: return "+"+10*level+"%";
+                case Farm.Silo: return 100*(1+level)+" szt.";
+                case Farm.Triple: return 1+level+" szt.";
+            }
+            if(level==0) return key<6 || key==Farm.Sprinkler?"ręcznie":"brak";
+            if(key<6) return Seconds(rules.machines[key].seconds/((pace+(key==3 && f.Active(Farm.Thermostat)?.2f:0))*(1+.1f*f.levels[Farm.Tuning])));
+            switch(key)
+            {
+                case Farm.Sprinkler: return level==1?"same":"+"+5*(level-1)+"%";
+                case Farm.Worker: return level==1?"pracuje":"+"+20*(level-1)+"%";
+                case Farm.Greenhouse: return "+"+10*level+"%";
+                case Farm.Planter: case Farm.Feeder: case Farm.Digger: return Seconds(rules.machines[key].seconds/f.FieldRate/pace);
+                case Farm.Courier: case Farm.Kiosk: return Seconds(rules.machines[key].seconds/pace);
+                case Farm.Drone: return level+" szt.";
+                case Farm.Surplus: return 10*level+" szt.";
+                case Farm.Pallet: return "+"+10*level+" zł";
+                case Farm.Premium: return "+"+level+" zł";
+                default: return "działa";
+            }
         }
         // How many purchases on a page the player can make right now.
         int Affordable(int page)
         {
             int n=0;
-            if(!f.workshop && page==1) return f.cash>=rules.workshop?1:0;
+            if(!f.workshop && page==MachinePage) return f.cash>=rules.workshop?1:0;
             if(!f.workshop && page==FlavorPage) return 0;
-            if(page==LevelPage) { for(int i=0;i<Farm.LevelCount;i++) if((f.workshop || !Farm.LevelNeedsWorkshop(i)) && f.levels[i]<rules.levels[i].max && f.cash>=game.LevelCost(i)) n++; }
-            else if(page==FlavorPage) { for(int i=0;i<Farm.FlavorCount;i++) if(!f.recipes[i] && f.cash>=rules.flavors[i].cost) n++; }
-            else if(page<ControlPage) for(int r=0;r<6;r++) if(CanBuy(ItemId(page,r))) n++;
+            if(page==FlavorPage) { for(int i=0;i<Farm.FlavorCount;i++) if(!f.recipes[i] && f.cash>=rules.flavors[i].cost) n++; }
+            else foreach(int key in catalog[page]) if(CanBuy(key)) n++;
             return n;
         }
-        bool CanBuy(int i) => !f.owns[i] && f.cash>=rules.machines[i].cost && !(i<6 && !f.slots[i].batch.Empty) &&
-            game.MissingRequirement(i)=="";
 
         void ShopTabs(float x,float y)
         {
             var page=Hex("F7E6C2");
-            for(int n=0;n<tabOrder.Length;n++)
+            int goal=MissionPage(goalNow);
+            for(int i=0;i<shopTabs.Length;i++)
             {
-                int i=tabOrder[n];
-                float top=y+n*48.4f;
-                bool open=shopPage==i, over=!open && Paint.Over(x,top,164,44);
+                float top=y+i*72;
+                bool open=shopPage==i, ready=PageOpen(i), over=!open && ready && Paint.Over(x,top,164,64);
                 // The open tab reaches the sheet of paper beside it.
-                Paint.Box(x,top,open?184:164,44,line,11);
-                Paint.Box(x+2.5f,top+2.5f,open?179:159,39,open?page:over?Hex("9A6536"):Hex("74451F"),9);
-                if(open) Paint.Box(x+168,top+2.5f,19,39,page,0);
-                Symbol(tabIcons[i],x+6,top+4,36);
-                int ready=Affordable(i);
-                bool items=i<ControlPage;
-                Text(x+48,top+(items?2:0),ready>0?88:110,items?29:43,shopTabs[i],16,open?bark:cream,true);
-                if(items)
-                    for(int r=0;r<6;r++)
-                        Paint.Box(x+48+13*r,top+31,11,5,f.owns[ItemId(i,r)]?open?leaf:good:open?fold:track,2);
-                if(ready>0)
+                Paint.Box(x,top,open?184:164,64,line,12);
+                Paint.Box(x+2.5f,top+2.5f,open?179:159,59,open?page:over?Hex("9A6536"):ready?Hex("74451F"):Hex("5A3A20"),10);
+                if(open) Paint.Box(x+168,top+2.5f,19,59,page,0);
+                if(!ready)
                 {
-                    Paint.Box(x+137,top+11,23,23,line,12);
-                    Paint.Box(x+139,top+13,19,19,leaf,10);
-                    Text(x+137,top+11,23,22,ready.ToString(),14,Color.white,true,TextAnchor.MiddleCenter);
+                    Symbol(Icon.Lock,x+9,top+13,38);
+                    Text(x+54,top+9,104,26,shopTabs[i],16,muted,true);
+                    Text(x+54,top+32,104,22,"rozdział "+(opensWith[i]+1),13,muted,true);
+                    continue;
                 }
-                if(Paint.Click(x,top,164,44) && !open) { shopPage=i; starConfirm=false; sound.Click(); }
+                Symbol(tabIcons[i],x+6,top+9,46);
+                int count=Affordable(i);
+                Text(x+54,top,count>0?82:106,64,shopTabs[i],count>0 && shopTabs[i].Length>8?15:17,open?bark:cream,true);
+                if(count>0)
+                {
+                    Paint.Box(x+135,top+20,25,25,line,12);
+                    Paint.Box(x+137,top+22,21,21,leaf,10);
+                    Text(x+135,top+20,25,24,count.ToString(),15,Color.white,true,TextAnchor.MiddleCenter);
+                }
+                if(i==goal && !open) Symbol(Icon.Goal,x+138,top-6,28);
+                if(Paint.Click(x,top,164,64) && !open) { shopPage=i; starConfirm=false; sound.Click(); }
             }
         }
         const float CardWidth=214, CardHeight=262;
@@ -134,103 +182,82 @@ namespace Potato
             boughtCard=key;
             boughtAt=Time.unscaledTime;
         }
-        void PageTitle(float x,float y,int owned)
+        void PageTitle(float x,float y)
         {
             Symbol(tabIcons[shopPage],x-4,y-3,40);
-            Text(x+42,y,170,36,shopTabs[shopPage],24,bark,true);
-            float left=x+52+Paint.Width(shopTabs[shopPage],24,true);
-            Text(left+8,y+3,x+664-left-(owned>=0?70:8),34,!f.workshop && (shopPage==1 || shopPage==FlavorPage)?"Najpierw otwórz garaż":shopPage==1?"Prąd: 1 zł za "+f.UnitsPerZloty+" szt. na stanowisku. Ponad 5 szt. trwa dłużej.":
-                tabHints[shopPage],14,soft);
-            if(owned>=0) Text(x+600,y,64,36,owned+" / 6",18,owned==6?Hex("3F7F24"):soft,true,TextAnchor.MiddleRight);
+            Text(x+42,y,220,36,shopTabs[shopPage],24,bark,true);
+            float left=x+60+Paint.Width(shopTabs[shopPage],24,true);
+            string hint=!f.workshop && (shopPage==MachinePage || shopPage==FlavorPage)?"Najpierw otwórz garaż":
+                shopPage==MachinePage?"Prąd: 1 zł za "+f.UnitsPerZloty+" szt. na stanowisku":tabHints[shopPage];
+            Text(left,y+3,x+664-left,34,hint,14,soft);
         }
 
         void ShopItems(float x,float y)
         {
-            int owned=-1;
-            if(shopPage<ControlPage)
-            {
-                owned=0;
-                for(int r=0;r<6;r++) if(f.owns[ItemId(shopPage,r)]) owned++;
-            }
-            PageTitle(x,y,owned);
-            if(!f.workshop && (shopPage==1 || shopPage==FlavorPage)) { WorkshopOffer(x,y); return; }
+            PageTitle(x,y);
+            if(!f.workshop && (shopPage==MachinePage || shopPage==FlavorPage)) { WorkshopOffer(x,y); return; }
             if(shopPage==ControlPage) { ControlItems(x,y); return; }
-            if(shopPage==LevelPage) { LevelItems(x,y); return; }
             if(shopPage==FlavorPage) { FlavorItems(x,y); return; }
-            int page=shopPage;
-            for(int row=0;row<6;row++) if(Item(ItemId(page,row),CardX(x,row),CardY(y,row))) return;
-            if(page!=1) return;
+            var keys=catalog[shopPage];
+            for(int n=0;n<keys.Length;n++) if(Item(keys[n],CardX(x,n),CardY(y,n))) return;
+            if(shopPage==FreshPage) FreshFarm(CardX(x,1),CardY(y,0));
+            if(shopPage!=MachinePage) return;
             // Machines form one line, so show the direction between the cards.
             for(int n=0;n<5;n++) if(n!=2) Symbol(Icon.Next,CardX(x,n)+CardWidth-10,CardY(y,n)+40,31);
         }
         // True when the click has opened another page.
-        bool Item(int i,float x,float y)
+        bool Item(int key,float x,float y)
         {
-            var d=rules.machines[i];
-            bool bought=f.owns[i], module=i>=Farm.FirstModule && i!=Farm.LandIII && i!=Farm.LandIV, running=f.Active(i);
-            string need=bought?"":game.MissingRequirement(i);
-            bool busy=!bought && i<6 && !f.slots[i].batch.Empty, blocked=need!="", buy=CanBuy(i);
-            string stats=i<6?(d.seconds/f.MachineRate(i,5)).ToString("0.#",digits)+" s / 5 szt.":
-                i==Farm.Digger || i==Farm.Drone?"co "+(d.seconds/f.FieldRate).ToString("0.#",digits)+" s":
-                i==Farm.Planter || i==Farm.Feeder || i==Farm.Courier?
-                "co "+(i==Farm.Courier?game.CourierInterval:i==Farm.Planter?d.seconds/f.FieldRate:d.seconds).ToString("0.#",digits)+" s":"";
-            float text=Picture(x,y,i,i,d.label,tabTints[shopPage],buy?leaf:line,blocked,stats==""?0:12);
-            if(stats!="") Chip(x+14,y+14,stats,cream,bark);
-            if(bought) Symbol(Icon.Check,x+CardWidth-45,y+11,34);
+            int level=RankOf(key), max=MaxOf(key), cost=CostOf(key);
+            string need=NeedOf(key);
+            bool full=level>=max, blocked=need!="", buy=CanBuy(key), wanted=IsGoal(key);
+            float text=Picture(x,y,key,key,TitleOf(key),tabTints[shopPage],wanted?yellow:buy?leaf:line,blocked,max>1?18:0);
+            if(max>1)
+            {
+                Chip(x+14,y+14,key==LandCard?level+" / "+max:"Poziom "+level,level>0?yellow:cream,bark);
+                Bar(x+18,y+88,CardWidth-36,12,(float)level/max,yellow);
+            }
+            if(wanted) Chip(x+CardWidth-12,y+14,"Cel",brick,Color.white,true,(int)Icon.Goal);
+            else if(full) Symbol(Icon.Check,x+CardWidth-45,y+11,34);
             else if(blocked) Symbol(Icon.Lock,x+CardWidth-45,y+12,34);
+            Paragraph(x+10,text,CardWidth-20,38,AboutOf(key),12.5f,soft,TextAnchor.UpperCenter);
 
-            string description=i==Farm.Planter && f.SeedPrice==1?d.description.Replace("za 2 zł","za 1 zł"):
-                i==Farm.Courier && f.Active(Farm.Express)?d.description.Replace("30 s","10 s"):d.description;
-            if(i==Farm.Digger) description="Wykopuje cały plon, jeśli jest miejsce. Limit 20 luźnych bulw na polach automatycznych.";
-            if(i==Farm.Drone) description="Zabiera surowe bulwy z pola do magazynu. Omija pola ręczne.";
-            Paragraph(x+10,text,CardWidth-20,blocked || busy?54:72,description,13,soft,TextAnchor.UpperCenter);
-
+            // What the player has now and what the next level gives.
+            Paint.Box(x+12,y+173,CardWidth-24,28,Hex("F0D9A8"),8);
+            if(Busy(key)) Text(x+16,y+173,CardWidth-32,27,"Najpierw opróżnij stanowisko",13,brick,true,TextAnchor.MiddleCenter);
+            else if(full) Text(x+16,y+173,CardWidth-32,27,Effect(key,level),16,bark,true,TextAnchor.MiddleCenter);
+            else
+            {
+                Text(x+14,y+173,80,27,Effect(key,level),15,soft,true,TextAnchor.MiddleCenter);
+                Symbol(Icon.Next,x+CardWidth/2-12,y+175,24);
+                Text(x+CardWidth-94,y+173,80,27,Effect(key,level+1),15,Hex("3F7F24"),true,TextAnchor.MiddleCenter);
+            }
+            if(full)
+            {
+                Paint.Box(x+12,y+206,CardWidth-24,42,Hex("DCEBBE"),10);
+                Text(x+16,y+206,CardWidth-32,41,max==1?"Kupione":"Maksymalny poziom",15,Hex("3F7F24"),true,TextAnchor.MiddleCenter);
+                return false;
+            }
             if(blocked)
             {
-                Text(x+12,y+188,CardWidth-24,18,need.StartsWith("Kup ")?need:"Wymaga: "+need,12.5f,brick,true,TextAnchor.MiddleCenter);
-                if(!Button(x+12,y+206,CardWidth-24,44,Zl(d.cost)+"   Pokaż",true,Hex("8A6A48"),(int)Icon.Lock)) return false;
-                shopPage=!f.workshop && Farm.NeedsWorkshop(i)?1:PageFor(d.requires>0?d.requires-1:i==Farm.SiloIII?Farm.SiloII:0);
+                if(!Button(x+12,y+206,CardWidth-24,44,need,true,Hex("8A6A48"),(int)Icon.Lock)) return false;
+                shopPage=MachinePage;
                 sound.Click();
                 return true;
             }
-            if(busy)
-            {
-                Text(x+12,y+188,CardWidth-24,18,"Najpierw opróżnij stanowisko",12.5f,brick,true,TextAnchor.MiddleCenter);
-                Button(x+12,y+206,CardWidth-24,44,Zl(d.cost),false,leaf,(int)Icon.Coin);
-                return false;
-            }
-            if(bought && !module)
-            {
-                string state=DeviceLabel(i);
-                Paint.Box(x+12,y+206,CardWidth-24,42,Hex("DCEBBE"),10);
-                Text(x+18,y+206,CardWidth-36,41,state==""?"Kupione":state,15,Hex("3F7F24"),true,TextAnchor.MiddleCenter);
-                return false;
-            }
-            if(bought)
-            {
-                Paint.Box(x+12,y+206,CardWidth-24,42,running?Hex("DCEBBE"):fold,10);
-                Text(x+24,y+206,104,41,running?"Działa":"Wstrzymane",15,running?Hex("3F7F24"):soft,true);
-                if(!Toggle(x+CardWidth-76,y+212,running) || !game.ToggleDevice(i)) return false;
-                sound.Click();
-            }
-            else
-            {
-                if(!Price(x,y,d.cost,buy) || !game.Purchase(i)) return false;
-                sound.Store();
-                Celebrate(i);
-                Notify("Kupiono   •   "+d.label);
-            }
+            if(!Price(x,y,cost,buy) || !BuyCard(key)) return false;
+            Notify("Kupiono   •   "+TitleOf(key)+(max>1 && key!=LandCard?"   poziom "+RankOf(key):""));
             yard.Refresh(eye,0);
             yard.UpdateCellar(-1);
             UpdateEquipment(0);
-            Save(false);
+            Bought(key);
             return false;
         }
         void ControlItems(float x,float y)
         {
-            for(int i=0;i<controls.Length;i++) DeviceSwitch(controls[i],x,y+46+i*70);
-            float top=y+474;
-            Text(x,top,664,28,"„Połącz linię” włącza podajnik z magazynu i odbiór paczek na regał.",14,soft);
+            for(int i=0;i<controls.Length;i++) DeviceSwitch(controls[i],x+i%2*338,y+46+i/2*85);
+            float top=y+476;
+            Text(x,top,664,28,"„Połącz linię” włącza podajnik do myjki i odbiór paczek na regał.",14,soft);
             if(Button(x,top+32,326,44,"Połącz linię",game.CanLinkDocks,true,Farm.Intake) && game.LinkDocks())
             {
                 sound.Click();
@@ -245,32 +272,32 @@ namespace Potato
         }
         void FieldPlans(float x,float y)
         {
-            Heading(Farm.Land,x,y,"Plan zasiewów");
-            Text(x,y+38,250,22,"Zmiany od następnego sadzenia",13,soft);
-            for(int r=0;r<Farm.Rows;r++)
+            const int shown=4;
+            int pages=(f.Fields+shown-1)/shown;
+            Heading(LandCard,x,y,pages>1?"Zasiewy":"Plan zasiewów");
+            planPage=Mathf.Clamp(planPage,0,pages-1);
+            if(pages>1)
             {
-                float top=y+64+r*120;
-                bool opened=3*r<f.Area;
-                Sheet(x,top,250,112,sheet,opened?line:Hex("B99763"));
+                if(Button(x+182,y+2,32,32,"‹",planPage>0,true)) { planPage--; sound.Click(); }
+                if(Button(x+218,y+2,32,32,"›",planPage<pages-1,true)) { planPage++; sound.Click(); }
+            }
+            Text(x,y+38,250,22,"Zmiany od następnego sadzenia",13,soft);
+            for(int n=0;n<shown;n++)
+            {
+                int r=planPage*shown+n;
+                if(r>=f.Fields) break;
+                float top=y+64+n*120;
+                Sheet(x,top,250,112,sheet,line);
                 Text(x+12,top+5,100,30,"Pole "+(r+1),18,bark,true);
-                if(!opened)
-                {
-                    int id=r==1?Farm.Land:r==2?Farm.LandIII:Farm.LandIV;
-                    Symbol(id,x+10,top+36,66);
-                    if(Button(x+84,top+50,154,42,Zl(rules.machines[id].cost),true,true,(int)Icon.Coin))
-                    { shopPage=PageFor(id); sound.Click(); return; }
-                    continue;
-                }
                 int v=f.plantingPlan[r];
                 Text(x+88,top+5,92,30,f.manualField[r]?"Ręczne":"Automat",14,f.manualField[r]?soft:Hex("3F7F24"),true,TextAnchor.MiddleRight);
                 if(Toggle(x+184,top+6,!f.manualField[r]) && game.ToggleField(r)) { sound.Click(); Save(false); }
                 for(int j=0;j<Farm.Varieties;j++)
                     if(Button(x+8+79*j,top+42,76,34,Farm.Cultivar(j),true,v==j?yellow:Hex("8A6A48")) && game.PlanCrop(r,j))
                     { sound.Click(); Save(false); }
-                int n=Farm.BaseYield(v);
-                float secs=Farm.BaseGrowth(v)*f.GrowthSeconds/Farm.Growth;
-                Text(x+12,top+80,228,24,n+" szt., "+(n+(f.Active(Farm.Selector)?2:1))+
-                    " z nawozem, "+secs.ToString("0.#",digits)+" s",14,soft,true);
+                int yield=Farm.BaseYield(v)+f.levels[Farm.Compost];
+                Text(x+12,top+80,228,24,yield+" szt., "+(yield+1)+" z nawozem, "+
+                    (Farm.BaseGrowth(v)/f.GrowthRate).ToString("0.#",digits)+" s",14,soft,true);
             }
             Text(x,y+546,250,24,"Na grządce:  F tryb,  R odmiana",13,soft,true,TextAnchor.MiddleCenter);
         }
@@ -281,40 +308,31 @@ namespace Potato
             {
                 case Farm.Planter: return !f.autoPlant?"Pauza":game.PlanterReady?"Włączona":"Brak środków lub miejsca";
                 case Farm.Feeder: return !f.autoFeed?"Pauza":game.FeederReady?"Włączony":"Brak środków lub miejsca";
-                case Farm.Worker: return f.workerToCellar || !f.owns[0]?"Magazyn przy polu":"Najpierw myjka";
+                case Farm.Worker: return f.workerToCellar || !f.owns[0]?"Nosi plon do magazynu":"Nosi plon do myjki";
                 case Farm.Intake: return f.autoIntake?"Włączony":"Pauza";
-                case 5: return f.autoPack?"Odbiór na regał":"Odbiór ręczny";
+                case 5: return f.autoPack?"Odkłada na regał":"Odbiór ręczny";
                 case Farm.Courier: return !f.autoCourier?"Pauza":f.courierTimer==0?"Czeka na paczki":
                     "Odbiór za "+Mathf.CeilToInt(game.CourierInterval-f.courierTimer)+" s";
-                default: return "";
+                default: return f.Active(i)?"Działa":"Pauza";
             }
         }
         void DeviceSwitch(int i,float x,float y)
         {
-            string label=rules.machines[i].label;
-            bool on=false;
-            switch(i)
-            {
-                case Farm.Planter: on=f.autoPlant; break;
-                case Farm.Feeder: on=f.autoFeed; break;
-                case Farm.Worker: label="Maja: miejsce dostawy"; break;
-                case Farm.Intake: on=f.autoIntake; break;
-                case 5: label="Pakowarka na regał"; on=f.autoPack; break;
-                case Farm.Courier: label="Kurier z regału"; on=f.autoCourier; break;
-            }
+            bool on=i==Farm.Planter?f.autoPlant:i==Farm.Feeder?f.autoFeed:i==Farm.Intake?f.autoIntake:
+                i==5?f.autoPack:i==Farm.Courier?f.autoCourier:f.Active(i);
             bool owned=f.owns[i], needsWasher=i==Farm.Worker && owned && !f.owns[0];
-            Sheet(x,y,664,62,sheet,line);
-            Paint.Box(x+8,y+8,50,46,owned?tabTints[PageFor(i)]:Hex("D9CDB8"),9);
-            Paint.Symbol(i,x+11,y+9,44,owned?Color.white:new Color(1,1,1,.5f));
-            Text(x+70,y+7,330,27,label,18,bark,true);
-            Text(x+70,y+31,330,23,owned?DeviceLabel(i):"Brak urządzenia",14,owned && on?Hex("3F7F24"):soft,true);
+            Sheet(x,y,326,78,sheet,line);
+            Paint.Box(x+8,y+10,54,56,owned?tabTints[PageFor(i)]:Hex("D9CDB8"),9);
+            Paint.Symbol(i,x+11,y+14,48,owned?Color.white:new Color(1,1,1,.5f));
+            Text(x+72,y+10,168,28,rules.machines[i].label,17,bark,true);
+            Text(x+72,y+38,168,26,owned?DeviceLabel(i):"Do kupienia",13.5f,owned && on?Hex("3F7F24"):soft,true);
+            if(needsWasher) return;
             bool pressed;
-            if(!owned || needsWasher) pressed=Button(x+490,y+10,162,42,needsWasher?"Kup myjkę":"Do sklepu",true,true,(int)Icon.Shop);
-            else if(i==Farm.Worker) pressed=Button(x+490,y+10,162,42,"Zmień cel");
-            else pressed=Toggle(x+592,y+16,on);
+            if(!owned) pressed=PageOpen(PageFor(i)) && Button(x+244,y+18,70,42,"",true,true,(int)Icon.Shop);
+            else if(i==Farm.Worker) pressed=Button(x+244,y+18,70,42,"Zmień");
+            else pressed=Toggle(x+256,y+24,on);
             if(!pressed) return;
-            if(needsWasher) shopPage=PageFor(0);
-            else if(!owned) shopPage=PageFor(i);
+            if(!owned) shopPage=PageFor(i);
             else if(game.ToggleDevice(i)) Save(false);
             sound.Click();
         }

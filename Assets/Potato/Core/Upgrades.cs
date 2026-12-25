@@ -5,9 +5,33 @@ namespace Potato
     public sealed partial class Farm
     {
         // IDs are append-only. The first nine belong to the original catalog.
-        public const int Planter=9, Feeder=10, SiloII=11, SiloIII=12, Rake=13,
-            Triple=14, Intake=15, Drive=16, Courier=17, EquipmentCount=54;
+        public const int Planter=9, Feeder=10, Silo=11, Rake=13,
+            Triple=14, Intake=15, Courier=17, EquipmentCount=54;
         public const int FirstModule=18;
+        // Purchases withdrawn in 0.1.9 and their last prices, refunded once on migration.
+        // Fields are now sold bed by bed, so their entries only mark the ID as taken.
+        static readonly int[,] retired={{OldField2,0},{OldSilo3,0},{16,310},{19,38},{20,175},{21,46},{22,225},{23,155},
+            {26,42},{27,295},{28,85},{29,55},{30,65},{31,110},{32,85},{33,155},{34,120},{35,95},{OldField3,0},{OldField4,0},
+            {38,165},{39,150},{40,235},{41,245},{43,255},{45,105},{49,52},{50,82},{51,60},{53,78}};
+        static int RetiredRow(int id)
+        {
+            for(int i=0;i<retired.GetLength(0);i++) if(retired[i,0]==id) return i;
+            return -1;
+        }
+        public static bool Retired(int id) => RetiredRow(id)>=0;
+
+        // Levels bought on top of the first purchase. The first one always counts as level 1.
+        public int[] extra=new int[EquipmentCount];
+        public int Rank(int id) => owns[id]?1+extra[id]:0;
+        public float LevelRate(int id) => 1+.2f*extra[id];
+        bool ExtraValid()
+        {
+            if(extra?.Length!=EquipmentCount) return false;
+            for(int i=0;i<EquipmentCount;i++)
+                if(extra[i]<0 || extra[i]>100 || extra[i]>0 && !owns[i] || owns[i] && Retired(i)) return false;
+            return true;
+        }
+        static int RefundFor(int id) => retired[RetiredRow(id),1];
         // A new game starts without purchases. Modules activate on purchase and can
         // be suspended without discarding timers, inventory or previous upgrades.
         public bool[] disabled=new bool[EquipmentCount];
@@ -15,18 +39,17 @@ namespace Potato
         public bool autoIntake, autoCourier, workerToCellar=true;
         public float intakeTimer, courierTimer;
         public int energyRemainder, powerBill;
-        public int StrokeSize => owns[Triple]?3:1;
-        public float Power => owns[Drive]?1.25f:1;
-        public float BeltTime => (owns[Drive]?.92f:1.15f)/(1+.1f*levels[Tuning]);
+        public int StrokeSize => 1+Rank(Triple);
+        public float BeltTime => 1.15f/(1+.1f*levels[Tuning]);
 
         bool EquipmentValid() =>
-            energyRemainder>=0 && GrowthValid() && WorkshopValid() && energyRemainder<UnitsPerZloty && powerBill>=0 &&
-            (!owns[SiloIII] || owns[SiloII]) && (!autoIntake || owns[Intake]) &&
+            energyRemainder>=0 && MissionsValid() && GrowthValid() && WorkshopValid() && energyRemainder<UnitsPerZloty && powerBill>=0 &&
+            ExtraValid() && (!autoIntake || owns[Intake]) &&
             (!autoCourier || owns[Courier]) && (!autoPack || owns[5]) &&
             intakeTimer>=0 && intakeTimer<3600 && courierTimer>=0 && courierTimer<3600 &&
             disabled?.Length==EquipmentCount && (!basketRaised || (!owns[3] && !slots[3].batch.Empty &&
                 slots[3].batch.stage==Stage.Sliced && slots[3].elapsed==Perfect)) &&
-            FieldMachinesValid() && AgricultureValid() && FactoryValid() && TradeValid();
+            FieldMachinesValid() && AgricultureValid() && TradeValid();
     }
 
     public sealed partial class Business
@@ -34,26 +57,29 @@ namespace Potato
         public string MissingRequirement(int id)
         {
             if(id<0 || id>=Farm.EquipmentCount) return "Brak pozycji";
+            if(Farm.Retired(id)) return "Wycofane";
             if(!f.workshop && Farm.NeedsWorkshop(id)) return "Chipsownia";
-            int need=rules.machines[id].requires-1;
-            if(need>=0 && !f.owns[need]) return rules.machines[need].label;
             switch(id)
             {
-                case Farm.FlowSensor:
-                    for(int i=0;i<5;i++) if(f.owns[i] && f.owns[i+1]) return "";
-                    return "Dwa sąsiednie automaty";
-                case Farm.Bypass:
-                    if(f.owns[3]) return "";
-                    for(int i=0;i<4;i++) if(f.owns[i] && !f.owns[i+1] && f.owns[i+2]) return "";
-                    return "Frytkownica lub luka";
-                case Farm.ShelfLoader: case Farm.AutoLoad: case Farm.AutoUnload:
-                    if(Array.IndexOf(f.owns,true,0,6)<0) return "Kup automat";
-                    break;
-                case Farm.SiloIII: if(!f.owns[Farm.SiloII]) return "Magazyn II"; break;
                 case Farm.Intake: if(!f.owns[0] && !f.owns[1]) return "Myjka lub obieraczka"; break;
-                case Farm.Drive: if(Array.IndexOf(f.owns,true,0,6)<0) return "Kup automat"; break;
             }
             return "";
+        }
+
+        public bool Maxed(int id) => f.Rank(id)>=rules.machines[id].max;
+        // The price of the first purchase or of the next level.
+        public int PriceOf(int id) => PriceAt(id,f.Rank(id));
+        internal int PriceAt(int id,int rank)
+        {
+            var d=rules.machines[id];
+            return (int)Math.Min(Farm.MaxCash,Math.Round(d.cost*Math.Pow(d.growth,rank)));
+        }
+        public bool Improve(int id)
+        {
+            if(id<0 || id>=Farm.EquipmentCount || !f.owns[id] || Maxed(id) || f.cash<PriceOf(id)) return false;
+            Invest(PriceOf(id));
+            f.extra[id]++;
+            return true;
         }
 
         public bool CanLinkDocks => (f.owns[5] && !f.autoPack) ||
@@ -71,7 +97,6 @@ namespace Potato
         public bool ToggleDevice(int id)
         {
             if(id<0 || id>=Farm.EquipmentCount || !f.owns[id]) return false;
-            if(id==Farm.LandIII || id==Farm.LandIV) return false;
             if(id>=Farm.FirstModule)
             {
                 f.disabled[id]=!f.disabled[id];

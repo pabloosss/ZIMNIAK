@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   items:
   - label: "Ziemniaki"
-    price: 2
+    price: 1
   - label: "Umyte ziemniaki"
     price: 0
   - label: "Obrane ziemniaki"
@@ -26,4 +26,4 @@ MonoBehaviour:
   - label: "Solone chipsy"
     price: 0
   - label: "Paczki chipsów"
-    price: 7
+    price: 5

@@ -6,7 +6,7 @@ namespace Potato
     {
         public Batch rawStock, washedStock;
         public int CellarCount => rawStock.count + washedStock.count;
-        public int CellarLimit => owns[SiloIII] ? 400 : owns[SiloII] ? 200 : 100;
+        public int CellarLimit => 100*(1+Rank(Silo));
 
         public Batch Cellar(int lane) => lane == 0 ? rawStock : lane == 1 ? washedStock : default;
 

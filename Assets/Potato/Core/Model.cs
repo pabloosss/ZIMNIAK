@@ -3,7 +3,7 @@ using System;
 namespace Potato
 {
     [Serializable] public class Product { public string label; public int price; }
-    [Serializable] public class Machine { public string label, description; public int cost, requires; public float seconds; }
+    [Serializable] public class Machine { public string label, description; public int cost, max=1; public float seconds, growth=1.5f; }
     [Serializable] public class Recipe { public string station, verb; public float seconds; }
 
     public sealed class Rules
@@ -13,28 +13,27 @@ namespace Potato
         public readonly Recipe[] recipes;
         public readonly Level[] levels;
         public readonly Flavor[] flavors;
-        public readonly int workshop;
+        public readonly int workshop, land;
+        public readonly double landGrowth;
 
-        public Rules(Product[] p, Machine[] m, Recipe[] r, Level[] l, Flavor[] v, int workshopCost)
+        public Rules(Product[] p, Machine[] m, Recipe[] r, Level[] l, Flavor[] v, int workshopCost, int landCost, double landRise)
         {
+            land = landCost;
+            landGrowth = landRise;
             workshop = workshopCost;
             levels = l;
             flavors = v;
             products = p;
             machines = m;
             recipes = r;
-            if (workshopCost <= 0 || l.Length != Farm.LevelCount || v.Length != Farm.FlavorCount ||
+            if (workshopCost <= 0 || landCost <= 0 || !(landRise > 1) || l.Length != Farm.LevelCount || v.Length != Farm.FlavorCount ||
                 Array.Exists(l, x => x.cost <= 0 || x.growth <= 1 || x.max <= 0 || x.max > 1000) ||
                 Array.Exists(v, x => x.price < 0 || x.spice < 0))
                 throw new ArgumentException("Niekompletny katalog rozwoju");
             if (p.Length != 7 || m.Length != Farm.EquipmentCount || r.Length != 6 ||
-                Array.Exists(m, x => x.cost <= 0 || x.seconds <= 0) ||
+                Array.Exists(m, x => x.cost <= 0 || x.max < 1 || x.max > 100 || x.growth <= 1 || x.seconds <= 0) ||
                 Array.Exists(r, x => x.seconds <= 0))
                 throw new ArgumentException("Niekompletny katalog gospodarstwa");
-            // requires is one-based. Every prerequisite must precede the purchase.
-            for(int i=0;i<m.Length;i++)
-                if(m[i].requires<0 || m[i].requires>i)
-                    throw new ArgumentException("Błędne wymaganie zakupu "+i);
         }
     }
 
@@ -70,9 +69,10 @@ namespace Potato
 
     [Serializable] public sealed partial class Farm
     {
-        public const int Sprinkler = 6, Worker = 7, Land = 8;
+        public const int Sprinkler = 6, Worker = 7;
+        public const int StartCash = 5;
         public const float Growth = 22, Day = 480, Perfect = 5, Burn = 9;
-        public int version = SaveVersion, cash = 18, day = 1, sold, todaySold, income, expenses, produced, xp;
+        public int version = SaveVersion, cash = StartCash, day = 1, sold, todaySold, income, expenses, produced, xp;
         public float time, rest, playerX = -2.4f, playerZ = -7.8f, yaw, pitch = 16, workerX = -6, workerZ;
         public float bucketX, bucketZ;
         public bool carrying = true, workerPaused;
@@ -110,8 +110,8 @@ namespace Potato
                     ((int)s.batch.stage!=i && !s.Ready(i)))) return false;
                 if(s.belt>0 && (i==5 || !s.Ready(i) || !owns[i+1])) return false;
             }
-            return Math.Abs(playerX)<=11 && playerZ>=-18 && playerZ<=11 && Math.Abs(pitch)<=90 &&
-                Math.Abs(workerX)<=11 && workerZ>=-18 && workerZ<=11 && Math.Abs(bucketX)<=11 && bucketZ>=-18 && bucketZ<=11 &&
+            return Map.Inside(playerX,playerZ,3) && Math.Abs(pitch)<=90 &&
+                Map.Inside(workerX,workerZ,3) && Map.Inside(bucketX,bucketZ,3) &&
                 day > 0 && time >= 0 && time < Day &&
                 Array.TrueForAll(plots, p => p != null && (int)p.soil >= 0 && (int)p.soil <= 4 && p.variety>=0 && p.variety<Varieties && p.growth>=0 && p.growth<=1) &&
                 Array.TrueForAll(slots, s => s != null && ValidBatch(s.batch)) &&

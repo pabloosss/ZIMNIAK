@@ -73,22 +73,22 @@ static class CellarTests
         bad.rawStock.done = 2;
         check(!bad.Valid(), "Nie można wczytać rozpoczętej pracy w magazynie nieobranych");
 
-        f.owns[Farm.SiloII] = true;
+        f.owns[Farm.Silo] = true;
         check(f.CellarLimit == 200 && f.CellarCount == 100 && b.ToCellar() == 15 && f.hand.Empty,
             "Rozbudowa do 200 miejsc bez usuwania zapasów");
         for (int i = 0; i < 4; i++) Store(20, 94, Stage.Washed);
         Store(5, 90);
-        f.owns[Farm.SiloIII] = true;
+        f.extra[Farm.Silo] = 2;
         for (int i = 0; i < 10; i++) Store(20, 92);
         f = Restore(f);
         b = new Business(f, rules);
         check(f.Valid() && f.CellarLimit == 400 && f.CellarCount == 400 && f.nextId == 401,
             "Druga rozbudowa i odczyt 400 osobnych bulw");
         bad = Restore(f);
-        bad.owns[Farm.SiloIII] = false;
+        bad.extra[Farm.Silo] = 1;
         check(!bad.Valid(), "Odrzucenie zapasu powyżej pojemności z zapisu");
 
-        f = new Farm {workshop=true};
+        f = new Farm {workshop=true,land=3};
         b = new Business(f, rules);
         Store(20, 92);
         Store(5, 96);
@@ -113,7 +113,7 @@ static class CellarTests
             f.hand.stage == Stage.Peeled && b.ToCellar() == 0 && f.CellarCount == 0 && f.Valid(),
             "Obieraczka pobiera umyte bulwy, obrane pozostają w wiadrze");
 
-        f = new Farm {workshop=true,workerLoad=new Batch(5,100) };
+        f = new Farm {workshop=true,land=3,workerLoad=new Batch(5,100) };
         b = new Business(f, rules);
         f.Identify(ref f.workerLoad);
         for (int i = 0; i < 4; i++) Store(20, 90);
