@@ -8,10 +8,9 @@ namespace Potato
         public const int SeedPrice=1, FeedPrice=1;
         public float digCycle;
 
-        // Sprinklers and tunnels add up. Maja walks faster and rests less with every level.
+        // Sprinklers and tunnels add up. Maja walks and works faster with every level.
         public float GrowthRate => 1+.05f*extra[Sprinkler]+.1f*Rank(Greenhouse);
         public float WorkerPace => 1+.2f*extra[Worker];
-        public float BreakSeconds => 12/WorkerPace;
         public bool AgricultureValid() =>
             digCycle>=0 && digCycle<1 && (digCycle==0 || owns[Digger]) && DronesValid();
     }
@@ -70,12 +69,12 @@ namespace Potato
                 if(p.item.stage==Stage.Raw && OnMachineField(p,1)) space--;
             if(space<3) return;
             // Keep the worker's destination reserved while she walks or digs.
-            int workerBed=WorkerTarget();
+            int maja=WorkerTarget();
             for(int n=0;n<f.Area;n++)
             {
                 int i=(n+f.nextDig)%f.Area;
                 var plot=f.plots[i];
-                if(!f.Automated(i) || i==workingBed || i==workerBed || BedTaken(i) || plot.soil!=Soil.Ripe || space<f.CropSize(i)) continue;
+                if(!f.Automated(i) || i==workingBed || i==maja || BedTaken(i) || plot.soil!=Soil.Ripe || space<f.CropSize(i)) continue;
                 diggingBed=i;
                 if(Cycle(ref f.digCycle,dt*f.FieldRate*f.LevelRate(Farm.Digger),Farm.Digger) && Field(i))
                 {

@@ -18,6 +18,8 @@ static class FlowTests
         // Motors of the fourth level run at the base speed.
         for(int i=0;i<Farm.Machines;i++) f.extra[i]=3;
         f.workerToCellar=false;
+        // The ledger needs equal potatoes, so fertilizer is left to a feeder that never runs here.
+        f.owns[Farm.Feeder]=true;
         check(b.ToggleDock(0) && !b.ToggleDock(1) && f.cash==opening-investments,
             "Start pełnej linii z pracownicą i odbiorem paczek");
 
@@ -106,7 +108,8 @@ static class FlowTests
             if(step%8==0)
             {
                 int job=b.WorkerTarget();
-                if(job>=0)
+                // Surplus has its own tests. Here Maja waits with a full pail, so the jam can be seen.
+                if(job>=0 && job!=Farm.SellJob)
                 {
                     if(job==Farm.WashJob) direct++;
                     else if(job==Farm.StoreJob) buffered++;
@@ -121,10 +124,10 @@ static class FlowTests
             if(!savedBelt && f.line.Count>5) { Reload(); savedBelt=true; }
 
             bool blocked=Enumerable.Range(0,3).All(i=>f.Stock(i).count==f.RackLimit) && f.DepotCount==f.DepotLimit &&
-                f.HopperFree<perCrop && f.CellarLimit-f.CellarCount<perCrop && b.WorkerTarget()==-1;
+                f.HopperFree<perCrop && f.CellarLimit-f.CellarCount<perCrop && b.WorkerTarget()==Farm.SellJob;
             if(blocked && !drain)
             {
-                Require(moved<0 && b.PackBlocked && b.WorkerTarget()==-1,"Linia nadpisuje zajęty bufor");
+                Require(moved<0 && b.PackBlocked,"Linia nadpisuje zajęty bufor");
                 if(!savedBlock) { Reload(); savedBlock=true; }
                 if(++held==40)
                 {

@@ -12,8 +12,8 @@ static class LevelTests
     public static void Run(Rules rules, Action<bool,string> check)
     {
         var active=Enumerable.Range(0,Farm.EquipmentCount).Where(i=>!Farm.Retired(i)).ToArray();
-        check(active.Length==42 && active.Select(i=>rules.machines[i].label).Distinct().Count()==42 &&
-            active.Count(i=>rules.machines[i].max>=4)==41,"42 ulepszenia, w tym 41 z wieloma poziomami");
+        check(active.Length==45 && active.Select(i=>rules.machines[i].label).Distinct().Count()==45 &&
+            active.Count(i=>rules.machines[i].max>=4)==44,"45 ulepszeń, w tym 44 z wieloma poziomami");
         var f=new Farm {workshop=true,steps=6,cash=1000,land=Farm.MaxBeds};
         var g=new Business(f,rules);
         check(!g.Purchase(Farm.Squad) && !g.Purchase(16) && !g.Purchase(12) && !g.Improve(Farm.Boots) && !g.Improve(-1) && !g.Improve(Farm.EquipmentCount) &&

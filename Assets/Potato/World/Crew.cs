@@ -11,9 +11,68 @@ namespace Potato
         sealed class Person
         {
             public Transform root, unit, legL, legR, armR, load;
-            public NavMeshAgent agent;
-            public Vector3 dest;
+            public Walker walker;
             public float stride, work;
+        }
+        // Walks along the NavMesh. When there is no path, or something blocks it, the figure goes
+        // straight ahead to the end of this walk instead of standing still.
+        sealed class Walker
+        {
+            readonly Transform who;
+            readonly NavMeshAgent agent;
+            Vector3 goal, seen;
+            bool sent, straight;
+            float stuck;
+
+            public Walker(Transform figure,bool mesh)
+            {
+                who=figure;
+                seen=who.position;
+                if(!mesh || !NavMesh.SamplePosition(who.position,out var spot,3,NavMesh.AllAreas)) return;
+                who.position=spot.position;
+                agent=who.gameObject.AddComponent<NavMeshAgent>();
+                agent.radius=.24f; agent.height=1.84f; agent.acceleration=16; agent.angularSpeed=420;
+                // Nobody waits in a queue and nobody is pushed off the path by the others.
+                agent.obstacleAvoidanceType=ObstacleAvoidanceType.NoObstacleAvoidance;
+            }
+            public void Stop()
+            {
+                if(sent && agent && agent.isOnNavMesh) agent.ResetPath();
+                sent=false;
+                stuck=0;
+                if(!straight || !agent) return;
+                straight=false;
+                if(NavMesh.SamplePosition(who.position,out _,1,NavMesh.AllAreas)) agent.enabled=true;
+            }
+            // True while the figure is still on its way.
+            public bool Go(Vector3 to,float near,float speed,float dt)
+            {
+                var gap=to-who.position;
+                gap.y=0;
+                if(gap.sqrMagnitude<=near*near) { Stop(); return false; }
+                if(!straight && agent && agent.isOnNavMesh)
+                {
+                    agent.speed=speed;
+                    if(!sent || (goal-to).sqrMagnitude>.01f)
+                    {
+                        goal=to;
+                        sent=true;
+                        stuck=0;
+                        agent.SetDestination(to);
+                    }
+                    var step=who.position-seen;
+                    step.y=0;
+                    seen=who.position;
+                    stuck=step.magnitude<.15f*speed*dt?stuck+dt:0;
+                    if(stuck<.7f) return true;
+                    straight=true;
+                    agent.enabled=false;
+                }
+                var next=Vector3.MoveTowards(who.position,new Vector3(to.x,who.position.y,to.z),speed*dt);
+                who.rotation=Quaternion.LookRotation(gap);
+                who.position=next;
+                return true;
+            }
         }
         readonly Person[] crew=new Person[Farm.Hires];
 
@@ -24,13 +83,16 @@ namespace Potato
                 new[]{"E3A071","4A2F20","C7792E","4B5B73","D8452F"},
                 new[]{"F0B78C","B9722E","5E9A45","5A4A3A","DAA03A"},
                 new[]{"D99468","2F2320","2F9A86","37485C","FFC23C"},
-                new[]{"F2BE98","8A3B24","B84B7A","6A4B5E","F2EFE4"}};
+                new[]{"F2BE98","8A3B24","B84B7A","6A4B5E","F2EFE4"},
+                new[]{"E8AE84","2E221C","3F6FA8","4A4038","E2B455"},
+                new[]{"F4C6A0","D9A441","D9733B","4E6B4A","EAC36A"},
+                new[]{"DB9C74","B9B4AA","7A5C9A","3F4A55","C98F2E"}};
             for(int i=0;i<crew.Length;i++) crew[i]=MakePerson(i,looks[i]);
         }
         Person MakePerson(int i,string[] look)
         {
             string skin=look[0], hair=look[1], shirt=look[2], cloth=look[3], hat=look[4];
-            bool woman=i>=2;
+            bool woman=i==2 || i==3 || i==5, farmer=Farm.Talent(i)==Post.Field;
             var p=new Person {root=m.Group(root,"Pracownik "+(i+1),Resting(i))};
             var unit=p.unit=m.Group(p.root,"Postać",Vector3.zero);
             p.legL=m.Group(unit,"L",new Vector3(-.115f,.73f,0));
@@ -59,8 +121,8 @@ namespace Potato
             m.Limb(torso,new Vector3(-.285f,1.0f,.055f),new Vector3(-.3f,.83f,.2f),.085f,skin);
             m.Soft(torso,0,1.46f,.172f,.04f,.045f,.045f,"E58C6C");
             for(int j=-2;j<=2;j++) m.Round(torso,j*.017f,1.392f+.0045f*j*j,.158f-.002f*j*j,.021f,.013f,.014f,Red);
-            if(i==0) m.Soft(torso,0,1.385f,.105f,.24f,.13f,.15f,hair);
-            if(i==1)
+            if(i==0 || i==6) m.Soft(torso,0,1.385f,.105f,.24f,.13f,.15f,hair);
+            if(farmer)
             {
                 m.Soft(torso,0,1.655f,-.02f,.7f,.06f,.68f,hat);
                 m.Soft(torso,0,1.715f,-.02f,.36f,.27f,.35f,hat);
@@ -85,35 +147,42 @@ namespace Potato
             m.Box(p.load,0,.13f,0,.42f,.05f,.27f,Gold);
             m.Weld(p.load);
             p.load.gameObject.SetActive(false);
-            if(instance.valid && NavMesh.SamplePosition(p.root.position,out var spot,3,NavMesh.AllAreas))
-            {
-                p.root.position=spot.position;
-                p.agent=p.root.gameObject.AddComponent<NavMeshAgent>();
-                p.agent.radius=.24f; p.agent.height=1.84f; p.agent.acceleration=14; p.agent.angularSpeed=420;
-                // Nobody waits in a queue: the work is timed by the rules.
-                p.agent.obstacleAvoidanceType=ObstacleAvoidanceType.NoObstacleAvoidance;
-            }
-            p.dest=p.root.position;
+            p.walker=new Walker(p.root,instance.valid);
             p.root.gameObject.SetActive(false);
             return p;
         }
-        static Vector3 Resting(int i) => new Vector3(-8.2f+.8f*i,0,.9f);
+        static Vector3 Resting(int i) => new Vector3(-8.2f+.8f*(i%4),0,.9f-.9f*(i/4));
+        Vector3 BySide(int bed) => beds[bed].transform.position+Vector3.back*1.44f;
+        // With every bed looked after, a farmer walks from one to the next instead of standing still.
+        int Round(int person) => (int)((3*person+5*(long)((f.played+2.3*person)/9))%f.Area);
+        static readonly Vector3 customer=new Vector3(7.1f,0,1.7f), stallTop=new Vector3(8.4f,1.05f,1.7f);
 
         // Where to stand and what to look at.
         (Vector3 stand,Vector3 look,bool carries) Workplace(int i)
         {
             int job=game.staffJob[i];
             bool half=f.shifts[i]>=.45f;
+            if(job<0 && f.Working(i) && f.PostOf(i)==Post.Field) job=Round(i);
             if(job<0) return (Resting(i),Resting(i)+Vector3.back,false);
-            switch(f.PostOf(i))
+            var crates=new Vector3(-6.45f,0,Handling.CellarZ(1));
+            switch(game.staffAt[i])
             {
-                case Post.Field: return (beds[job].transform.position+Vector3.back*1.44f,beds[job].transform.position,false);
+                case Post.Field: return (BySide(job),beds[job].transform.position,false);
                 case Post.Belt:
                     float x=Handling.BeltStart+Farm.Gate(job);
                     return (new Vector3(x+.66f,0,4.72f),new Vector3(x,0,Handling.LineZ),false);
                 case Post.Store:
-                    if(job==0) return half?(new Vector3(-5.6f,0,4.5f),new Vector3(Handling.HopperX,0,Handling.LineZ),true):
-                        (new Vector3(-6.45f,0,Handling.CellarZ(1)),new Vector3(Handling.CellarX,0,Handling.CellarZ(1)),false);
+                    var store=(crates,new Vector3(Handling.CellarX,0,Handling.CellarZ(1)),false);
+                    if(job==Business.FillHopper) return half?(new Vector3(-5.6f,0,4.5f),new Vector3(Handling.HopperX,0,Handling.LineZ),true):store;
+                    if(job==Business.SellSpare) return half?(customer,stallTop,true):store;
+                    if(job==Business.SellBags) return half?(customer,stallTop,true):(new Vector3(-6.05f,0,3.7f),barrelModel.position,false);
+                    if(job==Business.PickLoose)
+                    {
+                        var lost=game.LooseLot();
+                        if(half || lost==null) return (crates,store.Item2,true);
+                        var spot=new Vector3(lost.x,0,lost.z);
+                        return (spot+Vector3.back*.35f,spot,false);
+                    }
                     return half?(new Vector3(5.45f,0,Handling.Z(1)),new Vector3(Handling.X(1),0,Handling.Z(1)),true):
                         (new Vector3(5.5f,0,4.75f),new Vector3(Handling.OutboxX,0,Handling.LineZ),false);
                 default: return (new Vector3(9.72f,0,1.35f),new Vector3(7,0,1.35f),false);
@@ -124,31 +193,13 @@ namespace Potato
             for(int i=0;i<crew.Length;i++)
             {
                 var p=crew[i];
-                bool here=f.owns[Farm.FirstHire+i];
+                bool here=f.owns[Farm.HireId(i)];
                 SetVisible(p.root,here);
                 if(!here || dt<=0) continue;
                 var place=Workplace(i);
-                float speed=2.6f*Mathf.Min(2.2f,f.StaffPace(i));
-                bool nav=p.agent && p.agent.isOnNavMesh;
-                if((p.dest-place.stand).sqrMagnitude>.01f)
-                {
-                    p.dest=place.stand;
-                    if(nav) p.agent.SetDestination(p.dest);
-                }
-                var gap=p.dest-p.root.position;
-                gap.y=0;
-                bool walking=gap.sqrMagnitude>.09f;
-                if(nav) p.agent.speed=speed;
-                if(walking)
-                {
-                    if(!nav || !p.agent.pathPending && p.agent.pathStatus!=NavMeshPathStatus.PathComplete)
-                    {
-                        var next=Vector3.MoveTowards(p.root.position,p.dest,dt*speed);
-                        p.root.rotation=Quaternion.LookRotation(gap);
-                        if(nav) p.agent.Warp(next); else p.root.position=next;
-                    }
-                    p.stride+=dt*4.4f*speed;
-                }
+                float speed=2.6f*Mathf.Min(2.2f,f.StaffPace(i,game.staffAt[i]));
+                bool walking=p.walker.Go(place.stand,.3f,speed,dt);
+                if(walking) p.stride+=dt*4.4f*speed;
                 else
                 {
                     var look=place.look-p.root.position;
@@ -157,7 +208,7 @@ namespace Potato
                 }
                 bool busy=!walking && game.staffJob[i]>=0;
                 p.work=busy?p.work+dt*7:0;
-                p.unit.localEulerAngles=Vector3.right*(busy && f.PostOf(i)==Post.Field?16+Mathf.Sin(p.work)*11:0);
+                p.unit.localEulerAngles=Vector3.right*(busy && game.staffAt[i]==Post.Field?16+Mathf.Sin(p.work)*11:0);
                 p.legL.localEulerAngles=Vector3.right*(walking?Mathf.Sin(p.stride)*28:0);
                 p.legR.localEulerAngles=-p.legL.localEulerAngles;
                 p.armR.localEulerAngles=Vector3.right*(busy?-28+Mathf.Sin(p.work)*32:walking?Mathf.Sin(p.stride)*20:0);

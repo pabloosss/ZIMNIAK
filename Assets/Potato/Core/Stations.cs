@@ -27,7 +27,7 @@ namespace Potato
                 case Thermostat: return 4;
                 case Premium: case Pallet: case Kiosk: case Cargo: case Fame: return Machines;
                 case Triple: case Intake: case Courier: case Width: case Rack: case Depot: case Guard:
-                case FirstHire: case FirstHire+2: return 1;   // The store keeper and the belt operator
+                case Bartek: case Kasia: return 1;   // The store keeper and the belt operator
                 default: return 0;
             }
         }
@@ -81,6 +81,8 @@ namespace Potato
             if(f.FullLine || f.cash<StationCost) return false;
             Invest(StationCost);
             f.steps++;
+            // The first machine needs potatoes, so Maja starts to bring them straight to the hopper.
+            if(!f.workshop) f.workerToCellar=f.autoIntake || f.owns[Farm.Lane];
             f.workshop=true;
             return true;
         }

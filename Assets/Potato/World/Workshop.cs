@@ -10,7 +10,7 @@ namespace Potato
         readonly MeshRenderer[] soils=new MeshRenderer[Farm.MaxBeds];
         readonly Cargo.View inHands=new Cargo.View(), inTransit=new Cargo.View();
         Transform arms, pail, right, left, spade, can, worker, workerPail, legL, legR, unit;
-        NavMeshAgent agent;
+        Walker majaWalk;
         int goal=-1;
         float task, stride;
 
@@ -297,50 +297,25 @@ namespace Potato
             m.Soft(hat,0,.06f,0,.37f,.3f,.36f,"DAA03A");
             m.Can(hat,0,.045f,0,.385f,.055f,Red);
             workerPail=Pail(unit,new Vector3(.31f,.59f,.33f));
-            if(instance.valid && NavMesh.SamplePosition(worker.position,out var pt,3,NavMesh.AllAreas))
-            {
-                worker.position=pt.position;
-                agent=worker.gameObject.AddComponent<NavMeshAgent>();
-                agent.radius=.28f; agent.height=1.84f; agent.acceleration=12; agent.angularSpeed=420;
-            }
+            majaWalk=new Walker(worker,instance.valid);
             worker.gameObject.SetActive(f.owns[Farm.Worker]);
             BuildCrew();
         }
         public void Work(float delta)
         {
             CrewView(delta);
-            if(!f.owns[Farm.Worker]) return;
+            if(!f.owns[Farm.Worker] || delta<=0) return;
             if(!worker.gameObject.activeSelf) worker.gameObject.SetActive(true);
             int next=game.WorkerTarget();
-            Vector3 dest=next==Farm.StoreJob?new Vector3(-6.55f,0,Handling.CellarZ(0)):next==Farm.WashJob?new Vector3(-5.95f,0,4.35f):next>=Farm.BasketJob?BasketSide(next-Farm.BasketJob):next<0?worker.position:
-                beds[next].transform.position+Vector3.back*1.44f;
-            dest.y=0;
+            Vector3 dest=next==Farm.StoreJob?new Vector3(-6.55f,0,Handling.CellarZ(0)):next==Farm.WashJob?new Vector3(-5.95f,0,4.35f):next==Farm.SellJob?customer:
+                next>=Farm.BasketJob?BasketSide(next-Farm.BasketJob):next>=0?BySide(next):f.workerPaused?worker.position:BySide(Round(Farm.Hires));
             float speed=(1+Mathf.Min(.6f,f.xp*.045f))*f.WorkerPace;
-            bool nav=agent && agent.isOnNavMesh;
-            if(next!=goal)
-            {
-                goal=next; task=0;
-                if(nav)
-                {
-                    if(next<0) agent.ResetPath();
-                    else agent.SetDestination(dest);
-                }
-            }
-            bool walking=next>=0 && Vector3.Distance(worker.position,dest)>.39f;
-            if(nav) agent.speed=2.35f*speed;
-            if(walking)
-            {
-                if(!nav || (!agent.pathPending && agent.pathStatus!=NavMeshPathStatus.PathComplete))
-                {
-                    var p=Vector3.MoveTowards(worker.position,dest,delta*speed*2.35f);
-                    worker.LookAt(dest);
-                    if(nav) agent.Warp(p); else worker.position=p;
-                }
-                stride+=delta*10;
-            }
+            if(next!=goal) { goal=next; task=0; }
+            bool walking=majaWalk.Go(dest,.35f,2.35f*speed,delta);
+            if(walking) stride+=delta*10;
             else if(next>=0)
             {
-                var point=next==Farm.StoreJob?CellarMouth(0):next==Farm.WashJob?hopper.transform.position:next>=Farm.BasketJob?BasketMouth(next-Farm.BasketJob):beds[next].transform.position;
+                var point=next==Farm.StoreJob?CellarMouth(0):next==Farm.WashJob?hopper.transform.position:next==Farm.SellJob?stallTop:next>=Farm.BasketJob?BasketMouth(next-Farm.BasketJob):beds[next].transform.position;
                 point.y=worker.position.y;
                 worker.LookAt(point);
                 task+=delta*speed;
@@ -350,6 +325,7 @@ namespace Potato
                     if(game.WorkerAction(next) && next>=Farm.MaxBeds)
                     {
                         if(next==Farm.StoreJob) PourEffect(load,load.count);
+                        else if(next==Farm.SellJob) Toss(workerPail.position,stallTop,load.count);
                         else if(next>=Farm.BasketJob) PourIntoBasket(workerPail.position,next-Farm.BasketJob,load.count);
                         else PourIntoHopper(workerPail.position,load.count);
                     }

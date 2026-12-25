@@ -23,7 +23,7 @@ namespace Potato
         static readonly int[][] catalog={
             new int[0],
             new[]{LandCard,FirstLevel+Farm.Compost,Farm.Sprinkler,Farm.Greenhouse,Farm.Pail,Farm.Rake,Farm.Boots,Farm.Silo,Farm.Lane,Farm.Planter,Farm.Feeder,Farm.Digger},
-            new[]{Farm.Worker,Farm.FirstHire,Farm.FirstHire+1,Farm.FirstHire+2,Farm.FirstHire+3},
+            new[]{Farm.Worker,Farm.Olek,Farm.Franek,Farm.Zosia,Farm.Staszek,Farm.Bartek,Farm.Kasia,Farm.Hania},
             new[]{0,1,2,3,4,5,Farm.Width,Farm.Triple,Farm.Depot,Farm.Rack,Farm.Intake,FirstLevel+Farm.Tuning,Farm.Thermostat,FirstLevel+Farm.Grid},
             new[]{Farm.Driver,Farm.Truck,Farm.Courier,Farm.Surplus,Farm.Kiosk,Farm.Pallet,FirstLevel+Farm.Brand,FirstLevel+Farm.Orders,Farm.Premium},
             new[]{Farm.Drone,Farm.Squad,Farm.Guard,Farm.Rain,Farm.Cargo,Farm.Station},
@@ -33,7 +33,7 @@ namespace Potato
         };
         // Tabs and single upgrades appear together with the chapters of the campaign,
         // so the shop never shows more than the player can make sense of.
-        static readonly int[] opensWith={0,0,3,1,1,3,4,3,5};
+        static readonly int[] opensWith={0,0,1,1,1,3,4,3,5};
         static readonly Dictionary<int,int> unlocks=Unlocks();
         static Dictionary<int,int> Unlocks()
         {

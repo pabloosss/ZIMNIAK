@@ -22,7 +22,7 @@ static class WorkshopTests
             if(locked && (b.MissingRequirement(i)!=(need==1?"Przetwórnia":rules.recipes[need-1].station) || b.Purchase(i))) throw new Exception("Zakup przed otwarciem "+i);
             if(!locked && b.Purchase(i)) open++;
         }
-        check(open==20 && f.Valid(),"Przed otwarciem działa sprzęt do pola i sprzedaży, a linia chipsów jest zablokowana");
+        check(open==23 && f.Valid(),"Przed otwarciem działa sprzęt do pola i sprzedaży, a linia chipsów jest zablokowana");
         check(!b.Raise(Farm.Brand) && !b.Raise(Farm.Tuning) && !b.Raise(Farm.Grid) && !b.Raise(Farm.Orders) &&
             b.Raise(Farm.Compost) && b.Raise(Farm.NightShift) && !b.ChooseFlavor(0) && !b.ChooseFlavor(1),
             "Poziomy i smaki związane z paczkami czekają na chipsownię");

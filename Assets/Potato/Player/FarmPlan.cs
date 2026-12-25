@@ -127,7 +127,7 @@ namespace Potato
             string First(int id) { string s=rules.machines[id].label; int c=s.IndexOf(','); return c<0?s:s.Substring(0,c); }
             Member(Farm.Worker,First(Farm.Worker),MajaState,!f.workerPaused && game.WorkerTarget()>=0);
             for(int i=0;i<Farm.Hires;i++)
-                Member(Farm.FirstHire+i,First(Farm.FirstHire+i),StaffState(i),f.Working(i) && game.staffJob[i]>=0);
+                Member(Farm.HireId(i),First(Farm.HireId(i)),StaffState(i),f.Working(i) && game.staffJob[i]>=0);
             Member(Farm.Driver,"Kierowca",DriverState(),f.Active(Farm.Driver) && (f.TruckCount>0 || !f.TruckHome));
             Member(Farm.Drone,f.Collectors>1?"Drony × "+f.Collectors:"Dron",FlyerState(Farm.Drone),System.Array.Exists(f.droneTargets,id=>id>0));
             Member(Farm.Digger,"Kopaczka",!f.Active(Farm.Digger)?"Pauza":game.diggingBed>=0?"Kopie":"Czeka na plony",game.diggingBed>=0);

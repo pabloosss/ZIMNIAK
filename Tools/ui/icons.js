@@ -201,8 +201,12 @@ const equipment=[
  at(44,56,1.5,0,bucket())+at(30,38,.6,-10,potato())+at(48,34,.66,14,potato())+at(60,42,.55,-20,potato())+at(80,20,.8,0,plus(0,0)),
  // 70 belt from the field
  l('M20 36V88M76 36V88',O,9)+l('M20 36V88M76 36V88',steelD,4)+r(4,28,88,14,7,dark)+[14,32,50,68,83].map(x=>c(x,35,3.6,steel)).join('')+at(24,17,.62,-12,potato())+at(50,15,.62,8,potato('#eebd76','#cf9348'))+at(76,17,.62,-6,potato())+p('M30 60H66L60 88H36Z',wood)+l('M33 70H63M35 79H61',woodD,3)+at(41,57,.42,-10,potato())+at(56,57,.42,14,potato('#eebd76','#cf9348')),
- // Store of goods at the end of the belt
+ // 71 store of goods at the end of the belt
  r(8,6,80,16,5,dark)+r(10,18,8,72,3,teal)+r(78,18,8,72,3,teal)+[42,66,90].map(y=>r(12,y-6,72,6,2,gold)).join('')+[[32,24],[62,24],[32,48],[62,48],[32,72]].map(([x,y],n)=>at(x,y+3,.3,0,bag([gold,red,teal,gold,red][n]))+r(x-13,y+2,26,11,2,n%2?'#d79a5a':wood)).join('')+at(64,74,1,-90,arrowR(leaf)),
+ // 72 to 74 more farmers
+ person('#3f6fa8','#e8ae84','#2e221c',straw('#e2b455'),at(78,74,.85,0,sprout())),
+ person('#d9733b','#f4c6a0','#d9a441',straw('#eac36a'),at(76,76,.72,0,potato()),1),
+ person('#7a5c9a','#db9c74','#b9b4aa',straw('#c98f2e'),at(76,74,.7,0,bucket())),
 ];
 // salt grains under the shaker
 equipment[4]+=[[22,64],[14,74],[28,78],[18,86],[34,88],[30,66]].map(([x,y])=>`<rect x="${x-3}" y="${y-3}" width="6" height="6" rx="1.5" fill="#fff" stroke="${O}" stroke-width="1.8"/>`).join('');
@@ -283,4 +287,4 @@ const single=[
  p('M18 14H74C78 14 80 16 80 20V82C80 86 78 88 74 88H18Z','#b04a4c')+p('M24 20H72V82H24Z',cream)+r(14,14,12,74,3,'#8c3638')+at(50,40,.62,0,slice())+l('M34 62H64M34 72H56',woodD,4),
 ];
 module.exports=[...equipment,...levels,...flavors,...single];
-if(equipment.length!==72||levels.length!==6||flavors.length!==5) throw Error('Zła liczba ikon '+equipment.length);
+if(equipment.length!==75||levels.length!==6||flavors.length!==5) throw Error('Zła liczba ikon '+equipment.length);

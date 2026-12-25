@@ -169,7 +169,7 @@ namespace Potato
                 Marker(px,py,Mathf.RoundToInt(distance)+" m",px<=66?-1:px>=width-66?1:0);
             }
             Wallet();
-            Carried();
+            if(!details || !f.workshop) Carried();   // With everybody hired the plan reaches down to the pail.
             PickFeedback();
             OrderBoard();
             if(details) return;

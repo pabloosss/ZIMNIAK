@@ -87,14 +87,14 @@ public static class AgricultureTests
             f.loose.Count==4 && game.WorkerAction(workerBed) && f.workerLoad.count==4 && f.Valid(),
             "Kopaczka omija cel Mai, pracownica i automat zbierają dwa osobne plony");
 
-        f=new Farm {workshop=true,steps=6,land=3,cash=3,xp=2};
+        f=new Farm {workshop=true,steps=6,land=3,cash=3};
         game=new Business(f,rules);
         f.owns[Farm.Worker]=true;
         f.extra[Farm.Worker]=5;
         f.plots[0].soil=Soil.Dug;
         check(f.WorkerPace==2 && game.WorkerAction(0) && f.cash==2,"Maja z poziomem 6 pracuje dwa razy szybciej");
         f.plots[0].soil=Soil.Ripe;
-        check(game.WorkerAction(0) && game.WorkerAction(Farm.StoreJob) && f.cash==1 && f.rest==6 && f.Valid(),
-            "Za zbiór płaci się złotówkę, a przerwa po trzeciej dostawie jest o połowę krótsza");
+        check(game.WorkerAction(0) && game.WorkerAction(Farm.StoreJob) && f.cash==1 && f.wagesToday==1 && f.Valid(),
+            "Za zbiór płaci się Mai złotówkę");
     }
 }

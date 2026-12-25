@@ -56,11 +56,11 @@ MonoBehaviour:
     max: 10
     growth: 1.7
   - label: "Maja, rolniczka"
-    description: "Sadzi, zbiera i nosi plon."
-    cost: 320
+    description: "Sadzi, podlewa, nawozi i zbiera."
+    cost: 60
     seconds: 1.8
     max: 10
-    growth: 1.6
+    growth: 1.85
   - label: "Druga działka"
     description: "Wycofane w wersji 0.1.9."
     cost: 1
@@ -403,18 +403,18 @@ MonoBehaviour:
     seconds: 1
     max: 12
     growth: 1.9
-  - label: "Bartek, magazynier"
-    description: "Dosypuje do leja i nosi towar na regał."
+  - label: "Bartek, pomocnik"
+    description: "Nosi to, czego nie nosi maszyna. Pomaga na polu."
     cost: 280
     seconds: 8
     max: 10
     growth: 1.7
-  - label: "Olek, ogrodnik"
-    description: "Sadzi, zbiera i strząsa stonkę."
-    cost: 700
+  - label: "Olek, rolnik"
+    description: "Sadzi, podlewa, nawozi i zbiera."
+    cost: 150
     seconds: 8
     max: 10
-    growth: 1.7
+    growth: 1.85
   - label: "Kasia, operatorka"
     description: "Przyspiesza maszynę, na którą czeka taśma."
     cost: 2400
@@ -445,3 +445,21 @@ MonoBehaviour:
     seconds: 1
     max: 9
     growth: 1.75
+  - label: "Franek, rolnik"
+    description: "Sadzi, podlewa, nawozi i zbiera."
+    cost: 450
+    seconds: 8
+    max: 10
+    growth: 1.85
+  - label: "Zosia, rolniczka"
+    description: "Sadzi, podlewa, nawozi i zbiera."
+    cost: 1800
+    seconds: 8
+    max: 10
+    growth: 1.85
+  - label: "Staszek, rolnik"
+    description: "Sadzi, podlewa, nawozi i zbiera."
+    cost: 12000
+    seconds: 8
+    max: 10
+    growth: 1.85

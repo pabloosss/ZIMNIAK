@@ -74,7 +74,7 @@ namespace Potato
         public const int StartCash = 5;
         public const float Growth = 22, Day = 480;
         public int version = SaveVersion, cash = StartCash, day = 1, sold, todaySold, income, expenses, produced, xp;
-        public float time, rest, playerX = -2.4f, playerZ = -7.8f, yaw, pitch = 16, workerX = -6, workerZ;
+        public float time, playerX = -2.4f, playerZ = -7.8f, yaw, pitch = 16, workerX = -6, workerZ;
         public float bucketX, bucketZ;
         public bool carrying = true, workerPaused;
         public bool[] owns = new bool[EquipmentCount];

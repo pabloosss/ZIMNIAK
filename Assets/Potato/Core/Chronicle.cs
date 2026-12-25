@@ -72,7 +72,7 @@ namespace Potato
                 case Stat.Trips: return trips;
                 case Stat.Machines: return steps;
                 case Stat.Motors: return Owned(0,1,2,3,4,5);
-                case Stat.People: return Owned(Worker,FirstHire,FirstHire+1,FirstHire+2,FirstHire+3);
+                case Stat.People: return Owned(Worker)+Owned(hireIds);
                 case Stat.Drones: return Collectors+Owned(Rain,Guard,Cargo);
                 case Stat.Beds: return land;
                 case Stat.Flavors: return Array.FindAll(recipes,r => r).Length;
