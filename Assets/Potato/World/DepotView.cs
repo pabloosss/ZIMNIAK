@@ -157,44 +157,14 @@ namespace Potato
             }
         }
 
-        // Goods on their way between the pail and the chest.
-        const float PassTime=.37f;
-        readonly Cargo.View passing=new Cargo.View();
-        Batch passed;
-        float passTime, putTime;
-        Vector3 packOrigin;
-        Vector3 Arc(Vector3 from,Vector3 to,float left)
-        {
-            float p=Mathf.SmoothStep(0,1,1-left/PassTime);
-            return Vector3.Lerp(from,to,p)+Vector3.up*(Mathf.Sin(Mathf.PI*p)*.34f);
-        }
+        // A handful of goods between the tank and the chest, for the list and the E key.
         public void TakeEffect(Batch held)
         {
-            if(held.stage==Stage.Raw) { Toss(DepotMouth,PailMouth,held.count); return; }
-            packOrigin=DepotMouth;
-            passTime=PassTime;
+            for(int i=0;i<Mathf.Min(8,held.count);i++) Fly(DepotMouth,NozzleMouth,held.stage,held.flavor,true,.4f);
         }
         public void PutEffect(Vector3 from,Batch moved)
         {
-            if(moved.stage==Stage.Raw) { Toss(from,DepotMouth,moved.count); return; }
-            passed=moved;
-            packOrigin=from;
-            putTime=PassTime;
-        }
-        void PassView(float dt)
-        {
-            passTime=Mathf.Max(0,passTime-dt);
-            if(putTime<=0) return;
-            putTime=Mathf.Max(0,putTime-dt);
-            cargo.Show(passing,putTime>0?passed:default,root,Arc(packOrigin,DepotMouth+Vector3.down*.1f,putTime),1);
-        }
-        // A single potato moves by hand from one place to another.
-        public void MoveOne(Tuber item)
-        {
-            if(!bodies.TryGetValue(item.id,out var v)) return;
-            v.start=v.target.transform.position;
-            v.flight=v.duration=.175f;
-            v.arc=.12f;
+            for(int i=0;i<Mathf.Min(8,moved.count);i++) Fly(from+Vector3.up*(.03f*i),DepotMouth,moved.stage,moved.flavor,false,.4f);
         }
         bool CatchDepot(Loose p,Bulb v,ref Vector3 position)
         {

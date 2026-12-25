@@ -18,9 +18,9 @@ namespace Potato
         Camera eye;
         CharacterController body;
         Transform scene;
-        Target aim,last;
-        float progress,saveClock,noticeLeft;
-        string notice="",lastAction="";
+        Target aim;
+        float saveClock,noticeLeft;
+        string notice="";
         enum Panel { Play, Store, Pause, Options, Title, Farms, Credits, Intro, Chronicle, Found, Ending, Goods }
         Panel panel;
         // Only the pause button stops the farm. The shop and the menu do not.
@@ -48,6 +48,7 @@ namespace Potato
             scene=new GameObject("Gospodarstwo").transform;
             scene.SetParent(transform,false);
             f=state; game=new Business(f,rules);
+            HoldVacuum();
             yard=new Yard(scene,game,paint,cratePrefab);
             yard.Detail(detail);
             var player=new GameObject("Gracz").transform;
@@ -69,24 +70,23 @@ namespace Potato
             yard.BuildAgriculture();
             yard.BuildTrade();
             yard.BuildAssistance();
-            yard.MakeRake();
             courierPickup=yard.CourierDeparture;
             intakeHold=0;
-            CancelField();
             sound=new Foley(eye.gameObject);
             yard.StartPhysics(body,sound);
             StopCrank();
-            gainTime=pickDelay=0;
+            StopStream();
+            System.Array.Clear(popups,0,popups.Length);
             UpdateEquipment(0);
             yard.Refresh(eye,0);
-            yard.Animate(null,0,false);
-            yard.DrawTubers(null);
+            yard.Animate(false,0);
+            yard.DrawTubers();
             shownCash=-1;
             goalNow=game.Advice();
             RefreshTips();
             goalClock=goalPop=0;
-            aim=last=null;
-            progress=saveClock=noticeLeft=0;
+            aim=null;
+            saveClock=noticeLeft=0;
             medals.Clear();
             medalTime=endingIn=0;
             canSave=true;
@@ -95,22 +95,20 @@ namespace Potato
         }
         void Open(Panel p)
         {
-            CancelField();
+            StopStream();
+            Settle();
             if(p!=Panel.Play)
             {
                 StopCrank();
-                aim=last=null;
-                bucketPick=0;
-                yard.ClearSelection();
+                aim=null;
             }
             if(p==Panel.Store && panel==Panel.Play)
             {
                 goalNow=game.Advice();
                 RefreshTips();
-                ShowPage(TopPage);
+                ShowPage(TreePage);
             }
             panel=p;
-            progress=0;
             waitRelease=true;
             Cursor.lockState=p==Panel.Play?CursorLockMode.Locked:CursorLockMode.None;
             Cursor.visible=p!=Panel.Play;
@@ -187,7 +185,7 @@ namespace Potato
             }
             WatchCash(Time.unscaledDeltaTime);
             if(panel==Panel.Ending) EndingTick(Time.unscaledDeltaTime);
-            if((panel==Panel.Store || panel==Panel.Goods) && Input.GetKeyDown(KeyCode.E)) { Open(Panel.Play); return; }
+            if((panel==Panel.Store || panel==Panel.Goods) && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Q))) { Open(Panel.Play); return; }
             if(escape)
             {
                 Open(panel==Panel.Play || panel==Panel.Options?Panel.Pause:Panel.Play);
@@ -195,29 +193,31 @@ namespace Potato
             }
             if(Input.GetKeyDown(KeyCode.P)) { Pause(!paused); return; }
             if(Input.GetKeyDown(KeyCode.K)) { StaffWindow(); return; }
+            if(panel==Panel.Play && Input.GetKeyDown(KeyCode.Q)) { Open(Panel.Store); return; }
             if(Input.GetKeyDown(KeyCode.J)) { Open(panel==Panel.Chronicle?Panel.Play:Panel.Chronicle); return; }
             if(panel==Panel.Found && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Space))) { Open(Panel.Play); return; }
             bool playing=panel==Panel.Play;
             if(playing && Input.GetKeyDown(KeyCode.F9)) { Load(); return; }
             if(playing && Input.GetKeyDown(KeyCode.F5)) Save(true);
+            if(panel==Panel.Store && shopPage==TreePage) TreeTick(Mathf.Min(.1f,Time.unscaledDeltaTime));
             if(paused) return;
             if(playing) TipKeys();
             if(playing && f.owns[Farm.Bell] && Input.GetKeyDown(KeyCode.B)) RingBell();
             float dt=Mathf.Min(.1f,Time.deltaTime);
-            gainTime-=dt;
+            PopupsTick(dt);
             WatchMissions(dt);
             WatchChronicle(dt);
             game.Tick(dt);
             WatchBeetles();
             yard.Work(dt);
             if(playing) Explore(dt);
-            else yard.Animate(null,0,false);
+            else yard.Animate(false,dt);
             game.TickAgriculture(dt,workingBed);
             game.TickStaff(dt,workingBed);
             AutomationTick(dt);
             yard.Refresh(eye,dt);
             UpdateEquipment(dt);
-            yard.DrawTubers(aim);
+            yard.DrawTubers();
             LineSounds();
             saveClock+=dt;
             if(saveClock>45) Save(false);
@@ -227,41 +227,21 @@ namespace Potato
         {
             yard.AgricultureView(dt);
             yard.TradeView(dt);
-            yard.AssistanceView(dt,panel==Panel.Play?aim:null);
+            yard.AssistanceView(dt);
         }
 
-        void Drop()
+        // Saves from before the vacuum may have a pail on the ground or a potato in the hand.
+        void HoldVacuum()
         {
-            // Try the spot under the reticle, then a short arc around it on the player's side.
-            Vector3 origin=body.transform.position;
-            origin.y=.36f;
-            var view=eye.transform;
-            float reach=view.forward.y<-.12f
-                ?Mathf.Clamp(view.position.y*Vector3.ProjectOnPlane(view.forward,Vector3.up).magnitude/-view.forward.y,.78f,2.2f)
-                :1.14f;
-            for(int i=0;i<9;i++)
-            {
-                float distance=i<3?reach:i<6?1.12f:.76f;
-                float angle=(i%3==0?0:i%3==1?1:-1)*(i<3?19:i<6?33:57);
-                Vector3 dir=Quaternion.AngleAxis(angle,Vector3.up)*body.transform.forward;
-                Vector3 point=origin+dir*distance;
-                if(!Map.Inside(point.x,point.z,-.52f) || point.z>7) continue;
-                if(Physics.CheckBox(point,new Vector3(.29f,.31f,.29f),Quaternion.identity,
-                    Physics.DefaultRaycastLayers,QueryTriggerInteraction.Collide)) continue;
-                if(Physics.SphereCast(origin,.13f,dir,out _,distance,Physics.DefaultRaycastLayers,
-                    QueryTriggerInteraction.Ignore)) continue;
-                f.bucketX=point.x; f.bucketZ=point.z; f.carrying=false;
-                Notify("E   Podnieś wiadro      •      LPM   Wyjmij ziemniaka");
-                return;
-            }
-            Notify("Wybierz wolne miejsce na ziemi");
+            f.carrying=true;
+            if(!f.grip.Present || game.Pocket()) return;
+            game.Release(new Loose {x=f.playerX,y=.6f,z=f.playerZ-.5f});
         }
         void Use(Target t)
         {
             int i=t.index;
             switch(t.kind)
             {
-                case Kind.Bucket: sound.Bucket(f.hand.count); f.carrying=true; break;
                 case Kind.Shop: Open(Panel.Store); break;
                 case Kind.Truck: UseTruck(); break;
                 case Kind.Gate: case Kind.Station: BuyStation(); break;
@@ -274,20 +254,10 @@ namespace Potato
                     break;
                 case Kind.Land:
                     if(!game.BuyLand()) break;
-                    sound.Store();
+                    sound.Fanfare();
                     Notify("Nowa grządka!   Masz "+Effect(LandCard,f.land));
                     Save(false);
                     break;
-                case Kind.Sale:
-                    int money=f.cash, orders=f.order;
-                    sound.Click();
-                    var sold=f.hand;
-                    if(game.Sell()) yard.ShowSale(sold);
-                    else game.OddJob();
-                    Notify((f.order>orders?"Zamówienie zrealizowane!":"Sprzedano")+"   +"+Zl(f.cash-money));
-                    break;
-                case Kind.Hopper: PourIn(); break;
-                case Kind.Basket: FillBasket(i); break;
                 case Kind.Keepsake: PickUp(i); break;
                 case Kind.Vault: UseVault(); break;
                 case Kind.Bell: RingBell(); break;
@@ -295,7 +265,8 @@ namespace Potato
                     int bonus=game.CatchPrize();
                     if(bonus==0) break;
                     yard.Sparkle(t.transform.position,1);
-                    sound.Store();
+                    sound.Fanfare();
+                    Pop(t.transform.position+Vector3.up*.3f,"+"+Zl(bonus),yellow,36);
                     Notify("Rekordowa bulwa!   Kolekcjoner płaci   +"+Zl(bonus));
                     break;
             }
@@ -312,11 +283,7 @@ namespace Potato
         {
             if(!t) return ("",0);
             int i=t.index;
-            if(t.kind==Kind.Potato) return ("Chwyć ziemniaka",.01f);
-            if(t.kind==Kind.Cellar || t.kind==Kind.Outbox) return ("Skrzynia",.01f);
-            if(t.kind==Kind.Bucket) return (bucketPick>0?"E   Wiadro       LPM   Ziemniak":"Podnieś wiadro",.15f);
-            if(t.kind==Kind.Shop) return ("Sklep",.13f);
-            if(t.kind==Kind.Sale && f.Quote(rules)==0 && f.Broke) return ("Pomóż rozładować dostawę   +"+Zl(Business.OddPay),3);
+            if(t.kind==Kind.Shop) return ("Ulepszenia   •   z każdego miejsca klawiszem  Q",.13f);
             if(t.kind==Kind.Gate) return f.cash>=rules.workshop?("Otwórz garaż z myjką   •   "+Zl(rules.workshop),.1f):
                 ("Garaż z myjką "+Zl(rules.workshop)+"   •   brakuje "+Zl(rules.workshop-f.cash),0);
             if(t.kind==Kind.Station)
@@ -328,25 +295,14 @@ namespace Potato
             }
             if(t.kind==Kind.Land) return f.cash>=game.LandCost?("Kup grządkę   •   "+Zl(game.LandCost),.35f):
                 ("Nowa grządka "+Zl(game.LandCost)+"   •   brakuje "+Zl(game.LandCost-f.cash),0);
-            if(t.kind==Kind.Board) return (game.HandOffer>=0?"Oddaj paczki z wiadra klientowi":"Umowy z miastem",.15f);
+            if(t.kind==Kind.Board) return ("Umowy z miastem",.15f);
             if(t.kind==Kind.Peels) return game.PeelValue>0?("Oddaj obierki rolnikowi   "+f.peels+" szt.   +"+Zl(game.PeelValue),.25f):
                 ("Obierki   "+f.peels+" / "+Farm.PeelBag+(f.Active(Farm.Starch)?"   •   skrobiarnia pracuje":""),0);
             if(t.kind==Kind.Prize) return ("Rekordowa bulwa!   +"+Zl(game.PrizeValue),.01f);
-            if(t.kind==Kind.Hopper) return HopperLabel();
             if(t.kind==Kind.Truck) return TruckLabel();
-            if(t.kind==Kind.Basket) return BasketLabel(i);
             if(t.kind==Kind.Keepsake) return ("Podnieś: "+Keepsakes.At(i).name.ToLower(),.01f);
             if(t.kind==Kind.Vault) return (game.CanOpenVault?"Otwórz piwnicę dziadka":f.vault?"Przeczytaj list z piwnicy":"Piwnica dziadka   •   pamiątki "+f.KeepsakeCount+" z "+Keepsakes.Count,.1f);
             if(t.kind==Kind.Bell) return game.CanRing?("Zadzwoń   •   pole 2 × szybciej przez "+Farm.BellSeconds(f.Rank(Farm.Bell))+" s",.1f):(BellState(),0);
-            if(!f.carrying && t.kind!=Kind.Plot) return ("Najpierw podnieś wiadro",0);
-            switch(t.kind)
-            {
-                case Kind.Plot: return (FieldLabel(i),.01f);
-                case Kind.Sale:
-                    int price=f.Quote(rules);
-                    if(price>0) return ("Sprzedaj   "+ProductName(f.hand)+" × "+f.hand.count+"   +"+Zl(price),.48f);
-                    return ("Skup ziemniaków i towaru z taśmy",0);
-            }
             return ("",0);
         }
     }

@@ -1,6 +1,6 @@
 # Potato Empire • postęp
 
-Zaznaczenie oznacza implementację w kodzie. Testy uruchomieniowe mają osobną listę. Projekt jest prototypem na PC. Aktualne zasady i cennik opisuje [projekt gry](GAME_DESIGN.md#ulepszenia-w-wersji-0100). Wpisy do 0.1.4 przedstawiają historię wcześniejszych wersji.
+Zaznaczenie oznacza implementację w kodzie. Testy uruchomieniowe mają osobną listę. Projekt jest prototypem na PC. Aktualne zasady i cennik opisuje [projekt gry](GAME_DESIGN.md#ulepszenia-w-wersji-0110). Wpisy do 0.1.4 przedstawiają historię wcześniejszych wersji.
 
 ## 0.1 • gospodarstwo i garaż
 
@@ -308,6 +308,36 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 - [ ] W Unity sprawdzić czcionkę listu, ujęcia kamery na ekranie tytułowym i czas wczytywania farmy.
 - [ ] W wersji Windows sprawdzić zmianę rozdzielczości, pełny ekran i trzy poziomy grafiki.
 - [ ] Przed wydaniem na Steam ustalić nazwę firmy i produktu w ustawieniach projektu, a zapisy przenieść do nowego folderu.
+
+## 0.11.0 • odkurzacz, okazje i drzewko ulepszeń
+
+Prośba gracza: przebudować grę tak, żeby dawała satysfakcję, cały czas było co robić, a sklep był interaktywny i czytelny.
+
+- [x] Odkurzacz zamiast wiadra. LPM wciąga i wykonuje wszystkie prace na grządce, PPM strzela do skupu, leja, skrzyń, koszy i na farmę. Chwytanie do ręki, odstawianie wiadra i celowanie łopatką zniknęły.
+- [x] Kopce z dzikimi ziemniakami, które odrastają, i słoiki dziadka z pieniędzmi.
+- [x] Okazje co 35–60 s: złoty uciekinier, olbrzym, kret i gorączka na skupie. Nagrody rosną z zarobkiem farmy.
+- [x] Seria: praca gracza podnosi wszystkie ceny, najwyżej o połowę.
+- [x] Drzewko ulepszeń pod **Q** zamiast działów i półek sklepu. Kliknięcie kupuje, przytrzymanie kupuje dalej.
+- [x] Nowe ceny, bo gracz zarabia sam znacznie więcej.
+- [x] Podpowiedź przypomina o skrzyni na towary, gdy kierowca nie nadąża jej opróżniać.
+
+### Weryfikacja 0.11.0
+
+Wykonane poza Unity:
+
+- [x] 513 testów zasad gry i wczytywania starych zapisów, nowe testy w `Tests/VacuumTests.cs`.
+- [x] Kompilacja całego projektu z bibliotekami Unity 6000.2.
+- [x] Rozgrywka od zera prawdziwym sterowaniem przez 45 minut gry. Znalazła dwa błędy, oba poprawione: garażu nie dało się kupić w drzewku, a podpowiedź pomijała grządki.
+- [x] Losowe klikanie po grze i drzewku, bez wyjątków i z poprawnym stanem po każdej próbie.
+- [x] Dwugodzinny zapis z 0.10.0 wczytuje się i gra dalej.
+- [x] Koszt klatki przy 54 grządkach i najwyższych poziomach: 1,3 ms kodu gry, bez rysowania.
+
+Do sprawdzenia w Unity:
+
+- [ ] Siła i szerokość strumienia, odczucie wciągania i strzelania, czułość celowania.
+- [ ] Głośność buczenia odkurzacza i dźwięków zakupów.
+- [ ] Wygląd uciekiniera, olbrzyma i kreta w ruchu.
+- [ ] Czytelność drzewka przy różnych rozdzielczościach.
 
 ## 0.10.0 • większa farma i więcej chipsów
 

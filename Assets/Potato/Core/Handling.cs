@@ -5,7 +5,7 @@ namespace Potato
     // Geometry common to targeting, physical deliveries and the scene.
     public static class Handling
     {
-        public const float Lip=.94f, BucketLip=.37f, Drag=.21f, Radius=.079f;
+        public const float Lip=.94f, Drag=.21f, Radius=.079f;
         public const float CellarX=-7.93f, CellarLip=1.08f;
         public const float CellarZ=-1.91f, CellarW=1.26f, CellarD=2.9f;      // One wide crate for the whole crop.
         public static bool CellarCrossing(float x0,float y0,float z0,float x1,float y1,float z1)

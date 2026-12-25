@@ -56,9 +56,8 @@ f.cash=rules.machines[0].cost+7;
 Check(b.Purchase(0) && !b.Purchase(0) && f.cash==7, "Zakup i blokada duplikatu");
 f.cash=0;
 f.hand=default;
-Check(b.OddJob() && !b.OddJob() && f.cash==3,"Zlecenie ratunkowe");
 f.hand=new Batch(4);
-Check(b.Sell() && f.cash==7,"Skup ziemniaków");
+Check(b.Sell() && f.cash==4,"Skup ziemniaków");
 f.cash=20000;
 f.land=6;
 for(int i=1;i<8;i++) Check(b.Purchase(i), "Zakup "+i);
@@ -162,22 +161,15 @@ var toss=new Loose {x=2,y=1,z=3,vx=3,vy=1,vz=4,rx=12,wy=4};
 Check(b.Release(toss) && !b.Release(toss) && f.loose.Count==5,"Pojedynczy rzut");
 f=Restore(f); b=new Business(f,rules);
 Check(f.Valid() && b.Find(selected).vz==4 && b.Find(selected).rx==12 && b.Find(selected).wy==4,"Zapis lotu i obrotu");
-Check(!b.Catch(selected),"Wiadro w dłoni nie łapie rzutów z ziemi");
-f.carrying=false;
-Check(b.Catch(selected) && !b.Catch(selected) && f.hand.quality==92,"Trafienie do odłożonego wiadra");
+Check(b.Pick(selected,true) && !b.Pick(selected,true) && f.hand.quality==92,"Wciągnięcie rzuconej sztuki z powrotem");
 var capacityFarm=Restore(f);
 var full=new Business(capacityFarm,rules);
 for(int i=0;i<4;i++){ capacityFarm.plots[0].soil=Soil.Ripe; full.Field(0); }
 while(capacityFarm.hand.count<Farm.Capacity)
-    if(!full.Catch(capacityFarm.loose[0].item.id)) throw new Exception("Wiadro nie przyjmuje plonu");
+    if(!full.Pick(capacityFarm.loose[0].item.id,true)) throw new Exception("Zbiornik nie przyjmuje plonu");
 int spare=capacityFarm.loose[0].item.id;
-Check(capacityFarm.hand.count==20 && !full.Catch(spare) && capacityFarm.loose.Count==5 &&
-    capacityFarm.Valid(),"Pełne wiadro odbija 21. sztukę bez straty");
-capacityFarm.carrying=true;
-Check(!full.Pick(spare,true) && full.Find(spare)!=null,"Pełne wiadro pozostawia pozostałe bulwy na ziemi");
-Check(Business.ThroughRim(-.6f,.2f,0,.6f,-.2f,0) && !Business.ThroughRim(0,.1f,.32f,0,-.1f,.32f) &&
-    !Business.ThroughRim(0,-.2f,0,0,.2f,0),"Przecięcie otworu wiadra tylko z góry");
-f.carrying=true;
+Check(capacityFarm.hand.count==20 && !full.Pick(spare,true) && full.Find(spare)!=null && capacityFarm.loose.Count==5 &&
+    capacityFarm.Valid(),"Pełny zbiornik zostawia 21. sztukę na ziemi");
 int grab=f.loose[0].item.id;
 Check(b.Pick(grab,false) && Restore(f).grip.id==grab && Restore(f).Valid(),"Zapis ziemniaka trzymanego w prawej dłoni");
 f=new Farm {workshop=true,steps=6,land=3};
@@ -191,7 +183,6 @@ Check(!b.Withdraw() && !b.Withdraw(999) && b.Withdraw(chosen) && f.grip.id==chos
     f.hand.count==3 && f.Valid(),"Wyjęcie wskazanej sztuki ze środka odłożonego wiadra");
 Check(!b.Pocket() && b.Pocket(true) && f.hand.count==4 && f.Valid(),"Odłożenie do wiadra po wycelowaniu");
 f.carrying=true;
-FieldTests.Run(Check);
 WarehouseTests.Run(rules,Check);
 HandlingTests.Run(rules,Check);
 DispatchTests.Run(rules,Check);
@@ -218,3 +209,4 @@ LaneTests.Run(rules,Check);
 BoostTests.Run(rules,Check);
 ChronicleTests.Run(rules,Check);
 StationTests.Run(rules,Check);
+VacuumTests.Run(rules,Check);

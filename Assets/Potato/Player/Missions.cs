@@ -36,8 +36,6 @@ namespace Potato
 
         static int MissionKey(Mission m) => m==null?-1:m.goal==Goal.Land?LandCard:m.goal==Goal.Buy?m.id:
             m.goal==Goal.Raise?FirstLevel+m.id:m.goal==Goal.Recipe?FirstFlavor+m.id:-1;
-        static int MissionPage(Mission m) => m==null?-1:m.goal==Goal.Recipe?FlavorPage:m.goal==Goal.Workshop || m.goal==Goal.Station?MachinePage:
-            m.goal==Goal.Star?FreshPage:m.goal==Goal.Contract?TownPage:MissionKey(m)>=0?PageFor(MissionKey(m)):-1;
         bool IsGoal(int key) => goalNow!=null && !f.Done(goalNow) &&
             (goalNow.goal==Goal.Station || goalNow.goal==Goal.Workshop?key==f.steps:MissionKey(goalNow)==key);
         int MissionIcon(Mission m)
@@ -79,42 +77,37 @@ namespace Potato
                 default: return "Załóż nową farmę";
             }
         }
-        // Where to go with the money.
-        string MissionPlace(Mission m) => m.goal==Goal.Workshop?"brama garażu":m.goal==Goal.Station?"skrzynia przy taśmie lub sklep":
-            m.goal==Goal.Land?"tabliczka na polu lub sklep":"sklep, dział "+shopTabs[MissionPage(m)];
-
+        float GoalBottom => goalNow==null?82:goalOpen>0?144:96;
+        float goalOpen;
+        Mission goalSeen;
+        // One goal: a picture, a name and a bar. What it is good for shows for a while when it changes.
         void CampaignPanel()
         {
-            const float x=20, y=18, w=376;
+            const float x=20, y=18, w=330;
             var m=goalNow;
+            if(m!=goalSeen) { goalSeen=m; goalOpen=14; }
+            goalOpen-=Time.unscaledDeltaTime;
             if(m==null)
             {
-                Card(x,y,w,74,dark);
-                Symbol(Icon.Star,x+9,y+9,54);
-                Text(x+72,y,w-84,72,"Kupiłeś już wszystko. Brawo!",19,cream,true);
+                Card(x,y,w,56,dark);
+                Symbol(Icon.Star,x+8,y+5,46);
+                Text(x+62,y,w-72,55,"Masz już wszystko. Brawo!",18,cream,true);
                 return;
             }
-            bool story=f.mission<Campaign.Count, paid=m.Paid, ready=GoalAffordable;
-            Card(x,y,w,142,dark);
-            if(goalPop>0) Paint.Box(x+3,y+3,w-6,136,Fade(good,goalPop*.45f),10);
-            Text(x+14,y+7,w-90,20,story?"ROZDZIAŁ "+(m.chapter+1)+"   "+Campaign.Chapters[m.chapter]:"PORADA",13.5f,yellow,true);
-            if(story) Text(x+w-84,y+7,70,20,f.mission-Campaign.First(m.chapter)+1+" / "+Campaign.Size(m.chapter),13.5f,muted,true,TextAnchor.MiddleRight);
-            Symbol(MissionIcon(m),x+11,y+33,60);
-            Text(x+80,y+28,w-92,30,MissionTitle(m),20,cream,true);
-            Paragraph(x+80,y+57,w-92,40,m.hint,13.5f,muted);
-            if(paid)
-            {
-                int price=game.PriceOf(m);
-                Bar(x+14,y+103,w-28,13,Mathf.Clamp01((float)f.cash/price),ready?good:yellow);
-                Text(x+14,y+116,w-28,22,ready?"Stać Cię!   "+Zl(price)+"  •  "+MissionPlace(m):"Zbierasz "+Zl(Mathf.Max(0,f.cash))+" z "+Zl(price),14,ready?good:cream,true);
-            }
-            else
-            {
-                int have=Mathf.Min(f.Reached(m),m.amount);
-                Bar(x+14,y+103,w-28,13,(float)have/m.amount,yellow);
-                Text(x+14,y+116,w-28,22,have+" z "+m.amount,14,cream,true);
-            }
-            if(story && !ready) Text(x+w-150,y+116,136,22,"nagroda +"+Zl(game.RewardFor(m)),13.5f,yellow,true,TextAnchor.MiddleRight);
+            bool story=f.mission<Campaign.Count, ready=GoalAffordable, open=goalOpen>0;
+            float h=open?118:70;
+            Card(x,y,w,h,dark);
+            if(goalPop>0) Paint.Box(x+3,y+3,w-6,h-6,Fade(good,goalPop*.45f),10);
+            Symbol(MissionIcon(m),x+8,y+8,54);
+            Text(x+70,y+6,w-82,28,MissionTitle(m),18.5f,cream,true);
+            float part=m.Paid?Mathf.Clamp01((float)f.cash/game.PriceOf(m)):(float)Mathf.Min(f.Reached(m),m.amount)/m.amount;
+            string right=m.Paid?Zl(game.PriceOf(m)):Mathf.Min(f.Reached(m),m.amount)+" / "+m.amount;
+            float side=Paint.Width(right,15,true)+4;
+            Bar(x+70,y+40,w-94-side,15,part,ready?good:yellow);
+            Text(x+w-14-side,y+34,side,26,right,15,ready?good:yellow,true,TextAnchor.MiddleRight);
+            if(!open) return;
+            Paragraph(x+14,y+66,w-28,42,m.hint,13.5f,muted);
+            if(story) Text(x+w-144,y+h-20,132,18,"nagroda +"+Zl(game.RewardFor(m)),12.5f,yellow,true,TextAnchor.MiddleRight);
         }
     }
 }

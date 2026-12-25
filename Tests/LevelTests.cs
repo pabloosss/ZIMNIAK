@@ -39,8 +39,8 @@ static class LevelTests
         }
         check(paid && f.Valid(),"Każdy poziom jest droższy od poprzedniego, opłacony raz i kończy się na limicie");
         check(Restore(f).Valid() && Restore(f).extra.SequenceEqual(f.extra),"Maksymalne poziomy przechodzą przez zapis");
-        check(Math.Abs(f.WalkRate-1.6f)<.001f && Math.Abs(f.PickupReach-6.05f)<.001f && f.CellarLimit==900 && f.RowsPerTurn==5 && f.RowSize==6 && f.OilCost==20 && f.DroneLoad==22 &&
-            Math.Abs(f.GrowthRate-2.8f)<.001f && Math.Abs(f.MachineRate(0)-5f)<.001f,"Najwyższe poziomy butów, zbieraka, silosu, rąk, drona i pola");
+        check(Math.Abs(f.WalkRate-1.6f)<.001f && Math.Abs(f.PickupReach-7.9f)<.001f && Math.Abs(f.StreamWidth-3.45f)<.001f && f.CellarLimit==900 && f.RowsPerTurn==5 && f.RowSize==6 && f.OilCost==20 && f.DroneLoad==22 &&
+            Math.Abs(f.GrowthRate-2.8f)<.001f && Math.Abs(f.MachineRate(0)-5f)<.001f,"Najwyższe poziomy butów, odkurzacza, silosu, rąk, drona i pola");
 
         Automation(rules,active,check);
     }

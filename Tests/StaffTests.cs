@@ -180,14 +180,14 @@ static class StaffTests
     {
         var f=new Farm {workshop=true,steps=6,cash=100000};
         var g=new Business(f,rules);
-        check(f.PailLimit==20 && g.Purchase(Farm.Pail) && f.PailLimit==30 && g.Improve(Farm.Pail) && f.PailLimit==40,"Każdy poziom wiadra to 10 sztuk więcej");
-        for(int i=0;i<45;i++) f.loose.Add(new Loose {item=new Tuber {id=f.nextId++,grade=90},x=0,y=.24f,z=-5});
+        check(f.PailLimit==20 && g.Purchase(Farm.Pail) && f.PailLimit==30 && g.Improve(Farm.Pail) && f.PailLimit==45,"Każdy poziom zbiornika mieści więcej");
+        for(int i=0;i<50;i++) f.loose.Add(new Loose {item=new Tuber {id=f.nextId++,grade=90},x=0,y=.24f,z=-5});
         foreach(var p in f.loose.ToArray()) g.Pick(p.item.id,true);
-        check(f.hand.count==40 && f.loose.Count==5 && f.Valid() && Restore(f).Valid(),"Do powiększonego wiadra wchodzi 40 ziemniaków i ani jeden więcej");
+        check(f.hand.count==45 && f.loose.Count==5 && f.Valid() && Restore(f).Valid(),"Do powiększonego zbiornika wchodzi 45 ziemniaków i ani jeden więcej");
         g.PourIn();
-        check(f.hopper+f.hand.count==40 && f.Valid(),"Pełne duże wiadro wsypuje się do leja bez strat");
-        while(!g.Maxed(Farm.Pail)) if(!g.Improve(Farm.Pail)) throw new Exception("Wiadro");
-        check(f.PailLimit==100 && f.Valid(),"Największe wiadro mieści 100 sztuk");
+        check(f.hopper+f.hand.count==45 && f.Valid(),"Pełny duży zbiornik wsypuje się do leja bez strat");
+        while(!g.Maxed(Farm.Pail)) if(!g.Improve(Farm.Pail)) throw new Exception("Zbiornik");
+        check(f.PailLimit==300 && f.Valid(),"Największy zbiornik mieści 300 sztuk");
     }
     static void Yard(Rules rules, Action<bool,string> check)
     {

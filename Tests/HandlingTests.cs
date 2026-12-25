@@ -6,23 +6,6 @@ static class HandlingTests
     public static void Run(Rules rules, Action<bool,string> check)
     {
         foreach(int rank in new[]{0,12}) Chest(rank,check);
-        int buckets=0;
-        foreach(float step in new[]{.01f,.02f,1f/30})
-        foreach(float distance in new[]{.35f,.97f,1.53f,2.4f,3.2f})
-        {
-            float x=distance,y=1.34f-Handling.BucketLip;
-            int n=Handling.FlightSteps((float)Math.Sqrt(x*x+y*y),step);
-            float vx=Handling.LaunchSpeed(-x,0,Handling.Drag,step,n);
-            float vy=Handling.LaunchSpeed(-y,-9.81f,Handling.Drag,step,n);
-            for(int j=0;j<n+2;j++)
-            {
-                float damping=1-Handling.Drag*step;
-                vx*=damping; vy=(vy-9.81f*step)*damping;
-                if(Business.ThroughRim(x,y,0,x+vx*step,y+vy*step,0)) { buckets++; break; }
-                x+=vx*step; y+=vy*step;
-            }
-        }
-        check(buckets==15,"15 trajektorii do odstawionego wiadra z różnych odległości");
     }
 
     // The chest of goods grows with its level.

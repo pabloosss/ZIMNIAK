@@ -15,49 +15,49 @@ MonoBehaviour:
   items:
   - label: "Silnik myjki"
     description: "Kręci sam. Najpierw powoli, z poziomem szybciej."
-    cost: 30
+    cost: 55
     seconds: 0.9
     max: 24
     growth: 1.5
   - label: "Silnik obieraczki"
     description: "Kręci sam. Najpierw powoli, z poziomem szybciej."
-    cost: 40
+    cost: 70
     seconds: 1
     max: 24
     growth: 1.5
   - label: "Silnik krajalnicy"
     description: "Kręci sam. Najpierw powoli, z poziomem szybciej."
-    cost: 50
+    cost: 90
     seconds: 0.75
     max: 24
     growth: 1.5
   - label: "Silnik frytkownicy"
     description: "Kręci sam. Najpierw powoli, z poziomem szybciej."
-    cost: 80
+    cost: 140
     seconds: 1.3
     max: 24
     growth: 1.5
   - label: "Silnik solniczki"
     description: "Kręci sam. Najpierw powoli, z poziomem szybciej."
-    cost: 65
+    cost: 120
     seconds: 0.7
     max: 24
     growth: 1.5
   - label: "Silnik pakowarki"
     description: "Kręci sam. Najpierw powoli, z poziomem szybciej."
-    cost: 110
+    cost: 280
     seconds: 1
     max: 24
     growth: 1.5
   - label: "Zraszacze"
     description: "Podlewają za Ciebie i przyspieszają wzrost."
-    cost: 40
+    cost: 70
     seconds: 1
     max: 17
     growth: 1.7
   - label: "Maja, rolniczka"
     description: "Sadzi, podlewa, nawozi i zbiera."
-    cost: 60
+    cost: 110
     seconds: 1.8
     max: 10
     growth: 1.85
@@ -69,7 +69,7 @@ MonoBehaviour:
     growth: 2
   - label: "Narzędzia rolników"
     description: "Wszyscy rolnicy pracują szybciej."
-    cost: 380
+    cost: 950
     seconds: 1
     max: 12
     growth: 1.75
@@ -81,7 +81,7 @@ MonoBehaviour:
     growth: 2
   - label: "Skrzynia na plony"
     description: "Więcej miejsca na ziemniaki."
-    cost: 240
+    cost: 600
     seconds: 1
     max: 8
     growth: 1.9
@@ -91,21 +91,21 @@ MonoBehaviour:
     seconds: 1
     max: 1
     growth: 2
-  - label: "Zbierak"
-    description: "Podnosisz ziemniaki z daleka."
+  - label: "Moc ssania"
+    description: "Strumień jest dłuższy, szerszy i szybciej uprawia."
     cost: 16
     seconds: 1
-    max: 6
+    max: 10
     growth: 2
   - label: "Sprawne ręce"
     description: "Więcej na jeden obrót korby."
-    cost: 60
+    cost: 110
     seconds: 1
     max: 4
     growth: 2.4
   - label: "Podajnik do leja"
     description: "Sam dosypuje ziemniaki do leja."
-    cost: 450
+    cost: 1100
     seconds: 1.6
     max: 14
     growth: 1.6
@@ -117,13 +117,13 @@ MonoBehaviour:
     growth: 2
   - label: "Kurier"
     description: "Co chwilę zabiera całą skrzynię towarów."
-    cost: 800
+    cost: 2000
     seconds: 30
     max: 14
     growth: 1.75
   - label: "Szklarnia"
     description: "Ziemniaki rosną szybciej."
-    cost: 4000
+    cost: 12000
     seconds: 1
     max: 10
     growth: 1.7
@@ -165,7 +165,7 @@ MonoBehaviour:
     growth: 2
   - label: "Drony zbieracze"
     description: "Zbierają rozsypane ziemniaki i znajdują przeoczone."
-    cost: 420
+    cost: 1000
     seconds: 1.2
     max: 10
     growth: 1.85
@@ -267,7 +267,7 @@ MonoBehaviour:
     growth: 2
   - label: "Nadwyżka do skupu"
     description: "Sam sprzedaje nadmiar ziemniaków."
-    cost: 130
+    cost: 320
     seconds: 12
     max: 10
     growth: 1.7
@@ -279,7 +279,7 @@ MonoBehaviour:
     growth: 2
   - label: "Certyfikat jakości"
     description: "Dopłata do paczek o jakości od 95."
-    cost: 9000
+    cost: 27000
     seconds: 1
     max: 10
     growth: 2
@@ -291,19 +291,19 @@ MonoBehaviour:
     growth: 2
   - label: "Wysyłka na paletach"
     description: "Premia za każde 20 paczek naraz."
-    cost: 14000
+    cost: 42000
     seconds: 1
     max: 10
     growth: 1.7
   - label: "Automat z chipsami"
     description: "Sprzedaje po jednej paczce, drożej."
-    cost: 5500
+    cost: 16000
     seconds: 5
     max: 10
     growth: 1.6
   - label: "Buty"
     description: "Szybciej chodzisz i biegasz."
-    cost: 35
+    cost: 65
     seconds: 1
     max: 6
     growth: 1.9
@@ -327,7 +327,7 @@ MonoBehaviour:
     growth: 2
   - label: "Oszczędne maszyny"
     description: "Mniej oleju i prądu na każdą paczkę."
-    cost: 160
+    cost: 400
     seconds: 1
     max: 5
     growth: 2.4
@@ -339,7 +339,7 @@ MonoBehaviour:
     growth: 2
   - label: "Eskadra zbieraczy"
     description: "Jeszcze jeden dron do zbierania."
-    cost: 1500
+    cost: 4500
     seconds: 1
     max: 4
     growth: 2.6
@@ -351,13 +351,13 @@ MonoBehaviour:
     growth: 2
   - label: "Dron strażnik"
     description: "Przepędza stonkę z pól."
-    cost: 2400
+    cost: 7200
     seconds: 10
     max: 8
     growth: 1.6
   - label: "Dron dostawczy"
     description: "Wozi paczki ze skrzyni na umowy."
-    cost: 4500
+    cost: 14000
     seconds: 10
     max: 10
     growth: 1.6
@@ -369,31 +369,31 @@ MonoBehaviour:
     growth: 2
   - label: "Zaufanie miasta"
     description: "Miasto płaci więcej za umowy."
-    cost: 6000
+    cost: 18000
     seconds: 1
     max: 10
     growth: 1.7
   - label: "Skrobiarnia"
     description: "Sama skupuje obierki, 10 naraz."
-    cost: 2200
+    cost: 6600
     seconds: 6
     max: 10
     growth: 1.6
   - label: "Szersza taśma"
     description: "Więcej sztuk w każdym rzędzie."
-    cost: 150
+    cost: 380
     seconds: 1
     max: 4
     growth: 3.2
   - label: "Kierowca"
     description: "Wozi towar do miasta i sprzedaje o 20% drożej."
-    cost: 340
+    cost: 850
     seconds: 40
     max: 11
     growth: 1.8
   - label: "Szybsze auto"
     description: "Kierowca szybciej wraca."
-    cost: 900
+    cost: 2200
     seconds: 1
     max: 10
     growth: 1.6
@@ -405,85 +405,85 @@ MonoBehaviour:
     growth: 2
   - label: "Bartek, pomocnik"
     description: "Nosi to, czego nie nosi maszyna. Pomaga na polu."
-    cost: 280
+    cost: 700
     seconds: 8
     max: 10
     growth: 1.7
   - label: "Olek, rolnik"
     description: "Sadzi, podlewa, nawozi i zbiera."
-    cost: 150
+    cost: 380
     seconds: 8
     max: 10
     growth: 1.85
   - label: "Kasia, operatorka"
     description: "Przyspiesza maszynę, na którą czeka taśma."
-    cost: 2400
+    cost: 7200
     seconds: 8
     max: 10
     growth: 1.7
   - label: "Hania, sprzedawczyni"
     description: "Sprzedaje ze skrzyni w Twoim skupie."
-    cost: 8000
+    cost: 24000
     seconds: 8
     max: 10
     growth: 1.7
-  - label: "Większe wiadro"
-    description: "Nosisz więcej za jednym razem."
-    cost: 45
+  - label: "Zbiornik"
+    description: "Mieści więcej i szybciej strzela."
+    cost: 80
     seconds: 1
     max: 8
     growth: 1.9
   - label: "Taśma z pola"
-    description: "Wozi plon prosto do magazynu."
-    cost: 240
+    description: "Wozi plon prosto do skrzyni."
+    cost: 600
     seconds: 1
     max: 16
     growth: 1.6
   - label: "Skrzynia na towary"
     description: "Więcej miejsca na wszystko, co sprzedajesz."
-    cost: 80
+    cost: 140
     seconds: 1
     max: 12
     growth: 1.85
   - label: "Franek, rolnik"
     description: "Sadzi, podlewa, nawozi i zbiera."
-    cost: 450
+    cost: 1100
     seconds: 8
     max: 10
     growth: 1.85
   - label: "Zosia, rolniczka"
     description: "Sadzi, podlewa, nawozi i zbiera."
-    cost: 1800
+    cost: 5400
     seconds: 8
     max: 10
     growth: 1.85
   - label: "Staszek, rolnik"
     description: "Sadzi, podlewa, nawozi i zbiera."
-    cost: 12000
+    cost: 36000
     seconds: 8
     max: 10
     growth: 1.85
   - label: "Podwójny plon"
     description: "Niektóre grządki rodzą dwa razy więcej."
-    cost: 700
+    cost: 1800
     seconds: 1
     max: 10
     growth: 2.1
   - label: "Ule"
     description: "Co jakiś czas całe pole dojrzewa od razu."
-    cost: 2500
+    cost: 7500
     seconds: 20
     max: 15
     growth: 1.55
   - label: "Dzwon na polu"
     description: "Klawisz B przyspiesza całe pole. Potem minuta przerwy."
-    cost: 120
+    cost: 300
     seconds: 60
     max: 8
     growth: 1.9
   - label: "Cieńsze plasterki"
     description: "Więcej chipsów z tych samych ziemniaków."
-    cost: 500
+    cost: 1200
     seconds: 1
     max: 10
     growth: 2.2

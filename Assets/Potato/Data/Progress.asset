@@ -13,36 +13,36 @@ MonoBehaviour:
   m_Name: Progress
   m_EditorClassIdentifier:
   land: 10
-  landGrowth: 1.4
+  landGrowth: 1.43
   levels:
   - label: "Marka"
     description: "Droższy cały towar."
-    cost: 120
+    cost: 300
     max: 40
     growth: 1.46
   - label: "Wszystkie silniki"
     description: "Cała taśma jedzie szybciej."
-    cost: 2200
+    cost: 6600
     max: 30
     growth: 1.6
   - label: "Żyzna gleba"
     description: "Więcej ziemniaków z każdej grządki."
-    cost: 75
+    cost: 140
     max: 10
     growth: 4.2
   - label: "Oszczędny prąd"
     description: "1 zł prądu wystarcza na dłużej."
-    cost: 900
+    cost: 2200
     max: 10
     growth: 1.7
   - label: "Zaufanie klientów"
     description: "Wyższe nagrody za zamówienia i umowy."
-    cost: 400
+    cost: 1000
     max: 15
     growth: 1.6
   - label: "Nocna zmiana"
     description: "Farma zarabia, gdy nie grasz."
-    cost: 1500
+    cost: 4500
     max: 8
     growth: 1.9
   flavors:
@@ -53,21 +53,21 @@ MonoBehaviour:
     spice: 0
   - label: "Papryka"
     color: "E0702A"
-    cost: 1200
+    cost: 3600
     price: 3
     spice: 1
   - label: "Ser i cebula"
     color: "D9A92B"
-    cost: 14000
+    cost: 42000
     price: 6
     spice: 2
   - label: "Ostre chilli"
     color: "8E2431"
-    cost: 60000
+    cost: 180000
     price: 11
     spice: 4
   - label: "Trufla"
     color: "5B4466"
-    cost: 250000
+    cost: 750000
     price: 20
     spice: 8

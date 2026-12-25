@@ -8,16 +8,16 @@ namespace Potato
         Level=Potato.Farm.EquipmentCount, Flavor=Level+Potato.Farm.LevelCount,
         Coin=Flavor+Potato.Farm.FlavorCount, Sun, Moon, Bucket, Raw, Washed, Peeled, Sliced, Fried, Salted, Packed, Golden,
         Lock, Check, Goal, Crate, Clock, LeftClick, RightClick, Gear, Star, Switch, Warning,
-        Shop, Chart, Cross, Next, Rise, Order, Save, Farm, Beetle, Peels, Pause, Key, Book, Medal, Unknown, Keepsake, Count=Keepsake+12
+        Shop, Chart, Cross, Next, Rise, Order, Save, Farm, Beetle, Peels, Pause, Key, Book, Medal, Unknown, Keepsake, Runner=Keepsake+12, Giant, Mole, Rush, Flame, Count
     }
-    enum Art { Icons, Shop, Menu, Logo, Letter }
+    enum Art { Icons, Shop, Menu, Logo, Letter, Rings }
 
     // The only place that talks to IMGUI. Positions are in interface units, 1250 × 760 or more.
     // They are scaled here instead of through GUI.matrix, so text stays sharp at every resolution.
     static class Paint
     {
-        const int Columns=10, Rows=14;
-        static readonly Texture2D[] art=new Texture2D[5];
+        const int Columns=10, Rows=15, RingSteps=24;
+        static readonly Texture2D[] art=new Texture2D[6];
         static readonly GUIContent content=new GUIContent();
         static GUIStyle regular,bold,hand;
         static Texture2D shade;
@@ -68,6 +68,28 @@ namespace Potato
             GUI.DrawTextureWithTexCoords(Pixels(x,y,size,size),art[0],
                 new Rect((id%Columns)/(float)Columns,1-(id/Columns+1)/(float)Rows,1f/Columns,1f/Rows));
             GUI.color=before;
+        }
+        // Part of a circle, from the top clockwise. The picture has 25 of them, from empty to full.
+        public static void Ring(float x,float y,float size,float part,Color tint)
+        {
+            if(!Repaint || !art[(int)Art.Rings]) return;
+            int i=part<=0?0:part>=1?RingSteps:Mathf.Clamp(Mathf.RoundToInt(part*RingSteps),1,RingSteps-1);
+            if(i==0) return;
+            var before=GUI.color;
+            GUI.color=tint;
+            GUI.DrawTextureWithTexCoords(Pixels(x,y,size,size),art[(int)Art.Rings],new Rect(i%5*.2f,1-(i/5+1)*.2f,.2f,.2f));
+            GUI.color=before;
+        }
+        // A straight line at any angle.
+        public static void Line(float x0,float y0,float x1,float y1,float w,Color color)
+        {
+            if(!Repaint) return;
+            float dx=(x1-x0)*Scale, dy=(y1-y0)*Scale, length=Mathf.Sqrt(dx*dx+dy*dy);
+            if(length<1) return;
+            var before=GUI.matrix;
+            GUIUtility.RotateAroundPivot(Mathf.Atan2(dy,dx)*Mathf.Rad2Deg,new Vector2(x0*Scale,y0*Scale));
+            GUI.DrawTexture(new Rect(x0*Scale,(y0-w/2)*Scale,length,w*Scale),Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0,color,0,0);
+            GUI.matrix=before;
         }
         static GUIStyle Style(float size,bool heavy)
         {

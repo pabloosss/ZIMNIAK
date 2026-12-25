@@ -10,7 +10,7 @@ namespace Potato
         readonly MeshRenderer[] soils=new MeshRenderer[Farm.MaxBeds];
         Barrow majaBarrow;
         readonly Cargo.View inHands=new Cargo.View();
-        Transform arms, pail, right, left, spade, can, worker, legL, legR, unit;
+        Transform arms, pail, right, left, worker, legL, legR, unit;
         Walker majaWalk;
         int goal=-1;
         float task, stride;
@@ -156,22 +156,6 @@ namespace Potato
                 m.Box(sprinklers[i],0,.47f,0,.23f,.053f,.06f,Gold);
             }
         }
-        Transform Pail(Transform parent,Vector3 position)
-        {
-            var tr=m.Group(parent,"Wiadro",position);
-            m.Can(tr,0,-.326f,0,.471f,.026f,Blue);
-            m.Can(tr,0,-.313f,0,.435f,.008f,"16465C");
-            for(int i=0;i<14;i++)
-            {
-                var wall=m.Group(tr,"Ścianka",Vector3.zero);
-                wall.localRotation=Quaternion.Euler(0,i*360f/14,0);
-                m.Box(wall,0,-.17f,.232f,.11f,.34f,.018f,i%2==0?Blue:"2F8194");
-                m.Box(wall,0,0,.232f,.114f,.029f,.031f,Milk);
-            }
-            for(int s=-1;s<=1;s+=2) m.Box(tr,s*.233f,.082f,0,.026f,.26f,.03f,Tin);
-            m.Box(tr,0,.217f,0,.5f,.03f,.032f,Wood);
-            return tr;
-        }
         // A half-closed hand around a handle that runs along the local Z axis.
         void Hand(Transform tr,float inner)
         {
@@ -199,35 +183,22 @@ namespace Potato
             {
                 Hand(tr,tr==left?1:-1);
             }
-            pail=Pail(left,Vector3.zero);
+            BuildTank();
             pail.localRotation=Quaternion.Euler(-28,0,0);
             pail.localPosition=pail.localRotation*new Vector3(0,-.218f,.01f);
-            bucket=Hit(Kind.Bucket,0,Vector3.zero,new Vector3(.54f,.58f,.54f),true);
-            spade=m.Group(right,"Łopatka",Vector3.zero);
-            m.Limb(spade,new Vector3(0,.02f,-.1f),new Vector3(0,.028f,.34f),.034f,Wood);
-            m.Box(spade,0,.028f,.42f,.15f,.018f,.2f,Tin);
-            m.Box(spade,0,.03f,.335f,.06f,.03f,.06f,Dark);
-            can=m.Group(right,"Konewka",Vector3.zero);
-            m.Can(can,0,-.02f,.2f,.27f,.24f,Pine);
-            m.Box(can,-.07f,.032f,.42f,.069f,.066f,.32f,Pine).localEulerAngles=Vector3.left*28;
+            BuildNozzle();
         }
         public void ShowHands(bool on) => SetVisible(arms,on);
-        public void Animate(Target aim,float progress,bool moving)
+        // The pipe follows the crosshair, shakes in the stream and kicks back with every shot.
+        public void Animate(bool moving,float dt)
         {
-            float wave=Mathf.Sin(progress*Mathf.PI);
-            float chop=wave*Mathf.Sin(6*progress*Mathf.PI);
-            arms.localPosition=Vector3.up*(moving?.012f*Mathf.Sin(Time.time*11):0);
-            right.localPosition=new Vector3(.31f-wave*.18f,-.24f+wave*.09f+chop*.06f,.48f+wave*.18f);
-            right.localRotation=Quaternion.Euler(13+chop*33,-23,wave*48);
-            left.localPosition=new Vector3(-.3f+wave*.09f,-.167f+wave*.07f,.64f+wave*.13f);
-            left.localRotation=Quaternion.Euler(wave*28,0,-wave*23);
-            bool field=aim && aim.kind==Kind.Plot && !f.grip.Present;
-            if(f.grip.Present)
-            {
-                right.localPosition=new Vector3(.226f,-.163f,.425f);
-                right.localRotation=Quaternion.Euler(-13,-12,28);
-            }
-            handTime=Mathf.Max(0,handTime-Time.deltaTime);
+            float shake=suction*.0035f, push=kick*kick;
+            arms.localPosition=new Vector3(0,moving?.012f*Mathf.Sin(Time.time*11):.003f*Mathf.Sin(Time.time*1.7f),0);
+            right.localPosition=new Vector3(.315f+shake*Mathf.Sin(Time.time*71),-.275f+shake*Mathf.Cos(Time.time*63)+.012f*push,.42f+.03f*suction-.1f*push);
+            right.localRotation=Quaternion.Euler(-8-7*push,-12,suction*2*Mathf.Sin(Time.time*47));
+            left.localPosition=new Vector3(-.32f,-.185f+.006f*gulp,.66f);
+            left.localRotation=Quaternion.Euler(-3*gulp,0,2*gulp);
+            handTime=Mathf.Max(0,handTime-dt);
             if(handTime>0)
             {
                 // The hand goes round with the crank.
@@ -235,23 +206,11 @@ namespace Potato
                 right.localPosition=new Vector3(.2f+.085f*Mathf.Cos(a),-.2f-.085f*Mathf.Sin(a),.55f);
                 right.localRotation=Quaternion.Euler(4,-14,18);
             }
-            bool water=field && f.plots[aim.index].soil==Soil.Planted;
-            can.gameObject.SetActive(water);
-            spade.gameObject.SetActive(field && !water);
-            bucket.gameObject.SetActive(!f.carrying);
-            bucket.transform.position=new Vector3(f.bucketX,.29f,f.bucketZ);
-            Transform carrier=f.carrying?left:bucket.transform;
-            if(pail.parent!=carrier)
-            {
-                pail.SetParent(carrier,false);
-                pail.localRotation=f.carrying?Quaternion.Euler(-28,0,0):Quaternion.identity;
-                pail.localPosition=f.carrying?pail.localRotation*new Vector3(0,-.218f,.01f):Vector3.up*.065f;
-            }
-            Vector3 inPail=Vector3.up*.063f;
-            if(passTime>0) inPail=pail.InverseTransformPoint(Arc(packOrigin,pail.TransformPoint(inPail),passTime));
+            SetVisible(nozzle,handTime<=0);
             var held=f.hand;
             held.count=Mathf.Min(held.count,Farm.Capacity);
-            cargo.Show(inHands,held,pail,inPail,.87f);
+            cargo.Show(inHands,held,pail,Vector3.up*.063f,.87f);
+            VacuumView(dt);
         }
         void MakeWorker()
         {
@@ -340,6 +299,8 @@ namespace Potato
             LaneMotion(delta);
             BoostsView(delta);
             HeirloomView(delta);
+            MoundsView(delta);
+            ChancesView(delta);
             DayCycle(cam);
             AmbienceView();
             blades.Rotate(0,0,delta*16);
@@ -366,7 +327,6 @@ namespace Potato
             ExtrasView(delta);
             GateView(delta);
             LandSignView();
-            PassView(delta);
         }
     }
 }

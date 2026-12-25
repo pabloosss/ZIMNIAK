@@ -50,7 +50,7 @@ namespace Potato
             intakeTimer>=0 && intakeTimer<3600 && courierTimer>=0 && courierTimer<3600 &&
             disabled?.Length==EquipmentCount && !basketRaised && LineValid() &&
             DronesValid() && TradeValid() &&
-            PestsValid() && BoostsValid() && LaneValid() && ChronicleValid() && ContractsValid() && PeelsValid() && DriverValid() && StaffValid();
+            PestsValid() && VacuumValid() && ZealValid() && ChancesValid() && BoostsValid() && LaneValid() && ChronicleValid() && ContractsValid() && PeelsValid() && DriverValid() && StaffValid();
     }
 
     public sealed partial class Business

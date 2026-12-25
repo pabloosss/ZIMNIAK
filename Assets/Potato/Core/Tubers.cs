@@ -36,8 +36,7 @@ namespace Potato
     public sealed partial class Farm
     {
         public const int Capacity=20, Pail=69;
-        // Crates and lots hold 20 potatoes. Each level makes the pail ten potatoes larger.
-        public int PailLimit => Capacity+10*Rank(Pail);
+        // Crates and lots hold 20 potatoes. So does the first tank of the vacuum.
         public int nextId=1;
         public Tuber grip;
         public List<Loose> loose=new List<Loose>();
@@ -352,22 +351,6 @@ namespace Potato
             f.loose.Add(motion);
             f.grip=default;
             return true;
-        }
-        public bool Catch(int id)
-        {
-            var p=Find(id);
-            if(f.carrying || p==null || !Fits(p.item)) return false;
-            Append(ref f.hand,p.item);
-            f.loose.Remove(p);
-            return true;
-        }
-        // Segment-plane intersection catches even a fast throw between two physics steps.
-        public static bool ThroughRim(float x0,float y0,float z0,float x1,float y1,float z1)
-        {
-            if(y0<=0 || y1>0) return false;
-            float t=y0/(y0-y1);
-            float x=x0+(x1-x0)*t, z=z0+(z1-z0)*t;
-            return x*x+z*z<=.215f*.215f;
         }
     }
 }

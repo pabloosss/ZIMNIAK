@@ -4,56 +4,15 @@ using static Potato.Models;
 
 namespace Potato
 {
-    // What the shop sells and what a level of it gives. The drawing is in ShopPages and ShopDetail.
+    // What the shop sells and what a level of it gives. The drawing is in UpgradeTree and TreeCard.
     public sealed partial class Ranch
     {
-        // A tile is named by its icon: an equipment ID, LandCard, Icon.Level plus a level index, or Icon.Flavor plus a recipe.
+        // An upgrade is named by its icon: an equipment ID, LandCard, Icon.Level plus a level index, or Icon.Flavor plus a recipe.
         const int LandCard=8, FirstLevel=(int)Icon.Level, FirstFlavor=(int)Icon.Flavor;
         // Pictures of machines that are no longer sold.
         const int FeedIcon=10, SpadeIcon=24;
-        const int TopPage=0, FieldPage=1, StaffPage=2, MachinePage=3, SalePage=4, DronePage=5, FlavorPage=6, TownPage=7, FreshPage=8;
-        static readonly string[] shopTabs={"Polecane","Pole","Ludzie","Maszyny","Sprzedaż","Drony","Smaki","Miasto","Od nowa"};
-        static readonly int[] tabIcons={
-            (int)Icon.Star,LandCard,Farm.Worker,(int)Icon.Packed,(int)Icon.Coin,Farm.Drone,(int)Icon.Flavor+1,Farm.Fame,(int)Icon.Golden
-        };
-        // Every department has a colour of its own: the tab, the page and the tiles.
-        static readonly Color[] tabTints={
-            Hex("FFC94F"),Hex("7CC04B"),Hex("F09A48"),Hex("4FB7A8"),Hex("EE7F68"),Hex("7FA4EE"),Hex("F7A23D"),Hex("D584B4"),Hex("EBC03A")
-        };
-        static readonly string[] tabHints={
-            "To teraz da Ci najwięcej","Więcej ziemniaków i lżejsza praca","Kto gdzie pracuje","Taśma jest tak szybka, jak jej najwolniejsza maszyna",
-            "Kto sprzedaje za Ciebie i za ile","Latają nad polem i do miasta","Droższe paczki i codzienna moda","Umowy na paczki i skup obierek","Zacznij od nowa ze stałą premią"
-        };
-        sealed class Shelf
-        {
-            public readonly string name;
-            public readonly int row;
-            public readonly int[] keys;
-            public Shelf(int line,string title,params int[] list) { row=line; name=title; keys=list; }
-        }
-        static readonly Shelf[][] shelves={
-            new Shelf[0],
-            new[]{new Shelf(0,"Grządki",LandCard,FirstLevel+Farm.Compost,Farm.Sprinkler,Farm.Golden,Farm.Hives,Farm.Silo),
-                new Shelf(1,"Praca na polu",Farm.Tools,Farm.Bell,Farm.Lane),new Shelf(1,"Dla Ciebie",Farm.Pail,Farm.Rake,Farm.Boots)},
-            new[]{new Shelf(0,"Ludzie",Farm.Worker,Farm.Olek,Farm.Franek,Farm.Zosia,Farm.Staszek,Farm.Bartek,Farm.Kasia,Farm.Hania)},
-            new[]{new Shelf(0,"Maszyny w kolejności taśmy",0,1,2,3,4,5),
-                new Shelf(1,"Cała taśma",Farm.Slices,Farm.Width,FirstLevel+Farm.Tuning,Farm.Thermostat,Farm.Triple),new Shelf(1,"Początek i koniec",Farm.Intake,Farm.Depot)},
-            new[]{new Shelf(0,"Sprzedają za Ciebie",Farm.Driver,Farm.Courier,Farm.Surplus,Farm.Kiosk),
-                new Shelf(1,"Wyższe ceny",FirstLevel+Farm.Brand,FirstLevel+Farm.Orders,Farm.Starch)},
-            new[]{new Shelf(0,"Twoje drony",Farm.Drone,Farm.Guard,Farm.Cargo)},
-            new[]{new Shelf(0,"Przepisy",FirstFlavor,FirstFlavor+1,FirstFlavor+2,FirstFlavor+3,FirstFlavor+4)},
-            new Shelf[0],
-            new[]{new Shelf(0,"Na zawsze",FirstLevel+Farm.NightShift)}
-        };
-        static readonly int[][] catalog=System.Array.ConvertAll(shelves,page =>
-        {
-            var all=new List<int>();
-            foreach(var shelf in page) all.AddRange(shelf.keys);
-            return all.ToArray();
-        });
-        // Tabs and single upgrades appear together with the chapters of the campaign,
-        // so the shop never shows more than the player can make sense of.
-        static readonly int[] opensWith={0,0,1,1,1,3,4,3,5};
+        // Upgrades appear together with the chapters of the campaign,
+        // so the tree never shows more than the player can make sense of.
         static readonly Dictionary<int,int> unlocks=Unlocks();
         static Dictionary<int,int> Unlocks()
         {
@@ -66,21 +25,14 @@ namespace Potato
             }
             return list;
         }
-        int shopPage;
         // The furthest chapter reached. A save from an older version may have to come back to a few new steps.
         int shopChapter;
 
         static bool IsFlavor(int key) => key>=FirstFlavor;
         // A place at the belt where the machine itself has not been bought yet.
         bool IsStation(int key) => key>=0 && key<Farm.Machines && key>=f.steps;
-        bool Unlocked(int key) => f.stars>0 || RankOf(key)>0 || !unlocks.TryGetValue(key,out int chapter) || shopChapter>=chapter;
+        bool Unlocked(int key) => f.stars>0 || RankOf(key)>0 || IsGoal(key) || !unlocks.TryGetValue(key,out int chapter) || shopChapter>=chapter;
         bool Listed(int key) => Unlocked(key) && !(key<FirstLevel && key!=LandCard && game.Outdated(key));
-        bool PageOpen(int page) => shopChapter>=opensWith[page] || f.stars>0 || System.Array.Exists(catalog[page],key=>!IsFlavor(key) && RankOf(key)>(key==LandCard?1:0));
-        static int PageFor(int key)
-        {
-            for(int i=0;i<catalog.Length;i++) if(System.Array.IndexOf(catalog[i],key)>=0) return i;
-            return FieldPage;
-        }
 
         int RankOf(int key) => key==LandCard?f.land:IsFlavor(key)?f.recipes[key-FirstFlavor]?1:0:key>=FirstLevel?f.levels[key-FirstLevel]:f.Rank(key);
         int MaxOf(int key) => key==LandCard?Farm.MaxBeds:IsFlavor(key)?1:key>=FirstLevel?rules.levels[key-FirstLevel].max:rules.machines[key].max;
@@ -116,9 +68,9 @@ namespace Potato
                 }
             switch(key)
             {
-                case Farm.Rake: return (3.35f+.45f*level).ToString("0.0",digits)+" m";
+                case Farm.Rake: return Farm.ReachAt(level).ToString("0.0",digits)+" m";
                 case Farm.Boots: case Farm.Tools: return "+"+(key==Farm.Tools?20:10)*level+"%";
-                case Farm.Pail: return Farm.Capacity+10*level+" szt.";
+                case Farm.Pail: return Farm.TankAt(level)+" szt.";
                 case Farm.Silo: return 100*(1+level)+" szt.";
                 case Farm.Lane: return level==0?"brak":Farm.LaneFields(level)+(Farm.LaneFields(level)<5?" pola":" pól");
                 case Farm.Depot: return Farm.DepotSize*(1+level)+" szt.";
@@ -129,7 +81,7 @@ namespace Potato
                 case Farm.Thermostat: return level==0?"pełny koszt":"−"+10*level+"%";
             }
             if(Farm.IsHire(key)) return level==0?"brak":100+20*(level-1)+"%";
-            if(level==0) return key<Farm.Machines?"korba":key==Farm.Sprinkler?"konewka":key==Farm.Starch?"2 zł":"brak";
+            if(level==0) return key<Farm.Machines?"korba":key==Farm.Sprinkler?"ręcznie":key==Farm.Starch?"2 zł":"brak";
             if(key<Farm.Machines) return PerSecond(f.RowSize*pace*f.LineRate/rules.machines[key].seconds);
             switch(key)
             {
@@ -169,10 +121,10 @@ namespace Potato
             if(Farm.IsHire(key) || key==Farm.Worker) return "tempo pracy";
             switch(key)
             {
-                case Farm.Rake: return "z tej odległości podnosisz";
+                case Farm.Rake: return "tak daleko sięga strumień";
                 case Farm.Boots: return "do szybkości chodzenia";
                 case Farm.Tools: return "do tempa każdego rolnika";
-                case Farm.Pail: return "mieści Twoje wiadro";
+                case Farm.Pail: return "mieści Twój zbiornik";
                 case Farm.Silo: case Farm.Depot: return "mieści skrzynia";
                 case Farm.Lane: return "obsługuje taśma";
                 case Farm.Triple: return "na jeden obrót korby";
@@ -211,27 +163,24 @@ namespace Potato
             return "";
         }
         static string PerSecond(float n) => n.ToString("0.0",digits)+" szt./s";
-        // Machines that must stand before a page makes sense.
-        static int StepFor(int page) => page==MachinePage?1:page==FlavorPage?Farm.SaltStep:page==TownPage?Farm.Machines:0;
-        // How many purchases on a page the player can make right now.
-        int Affordable(int page)
+        // Everything on the tree that the player can buy at this moment.
+        int readyNow;
+        float readyClock;
+        int ReadyUpgrades()
         {
-            int n=0;
-            if(f.steps<StepFor(page)) return page==MachinePage && f.cash>=game.StationCost?1:0;
-            if(page==TownPage) for(int i=0;i<Farm.ContractCount;i++) if(game.PacksFor(i)>0) n++;
-            if(page==TopPage) return tips.FindAll(tip=>f.cash>=game.PriceOf(tip.buy)).Count;
-            foreach(int key in catalog[page]) if(CanBuy(key) && Listed(key)) n++;
-            return n;
+            readyClock-=Time.unscaledDeltaTime;
+            if(readyClock>0) return readyNow;
+            readyClock=.4f;
+            readyNow=0;
+            foreach(var node in nodes) if(Listed(node.key) && CanBuy(node.key) && !(IsFlavor(node.key) && f.recipes[node.key-FirstFlavor])) readyNow++;
+            return readyNow;
         }
 
         void Purchased(int key)
         {
             int rank=RankOf(key);
             Notify("Kupiono   •   "+TitleOf(key)+(MaxOf(key)>1 && key!=LandCard && rank>1?"   poziom "+rank:""));
-            yard.Refresh(eye,0);
-            yard.UpdateCellar(false);
-            UpdateEquipment(0);
-            RefreshTips();
+            RefreshFarm();
             sound.Store();
             Save(false);
         }
