@@ -1,5 +1,9 @@
 # Potato Empire • projekt gry
 
+## Wiadro i podgląd partii
+
+W wiadrze widać każdą z 20 surowych bulw. Przytrzymaj PPM poza celem, by wysypać je na ziemię. Puść przycisk, aby zachować resztę. LPM zbiera rozsypane ziemniaki. Przy celowaniu w skup, lej lub skrzynię działa przekazanie towaru. Zielony okrąg wskazuje cel interakcji. Karta ładunku pokazuje bazową wycenę skupu bez czasowej promocji.
+
 ## Balans po 0.14.0
 
 Smażenie korbą bez silnika i pomocnika dodaje do 5 punktów jakości. Paczka o jakości 100 otrzymuje dodatkową złotówkę przed mnożnikami. Na dole ekranu widać jakość i wycenę partii bez chwilowego szału zakupów. Po samouczku przytrzymaj lewy Alt, aby zobaczyć cel i kierunek. Licznik dostępnych zakupów znajdziesz pod Tab.

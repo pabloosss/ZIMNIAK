@@ -6,6 +6,7 @@ Zaznaczenie oznacza implementację w kodzie. Testy uruchomieniowe mają osobną 
 
 - [x] Pole zwiększa plon bez premii do cen. Droższe silniki, premia za ręczne smażenie i idealną paczkę.
 - [x] Masa i rozmiar luźnych bulw, odbicia, wycena w HUD, prowadzenie pod lewym Alt.
+- [x] Wiadro pokazuje liczbę surowych bulw. PPM poza celem wysypuje je na ziemię. Dodany test zachowania identyfikatorów po częściowym wysypaniu i odczycie.
 - [ ] Ponowny pomiar tempa, testy .NET i Unity, w tym załadunek, zapis i odczyt.
 
 ## 0.1 • gospodarstwo i garaż

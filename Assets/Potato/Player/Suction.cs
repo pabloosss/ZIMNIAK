@@ -213,6 +213,26 @@ namespace Potato
             }
             if(f.hand.stage!=Stage.Raw) { if(Input.GetMouseButtonDown(1)) Complain("Towar wrzuć w SKUP albo do skrzyni"); return; }
             // Into the open one by one. Whatever flies over the rim of a chest falls in.
+            if(f.Gear==Gear.Bucket)
+            {
+                if(Portion(ref shotDebt,9,dt)==0) return;
+                Vector3 lip=yard.NozzleMouth;
+                Vector3 reach=lip-from;
+                // Keep the release point on this side of walls, including when looking down.
+                if(Physics.SphereCast(from,.09f,reach.normalized,out RaycastHit wall,reach.magnitude,
+                    Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
+                    lip=from+reach.normalized*Mathf.Max(0,wall.distance-.02f);
+                float spread=Mathf.Sin(f.hand.count*2.4f);
+                Vector3 drift=Vector3.ProjectOnPlane(dir,Vector3.up)*1.65f
+                    +eye.transform.right*(spread*.48f)+Vector3.down*.7f;
+                if(game.Eject(new Loose {x=lip.x,y=lip.y,z=lip.z,vx=drift.x,vy=drift.y,vz=drift.z,
+                    wx=5+spread*3,wy=spread*4,wz=-4}))
+                {
+                    yard.TipBucket();
+                    sound.Shot(0);
+                }
+                return;
+            }
             if(Portion(ref shotDebt,12,dt)==0) return;
             var speed=dir*13+Vector3.up*1.2f;
             var at=yard.NozzleMouth;
@@ -228,6 +248,7 @@ namespace Potato
             int flavor=f.hand.flavor, orders=f.order, deals=f.contractsDone;
             int moved=game.Shoot(place,n,index);
             if(moved==0) { Complain(Refusal(place,index)); return; }
+            if(f.Gear==Gear.Bucket) yard.TipBucket();
             var mouth=MouthOf(place,index);
             for(int i=0;i<Mathf.Min(moved,2);i++) yard.Fly(yard.NozzleMouth,mouth,stage,flavor,false,place==Into.Cellar?.4f:.14f);
             yard.Knock(place,index);

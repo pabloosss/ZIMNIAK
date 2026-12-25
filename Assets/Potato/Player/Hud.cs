@@ -165,15 +165,9 @@ namespace Potato
                 Paint.Ring(cx-size/2-2,cy-size/2-2,size+4,1,Fade(line,.55f));
                 Paint.Ring(cx-size/2,cy-size/2,size,done,tint);
             }
-            float wide=drawing?13+3*Mathf.Sin(Time.time*30):shooting?25:19;
             bool hot=Takes(aim) && !f.hand.Empty;
             var color=hot?good:drawing?yellow:cream;
-            if(!cranks) for(int i=0;i<4;i++)
-            {
-                float a=i*Mathf.PI/2+(drawing?Time.time*7:Mathf.PI/4), x=cx+wide*Mathf.Cos(a), y=cy+wide*Mathf.Sin(a);
-                Paint.Box(x-4,y-4,8,8,Fade(line,.75f),4);
-                Paint.Box(x-2.5f,y-2.5f,5,5,color,2.5f);
-            }
+            if(hot && !cranks && done<=0) Paint.Ring(cx-9,cy-9,18,1,Fade(good,.86f));
             Paint.Box(cx-3.5f,cy-3.5f,7,7,Fade(line,.75f),3.5f);
             Paint.Box(cx-2,cy-2,4,4,color,2);
         }
@@ -288,19 +282,26 @@ namespace Potato
         void TankPill(float cx)
         {
             if(f.hand.Empty) return;
-            const float w=420;
+            const float w=456;
+            float x=cx-w/2, y=height-(f.earned>120 || f.stars>0?90:136);
             bool full=f.hand.count>=f.PailLimit;
-            float x=cx-w/2+14, y=height-(f.earned>120 || f.stars>0?66:112);
-            float disc=62+(popRest>0?popRest*14:0);
-            Pill(x,y,w,48);
-            Token(f.hand.stage==Stage.Packed?(int)Icon.Flavor+f.hand.flavor:(int)Icon.Raw+(int)f.hand.stage,x-disc/2,y+24-disc/2,disc,full?bad:Hex("F6E3B4"));
+            bool pour=f.Gear==Gear.Bucket && f.hand.stage==Stage.Raw && !Takes(aim) && !yard.MoleOut;
+            int grade=f.hand.quality;
+            Color quality=grade>=95?good:grade<60?bad:cream;
             string product=rules.products[(int)f.hand.stage].label;
-            string carried=product+"  "+f.hand.count+"/"+f.PailLimit;
-            string detail="Jakość "+f.hand.quality+"%   ·   "+Zl(f.Quote(rules));
-            float font=Mathf.Min(17,182f*17/Mathf.Max(1,Paint.Width(carried,17,true)));
-            Outlined(x+40,y+1,184,30,carried,font,cream,TextAnchor.MiddleLeft);
-            Outlined(x+226,y+1,w-237,30,detail,14,good,TextAnchor.MiddleRight);
-            Bar(x+40,y+32,w-56,9,(float)f.hand.count/f.PailLimit,full?bad:yellow);
+            string count=f.hand.count+"/"+f.PailLimit;
+            string quote=Zl(f.Quote(rules));
+            float nameSize=Mathf.Min(18,190f*18/Mathf.Max(1,Paint.Width(product,18,true)));
+            Paint.Box(x,y,w,74,Fade(line,.92f),13);
+            Token(f.hand.stage==Stage.Packed?(int)Icon.Flavor+f.hand.flavor:(int)Icon.Raw+(int)f.hand.stage,x+9,y+10,48,cream);
+            Outlined(x+68,y+5,192,25,product,nameSize,cream,TextAnchor.MiddleLeft);
+            Outlined(x+262,y+5,74,25,count,16,full?yellow:cream,TextAnchor.MiddleRight);
+            Outlined(x+68,y+30,140,23,"Jakość "+grade+"%",15,quality,TextAnchor.MiddleLeft);
+            Outlined(x+208,y+30,128,23,pour?"PPM  Wysyp":full?"Pełny ładunek":"",14,cream,TextAnchor.MiddleRight);
+            Outlined(x+344,y+6,102,22,"Skup",14,cream,TextAnchor.MiddleCenter);
+            float priceSize=Mathf.Min(19,100f*19/Mathf.Max(1,Paint.Width(quote,19,true)));
+            Outlined(x+344,y+28,102,26,quote,priceSize,yellow,TextAnchor.MiddleCenter);
+            Bar(x+68,y+59,w-84,6,(float)f.hand.count/f.PailLimit,full?yellow:good);
         }
         // Shown together with the plan: the next order and its prize.
         void OrderCard()
