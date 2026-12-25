@@ -25,7 +25,7 @@ namespace Potato
 
     public sealed partial class Farm
     {
-        public const int Lane=70, BasketLimit=60, Portion=4;
+        public const int Lane=70, BasketLimit=120, Portion=4, FullPortion=40;
         public const float LaneSpeed=2.4f, LaneGap=.6f;
         // What lies in each basket. Potatoes on the belt lose their numbers and get new ones in the store.
         public int[] baskets=new int[Rows], basketGrades=new int[Rows];
@@ -54,7 +54,7 @@ namespace Potato
             bool Load(int count,int grades,int limit) => count>=0 && count<=limit && grades>=count && grades<=100*count;
             for(int i=0;i<Rows;i++) if(!Load(baskets[i],basketGrades[i],BasketLimit)) return false;
             foreach(var p in parcels)
-                if(p.field<0 || p.field>=Rows || p.count<1 || !Load(p.count,p.grades,Portion) || !(p.left>=0 && p.left<=LaneLayout.Length(p.field)+.01f)) return false;
+                if(p.field<0 || p.field>=Rows || p.count<1 || !Load(p.count,p.grades,FullPortion) || !(p.left>=0 && p.left<=LaneLayout.Length(p.field)+.01f)) return false;
             return owns[Lane] || parcels.Count==0 && Array.TrueForAll(baskets,n=>n==0);
         }
     }
@@ -62,7 +62,7 @@ namespace Potato
     public sealed partial class Business
     {
         // For the view: potatoes that fell into the store.
-        internal int laneArrived;
+        internal int laneArrived, laneSold;
         internal bool laneMoving;
         // The bed of the crop that Maja carries, so that she uses the nearest basket.
         int carriedFrom=-1;
@@ -113,46 +113,67 @@ namespace Potato
             return true;
         }
 
-        // The whole belt waits when the store is full, like the one in the garage.
+        // The belt never waits. What finds no room in the store goes to the buying station,
+        // the same way as the crop of the farmers and the drones.
         void TickLane(float dt)
         {
-            laneArrived=0;
+            laneArrived=laneSold=0;
             laneMoving=false;
             if(!f.Active(Farm.Lane)) return;
             var list=f.parcels;
             float step=Farm.LaneSpeed*dt;
-            int room=f.CellarLimit-f.CellarCount;
-            foreach(var p in list) if(p.left<=step && p.count>room) return;
             for(int i=list.Count-1;i>=0;i--)
             {
                 var p=list[i];
                 p.left-=step;
                 if(p.left>0) { list[i]=p; continue; }
-                if(!Store(p)) { p.left=0; list[i]=p; continue; }
-                laneArrived+=p.count;
+                Arrive(p);
                 list.RemoveAt(i);
             }
-            for(int i=0;i<f.Linked;i++) Send(i);
+            for(int i=0;i<f.Linked;i++) Send(i,step);
             laneMoving=list.Count>0;
         }
-        void Send(int field)
+        // Takes a share of the basket, so a full one empties faster. A portion that passes by is filled up,
+        // because portions from the far fields leave no gap on the belt.
+        void Send(int field,float step)
         {
-            if(f.baskets[field]==0) return;
+            int waiting=f.baskets[field];
+            if(waiting==0) return;
+            int share=Math.Min(waiting,Math.Max(Farm.Portion,waiting/6));
             float left=LaneLayout.Length(field);
-            // Both branches and all lifts meet on one belt, so keep a gap measured from its end.
-            foreach(var p in f.parcels) if(Math.Abs(p.left-left)<Farm.LaneGap) return;
-            int count=Math.Min(Farm.Portion,f.baskets[field]);
+            bool free=true;
+            for(int i=0;i<f.parcels.Count;i++)
+            {
+                var p=f.parcels[i];
+                if(Math.Abs(p.left-left)>=Farm.LaneGap) continue;
+                free=false;
+                bool passes=p.left<=left && p.left+step>left+.0001f;
+                int more=Math.Min(share,Farm.FullPortion-p.count);
+                if(!passes || more<=0) continue;
+                p.grades+=TakeOut(field,more);
+                p.count+=more;
+                f.parcels[i]=p;
+                return;
+            }
+            if(free) f.parcels.Add(new Parcel {field=field,count=share,grades=TakeOut(field,share),left=left});
+        }
+        // Lowers a basket and returns the grades of what was taken.
+        int TakeOut(int field,int count)
+        {
             int grades=count==f.baskets[field]?f.basketGrades[field]:f.basketGrades[field]*count/f.baskets[field];
             f.baskets[field]-=count;
             f.basketGrades[field]-=grades;
-            f.parcels.Add(new Parcel {field=field,count=count,grades=grades,left=left});
+            return grades;
         }
-        bool Store(Parcel p)
+        void Arrive(Parcel p)
         {
-            if(p.count>f.CellarLimit-f.CellarCount) return false;
             var crop=Numbered(p.count,p.grades);
-            Move(ref crop,ref f.rawStock,false);
-            return true;
+            int fits=Math.Min(p.count,f.CellarLimit-f.CellarCount);
+            if(fits>0) Pour(ref crop,ref f.rawStock,fits);
+            laneArrived+=fits;
+            if(fits==p.count) return;
+            laneSold+=p.count-fits;
+            SellCrop(ref crop);
         }
     }
 }

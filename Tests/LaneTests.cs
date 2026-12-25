@@ -34,18 +34,15 @@ static class LaneTests
         for(int i=0;i<1500;i++) { b.Tick(.02f); if(i%50==0) saved&=Restore(f).Valid(); }
         check(saved && f.InTransit==0 && f.rawStock.items.Sum(t=>t.grade)-before==grades && f.rawStock.items.Select(t=>t.id).Distinct().Count()==25,"Różna jakość przechodzi przez taśmę co do punktu");
 
-        // A full store stops the whole belt and nothing falls off.
+        // A full store does not stop the belt: whatever finds no room is sold.
         f.hand=new Batch(20,90); b.LoadBasket(1);
         var filler=new Batch(f.CellarLimit-3,90);
         f.rawStock=default;
         f.Identify(ref filler);
         f.rawStock=filler;
-        for(int i=0;i<2000;i++) b.Tick(.02f);
-        int waiting=f.InTransit;
-        check(waiting==20 && f.parcels.Count>0 && f.CellarCount==f.CellarLimit-3 && f.Valid(),"Pełny magazyn zatrzymuje taśmę");
-        f.rawStock=default;
-        for(int i=0;i<2000;i++) b.Tick(.02f);
-        check(f.InTransit==0 && f.CellarCount==20 && f.Valid(),"Taśma rusza, gdy zwolni się miejsce");
+        int cash=f.cash, soldBefore=f.rawSold;
+        for(int i=0;i<2000;i++) { b.Tick(.02f); valid&=f.Valid(); }
+        check(valid && f.InTransit==0 && f.CellarCount==f.CellarLimit && f.rawSold-soldBefore==17 && f.cash>=cash+17,"Przy pełnej skrzyni taśma oddaje nadmiar do skupu");
 
         // Several fields at once keep their distance on the shared part.
         f=new Farm {land=30,cash=1000000,workshop=true,steps=6};
@@ -63,6 +60,22 @@ static class LaneTests
             for(int n=1;n<at.Length;n++) apart&=at[n]-at[n-1]>Farm.LaneGap-.06f || at[n-1]==0;
         }
         check(apart && f.CellarCount==400 && f.InTransit==0 && f.Valid(),"Porcje z dziesięciu pól nie wpadają na siebie");
+
+        // Heavy traffic from the far fields must not lock the near baskets out.
+        f=new Farm {land=30,cash=1000000,workshop=true,steps=6};
+        b=new Business(f,rules);
+        b.Purchase(Farm.Lane);
+        while(b.Improve(Farm.Lane)) {}
+        int poured=0, worst=0;
+        valid=true;
+        for(int i=0;i<12000;i++)
+        {
+            if(i%50==0) for(int n=0;n<Farm.Rows;n++) { f.hand=new Batch(8,90); poured+=b.LoadBasket(n); f.hand=default; }
+            b.Tick(.02f);
+            if(i>2000) worst=Math.Max(worst,f.baskets.Max());
+            if(i%100==0) valid&=f.Valid();
+        }
+        check(valid && poured==240*Farm.Rows*8 && worst<Farm.BasketLimit/2,"80 ziemniaków na sekundę z dziesięciu pól nie zapycha żadnego kosza");
 
         // Maja, the gardener and the drones use the closest basket.
         f=new Farm {land=9,cash=100000,workshop=true,steps=6};

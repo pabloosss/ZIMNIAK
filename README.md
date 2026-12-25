@@ -1,4 +1,4 @@
-# Potato Empire 0.9.0
+# Potato Empire 0.9.1
 
 Jednoosobowy symulator farmy i produkcji chipsów na PC. Zaczynasz z **5 zł**, jedną grządką i wiadrem na **20 ziemniaków**. Sprzedajesz ziemniaki po złotówce, dokupujesz grządki, a za **80 zł** otwierasz garaż dziadka z pierwszą maszyną. Pięć następnych kupujesz po kolei i z każdą sprzedajesz droższy towar, od umytych ziemniaków po paczki chipsów. Z czasem prowadzisz dziesięć pól, zatrudniasz ośmioro pracowników i kierowcę, i automatyzujesz wszystko od sadzenia po wysyłkę. Po drodze szukasz dwunastu pamiątek po dziadku Stefanie, bo tylko one otwierają jego piwnicę.
 
@@ -161,9 +161,9 @@ Grządki kupujesz pojedynczo. Podejdź do tabliczki **NOWA GRZĄDKA** i naciśni
 **Taśma z pola** to koniec biegania z wiadrem do skrzyni. Kupisz ją w dziale **Pole** za 240 zł, w połowie czwartego rozdziału. Przy każdym podłączonym polu staje kosz. Wsyp do niego ziemniaki, a podnośnik wciągnie je na taśmę nad drogą i zawiezie prosto do skrzyni na plony.
 
 - Pierwszy zakup podłącza trzy pola, każdy następny poziom kolejne. Osiem poziomów wystarcza na wszystkie dziesięć.
-- Kosz mieści **60 ziemniaków**. Na tabliczce widać, ile w nim jest.
+- Kosz mieści **120 ziemniaków**. Na tabliczce widać, ile w nim jest.
 - Z kosza korzystają też rolnicy i drony. Mają bliżej, więc zbierają szybciej.
-- Gdy skrzynia na plony jest pełna, taśma staje i czeka. Lampka nad zakrętem świeci wtedy na czerwono. Nic nie spada.
+- Gdy skrzynia na plony jest pełna, taśma oddaje nadmiar prosto do skupu. Lampka nad zakrętem świeci wtedy na żółto. Kosze nigdy nie czekają.
 - Jakość ziemniaków się nie zmienia. Taśmę zatrzymasz przełącznikiem w sklepie.
 
 ## Skrzynia na plony
@@ -303,7 +303,7 @@ Dziadek zostawił po sobie **dwanaście pamiątek**. Osiem leży ukrytych na far
 | Nie mogę zebrać kolejnego ziemniaka | Sprawdź, czy niesiesz wiadro, masz w nim miejsce i zbierasz ten sam produkt. |
 | Skrzynia na plony nie przyjmuje towaru | Sprawdź limit miejsc. Trafiają tu tylko surowe ziemniaki. Umyte, obrane i paczki włóż do skrzyni na towary w garażu |
 | Rolnicy nie sadzą lub nie nawożą | Sprawdź tryb pola i gotówkę. Po opłaceniu sadzeniaków lub nawozu musi zostać na ich płacę, 1 zł za zadanie |
-| Taśma z pola stoi z ziemniakami | Skrzynia na plony jest pełna. Kup podajnik do leja, większą skrzynię albo sprzedaj nadmiar |
+| Taśma z pola oddaje ziemniaki do skupu | Skrzynia na plony jest pełna. Kup podajnik do leja albo większą skrzynię, jeśli wolisz zostawić plon na chipsy |
 | Maja niesie plon do skupu | Skrzynia na plony i lej są pełne. Zrób miejsce, jeśli wolisz zostawić ziemniaki na chipsy |
 | Taśma stoi, a skrzynia na towary jest pełna | Sprzedaj wszystko klawiszem F w skupie albo powiększ skrzynię klawiszem F. Na stałe pomoże kierowca lub kurier |
 | Maszyna nie kręci się mimo klikania | Nic przed nią nie czeka albo zator jest dalej. Podpowiedź pod wskaźnikiem poda właściwą maszynę |
