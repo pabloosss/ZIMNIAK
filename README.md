@@ -1,4 +1,4 @@
-# Potato Empire 0.4.1
+# Potato Empire 0.4.2
 
 Jednoosobowy symulator farmy i produkcji chipsów na PC. Zaczynasz z **5 zł**, jedną grządką i wiadrem na **20 ziemniaków**. Sprzedajesz ziemniaki po złotówce, dokupujesz grządki, a za **140 zł** otwierasz w garażu chipsownię. Z czasem prowadzisz dziesięć pól, zatrudniasz Maję i automatyzujesz wszystko od sadzenia po wysyłkę.
 

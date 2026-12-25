@@ -39,6 +39,26 @@ static class DroneTests
         check(!f.Valid(),"Dwa drony nie mogą mieć tego samego celu w zapisie");
         f.droneTargets[1]=0;
 
+        // A full store: one free place must not send the drones back and forth.
+        f=Open(); g=new Business(f,rules);
+        f.owns[Farm.Drone]=true;
+        f.rawStock=new Batch(f.CellarLimit);
+        f.Identify(ref f.rawStock);
+        f.loose.Add(new Loose {item=new Tuber {id=f.nextId++,grade=90},x=FieldLayout.X(0),y=.24f,z=FieldLayout.Z(0)});
+        void Room(int places)
+        {
+            f.rawStock=default;
+            f.rawStock=new Batch(f.CellarLimit-places);
+            f.Identify(ref f.rawStock);
+        }
+        g.TickAgriculture(flight*2,-1);
+        Room(9);
+        g.TickAgriculture(flight*2,-1);
+        check(f.loose.Count==1 && g.droneTarget[0]==null,"Przy pełnym magazynie dron czeka, aż zwolni się więcej miejsc");
+        Room(10);
+        g.TickAgriculture(flight*2,-1);
+        check(f.loose.Count==0 && f.CellarCount==f.CellarLimit-9 && f.Valid(),"Po zwolnieniu miejsc dron wraca do pracy");
+
         f=Open(); g=new Business(f,rules);
         f.owns[Farm.Drone]=f.owns[Farm.Station]=true;
         f.extra[Farm.Station]=9;

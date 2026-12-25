@@ -12,7 +12,7 @@ namespace Potato
             public readonly Transform[] fans=new Transform[4];
             public MeshRenderer led;
             public Vector3 home, leave;
-            public float trip;
+            public float trip, span;
         }
         const int RainPad=Farm.MaxCollectors, GuardPad=RainPad+1, CargoPad=RainPad+2, Pads=RainPad+3;
         const float DeckHeight=1.95f;
@@ -165,18 +165,24 @@ namespace Potato
                 for(int n=0,mine=0;n<game.gatheredCount;n++)
                 {
                     if(game.gatheredBy[n]!=i) continue;
-                    d.trip=flight;
-                    if(mine==0) d.leave=d.body.position;
                     if(!bodies.TryGetValue(game.gathered[n],out var v) || !v.free) continue;
                     v.start=v.body.position;
                     Park(v);
                     v.flight=v.duration=flight+mine++*.016f;
                     v.arc=1.04f;
+                    // Fly home with the catch only from the spot where it lay. On a large farm the next
+                    // potatoes are ready before the drone lands, and restarting the return from the
+                    // air kept it hopping above the store.
+                    var gap=d.body.position-v.start;
+                    gap.y=0;
+                    if(mine>1 || d.trip>0 || gap.sqrMagnitude>1.7f) continue;
+                    d.leave=d.body.position;
+                    d.trip=d.span=Mathf.Max(flight,Vector3.Distance(d.leave,CellarMouth(0))/20);
                 }
             if(d.trip>0)
             {
                 d.trip=Mathf.Max(0,d.trip-dt);
-                float t=1-d.trip/flight;
+                float t=1-d.trip/d.span;
                 d.body.position=Vector3.Lerp(d.leave,CellarMouth(0)+Vector3.up*(.5f+.28f*i),Mathf.SmoothStep(0,1,t))+
                     Vector3.up*(1.04f*Mathf.Sin(t*Mathf.PI));
                 return;
@@ -184,12 +190,12 @@ namespace Potato
             float cycle=f.droneCycles[i];
             Vector3 dest=p==null?d.home:new Vector3(p.x,Mathf.Lerp(1.65f,p.y+.35f,Mathf.InverseLerp(.79f,1,cycle)),p.z);
             if(p!=null) dest.y+=Mathf.Sin(Time.time*5+i)*.032f;
-            // Keep the grab aligned with the harvest clock on the longest return from the cellar.
+            // Keep the grab aligned with the harvest clock, but never faster than the eye can follow.
             float speed=7;
             if(p!=null && dt>0)
             {
                 float remaining=(.92f-cycle)*game.rules.machines[Farm.Drone].seconds/f.DroneRate;
-                speed=Mathf.Max(18,Vector3.Distance(d.body.position,dest)/Mathf.Max(dt,remaining));
+                speed=Mathf.Clamp(Vector3.Distance(d.body.position,dest)/Mathf.Max(dt,remaining),9,24);
             }
             Fly(d,dest,dt,speed);
         }

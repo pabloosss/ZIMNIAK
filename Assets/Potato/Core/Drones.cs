@@ -43,6 +43,8 @@ namespace Potato
         internal readonly Loose[] droneTarget=new Loose[Farm.MaxCollectors];
         internal readonly int[] gathered=new int[Farm.MaxLoad*Farm.MaxCollectors], gatheredBy=new int[Farm.MaxLoad*Farm.MaxCollectors];
         internal int gatheredCount;
+        const int RoomToResume=10;
+        bool storeFull;
         internal int rainBed=-1, guardBed=-1, rainedBed=-1, guardedBed=-1;
         internal int cargoSlot=-1, cargoBin=-1;
         public int CargoFlights { get; private set; }
@@ -54,7 +56,11 @@ namespace Potato
         }
         void Gather(float dt,int workingBed)
         {
-            if(!f.Active(Farm.Drone) || f.CellarCount>=f.CellarLimit) return;
+            // A full store sends the drones to their deck until there is room for a proper load again.
+            int room=f.CellarLimit-f.CellarCount;
+            if(room<=0) storeFull=true;
+            else if(room>=RoomToResume) storeFull=false;
+            if(!f.Active(Farm.Drone) || storeFull) return;
             for(int i=0;i<f.Collectors;i++)
                 if(f.CellarCount<f.CellarLimit) Gather(i,dt,workingBed);
         }
