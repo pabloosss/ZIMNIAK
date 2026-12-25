@@ -172,6 +172,11 @@ namespace Potato
                 waitRelease=true;
                 return;
             }
+            if(aim && aim.kind==Kind.Station && aim.index<f.steps && Input.GetKeyDown(KeyCode.F))
+            {
+                BuyMotor(aim.index);
+                return;
+            }
             if(aim && aim.kind==Kind.Cellar && !secondary)
             {
                 CellarInput(tap,key);

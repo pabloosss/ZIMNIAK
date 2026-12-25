@@ -17,6 +17,11 @@ namespace Potato
     {
         public const int Machines=6, Width=61, MaxRow=6;
         public const float Gap=.32f, Length=11.5f, FirstGate=1.2f, Pitch=1.84f;
+        // Rows that wait for the next machine pile up, so a whole hopper fits between two machines.
+        public const float Tight=.076f;
+        public const int Pile=20;
+        // Motors on both sides keep pace with each other and need no pile.
+        public bool Piles(int machine) => machine>0 && (!owns[machine] || !owns[machine-1]);
         // One row in this many brings a record potato.
         public const int PrizeEvery=45;
         public static float Gate(int machine) => FirstGate+Pitch*machine;
@@ -55,6 +60,13 @@ namespace Potato
                 if((int)row.stage==machine && !Rides(row)) return row.at>=Gate(machine)-1.6f*Gap;
             return false;
         }
+        // No room is left behind this machine, so turning it further changes nothing.
+        public bool Full(int machine)
+        {
+            if(machine<steps-1) return Queue(machine+1)>=Pile;
+            int k=line.FindIndex(row => (int)row.stage==machine && !Rides(row));
+            return OutBlocked && k>0 && line[k-1].at<Gate(machine)+Gap-.01f;
+        }
         // Goods stand at the very end, because the crate is full or holds something else.
         public bool OutBlocked => line.Count>0 && line[0].at>=Length-.01f;
         public int Prize => line.FindIndex(row => row.prize);
@@ -71,17 +83,17 @@ namespace Potato
 
         bool LineValid()
         {
-            if(line==null || line.Count>64 || work?.Length!=Machines || Array.Exists(work,w => !(w>=0 && w<=64)) ||
+            if(line==null || line.Count>200 || work?.Length!=Machines || Array.Exists(work,w => !(w>=0 && w<=64)) ||
                 hopper<0 || hopper>HopperLimit || hopperGrades<hopper || hopperGrades>100*hopper ||
                 outCount<0 || outCount>Capacity || outGrades<0 || outGrades>100*outCount || outFlavor<0 || outFlavor>=FlavorCount ||
                 !(momentum>=0 && momentum<=1) || !(flow>=0 && flow<=60) || groszy<0 || groszy>=100 || sincePrize<0 || sincePrize>PrizeEvery) return false;
-            float ahead=Length+Gap;
+            float ahead=Length+Tight;
             foreach(var row in line)
             {
                 int s=(int)row.stage;
                 if(s<0 || s>steps || row.count<1 || row.count>RowSize || row.quality<0 || row.quality>100 ||
                     row.flavor<0 || row.flavor>=FlavorCount || row.flavor>0 && row.stage<Stage.Salted ||
-                    !(row.at>=0 && row.at<=ahead-Gap+.01f)) return false;
+                    !(row.at>=0 && row.at<=ahead-Tight+.01f)) return false;
                 if(s==0 && row.at>Gate(0)+.01f || s>0 && row.at<Gate(s-1)-.01f) return false;
                 ahead=row.at;
             }
@@ -98,6 +110,8 @@ namespace Potato
         // Counters for effects. They only ever grow while the farm is loaded.
         public readonly int[] processed=new int[Farm.Machines];
         public int Delivered { get; private set; }
+        // Rows leave in the order they came, so this gives each one a lasting number.
+        public int Fed { get; private set; }
 
         float MotorRate(int i) => f.MachineRate(i)/rules.machines[i].seconds;
         // Rows per second from the motor and from the people who help at this machine.
@@ -114,11 +128,12 @@ namespace Potato
             }
         }
         // The machine with a full stretch of belt in front of it, or -1. The last one wins,
-        // because a jam grows backwards. A blocked crate is nobody's fault.
+        // because a jam grows backwards. A blocked crate is nobody's fault. In front of a crank
+        // the pile may grow for longer, because the player works through one machine at a time.
         public int Bottleneck()
         {
             if(f.OutBlocked) return -1;
-            for(int i=f.steps-1;i>=0;i--) if(f.Queue(i)>=(i==0?3:5)) return i;
+            for(int i=f.steps-1;i>=0;i--) if(f.Queue(i)>=(i==0?3:f.owns[i]?5:15)) return i;
             return -1;
         }
 
@@ -252,12 +267,14 @@ namespace Potato
             f.flow=Math.Max(0,f.flow-dt);
             f.momentum=Math.Max(0,Math.Min(1,f.momentum+(f.flow>0?dt/45:-dt/12)));
             float move=f.BeltSpeed*dt, ahead=float.PositiveInfinity;
-            int worked=-1;
+            int worked=-1, waits=-1;
             for(int k=0;k<f.line.Count;k++)
             {
                 var row=f.line[k];
-                float to=Math.Max(row.at,Math.Min(row.at+move,ahead-Farm.Gap));
-                if(!f.Rides(row))
+                int next=f.Rides(row)?-1:(int)row.stage;
+                float to=Math.Max(row.at,Math.Min(row.at+move,ahead-(next>=0 && next==waits && f.Piles(next)?Farm.Tight:Farm.Gap)));
+                waits=next;
+                if(next>=0)
                 {
                     int i=(int)row.stage;
                     float gate=Farm.Gate(i);
@@ -273,6 +290,7 @@ namespace Potato
                     {
                         if(f.work[i]>=1) { f.work[i]-=1; Process(ref row,i); }
                         else to=gate;
+                        waits=(int)row.stage;
                     }
                 }
                 else if(to>=Farm.Length)
@@ -292,6 +310,7 @@ namespace Potato
             f.hopper-=count;
             bool prize=++f.sincePrize>=Farm.PrizeEvery;
             if(prize) f.sincePrize=0;
+            Fed++;
             f.line.Add(new Row {count=count,quality=quality,prize=prize,at=Math.Min(move,ahead-Farm.Gap)});
         }
 

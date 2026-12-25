@@ -15,6 +15,8 @@ static class FlowTests
         int investments=rules.machines.Take(8).Sum(m=>m.cost);
         for(int i=0;i<8;i++)
             if(!b.Purchase(i)) throw new Exception("Nieudany zakup maszyny "+i);
+        // Motors of the fourth level run at the base speed.
+        for(int i=0;i<Farm.Machines;i++) f.extra[i]=3;
         f.workerToCellar=false;
         check(b.ToggleDock(0) && !b.ToggleDock(1) && f.cash==opening-investments,
             "Start pełnej linii z pracownicą i odbiorem paczek");

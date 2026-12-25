@@ -23,7 +23,10 @@ namespace Potato
         // Levels bought on top of the first purchase. The first one always counts as level 1.
         public int[] extra=new int[EquipmentCount];
         public int Rank(int id) => owns[id]?1+extra[id]:0;
-        public float LevelRate(int id) => 1+.2f*extra[id];
+        // The cheap first motor is slow. Every other device starts at its full base speed.
+        public const float FirstMotor=.4f;
+        public static float RateAt(int id,int rank) => (id<Machines?FirstMotor:1)+.2f*(rank-1);
+        public float LevelRate(int id) => RateAt(id,1+extra[id]);
         bool ExtraValid()
         {
             if(extra?.Length!=EquipmentCount) return false;
