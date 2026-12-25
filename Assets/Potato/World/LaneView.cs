@@ -119,10 +119,10 @@ namespace Potato
         void Leg(Transform t,Vector3 at,bool across)
         {
             m.Box(t,at.x,.05f,at.z,.26f,.1f,.26f,"9B9284");
-            m.Box(t,at.x,BeltY*.5f-.05f,at.z,.09f,BeltY-.1f,.09f,Dark);
-            m.Box(t,at.x,BeltY-.14f,at.z,across?.09f:.56f,.07f,across?.56f:.09f,Dark);
+            m.Box(t,at.x,BeltY*.5f-.05f,at.z,.09f,BeltY-.1f,.09f,Tin);
+            m.Box(t,at.x,BeltY-.14f,at.z,across?.09f:.56f,.07f,across?.56f:.09f,Tin);
             for(int s=-1;s<=1;s+=2)
-                m.Limb(t,new Vector3(at.x,BeltY-.5f,at.z),new Vector3(at.x+(across?0:s*.22f),BeltY-.16f,at.z+(across?s*.22f:0)),.045f,Dark);
+                m.Limb(t,new Vector3(at.x,BeltY-.5f,at.z),new Vector3(at.x+(across?0:s*.22f),BeltY-.16f,at.z+(across?s*.22f:0)),.045f,Tin);
         }
         // Rails with a set of slats that slides by one step and starts again.
         void Belt(Transform parent,Vector3 from,Vector3 to)
