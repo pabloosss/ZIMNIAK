@@ -123,15 +123,11 @@ static class StaffTests
         f.Identify(ref f.rawStock);
         Work(g,40);
         check(f.hopper==25 && f.rawStock.Empty && f.Valid(),"Magazynier przesypuje cały zapas do leja i nic nie gubi");
-        f.hopper=f.hopperGrades=0;
-        f.outCount=12; f.outGrades=12*95; f.outFlavor=0;
-        Work(g,40);
-        check(f.outCount==0 && f.GoodsStored==12 && f.Valid(),"Magazynier odnosi paczki z taśmy na regał");
 
-        // The hopper feeds itself and the packer puts the goods away. Bartek still earns his wage.
+        // The hopper feeds itself. Bartek still earns his wage.
         (f,g)=With(rules,Post.Store);
         int bartek=Hire(Post.Store);
-        f.owns[Farm.Intake]=f.autoIntake=true; f.owns[5]=f.autoPack=true;
+        f.owns[Farm.Intake]=f.autoIntake=true;
         f.peels=45;
         FillStore(f);
         g.TickStaff(.05f,-1);
@@ -171,10 +167,10 @@ static class StaffTests
     static void Stall(Rules rules, Action<bool,string> check)
     {
         var (f,g)=With(rules,Post.Stall);
-        f.Bin(0)=new Batch(15,95,Stage.Packed);
+        f.Put(new Batch(15,95,Stage.Packed));
         int cash=f.cash;
         Work(g,60);
-        check(f.GoodsStored==0 && f.sold==15 && f.cash>cash && f.Valid(),"Sprzedawczyni sprzedaje paczki z regału");
+        check(f.DepotCount==0 && f.sold==15 && f.cash>cash && f.Valid(),"Sprzedawczyni sprzedaje paczki ze skrzyni");
         f.rawStock=new Batch(Farm.RawReserve+10,90);
         f.Identify(ref f.rawStock);
         Work(g,60);
@@ -233,7 +229,7 @@ static class StaffTests
     {
         // Format 12 did not know employees or the pail.
         var old=new Farm {version=12,workshop=true,steps=6,cash=321,land=9,sold=80,order=2,mission=30};
-        old.owns[0]=old.owns[Farm.Driver]=old.owns[Farm.Rack]=true;
+        old.owns[0]=old.owns[Farm.Driver]=old.owns[64]=true;
         old.hand=new Batch(20,80);
         old.Identify(ref old.hand);
         var doc=JsonSerializer.SerializeToNode(old,Options).AsObject();

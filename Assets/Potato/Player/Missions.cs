@@ -35,17 +35,18 @@ namespace Potato
         bool GoalAffordable => goalNow!=null && goalNow.Paid && !f.Done(goalNow) && f.cash>=game.PriceOf(goalNow);
 
         static int MissionKey(Mission m) => m==null?-1:m.goal==Goal.Land?LandCard:m.goal==Goal.Buy?m.id:
-            m.goal==Goal.Raise?FirstLevel+m.id:m.goal==Goal.Recipe?(int)Icon.Flavor+m.id:-1;
+            m.goal==Goal.Raise?FirstLevel+m.id:m.goal==Goal.Recipe?FirstFlavor+m.id:-1;
         static int MissionPage(Mission m) => m==null?-1:m.goal==Goal.Recipe?FlavorPage:m.goal==Goal.Workshop || m.goal==Goal.Station?MachinePage:
             m.goal==Goal.Star?FreshPage:m.goal==Goal.Contract?TownPage:MissionKey(m)>=0?PageFor(MissionKey(m)):-1;
-        bool IsGoal(int key) => goalNow!=null && !f.Done(goalNow) && MissionKey(goalNow)==key;
+        bool IsGoal(int key) => goalNow!=null && !f.Done(goalNow) &&
+            (goalNow.goal==Goal.Station || goalNow.goal==Goal.Workshop?key==f.steps:MissionKey(goalNow)==key);
         int MissionIcon(Mission m)
         {
             switch(m.goal)
             {
                 case Goal.Dig: return (int)Icon.Raw;
                 case Goal.SellRaw: return (int)Icon.Coin;
-                case Goal.Feed: return Farm.Feeder;
+                case Goal.Feed: return FeedIcon;
                 case Goal.SellPacks: return (int)Icon.Packed;
                 case Goal.Goods: return (int)Icon.Washed;
                 case Goal.Workshop: return 0;
@@ -80,7 +81,7 @@ namespace Potato
         }
         // Where to go with the money.
         string MissionPlace(Mission m) => m.goal==Goal.Workshop?"brama garażu":m.goal==Goal.Station?"skrzynia przy taśmie lub sklep":
-            m.goal==Goal.Land?"tabliczka na polu lub sklep":"sklep SPRZĘT, "+shopTabs[MissionPage(m)];
+            m.goal==Goal.Land?"tabliczka na polu lub sklep":"sklep, dział "+shopTabs[MissionPage(m)];
 
         void CampaignPanel()
         {

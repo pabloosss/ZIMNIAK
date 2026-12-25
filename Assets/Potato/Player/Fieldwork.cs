@@ -82,7 +82,7 @@ namespace Potato
                 {
                     sound.Click();
                     Save(false);
-                    Notify("Pole "+(row+1)+(f.Automated(i)?"   •   Dopuszczono maszyny i Maję":"   •   Praca ręczna"));
+                    Notify("Pole "+(row+1)+(f.Automated(i)?"   •   Rolnicy znów tu pracują":"   •   Pracujesz tu tylko Ty"));
                 }
                 else if (p.soil<=Soil.Dug && Input.GetKeyDown(KeyCode.R) &&
                     game.PlanCrop(row,(f.plantingPlan[row]+1)%Farm.Varieties))
@@ -183,15 +183,15 @@ namespace Potato
             bool shortcuts=workingBed<0;
             int crop=f.CropSize(i);
             Card(x,y,432,shortcuts?148:110,dark);
-            Symbol(eaten?(int)Icon.Beetle:p.soil==Soil.Grass?Farm.Digger:p.soil==Soil.Dug?LandCard:p.soil==Soil.Planted?Farm.Sprinkler:
-                p.soil==Soil.Wet?(available?Farm.Feeder:(int)Icon.Level+Farm.Compost):(int)Icon.Raw,x+10,y+9,60);
+            Symbol(eaten?(int)Icon.Beetle:p.soil==Soil.Grass?SpadeIcon:p.soil==Soil.Dug?LandCard:p.soil==Soil.Planted?Farm.Sprinkler:
+                p.soil==Soil.Wet?(available?FeedIcon:(int)Icon.Level+Farm.Compost):(int)Icon.Raw,x+10,y+9,60);
             Prompt(x+80,y+7,340,34,(available?"E / LPM   ":"")+FieldLabel(i),18,cream);
             Text(x+16,y+77,404,25,"Pole "+(i/3+1)+"   •   "+f.VarietyName(i)+"   •   "+crop+
                 " szt.   •   jakość "+f.GradeFor(i,p.enriched),14,muted,true,TextAnchor.MiddleCenter);
             if(shortcuts)
             {
                 Paint.Box(x+12,y+105,408,2,new Color(1,.88f,.66f,.22f),1);
-                Prompt(x+16,y+108,400,33,(f.Automated(i)?"F   Wyłącz automatykę":"F   Włącz automatykę")+
+                Prompt(x+16,y+108,400,33,(f.Automated(i)?"F   Zostaw to pole mi":"F   Wpuść rolników")+
                     (p.soil<=Soil.Dug?"      R   Zmień odmianę":""),14,yellow,true);
             }
             if (p.soil == Soil.Planted)

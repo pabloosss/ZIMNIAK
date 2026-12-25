@@ -8,7 +8,7 @@ static class FlowTests
     public static void Run(Rules rules, Action<bool,string> check)
     {
         const float dt=.125f;
-        const int opening=5000, perCrop=4;
+        const int opening=5000, perCrop=5;
         var json=new JsonSerializerOptions { IncludeFields=true, IgnoreReadOnlyProperties=true };
         var f=new Farm {workshop=true,steps=6,land=6,cash=opening };
         var b=new Business(f,rules);
@@ -18,9 +18,7 @@ static class FlowTests
         // Motors of the fourth level run at the base speed.
         for(int i=0;i<Farm.Machines;i++) f.extra[i]=3;
         f.workerToCellar=false;
-        // The ledger needs equal potatoes, so fertilizer is left to a feeder that never runs here.
-        f.owns[Farm.Feeder]=true;
-        check(b.ToggleDock(0) && !b.ToggleDock(1) && f.cash==opening-investments,
+        check(f.cash==opening-investments,
             "Start pełnej linii z pracownicą i odbiorem paczek");
 
         int step=0, sown=0, crops=0, direct=0, buffered=0, fed=0;
@@ -47,10 +45,10 @@ static class FlowTests
 
         void Dispatch()
         {
-            int amount=f.Stock(0).count+f.Stock(2).count+f.Stock(1).count;
+            int amount=f.DepotCount;
             int bonus=book.Deliver(amount);
-            // Each harvest is unfertilized. Its grade is 90, adding 1 zł per pack.
-            int price=(int)rules.products[6].price+1+market[(f.day-1)%4];
+            // Each harvest is fertilized. Its grade is 100, adding 2 zł per pack.
+            int price=(int)rules.products[6].price+2+market[(f.day-1)%4];
             int value=amount*price+bonus;
             Require(b.DispatchQuote(out int count)==value && count==amount &&
                     b.Dispatch()==value && b.Dispatch()==0,"Niezgodna wycena lub podwójna sprzedaż");
@@ -68,7 +66,7 @@ static class FlowTests
             void Count(int count,int quality,Stage stage)
             {
                 if(count==0) return;
-                Require(quality==90,"Zmieniona jakość");
+                Require(quality==100,"Zmieniona jakość");
                 units+=count;
                 work+=count*(int)stage;
                 small+=count*((stage>=Stage.Fried?40:0)+(stage>=Stage.Salted?20:0)+(stage==Stage.Packed?100:0));
@@ -78,7 +76,6 @@ static class FlowTests
             Lot(f.workerLoad);
             Lot(f.rawStock);
             for(int i=0;i<f.DepotKinds;i++) Lot(f.DepotLot(i));
-            for(int i=0;i<Farm.StockCount;i++) Lot(f.Stock(i));
             if(f.hopper>0) Count(f.hopper,f.hopperGrades/f.hopper,Stage.Raw);
             foreach(var row in f.line) Count(row.count,row.quality,row.stage);
             expenses=investments+sown+crops+work/10+small/100;
@@ -98,6 +95,7 @@ static class FlowTests
             if(drain && f.workerLoad.Empty) f.workerPaused=true;
             // The ledger needs equal harvests. Beetles have their own tests.
             f.pestTimer=0;
+            foreach(var p in f.plots) p.enriched|=p.soil==Soil.Wet;
             b.Tick(dt);
             if(f.day!=day)
             {
@@ -118,16 +116,14 @@ static class FlowTests
                     Require(b.WorkerAction(job),"Pracownica nie wykonała dostępnej czynności");
                 }
             }
-            int moved=b.TickDocks(dt);
             if(step%16==0 && b.FromCellar()>0) { b.PourIn(); b.ToCellar(); fed++; }
-            if(waitingForRestart && moved==0) { restarts++; waitingForRestart=false; }
+            if(waitingForRestart && !f.OutBlocked) { restarts++; waitingForRestart=false; }
             if(!savedBelt && f.line.Count>5) { Reload(); savedBelt=true; }
 
-            bool blocked=Enumerable.Range(0,3).All(i=>f.Stock(i).count==f.RackLimit) && f.DepotCount==f.DepotLimit &&
+            bool blocked=f.DepotCount==f.DepotLimit &&
                 f.HopperFree<perCrop && f.CellarLimit-f.CellarCount<perCrop;
             if(blocked && !drain)
             {
-                Require(moved<0 && b.PackBlocked,"Linia nadpisuje zajęty bufor");
                 if(!savedBlock) { Reload(); savedBlock=true; }
                 if(++held==40)
                 {

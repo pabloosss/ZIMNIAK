@@ -25,10 +25,9 @@ namespace Potato
             f.disabled[i]=false;
             if(i==Farm.Worker) f.workerToCellar=!f.workshop || f.autoIntake || f.owns[Farm.Lane];
             if(i==Farm.Lane) f.workerToCellar=true;
-            if(i==Farm.Planter) f.autoPlant=true;
-            if(i==Farm.Feeder) f.autoFeed=true;
             if(i==Farm.Intake) f.autoIntake=true;
             if(i==Farm.Courier) f.autoCourier=true;
+            f.Bundle();
             return true;
         }
 
@@ -90,6 +89,7 @@ namespace Potato
                     if (employee)
                     {
                         PayWage(WorkerPay);
+                        LeaveSome(i,crop.count,crop.quality);
                         Move(ref crop,ref f.workerLoad,false);
                         carriedFrom = i;
                     }
@@ -109,7 +109,6 @@ namespace Potato
 
         public void Tick(float dt)
         {
-            f.RestoreTransfers();
             f.time += dt;
             f.played += dt;
             if (f.time >= Farm.Day)
@@ -126,7 +125,7 @@ namespace Potato
             for (int i = 0; i < f.Area; i++)
             {
                 var p = f.plots[i];
-                if (p.soil == Soil.Planted && f.Automated(i) && f.owns[Farm.Sprinkler]) p.soil = Soil.Wet;
+                Sprinkle(i);
                 if (p.soil != Soil.Wet) continue;
                 p.growth = Math.Min(1, p.growth + dt / f.GrowthFor(i));
                 if (p.growth >= 1) p.soil = Soil.Ripe;
@@ -155,6 +154,10 @@ namespace Potato
                 f.xp++;
                 return true;
             }
+            return Pass(target,-1,TendBed,() => f.workerLoad.count);
+        }
+        bool TendBed(int target)
+        {
             var p=f.plots[target];
             if(p.soil!=Soil.Ripe && Littered(target))
             {

@@ -9,7 +9,7 @@ static class ExpansionTests
     {
         var options=new JsonSerializerOptions { IncludeFields=true, IgnoreReadOnlyProperties=true };
         Farm Restore(Farm f) => JsonSerializer.Deserialize<Farm>(JsonSerializer.Serialize(f,options),options);
-        var old=new Farm {workshop=true,steps=6,land=3,version=3,owns=new bool[9],cash=71,autoPack=true,autoWash=true};
+        var old=new Farm {workshop=true,steps=6,land=3,version=3,owns=new bool[9],cash=71};
         old.owns[0]=old.owns[5]=old.owns[7]=true;
         old.shelves[1]=new Batch(5,98,Stage.Peeled){done=3};
         old.Identify(ref old.shelves[1]);
@@ -19,18 +19,18 @@ static class ExpansionTests
         old.grip=new Tuber{id=old.nextId++,grade=91};
         old.loose.Add(new Loose{item=new Tuber{id=old.nextId++,grade=98},y=.63f,wx=3});
         var doc=JsonSerializer.SerializeToNode(old,options).AsObject();
-        foreach(string name in new[]{"rawStock","washedStock","autoFeed","autoPlant","autoIntake","autoCourier",
-            "intakeTimer","courierTimer","plantCycle","feedCycle","workerToCellar"}) doc.Remove(name);
+        foreach(string name in new[]{"rawStock","washedStock","autoIntake","autoCourier",
+            "intakeTimer","courierTimer","workerToCellar"}) doc.Remove(name);
         var f=doc.Deserialize<Farm>(options);
-        check(f.Upgrade() && f.Upgrade() && f.Valid() && f.version==Farm.SaveVersion && f.owns.Length==Farm.EquipmentCount && f.autoPack &&
-            !f.autoWash && f.owns[7] && f.workerToCellar && !f.autoCourier && f.CellarLimit==100 && f.CellarCount==0,
+        check(f.Upgrade() && f.Upgrade() && f.Valid() && f.version==Farm.SaveVersion && f.owns.Length==Farm.EquipmentCount &&
+            f.owns[7] && f.workerToCellar && !f.autoCourier && f.CellarLimit==100,
             "Migracja 0.1.2 zachowuje zakupy i ustawia trasę do magazynu przy polu");
-        check(f.cash==71 && f.Stock(0).done==0 && f.Stock(0).stage==Stage.Raw && f.Stock(0).items[4].id==5 && f.Stock(2).count==5 &&
+        check(f.cash==71 && f.rawStock.done==0 && f.rawStock.items[4].id==5 && f.Stored()==5 &&
             f.hand.items[4].id==10 && f.grip.id==11 && f.loose.Single().item.id==12 && f.nextId==13,
-            "Migracja wszystkich półek, pracy w toku, dłoni i lotu bez zmiany identyfikatorów");
+            "Migracja półek, pracy w toku, dłoni i lotu bez zmiany identyfikatorów");
         var under=doc.Deserialize<Farm>(options);
         under.playerX=under.bucketX=under.loose[0].x=Handling.CellarX;
-        under.playerZ=under.bucketZ=under.loose[0].z=Handling.CellarZ(0);
+        under.playerZ=under.bucketZ=under.loose[0].z=Handling.CellarZ;
         under.carrying=false;
         check(under.Upgrade() && under.playerX> -6.9f && under.bucketX> -6.9f && under.loose[0].x> -6.9f &&
             under.loose[0].item.id==12 && under.hand.count==5,"Usunięcie kolizji starego zapisu z nowym magazynem");
@@ -48,19 +48,19 @@ static class ExpansionTests
         check(b.WorkerAction(0) && BarrowTests.Unloads(b,Farm.StoreJob) && f.CellarCount==4 &&
             b.ToggleDevice(Farm.Worker) && !f.workerToCellar && b.ToggleDevice(Farm.Worker),"Trasa Mai do magazynu albo do leja");
         check(b.Purchase(Farm.Intake) && b.TickIntake(.1f)==4 && f.hopper==4 && f.CellarCount==0 && b.TickIntake(5)==0,"Podajnik przenosi zapas do leja");
-        f.Bin(0)=new Batch(20,100,Stage.Packed);
+        f.Put(new Batch(20,100,Stage.Packed));
         check(b.Purchase(Farm.Courier) && b.TickCourier(29)==0 && b.Dispatch()==158 && f.courierTimer==0 &&
             b.TickCourier(1)==0 && f.todaySold==20 && f.Valid(),"Ręczny odbiór przed kurierem anuluje licznik i drugą zapłatę");
-        check(!b.ToggleDevice(Farm.Silo) && !b.ToggleDevice(-1) && !b.ToggleDevice(Farm.Feeder),
+        check(!b.ToggleDevice(Farm.Silo) && !b.ToggleDevice(-1) && !b.ToggleDevice(Farm.Tools),
             "Panel automatyzacji odrzuca niedostępne przełączniki");
 
         int hits=0;
-        for(int lane=0;lane<2;lane++)
+        foreach(float along in new[]{-1f,1f})
         foreach(float step in new[]{.01f,.02f,1f/30})
         foreach(float distance in new[]{.45f,1.3f,2.4f,3.2f})
         foreach(float zOffset in new[]{-.45f,0f,.45f})
         {
-            float x=Handling.CellarX+distance,z=Handling.CellarZ(lane)+zOffset,y=1.36f;
+            float x=Handling.CellarX+distance,z=Handling.CellarZ+along+zOffset,y=1.36f;
             int n=Handling.FlightSteps((float)Math.Sqrt(distance*distance+zOffset*zOffset+.28f*.28f),step);
             float vx=Handling.LaunchSpeed(-distance,0,Handling.Drag,step,n);
             float vy=Handling.LaunchSpeed(Handling.CellarLip-y,-9.81f,Handling.Drag,step,n);
@@ -69,11 +69,11 @@ static class ExpansionTests
             {
                 float damping=1-Handling.Drag*step;
                 vx*=damping; vy=(vy-9.81f*step)*damping; vz*=damping;
-                if(Handling.CellarCrossing(x,y,z,x+vx*step,y+vy*step,z+vz*step)==lane){hits++;break;}
+                if(Handling.CellarCrossing(x,y,z,x+vx*step,y+vy*step,z+vz*step)){hits++;break;}
                 x+=vx*step; y+=vy*step; z+=vz*step;
             }
         }
-        check(hits==72 && Handling.CellarCrossing(-8,0,-2.75f,-8,2,-2.75f)==-1,
-            "72 trajektorie do dwóch komór i odrzucenie trafienia od spodu");
+        check(hits==72 && Handling.CellarCrossing(-8,0,-2.75f,-8,2,-2.75f)==false,
+            "72 trajektorie do skrzyni na plony i odrzucenie trafienia od spodu");
     }
 }

@@ -5,13 +5,10 @@ namespace Potato
 {
     public sealed partial class Yard
     {
-        readonly Transform[] tunnels=new Transform[RowCount], lamps=new Transform[RowCount], seedBins=new Transform[RowCount],
-            compostBins=new Transform[RowCount], qualityFlags=new Transform[RowCount], ploughs=new Transform[Farm.MaxBeds],
-            diggers=new Transform[Farm.MaxBeds];
+        readonly Transform[] tunnels=new Transform[RowCount], lamps=new Transform[RowCount],
+            qualityFlags=new Transform[RowCount];
         readonly Light[] growLights=new Light[RowCount];
         Transform thermos;
-        int lifting=-1;
-        float forkTime;
 
         static void SetVisible(Transform part,bool shown)
         {
@@ -22,7 +19,6 @@ namespace Potato
         {
             // Each row of equipment inherits visibility from its central bed.
             for(int row=0;row<RowCount;row++) BuildTunnel(row,beds[row*3].transform);
-            for(int i=0;i<beds.Length;i++) BuildDiggers(i);
             BuildFleet();
             BuildTown();
             BuildThermos();
@@ -57,45 +53,12 @@ namespace Potato
             glow.range=4.8f;
             glow.shadows=LightShadows.None;
 
-            var bin=seedBins[row]=m.Group(at,"Skrzynka sadzeniaków",new Vector3(3.69f,0,-.28f));
-            m.Box(bin,0,.08f,0,.38f,.27f,.53f,Wood);
-            m.Box(bin,0,.207f,0,.4f,.067f,.56f,Oak);
-            for(int i=0;i<6;i++)
-            {
-                float x=(i%2-.5f)*.16f,z=(i/2-1)*.16f;
-                m.Round(bin,x,.25f,z,.169f,.135f,.15f,"B66B32");
-                m.Round(bin,x+.02f,.319f,z,.092f,.06f,.049f,Leaf);
-            }
-
-            var compost=compostBins[row]=m.Group(at,"Kompostownik",new Vector3(-3.7f,0,-.22f));
-            m.Can(compost,0,.194f,0,.43f,.55f,Pine);
-            m.Can(compost,0,.48f,0,.47f,.049f,Oak);
-            m.Round(compost,0,.505f,0,.428f,.141f,.433f,"643723");
-            m.Box(compost,.06f,.545f,0,.158f,.055f,.1f,Leaf,35);
-            m.Box(compost,-.09f,.564f,0,.178f,.058f,.095f,"98B954",-21);
-            m.Box(compost,0,.27f,-.21f,.134f,.044f,.039f,Dark);
-
             var flag=qualityFlags[row]=m.Group(at,"Selekcja odmian",new Vector3(3.48f,0,-.66f));
             m.Can(flag,0,.33f,0,.042f,.71f,Wood);
             m.Box(flag,-.14f,.614f,0,.352f,.2f,.033f,Pine);
             m.Round(flag,-.14f,.614f,-.013f,.151f,.151f,.035f,Gold);
             m.Box(flag,-.15f,.613f,-.03f,.058f,.021f,.02f,Milk,-43);
             m.Box(flag,-.11f,.626f,-.03f,.084f,.021f,.02f,Milk,51);
-        }
-
-        void BuildDiggers(int i)
-        {
-            var plough=ploughs[i]=m.Group(carriages[i],"Pług",new Vector3(0,.15f,-.11f));
-            m.Box(plough,0,0,0,1.45f,.046f,.042f,Dark);
-            for(int j=-1;j<=1;j++)
-                m.Box(plough,j*.61f,-.021f,0,.186f,.136f,.031f,Red).localEulerAngles=Vector3.right*31;
-            var fork=diggers[i]=m.Group(beds[i].transform,"Kopaczka",Vector3.zero);
-            m.Box(fork,0,0,0,1.43f,.11f,.137f,Red);
-            m.Box(fork,0,.052f,-.052f,1.4f,.023f,.042f,Gold);
-            for(int j=-3;j<=3;j++)
-                m.Box(fork,j*.206f,-.031f,-.226f,.042f,.044f,.42f,Tin).localEulerAngles=Vector3.left*8;
-            for(int s=-1;s<=1;s+=2)
-                m.Can(fork,s*.713f,.017f,0,.185f,.08f,Dark).localEulerAngles=Vector3.forward*90;
         }
 
         void BuildThermos()
@@ -112,31 +75,15 @@ namespace Potato
             for(int row=0;row<f.Fields;row++)
             {
                 SetVisible(tunnels[row],f.Active(Farm.Greenhouse));
-                SetVisible(seedBins[row],f.owns[Farm.Planter]);
-                SetVisible(compostBins[row],f.owns[Farm.Feeder]);
                 SetVisible(qualityFlags[row],f.levels[Farm.Compost]>0);
                 SetVisible(lamps[row],lit);
                 growLights[row].enabled=lit && f.time>=Farm.Day*.5f;
             }
-            if(dt>0 && game.dugBed>=0)
+            for(int i=0;dt>0 && i<f.Area;i++)
             {
-                DirtBurst(game.dugBed);
-                lifting=game.dugBed;
-                forkTime=0;
-            }
-            forkTime+=dt;
-            if(forkTime>=.57f) lifting=-1;
-            for(int i=0;i<f.Area;i++)
-            {
-                SetVisible(ploughs[i],f.owns[Farm.Planter]);
-                SetVisible(diggers[i],f.Automated(i) && f.Active(Farm.Digger) && !(working && focusBed==i));
-                if(!f.Active(Farm.Digger)) continue;
-                float t=forkTime/.57f;
-                float reach=i==lifting?1-Mathf.SmoothStep(0,1,t):i==game.diggingBed?
-                    Mathf.SmoothStep(0,1,Mathf.InverseLerp(.73f,1,f.digCycle)):0;
-                float pop=i==lifting?Mathf.Sin(t*Mathf.PI):0;
-                diggers[i].localPosition=new Vector3(0,.165f+.31f*pop,.886f-.78f*reach);
-                diggers[i].localEulerAngles=Vector3.right*(68*(1-reach)+pop*28);
+                if(!game.worked[i]) continue;
+                game.worked[i]=false;
+                DirtBurst(i);
             }
             FleetView(dt);
             TownView(dt);

@@ -64,9 +64,9 @@ static class CampaignTests
                     case Goal.Peels: f.peels=30; ok=b.SellPeels(); break;
                     case Goal.Contract:
                         b.TickContracts(.1f);
-                        f.bins[0]=new Batch(20,90,Stage.Packed) {flavor=f.contracts[0].flavor};
+                        f.Put(new Batch(20,90,Stage.Packed) {flavor=f.contracts[0].flavor});
                         ok=b.ShipContract(0);
-                        f.bins[0]=default;
+                        f.Clear();
                         break;
                 }
                 if(!ok) throw new Exception("Krok kampanii niemożliwy do wykonania "+f.mission+" "+m.goal+" "+m.id);
@@ -82,7 +82,7 @@ static class CampaignTests
         check(steps==Campaign.Count && ordered && priced && f.Valid() && Reload(f).Valid(),
             "Wszystkie "+steps+" kroków kampanii da się wykonać po kolei, a cena w panelu zgadza się z zapłaconą");
         check(Enumerable.Range(0,Campaign.Chapters.Length).Sum(Campaign.Size)==Campaign.Count &&
-            Enumerable.Range(0,Campaign.Count).All(i=>!string.IsNullOrEmpty(Campaign.At(i).hint) && !(Campaign.At(i).goal==Goal.Buy && Farm.Retired(Campaign.At(i).id))),
+            Enumerable.Range(0,Campaign.Count).All(i=>!string.IsNullOrEmpty(Campaign.At(i).hint) && !(Campaign.At(i).goal==Goal.Buy && !Farm.ForSale(Campaign.At(i).id))),
             "Każdy krok ma wyjaśnienie i nie wskazuje wycofanego sprzętu");
 
         // After the campaign the advice walks through everything that is left.
@@ -94,8 +94,8 @@ static class CampaignTests
                 f.owns[m.id]?b.Improve(m.id):b.Purchase(m.id);
             if(!ok || ++left>2000) throw new Exception("Porada bez pokrycia "+m.goal+" "+m.id);
         }
-        check(left>100 && f.land==30 && f.recipes.All(x=>x) && f.levels.SequenceEqual(rules.levels.Select(l=>l.max)) &&
-            Enumerable.Range(0,Farm.EquipmentCount).All(i=>Farm.Retired(i) || b.Maxed(i) || b.Outdated(i)),"Po kampanii porady prowadzą przez "+left+" kolejnych zakupów, aż do ostatniego");
+        check(left>100 && f.land==30 && f.recipes.All(x=>x) && Enumerable.Range(0,Farm.LevelCount).All(i=>Farm.BundledLevel(i) || f.levels[i]==rules.levels[i].max) &&
+            Enumerable.Range(0,Farm.EquipmentCount).All(i=>!Farm.ForSale(i) || b.Maxed(i) || b.Outdated(i)),"Po kampanii porady prowadzą przez "+left+" kolejnych zakupów, aż do ostatniego");
 
         // The next farm repeats the campaign with a better start.
         f.earned=Farm.StarIncome;

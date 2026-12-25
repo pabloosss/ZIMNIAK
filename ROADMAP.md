@@ -1,6 +1,6 @@
 # Potato Empire • postęp
 
-Zaznaczenie oznacza implementację w kodzie. Testy uruchomieniowe mają osobną listę. Projekt jest prototypem na PC. Aktualne zasady i cennik opisuje [projekt gry](GAME_DESIGN.md#ulepszenia-w-wersji-080). Wpisy do 0.1.4 przedstawiają historię wcześniejszych wersji.
+Zaznaczenie oznacza implementację w kodzie. Testy uruchomieniowe mają osobną listę. Projekt jest prototypem na PC. Aktualne zasady i cennik opisuje [projekt gry](GAME_DESIGN.md#ulepszenia-w-wersji-090). Wpisy do 0.1.4 przedstawiają historię wcześniejszych wersji.
 
 ## 0.1 • gospodarstwo i garaż
 
@@ -308,6 +308,26 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 - [ ] W Unity sprawdzić czcionkę listu, ujęcia kamery na ekranie tytułowym i czas wczytywania farmy.
 - [ ] W wersji Windows sprawdzić zmianę rozdzielczości, pełny ekran i trzy poziomy grafiki.
 - [ ] Przed wydaniem na Steam ustalić nazwę firmy i produktu w ustawieniach projektu, a zapisy przenieść do nowego folderu.
+
+## 0.9.0 • prostsze systemy i sklep
+
+- [x] Jedna skrzynia na plony zamiast dwóch komór i jedna skrzynia na towary zamiast stojaka i regału S1–S3. Lista towarów z wyborem, co zabrać. Skrzynia rośnie z poziomem, od 250 do 3250 sztuk.
+- [x] Na grządkach pracują tylko ludzie. Sadzarka, dozownik i kopaczka to narzędzia rolników: szybciej, potem cała grządka i całe pole za jednym podejściem.
+- [x] Drony tylko zbierają, pilnują i dostarczają. Dron deszczowy i stacja usunięte, kolejne zbieracze przychodzą z poziomami.
+- [x] Siedem par podobnych ulepszeń połączonych w jedno. W sklepie zostało 40 zakupów.
+- [x] Nowy sklep: kolorowe zakładki na górze, półki z obrazkami, jeden panel szczegółów i strona Polecane z jednym dużym zakupem.
+- [x] Format zapisu 20 z testem starszych zapisów: towar i poziomy nie przepadają.
+- [x] Symulacja tempa: wszystkie grządki po około 2 h 6 min.
+
+## Weryfikacja 0.9.0
+
+- [x] 467 testów logiki .NET, kompilacja gry i edytora z bibliotekami Unity.
+- [x] Silnik zastępczy: przejście kampanii, zapis, ekran tytułowy, rolnicy bez NavMesh, 3 minuty pracy dronów, osiem przebiegów losowego klikania, w tym w oknie skrzyni.
+- [x] Podgląd dziewięciu działów sklepu na początku, w środku i na końcu gry oraz obu skrzyń.
+- [ ] W Unity 6000.2.5f1 sprawdzić w Play listę towarów, rzuty do obu skrzyń i czytelność sklepu przy 16:9 i 16:10.
+- [ ] Wczytać zapis z 0.8.1 z pełnym regałem i sprawdzić, czy towar jest w skrzyni.
+- [ ] Sprawdzić narzędzia rolników na poziomach 1, 3 i 6.
+- [ ] Muzyka w tle z osobną głośnością i wersja angielska.
 
 ## 0.8.1 • plon dojeżdża do magazynu
 

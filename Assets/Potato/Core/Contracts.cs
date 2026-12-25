@@ -77,22 +77,19 @@ namespace Potato
             return true;
         }
 
-        int BinFor(int slot)
+        int LotFor(int slot)
         {
             var c=f.contracts[slot];
-            if(c.Empty) return -1;
-            for(int i=0;i<Farm.StockCount;i++)
-                if(IsPacks(f.Stock(i)) && f.Stock(i).flavor==c.flavor) return i;
-            return -1;
+            return c.Empty?-1:f.FindLot((int)Stage.Packed,c.flavor);
         }
-        // Packs on the shelf and in the pail that fit an offer.
+        // Packs in the chest and in the pail that fit an offer.
         public int PacksFor(int slot)
         {
             var c=f.contracts[slot];
             if(c.Empty) return 0;
             int count=f.carrying && IsPacks(f.hand) && f.hand.flavor==c.flavor?f.hand.count:0;
-            for(int i=0;i<Farm.StockCount;i++)
-                if(IsPacks(f.Stock(i)) && f.Stock(i).flavor==c.flavor) count+=f.Stock(i).count;
+            int lot=LotFor(slot);
+            if(lot>=0) count+=f.DepotLot(lot).count;
             return Math.Min(count,c.size-c.done);
         }
         // The first offer that takes the packs from the pail, or -1.
@@ -110,9 +107,15 @@ namespace Potato
             // A finished offer is replaced at once, so watch the counter.
             int done=f.contractsDone, flavor=f.contracts[slot].flavor;
             if(f.carrying && IsPacks(f.hand) && f.hand.flavor==flavor) Deliver(slot,ref f.hand,f.hand.count);
-            for(int bin=BinFor(slot);bin>=0 && f.contractsDone==done;bin=BinFor(slot))
-                Deliver(slot,ref f.Bin(bin),Farm.Capacity);
+            if(f.contractsDone==done && LotFor(slot)>=0) DeliverLot(slot,LotFor(slot),int.MaxValue);
             return true;
+        }
+        int DeliverLot(int slot,int lot,int limit)
+        {
+            var c=f.contracts[slot];
+            var packs=f.TakeLot(lot,Math.Min(limit,c.size-c.done));
+            if(f.DepotCount==0) f.courierTimer=0;
+            return Deliver(slot,ref packs,packs.count);
         }
         int Deliver(int slot,ref Batch packs,int limit)
         {

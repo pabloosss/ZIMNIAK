@@ -47,8 +47,7 @@ static class EmpireTests
         }
         expenses=investment;
         check(f.owns.Length==Farm.EquipmentCount && devices.All(i=>f.owns[i]) && f.owns.Count(x=>x)==devices.Length && f.cash==opening-expenses && f.CellarLimit==400 &&
-            f.autoFeed && f.autoPlant && f.autoIntake && f.autoCourier && (f.workerToCellar || game.ToggleDevice(Farm.Worker)) &&
-            game.ToggleDock(0) && f.autoPack, "Cały podstawowy sprzęt i automatyczna trasa od pola do kuriera");
+            f.autoIntake && f.autoCourier && (f.workerToCellar || game.ToggleDevice(Farm.Worker)), "Cały podstawowy sprzęt i automatyczna trasa od pola do kuriera");
 
         // A trip to the next job takes two seconds here. A real NavMesh run is separate.
         void Worker()
@@ -62,6 +61,7 @@ static class EmpireTests
             Require(game.WorkerAction(job),"Odmowa zadania Mai");
             if(job==Farm.StoreJob) delivered++;
             if(soil==Soil.Dug) sown++;
+            if(soil==Soil.Wet) fertilized++;
             if(job>=f.Area || soil!=Soil.Ripe) return;
             crops++;
             Require(f.workerLoad.count==held+(rich?5:4),"Niezgodny plon po zbiorze");
@@ -73,14 +73,13 @@ static class EmpireTests
             }
         }
 
-        // Recreate the courier manifest and value before Dispatch clears the shelves.
+        // Recreate the courier manifest and value before Dispatch empties the chest.
         void Pickup()
         {
             int count=0, amount=0;
-            for(int i=0;i<Farm.StockCount;i++)
+            for(int i=0;i<f.DepotKinds;i++)
             {
-                Batch lot=f.Stock(i);
-                if(lot.Empty) continue;
+                Batch lot=f.DepotLot(i);
                 Require(lot.stage==Stage.Packed && lot.done==0,"Niedokończona paczka na wysyłce");
                 count+=lot.count;
                 int quality=lot.quality>=95?2:1;
@@ -118,7 +117,6 @@ static class EmpireTests
             Count(f.hopper,Stage.Raw);
             foreach(var row in f.line) Count(row.count,row.stage);
             Count(f.DepotCount,Stage.Packed);
-            for(int i=0;i<Farm.StockCount;i++) Count(f.Stock(i).count,Stage.Packed);
             expenses=investment+sown+fertilized+crops+work/10+small/100;
             Require(f.energyRemainder==work%10 && f.groszy==small%100 && f.Valid() && f.hand.Empty && !f.grip.Present && f.loose.Count==0 &&
                 harvested==units && harvested==f.nextId-1,"Nie zgadza się bilans sztuk");
@@ -133,10 +131,6 @@ static class EmpireTests
         for(step=0;step<stop+2*daySteps;step++)
         {
             if(step>=stop && f.workerLoad.Empty) f.workerPaused=true;
-            if(step==stop)
-            {
-                Require(game.ToggleDevice(Farm.Planter) && game.ToggleDevice(Farm.Feeder),"Wyłączenie uprawy");
-            }
             if(courierOn<0 && f.courierTimer>=5)
             {
                 courierOn=step+3*daySteps;
@@ -164,10 +158,6 @@ static class EmpireTests
                 oldIncome=income; oldExpenses=expenses; oldPacked=packed; oldSales=sales;
             }
             if(step%(2*hz)==0) Worker();
-            game.TickFieldMachines(dt,-1);
-            if(game.plantedBed>=0) sown++;
-            if(game.fedBed>=0) fertilized++;
-            game.TickDocks(dt);
             int fedIn=game.TickIntake(dt);
             if(fedIn>0)
             {

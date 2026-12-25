@@ -1,34 +1,31 @@
+using System;
+
 namespace Potato
 {
     public sealed partial class Business
     {
-        // Anything that has been through a machine can be sold from the shelf.
         static bool ReadyToShip(Batch batch) => !batch.Empty && batch.stage != Stage.Raw && batch.done == 0;
         static bool IsPacks(Batch batch) => !batch.Empty && batch.stage == Stage.Packed;
         static bool Alike(Batch a, Batch b) => a.stage == b.stage && a.flavor == b.flavor;
+        int LotValue(Batch lot) => lot.stage == Stage.Raw ? f.RawValue(rules, lot) : f.LotPrice(rules, lot);
 
         int Pallets(int count) => f.owns[Farm.Pallet] ? count / Farm.PalletSize : 0;
 
+        // Everything in the chest of goods is for sale, potatoes included.
         public int DispatchQuote(out int count)
         {
-            count = 0;
-            int money = 0, packs = PacksOnShelf;
-            for (int i = 0; i < Farm.StockCount; i++)
-            {
-                Batch batch = f.Stock(i);
-                if (!ReadyToShip(batch)) continue;
-                count += batch.count;
-                money += f.LotPrice(rules, batch);
-            }
-            // The daily order is a single threshold across all bins and hand sales.
+            count = f.DepotCount;
+            int money = 0, packs = PacksStored;
+            for (int i = 0; i < f.DepotKinds; i++) money += LotValue(f.DepotLot(i));
+            // The daily order is a single threshold across all kinds and hand sales.
             return money + f.BonusAt(packs) + f.PalletBonus * Pallets(packs);
         }
-        int PacksOnShelf
+        int PacksStored
         {
             get
             {
                 int sum = 0;
-                for (int i = 0; i < Farm.StockCount; i++) if (IsPacks(f.Stock(i))) sum += f.Stock(i).count;
+                for (int i = 0; i < f.DepotKinds; i++) if (IsPacks(f.DepotLot(i))) sum += f.DepotLot(i).count;
                 return sum;
             }
         }
@@ -37,12 +34,16 @@ namespace Potato
         {
             int money = DispatchQuote(out int count);
             if (count == 0) return 0;
-            int packs = PacksOnShelf;
-            for (int i = 0; i < Farm.StockCount; i++)
-                if (ReadyToShip(f.Stock(i))) f.Bin(i) = default;
+            int packs = PacksStored, raw = 0;
+            while (f.DepotCount > 0)
+            {
+                var lot = f.TakeLot(0, int.MaxValue);
+                if (lot.stage == Stage.Raw) raw += lot.count;
+            }
+            if (raw > 0) f.CountRaw(raw);
             f.courierTimer = f.kioskTimer = 0;
             PalletsSent += Pallets(packs);
-            RecordSale(money, packs, count - packs);
+            RecordSale(money, packs, count - packs - raw);
             return money;
         }
     }

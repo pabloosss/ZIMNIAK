@@ -294,7 +294,7 @@ namespace Potato
             int key=!f.Active(Farm.Lane)?-2:jam && count==0?-3:count;
             if(key==b.shown) return;
             b.shown=key;
-            b.text.text=key==-2?"wyłączona":key==-3?"czeka":count==0?"do magazynu":count+" / "+Farm.BasketLimit;
+            b.text.text=key==-2?"wyłączona":key==-3?"czeka":count==0?"do skrzyni":count+" / "+Farm.BasketLimit;
         }
     }
 }

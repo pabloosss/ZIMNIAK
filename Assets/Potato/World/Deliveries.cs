@@ -5,9 +5,9 @@ namespace Potato
 {
     public sealed partial class Yard
     {
-        readonly Batch[] freight=new Batch[Farm.StockCount+1];
-        readonly Cargo.View[] parcels=System.Array.ConvertAll(new int[Farm.StockCount+1],_=>new Cargo.View());
-        readonly float[] travelTime=new float[Farm.StockCount+1];
+        readonly Batch[] freight=new Batch[ShownLots+1];
+        readonly Cargo.View[] parcels=System.Array.ConvertAll(new int[ShownLots+1],_=>new Cargo.View());
+        readonly float[] travelTime=new float[ShownLots+1];
         Vector3 counterOrigin;
         Transform scaleNeedle;
         TextMesh receipt;
@@ -16,17 +16,9 @@ namespace Potato
 
         void MarketDetails()
         {
-            // Short roller ramp along the back of the bins, terminating at the scale.
-            m.Box(set,7.23f,.914f,3.15f,.34f,.074f,3.27f,Dark);
-            for(int j=0;j<21;j++) m.Box(set,7.23f,.964f,1.61f+j*.153f,.34f,.048f,.09f,Tin);
-            for(int i=-1;i<=1;i+=2)
-            {
-                m.Box(set,7.23f+.168f*i,.988f,3.15f,.031f,.092f,3.29f,Gold);
-                m.Box(set,7.23f,.45f,3.15f+i*1.52f,.25f,.9f,.096f,Wood);
-            }
+            // A short roller ramp up to the scale.
             m.Box(set,7.69f,.958f,1.58f,.91f,.074f,.35f,Dark);
             for(int j=0;j<6;j++) m.Box(set,7.32f+j*.15f,1.005f,1.58f,.088f,.031f,.33f,Tin);
-            Wall(7.23f,.5f,3.15f,.37f,1,3.34f);
             Wall(7.69f,.5f,1.58f,.91f,1,.35f);
             var board=m.Group(set,"Wydanie",new Vector3(8.13f,.408f,1.75f));
             board.localEulerAngles=Vector3.up*90;
@@ -40,19 +32,17 @@ namespace Potato
         }
         public void ShowShipment()
         {
-            for(int i=0;i<Farm.StockCount;i++)
+            for(int i=0;i<Mathf.Min(ShownLots,f.DepotKinds);i++)
             {
-                Batch lot=f.Stock(i);
-                if(lot.Empty || lot.stage==Stage.Raw) continue;
-                freight[i]=lot;
+                freight[i]=f.DepotLot(i);
                 travelTime[i]=.001f;
             }
         }
         public void ShowSale(Batch batch)
         {
-            freight[Farm.StockCount]=batch;
+            freight[ShownLots]=batch;
             counterOrigin=pail.position;
-            travelTime[Farm.StockCount]=.001f;
+            travelTime[ShownLots]=.001f;
         }
         void DeliveryVisual(float dt)
         {
@@ -70,7 +60,7 @@ namespace Potato
                 travelTime[j]+=dt;
                 float t=travelTime[j];
                 Vector3 p;
-                if(j==Farm.StockCount)
+                if(j==ShownLots)
                 {
                     float u=Mathf.Clamp01(t/.34f);
                     p=Vector3.Lerp(counterOrigin,end,u)+Vector3.up*(Mathf.Sin(Mathf.PI*u)*.27f);
@@ -78,11 +68,11 @@ namespace Potato
                 }
                 else
                 {
-                    Vector3 start=mouths[j],mid=new Vector3(7.23f,1.035f,start.z),edge=new Vector3(7.23f,1.035f,1.58f);
-                    float u=Mathf.Clamp01(t/.27f),length=Vector3.Distance(mid,edge)/3.35f;
-                    p=Vector3.Lerp(start,mid,u)+Vector3.up*(Mathf.Sin(u*Mathf.PI)*.21f);
-                    if(t>.27f) p=Vector3.Lerp(mid,edge,Mathf.Clamp01((t-.27f)/length));
-                    t-=length+.27f;
+                    // Out of the chest one after another, onto the ramp and up to the scale.
+                    Vector3 start=DepotMouth+Vector3.back*(.3f*j), edge=new Vector3(7.36f,1.035f,1.58f);
+                    float u=Mathf.Clamp01((t-.12f*j)/.5f);
+                    p=Vector3.Lerp(start,edge,u)+Vector3.up*(Mathf.Sin(u*Mathf.PI)*.55f);
+                    t-=.5f+.12f*j;
                     if(t>0) p=Vector3.Lerp(edge,end,t/.38f);
                     t-=.38f;
                 }
@@ -93,7 +83,7 @@ namespace Potato
                     freight[j]=default;
                 }
                 cargo.Show(parcels[j],freight[j],root,p,.81f);
-                if(j==Farm.StockCount && !freight[j].Empty && freight[j].stage==Stage.Raw)
+                if(j==ShownLots && !freight[j].Empty && freight[j].stage==Stage.Raw)
                     DisplayBatch(freight[j],root,p+Vector3.up*.067f);
             }
             scaleNeedle.localEulerAngles=Vector3.forward*(50-100*Mathf.Sin(stamp*8.98f));

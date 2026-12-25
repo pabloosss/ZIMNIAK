@@ -11,9 +11,9 @@ static class LevelTests
 
     public static void Run(Rules rules, Action<bool,string> check)
     {
-        var active=Enumerable.Range(0,Farm.EquipmentCount).Where(i=>!Farm.Retired(i)).ToArray();
-        check(active.Length==45 && active.Select(i=>rules.machines[i].label).Distinct().Count()==45 &&
-            active.Count(i=>rules.machines[i].max>=4)==44,"45 ulepszeń, w tym 44 z wieloma poziomami");
+        var active=Enumerable.Range(0,Farm.EquipmentCount).Where(Farm.ForSale).ToArray();
+        check(active.Length==34 && active.Select(i=>rules.machines[i].label).Distinct().Count()==34 &&
+            active.Count(i=>rules.machines[i].max>=4)==33,"34 ulepszenia, w tym 33 z wieloma poziomami");
         var f=new Farm {workshop=true,steps=6,cash=1000,land=Farm.MaxBeds};
         var g=new Business(f,rules);
         check(!g.Purchase(Farm.Squad) && !g.Purchase(16) && !g.Purchase(12) && !g.Improve(Farm.Boots) && !g.Improve(-1) && !g.Improve(Farm.EquipmentCount) &&
@@ -40,7 +40,7 @@ static class LevelTests
         check(paid && f.Valid(),"Każdy poziom jest droższy od poprzedniego, opłacony raz i kończy się na limicie");
         check(Restore(f).Valid() && Restore(f).extra.SequenceEqual(f.extra),"Maksymalne poziomy przechodzą przez zapis");
         check(Math.Abs(f.WalkRate-1.6f)<.001f && Math.Abs(f.PickupReach-6.05f)<.001f && f.CellarLimit==900 && f.RowsPerTurn==5 && f.RowSize==6 && f.OilCost==20 && f.DroneLoad==22 &&
-            Math.Abs(f.GrowthRate-2.45f)<.001f && Math.Abs(f.MachineRate(0)-3.8f)<.001f,"Najwyższe poziomy butów, zbieraka, silosu, rąk, drona i pola");
+            Math.Abs(f.GrowthRate-2.8f)<.001f && Math.Abs(f.MachineRate(0)-3.8f)<.001f,"Najwyższe poziomy butów, zbieraka, silosu, rąk, drona i pola");
 
         Automation(rules,active,check);
     }
@@ -52,22 +52,16 @@ static class LevelTests
         var g=new Business(f,rules);
         foreach(int i in active) if(!g.Purchase(i)) throw new Exception("Zakup "+i);
         int spent=f.cash;
-        g.ToggleDevice(Farm.Courier);
-        g.ToggleDevice(Farm.Intake);
-        check(g.LinkDocks() && f.autoPack && !f.autoWash && f.autoIntake && !f.autoCourier &&
-            !g.LinkDocks() && f.cash==spent,"Skrót połączeń włącza transport bez wznawiania kuriera");
-        g.ToggleDevice(Farm.Courier);
-        int rawSold=0, renumbered=0, dug=0, gathered=0, sent=0, kiosk=0, peak=0, reloads=0;
+        int gathered=0, sent=0, kiosk=0, town=0, peak=0, reloads=0;
         int ticksPerDay=(int)(Farm.Day/dt);
         for(int tick=0;tick<ticksPerDay*3;tick++)
         {
-            if(tick==ticksPerDay || tick==ticksPerDay+480)
-                g.ToggleDevice(Farm.Drone);
-            if(tick==ticksPerDay+480 && f.loose.Count<16) throw new Exception("Kopaczka nie wykopała zapasu");
+            if(tick==ticksPerDay || tick==ticksPerDay+480) g.ToggleDevice(Farm.Drone);
             if(tick==ticksPerDay+300 || tick==ticksPerDay*2)
             {
                 f=Restore(f);
                 if(!f.Upgrade() || f.Active(Farm.Drone)!=(tick==ticksPerDay*2)) throw new Exception("Odczyt pauzy drona");
+                town+=g.TownSales;
                 g=new Business(f,rules);
                 reloads++;
             }
@@ -75,32 +69,23 @@ static class LevelTests
             // PhysX motion is tested separately in Unity.
             foreach(var p in f.loose) { p.vx=p.vy=p.vz=0; p.y=.24f; }
             g.Tick(dt);
-            // Potatoes get new numbers when they fall from the belt into the store.
-            renumbered+=g.laneArrived;
-            g.TickFieldMachines(dt,-1);
             g.TickAgriculture(dt,-1);
-            if(g.dugBed>=0) dug++;
+            g.TickStaff(dt,-1);
             gathered+=g.grabs.Count;
-            for(int n=0;n<f.Collectors;n++) if(g.droneDrop[n]<0) renumbered+=g.droneDropped[n];
             peak=Math.Max(peak,f.loose.Count);
-            g.TickDocks(dt);
             g.TickIntake(dt);
-            int raw=f.rawStock.count, sold=f.sold;
+            int before=g.KioskSales;
             g.TickTrade(dt);
-            rawSold+=raw-f.rawStock.count;
-            kiosk+=f.sold-sold;
+            kiosk+=g.KioskSales-before;
             if(g.TickCourier(dt)>0) sent++;
-            int driven=f.rawSold;
             g.TickDriver(dt);
-            rawSold+=f.rawSold-driven;
-            int total=f.TruckCount+f.loose.Count+f.CellarCount+f.sold+rawSold+f.workerLoad.count+f.OnLine+f.InTransit+f.DroneCrop;
-            for(int i=0;i<Farm.StockCount;i++) total+=f.Stock(i).count;
-            if(total+renumbered!=f.nextId-1 || !f.Valid() || f.loose.Count>f.LooseLimit) throw new Exception("Bilans jednostek w kroku "+tick);
+            if(f.Everywhere()!=f.harvested || !f.Valid() || f.loose.Count>f.LooseLimit) throw new Exception("Bilans jednostek w kroku "+tick);
         }
-        check(reloads==2 && peak>=16 && peak<=f.LooseLimit && dug>10 && gathered>100 && f.xp==0,
-            "Kopaczka, pauza drona i wznowienie z zapisu przy wyłączonej Mai");
-        check(f.day==4 && kiosk>0 && sent>5 && f.sold>100 && f.cash>spent && g.TownSales>5,
-            "Trzy dni bez obsługi od sadzarki do skupu, kiosku, kuriera i kierowcy, bilans sprawdzony co krok");
-        Console.WriteLine($"Linia z dronem • 3 dni, zebrano {gathered}, sprzedano {f.sold} paczek, w tym {kiosk} z kiosku. Odbiory kuriera {sent}. Wynik operacyjny {f.cash-spent} zł.");
+        town+=g.TownSales;
+        check(reloads==2 && peak>0 && gathered>20 && f.xp==0,
+            "Rolnicy, pauza dronów i wznowienie z zapisu przy wyłączonej Mai");
+        check(f.day==4 && kiosk>0 && sent>5 && f.sold>100 && f.cash>spent && town>5,
+            "Trzy dni bez obsługi od grządki do skupu, kiosku, kuriera i kierowcy, bilans sprawdzony co krok");
+        Console.WriteLine($"Farma bez gracza • 3 dni, zebrano {f.harvested}, w tym drony {gathered}, sprzedano {f.sold} paczek, w tym {kiosk} z kiosku. Odbiory kuriera {sent}. Wynik operacyjny {f.cash-spent} zł.");
     }
 }

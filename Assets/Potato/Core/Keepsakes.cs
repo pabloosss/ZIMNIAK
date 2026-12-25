@@ -33,7 +33,7 @@ namespace Potato
                 "Po klaczy Kasztance. Szczęście przynosi temu, kto rano wstaje i zamyka za sobą bramę."),
             new Keepsake("Zdjęcie z babcią","Daleko na południu, za ostatnim polem po stronie stawu.",
                 "Nasze pierwsze zbiory. Trzy worki i jeden odcisk. Babcia mówiła, że to ona kopała."),
-            new Keepsake("Proca","Za magazynem ziemniaków, gdzie nikt nie zagląda.",
+            new Keepsake("Proca","Za skrzynią na plony, gdzie nikt nie zagląda.",
                 "Zabrana sąsiadowi w 1961 roku. Oddam, jak przeprosi."),
             new Keepsake("Stary plan pola","Wyjdzie z ziemi, gdy przekopiesz dwanaście grządek.",
                 "Narysowałem tu dziesięć pól, kiedy miałem jedno. Teraz widzisz, że plan był dobry, tylko ja za wolny.",Stat.Beds,12),

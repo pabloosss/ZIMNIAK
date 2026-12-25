@@ -37,6 +37,7 @@ namespace Potato
             {
                 Paint.Box(0,0,width,height,new Color(.1f,.05f,.02f,paused?.66f:.5f),0);
                 if(panel==Panel.Store) Store();
+                else if(panel==Panel.Goods) GoodsWindow();
                 else if(panel==Panel.Options) Options();
                 else if(panel==Panel.Chronicle) ChronicleWindow();
                 else if(panel==Panel.Found) Found();
@@ -102,33 +103,18 @@ namespace Potato
                 if(i>0 && game.HandOffer>=0) return (yard.board,"Zanieś paczki na tablicę MIASTO");
                 if(i>0) return (yard.sale,"Sprzedaj w skupie   •   "+rules.products[i].label);
                 if(game.PreviewPour()>0) return (yard.hopper,"Wsyp ziemniaki do leja   × "+game.PreviewPour());
-                if(game.PreviewDeposit()>0) return (yard.cellarDoors[0],"Odłóż do magazynu przy polu");
-                return (yard.sale,"Lej i magazyn pełne. Sprzedaj ziemniaki.");
+                if(game.PreviewDeposit()>0) return (yard.cellar,"Wsyp do skrzyni na plony");
+                return (yard.sale,"Lej i skrzynia pełne. Sprzedaj ziemniaki.");
             }
             var task=LineJob();
             if(task.focus) return task;
-            if(f.autoPack && game.PackBlocked)
-            {
-                if(!f.GoodsCollected && game.DispatchQuote(out int queued)>0) return (yard.sale,"Wyślij towar   × "+queued);
-                if(f.autoCourier && f.courierTimer>0) return (null,DeviceLabel(Farm.Courier));
-                if(f.DriverTakes(Farm.Goods.Products)) return (null,"Kierowca: "+DriverState().ToLower());
-                return (yard.bins[0],"Zwolnij miejsce na regale");
-            }
-            int stored=-1;
-            for(int i=0;i<Farm.StockCount;i++)
-            {
-                Batch b=f.Stock(i);
-                if(b.Empty || f.GoodsCollected && b.stage!=Stage.Raw) continue;
-                if(stored<0 || b.stage>f.Stock(stored).stage) stored=i;
-            }
-            if(game.DispatchQuote(out int ready)>0 && !f.GoodsCollected) return (yard.sale,"Wyślij towar   × "+ready);
+            if(game.DispatchQuote(out int ready)>0 && !f.GoodsCollected) return (yard.sale,"Sprzedaj towar ze skrzyni   × "+ready);
             if(!f.rawStock.Empty && (f.workshop?!f.autoIntake && f.HopperFree>0:!f.Active(Farm.Surplus) && !f.DriverTakes(Farm.Goods.Potatoes)) && game.PreviewWithdrawal()>0)
-                return (yard.cellarDoors[0],(f.workshop?"Nabierz ziemniaki do leja   × ":"Odbierz z magazynu   × ")+game.PreviewWithdrawal());
-            if(stored>=0) return (yard.bins[stored],"Odbierz partię z "+Handling.BinName(stored));
-            if(f.Active(Farm.Digger) && f.Active(Farm.Drone) && f.autoPlant && f.owns[Farm.Sprinkler] &&
-                !System.Array.Exists(f.manualField,on=>on) && f.autoIntake && f.autoPack && f.GoodsCollected &&
-                System.Array.IndexOf(f.owns,false,0,6)<0 && f.CellarCount<f.CellarLimit && game.PlanterReady)
-                return (null,"Linia działa   •   Tab   Szczegóły");
+                return (yard.cellar,(f.workshop?"Nabierz ziemniaki do leja   × ":"Weź ziemniaki na sprzedaż   × ")+game.PreviewWithdrawal());
+            // With farmers in the field and motors at the belt nothing waits for the player.
+            if(f.HasFarmers && !System.Array.Exists(f.manualField,on=>on) && f.autoIntake && f.GoodsCollected &&
+                System.Array.IndexOf(f.owns,false,0,6)<0 && f.CellarCount<f.CellarLimit)
+                return (null,"Farma działa sama   •   Tab   Szczegóły");
             int best=0;
             for(int i=1;i<f.Area;i++)
                 if(f.plots[i].soil>f.plots[best].soil ||
@@ -178,8 +164,7 @@ namespace Potato
             Paint.Box(cx-3,cy-3,6,6,action.duration>0?yellow:cream,3);
             if(f.grip.Present && AimedThrow) AimArc();
             if(aim && aim.kind==Kind.Cellar) CellarHud(cx,cy);
-            else if(aim && aim.kind==Kind.Stock) StockHud(cx,cy);
-            else if(aim && aim.kind==Kind.Outbox && f.workshop) DepotHud(action,cx,cy);
+            else if(aim && aim.kind==Kind.Outbox && f.workshop) DepotHud(cx,cy);
             else if(aim && aim.kind==Kind.Station && aim.index<f.steps) MachineHud(aim.index,cx,cy);
             else if(f.grip.Present || aim && aim.kind==Kind.Potato) GripHud(cx,cy);
             else if(aim && aim.kind==Kind.Plot) FieldHud(cx,cy);
@@ -199,8 +184,8 @@ namespace Potato
             {
                 int revenue=game.DispatchQuote(out int n);
                 Card(cx-216,cy+114,432,44,dark);
-                Prompt(cx-204,cy+114,408,43,!f.workshop?"Surowy "+Money(f.RawPrice(rules,90))+"   •   jakość od 95   "+Money(f.RawPrice(rules,100)):n>0?"F   Wyślij z regału   •   "+n+" szt.   •   +"+Zl(revenue):
-                    "Wyślesz też towar odłożony na regał",16,n>0?yellow:muted,true);
+                Prompt(cx-204,cy+114,408,43,!f.workshop?"Surowy "+Money(f.RawPrice(rules,90))+"   •   jakość od 95   "+Money(f.RawPrice(rules,100)):n>0?"F   Sprzedaj wszystko ze skrzyni   •   "+n+" szt.   •   +"+Zl(revenue):
+                    "Klawiszem F sprzedasz stąd całą skrzynię towarów",16,n>0?yellow:muted,true);
             }
             // Once the player knows the basics, keep the bottom of the view clear.
             if(f.sold>=24 || f.stars>0) return;
@@ -246,8 +231,8 @@ namespace Potato
             float y=height-106;
             bool full=f.CellarCount>=f.CellarLimit, empty=f.hand.Empty;
             Card(20,y-46,330,40,dark);
-            Symbol(Icon.Crate,28,y-42,32);
-            Text(66,y-46,128,39,"Magazyn przy polu",15,cream,true);
+            Symbol(Farm.Silo,28,y-42,32);
+            Text(66,y-46,128,39,"Skrzynia na plony",15,cream,true);
             Bar(201,y-33,66,13,(float)f.CellarCount/f.CellarLimit,full?bad:yellow);
             Text(268,y-46,72,39,f.CellarCount+" / "+f.CellarLimit,14,full?bad:muted,true,TextAnchor.MiddleRight);
             Card(20,y,330,88,dark);
@@ -293,35 +278,6 @@ namespace Potato
             Seller(Farm.Courier,"Kurier");
             Seller(Farm.Driver,"Kierowca");
         }
-        void Store()
-        {
-            // The boxes match Tools/ui/build.js.
-            float x=width/2-603,y=height/2-368;
-            Paint.Picture(Art.Shop,x,y,1206,736);
-            Symbol(Icon.Shop,x+34,y+61,52);
-            Embossed(x+94,y+60,330,52,"Sprzęt i ulepszenia",30,cream);
-            Bar(x+446,y+79,200,17,(float)f.mission/Campaign.Count,good);
-            Embossed(x+656,y+66,180,42,"Kampania "+f.mission+" / "+Campaign.Count,17,cream);
-            Card(x+836,y+62,200,50,ink);
-            Symbol(Icon.Coin,x+842,y+65,43);
-            Text(x+890,y+62,142,49,Zl(f.cash),25,yellow,true);
-            PauseButton(x+1045,y+62,62,48,"");
-            if(Button(x+1114,y+62,62,48,"",true,brick,(int)Icon.Cross)) { Open(Panel.Play); return; }
-            ShopTabs(x+28,y+128);
-            if(shopPage==StaffPage) StaffItems(x+218,y+130);
-            else ShopItems(x+218,y+130);
-            // Buying a fresh farm rebuilds the world, so stop drawing the old one.
-            if(panel!=Panel.Store || shopPage==StaffPage) return;
-            x+=918; y+=130;
-            if(shopPage==FieldPage) FieldPlans(x,y);
-            else if(shopPage==FreshPage) StarPanel(x,y);
-            else if(shopPage==FlavorPage && f.steps>=Farm.SaltStep) MarketPanel(x,y);
-            else if(shopPage==TownPage && f.FullLine) PeelPanel(x,y);
-            else if(shopPage==DronePage) FleetPanel(x,y);
-            else if(shopPage==SalePage) SalesPanel(x,y);
-            else if(shopPage==MachinePage && f.workshop) LinePanel(x,y);
-            else Ledger(x,y);
-        }
         static void Heading(int icon,float x,float y,string label)
         {
             Symbol(icon,x-4,y,38);
@@ -344,28 +300,19 @@ namespace Potato
             Paint.Box(x,y+114,250,40,Hex("F0D9A8"),9);
             Text(x+11,y+114,100,39,"Wynik dnia",16,bark,true);
             Text(x+110,y+114,130,39,(result>0?"+":"")+Zl(result),20,result<0?brick:Hex("3F7F24"),true,TextAnchor.MiddleRight);
-            Row(x,y+162,"Wyprodukowano",f.produced+" szt.",bark);
-            Row(x,y+186,"Sprzedane paczki",f.todaySold.ToString(),bark);
-            Row(x,y+210,"Najlepsza sztuka",Money(f.MadePrice(rules,100)),bark);
-            Row(x,y+234,"Koszt sztuki",f.steps>3?Money(game.PieceCost):"—",bark);
-            Divider(x,y+270);
+            Row(x,y+160,"Wyprodukowano",f.produced+" szt.",bark);
+            Row(x,y+184,"Sprzedane paczki",f.todaySold.ToString(),bark);
+            Row(x,y+208,"Najlepsza sztuka",Money(f.MadePrice(rules,100)),bark);
+            Row(x,y+232,"Płace",Zl(f.wagesToday),bark);
+            Divider(x,y+268);
 
-            int slots=0,units=0;
-            for(int i=0;i<Farm.StockCount;i++) { var b=f.Stock(i); if(!b.Empty) slots++; units+=b.count; }
-            Heading((int)Icon.Crate,x,y+278,"Zapasy");
-            Text(x+150,y+278,100,38,f.CellarCount+" / "+f.CellarLimit,16,f.CellarCount>=f.CellarLimit?brick:soft,true,TextAnchor.MiddleRight);
-            Row(x,y+318,"Surowe",f.rawStock.count.ToString(),bark,(int)Icon.Raw);
-            Row(x,y+344,"Na taśmie",f.workshop?f.OnLine+" szt.":"—",bark,Farm.Width);
-            if(f.transferQueue.Length>0) Row(x,y+370,"Do przeniesienia",f.transferQueue.Length+" part.",brick,(int)Icon.Warning);
-            else Row(x,y+370,"Regał",units+" / "+3*f.RackLimit,bark,(int)Icon.Packed);
-            int quote=game.DispatchQuote(out int ready);
-            Row(x,y+396,"Do wysyłki "+ready,"+"+Zl(quote),bark,Farm.Courier);
-            Divider(x,y+432);
-
-            Heading(Farm.Worker,x,y+444,"Pracownicy");
-            Text(x,y+484,250,24,"Płace dzisiaj: "+Zl(f.wagesToday),15,soft,true);
-            if(PageOpen(StaffPage)) { if(Button(x,y+514,250,42,"Zarządzaj",true,true)) { shopPage=StaffPage; sound.Click(); } }
-            else Text(x,y+514,250,30,"Pojawią się w rozdziale "+(opensWith[StaffPage]+1)+".",14,soft);
+            Heading((int)Icon.Crate,x,y+276,"Zapasy");
+            Row(x,y+318,"Plony",f.CellarCount+" / "+f.CellarLimit,f.CellarCount>=f.CellarLimit?brick:bark,Farm.Silo);
+            Row(x,y+346,"Na taśmie",f.workshop?f.OnLine-f.DepotCount+" szt.":"—",bark,Farm.Width);
+            Row(x,y+374,"Towary",f.DepotCount+" / "+f.DepotLimit,f.DepotFree<=0?brick:bark,Farm.Depot);
+            int quote=game.DispatchQuote(out _);
+            Row(x,y+402,"Warte teraz","+"+Zl(quote),green,(int)Icon.Coin);
+            Paragraph(x,y+440,250,60,"Towary sprzedasz w czerwonym SKUPIE klawiszem F albo zrobią to za Ciebie pracownicy.",13.5f,soft);
         }
         void PauseMenu()
         {

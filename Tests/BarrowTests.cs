@@ -101,13 +101,12 @@ static class BarrowTests
     {
         foreach(var (name,ids) in new[]{
             ("sama Maja",new[]{Farm.Worker}),("rolnicy",new[]{Farm.Worker,Farm.Olek,Farm.Franek}),
-            ("Maja i dron",new[]{Farm.Worker,Farm.Drone}),("Maja, kopaczka i dron",new[]{Farm.Worker,Farm.Digger,Farm.Drone}),
-            ("wszystko naraz",new[]{Farm.Worker,Farm.Olek,Farm.Zosia,Farm.Digger,Farm.Drone,Farm.Planter,Farm.Feeder,Farm.Lane,Farm.Sprinkler})})
+            ("Maja i dron",new[]{Farm.Worker,Farm.Drone}),("Maja, narzędzia i dron",new[]{Farm.Worker,Farm.Tools,Farm.Drone}),
+            ("wszystko naraz",new[]{Farm.Worker,Farm.Olek,Farm.Zosia,Farm.Tools,Farm.Drone,Farm.Lane,Farm.Sprinkler})})
         {
             var f=new Farm {land=9,cash=9000,workerToCellar=true,playerX=5,playerZ=0};
             foreach(int id in ids) f.owns[id]=true;
-            f.autoPlant=f.owns[Farm.Planter]; f.autoFeed=f.owns[Farm.Feeder];
-            f.extra[Farm.Silo]=0;
+            if(f.owns[Farm.Tools]) f.extra[Farm.Tools]=ids.Length>4?5:2;
             var g=new Business(f,rules);
             int longest=0;
             long grown=0;
@@ -118,7 +117,7 @@ static class BarrowTests
                 f.pestTimer=0;
                 g.Tick(.05f);
                 if(i%50==0) g.WorkerAction(g.WorkerTarget());
-                g.TickFieldMachines(.05f,-1); g.TickAgriculture(.05f,-1); g.TickStaff(.05f,-1);
+                g.TickAgriculture(.05f,-1); g.TickStaff(.05f,-1);
                 foreach(var p in f.loose) { lies.TryGetValue(p.item.id,out int n); lies[p.item.id]=n+1; longest=Math.Max(longest,n+1); }
                 if(f.CellarCount>60) { f.rawStock=default; }
                 if(!f.Valid()) throw new Exception(name+" "+i);

@@ -59,10 +59,8 @@ namespace Potato
                 float left=noticeLeft; string text=notice;
                 game.Tick(dt);
                 yard.Work(dt);
-                game.TickFieldMachines(dt,-1);
                 game.TickAgriculture(dt,-1);
                 game.TickStaff(dt,-1);
-                StockTick(dt);
                 AutomationTick(dt);
                 noticeLeft=left; notice=text;
             }

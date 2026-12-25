@@ -9,15 +9,16 @@ namespace Potato
             {
                 cash=48000,workshop=true,steps=Machines,land=MaxBeds,mission=70,stars=1,
                 dug=900,rawSold=900,fed=900,sold=600,order=9,time=Day*.27f,hopper=60,hopperGrades=60*96,
-                autoIntake=true,autoCourier=true,autoPack=true,autoPlant=true,autoFeed=true
+                autoIntake=true,autoCourier=true
             };
             for(int i=0;i<EquipmentCount;i++)
             {
                 // Roofs would hide the crops.
-                if(Retired(i) || i==Greenhouse) continue;
+                if(!ForSale(i)) continue;
                 f.owns[i]=true;
                 f.extra[i]=System.Math.Min(rules.machines[i].max-1,i<Machines?6:3);
             }
+            f.Bundle();
             f.extra[Lane]=rules.machines[Lane].max-1;
             for(int i=0;i<Rows;i++) { f.baskets[i]=8+i*5%17; f.basketGrades[i]=95*f.baskets[i]; }
             f.levels[Compost]=3;

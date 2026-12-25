@@ -49,8 +49,8 @@ namespace Potato
         public bool Upgrade()
         {
             if(version==SaveVersion) return Valid();
-            if(version>=1 && version<18) { WidenCatalog(); WidenStaff(); }
-            if(version>=11 && version<=18) return UpgradeCampaign();
+            if(version>=1 && version<20) { WidenCatalog(); WidenStaff(); }
+            if(version>=11 && version<=19) return UpgradeCampaign();
             if(version==10) return UpgradeLine();
             if(version==9) return UpgradeLine();
             if(version==8) return UpgradeLand();
@@ -82,7 +82,7 @@ namespace Potato
             if(!BaseValid()) return false;
             // Old saves may have left the player, pail or loose crop under the new store.
             bool InStore(float x,float z) => x>Handling.CellarX-1.11f && x<Handling.CellarX+1.02f &&
-                z>Handling.CellarZ(0)-1.12f && z<Handling.CellarZ(1)+1.12f;
+                z>-3.84f && z<.02f;
             if(version<4 && InStore(playerX,playerZ)) playerX=-6.55f;
             if(version<4 && !carrying && InStore(bucketX,bucketZ)) bucketX=-6.55f;
             if(version<4 && InStore(workerX,workerZ)) workerX=-6.55f;
@@ -135,13 +135,13 @@ namespace Potato
             }
             plots=wide;
             land=owns[OldField4]?12:owns[OldField3]?9:owns[OldField2]?6:3;
-            nextDig=nextPlant=0;
         }
         bool UpgradeLand()
         {
             if(owns?.Length!=EquipmentCount || disabled?.Length!=EquipmentCount) return false;
             OpenLand();
             extra=new int[EquipmentCount];
+            MergeMachines();
             // The large silo is now the third level of the first one.
             if(owns[OldSilo3]) { owns[Silo]=true; extra[Silo]=2; }
             for(int i=0;i<EquipmentCount;i++)
@@ -202,12 +202,7 @@ namespace Potato
             else if(!washedStock.Empty)
             {
                 if(rawStock.items==null || washedStock.items==null) return false;
-                var all=new Tuber[rawStock.items.Length+washedStock.items.Length];
-                rawStock.items.CopyTo(all,0);
-                washedStock.items.CopyTo(all,rawStock.items.Length);
-                int sum=0;
-                foreach(var t in all) sum+=t.grade;
-                rawStock=new Batch(all.Length,sum/all.Length) {items=all};
+                rawStock=Joined(rawStock,washedStock.items);
             }
             washedStock=default;
             return UpgradeCampaign();
@@ -220,6 +215,9 @@ namespace Potato
             // Up to format 15 a motor started at the speed of the present fourth level.
             if(version<16) for(int i=0;i<Machines;i++) if(owns[i]) extra[i]+=3;
             if(version<15) StartChronicle();
+            MergeMachines();
+            JoinBundles();
+            if(!EmptyShelf()) return false;
             version=SaveVersion;
             // New steps were added between the old ones, so find the first one still ahead.
             mission=0;
@@ -229,7 +227,7 @@ namespace Potato
         public bool Valid()
         {
             if(version!=SaveVersion || !BaseValid() || loose==null || nextId<=0 ||
-                bins?.Length!=StockCount || transferQueue==null || transferQueue.Length>3 ||
+                bins?.Length>0 || transferQueue?.Length>0 ||
                 !rack.Empty || !crate.Empty || (shelves!=null && Array.Exists(shelves,b=>!b.Empty)) ||
                 !EquipmentValid() || !FieldsValid()) return false;
             var ids=new HashSet<int>();
@@ -255,8 +253,6 @@ namespace Potato
                     Math.Abs(p.rx)+Math.Abs(p.ry)+Math.Abs(p.rz)<1200 &&
                     Math.Abs(p.wx)+Math.Abs(p.wy)+Math.Abs(p.wz)<200)) return false;
             }
-            foreach(var b in bins) if(!ValidBatch(b,BinLimit(b)) || !Inspect(b)) return false;
-            foreach(var b in transferQueue) if(b.Empty || !ValidBatch(b) || !Inspect(b)) return false;
             return CellarValid(Inspect) && Inspect(hand) && Inspect(workerLoad);
         }
     }

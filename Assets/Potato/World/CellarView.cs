@@ -5,21 +5,20 @@ namespace Potato
 {
     public sealed partial class Yard
     {
-        public readonly Target[] cellarDoors=new Target[2];
-        readonly TextMesh[] cellarSigns=new TextMesh[2];
-        readonly MeshRenderer[] cellarRims=new MeshRenderer[2];
+        // One wide crate for the whole crop, under a roof by the first field.
+        public Target cellar;
+        MeshRenderer cellarRim;
         readonly Transform[] extensions=new Transform[2];
         TextMesh cellarCount;
         int previousRaw=-1,previousLimit=-1;
         Transform gauge;
-        public Vector3 CellarMouth(int lane) =>
-            new Vector3(Handling.CellarX,Handling.CellarLip,Handling.CellarZ(lane));
+        public Vector3 CellarMouth => new Vector3(Handling.CellarX,Handling.CellarLip,Handling.CellarZ);
 
         void BuildCellar()
         {
             const float x=Handling.CellarX;
-            float mid=(Handling.CellarZ(0)+Handling.CellarZ(1))*.5f;
-            var wall=m.Group(set,"Magazyn ziemniaków",new Vector3(x,0,mid));
+            const float mid=Handling.CellarZ, wide=Handling.CellarD+.15f;
+            var wall=m.Group(set,"Skrzynia na plony",new Vector3(x,0,mid));
             wall.localRotation=Quaternion.Euler(0,-90,0);
             Ground(new Vector3(x,.6f,mid),new Vector3(1.38f,1.2f,3.22f),1);
             m.Box(wall,0,.065f,0,3.32f,.13f,1.48f,Wood);
@@ -31,51 +30,52 @@ namespace Potato
             var sideSign=m.Group(wall,"Magazyn przy polu",new Vector3(-1.616f,1.69f,.337f));
             sideSign.localRotation=Quaternion.Euler(0,90,0);
             m.Box(sideSign,0,0,0,1.16f,.392f,.055f,Pine);
-            m.Sign(sideSign,"MAGAZYN",0,0,-.037f,.166f);
+            m.Sign(sideSign,"PLONY",0,0,-.037f,.166f);
             m.Box(wall,0,2.38f,.38f,3.51f,.126f,1.02f,Pine);
             m.Box(wall,0,2.33f,-.124f,3.55f,.109f,.062f,Gold);
             m.Box(wall,0,1.905f,.58f,3.14f,.647f,.128f,Dark);
-            m.Sign(wall,"MAGAZYN   /   PLONY",0,2.025f,.51f,.209f,Milk);
+            m.Sign(wall,"SKRZYNIA  NA  PLONY",0,2.025f,.51f,.209f,Milk);
             cellarCount=m.Sign(wall,"",0,1.785f,.505f,.159f,Gold);
             m.Box(wall,0,1.473f,.601f,2.97f,.105f,.07f,Tin);
             var indicator=m.Group(root,"Wypełnienie",wall.TransformPoint(-1.455f,1.473f,.55f));
             indicator.rotation=wall.rotation;
             gauge=m.Box(indicator,1.455f,0,0,2.91f,.079f,.036f,Gold);
+            Vector3 foot=new Vector3(x,0,mid);
+            cellar=Hit(Kind.Cellar,0,foot+Vector3.up*.63f,new Vector3(1.5f,1.26f,wide+.1f),true);
+            void Side(float cx,float y,float z,float w,float h,float d)
+            {
+                var c=cellar.gameObject.AddComponent<BoxCollider>();
+                c.size=new Vector3(w,h,d);
+                c.center=new Vector3(cx,y-.63f,z);
+            }
+            Side(0,.35f,0,1.37f,.70f,wide);
+            for(int s=-1;s<=1;s+=2)
+            {
+                Side(.655f*s,.845f,0,.069f,.31f,wide);
+                Side(0,.845f,(wide*.5f-.03f)*s,1.33f,.31f,.075f);
+            }
+            var tub=m.Group(wall,"Skrzynia na plony",Vector3.zero);
+            m.Box(tub,0,.38f,0,wide-.1f,.59f,1.31f,"684430");
+            m.Box(tub,0,.697f,0,wide-.1f,.035f,1.29f,"714933");
+            for(int s=-1;s<=1;s+=2)
+            {
+                for(int j=0;j<4;j++)
+                {
+                    m.Box(tub,0,.238f+.216f*j,s*.654f,wide,.208f,.069f,j%2==0?Wood:"BB7546");
+                    m.Box(tub,s*(wide*.5f-.02f),.238f+.216f*j,0,.066f,.208f,1.3f,Wood);
+                }
+                m.Box(tub,s*(wide*.5f-.02f),.986f,0,.099f,.064f,1.403f,Oak);
+            }
+            for(int n=0;n<4;n++)
+            {
+                float at=(wide-.14f)*(n/3f-.5f);
+                m.Box(tub,at,.56f,-.707f,.085f,.86f,.061f,Tin);
+                for(int j=0;j<4;j++) m.Round(tub,at,.238f+.216f*j,-.74f,.042f,.041f,.029f,Milk);
+            }
+            cellarRim=m.Box(root,foot.x+.658f,.987f,foot.z,.088f,.063f,wide,Oak).GetComponent<MeshRenderer>();
+            // Two levels of extra room behind the wall.
             for(int i=0;i<2;i++)
             {
-                var stage=i==0?Oak:Blue;
-                Vector3 foot=CellarMouth(i)-Vector3.up*Handling.CellarLip;
-                var t=cellarDoors[i]=Hit(Kind.Cellar,i,foot+Vector3.up*.63f,new Vector3(1.5f,1.26f,1.60f),true);
-                void Side(float cx,float y,float z,float w,float h,float d)
-                {
-                    var c=t.gameObject.AddComponent<BoxCollider>();
-                    c.size=new Vector3(w,h,d);
-                    c.center=new Vector3(cx,y-.63f,z);
-                }
-                Side(0,.35f,0,1.37f,.70f,1.54f);
-                for(int s=-1;s<=1;s+=2)
-                {
-                    Side(.655f*s,.845f,0,.069f,.31f,1.51f);
-                    Side(0,.845f,.749f*s,1.33f,.31f,.075f);
-                }
-                var tub=m.Group(wall,"Komora",new Vector3(Handling.CellarZ(i)-mid,0,0));
-                m.Box(tub,0,.38f,0,1.47f,.59f,1.31f,"684430");
-                m.Box(tub,0,.697f,0,1.45f,.035f,1.29f,"714933");
-                for(int s=-1;s<=1;s+=2)
-                {
-                    for(int j=0;j<4;j++)
-                    {
-                        m.Box(tub,0,.238f+.216f*j,s*.654f,1.528f,.208f,.069f,j%2==0?Wood:"BB7546");
-                        m.Box(tub,s*.747f,.238f+.216f*j,0,.066f,.208f,1.3f,Wood);
-                    }
-                    m.Box(tub,s*.669f,.56f,-.707f,.085f,.86f,.061f,Tin);
-                    m.Box(tub,s*.747f,.986f,0,.099f,.064f,1.403f,Oak);
-                    for(int j=0;j<4;j++) m.Round(tub,s*.669f,.238f+.216f*j,-.74f,.042f,.041f,.029f,Milk);
-                }
-                m.Box(tub,0,.52f,-.709f,1.226f,.52f,.065f,i==0?Pine:Blue);
-                m.Sign(tub,i==0?"ZIEMNIAKI":"ZAPAS",0,.613f,-.75f,.169f);
-                cellarSigns[i]=m.Sign(tub,"",0,.397f,-.752f,.153f,Gold);
-                cellarRims[i]=m.Box(root,foot.x+.658f,.987f,foot.z,.088f,.063f,1.52f,stage).GetComponent<MeshRenderer>();
                 var extra=extensions[i]=m.Group(root,"Nadstawka",new Vector3(x-1.11f,.07f+i*1.05f,mid));
                 var hull=extra.gameObject.AddComponent<BoxCollider>();
                 hull.center=Vector3.up*.51f;
@@ -87,41 +87,35 @@ namespace Potato
             }
             // The back wall is solid even before buying an extension.
             Wall(x-.75f,1.15f,mid,.13f,2.3f,3.16f);
-            UpdateCellar(-1);
+            UpdateCellar(false);
         }
 
-        public void UpdateCellar(int hover)
+        public void UpdateCellar(bool hover)
         {
             if(previousRaw!=f.rawStock.count || previousLimit!=f.CellarLimit)
             {
                 previousRaw=f.rawStock.count;
                 previousLimit=f.CellarLimit;
                 cellarCount.text=f.CellarCount+" / "+previousLimit+"  szt.";
-                for(int i=0;i<2;i++)
-                {
-                    cellarSigns[i].text=(f.rawStock.count+1-i)/2+" szt.";
-                    extensions[i].gameObject.SetActive(f.Rank(Farm.Silo)>2*i);
-                }
+                for(int i=0;i<2;i++) extensions[i].gameObject.SetActive(f.Rank(Farm.Silo)>2*i);
                 float ratio=(float)f.CellarCount/previousLimit;
                 gauge.localPosition=Vector3.right*(1.455f*ratio);
                 gauge.localScale=new Vector3(2.91f*ratio,.079f,.036f);
             }
-            for(int i=0;i<2;i++)
-                cellarRims[i].sharedMaterial=m.Paint(i==hover?Gold:f.CellarCount==f.CellarLimit?Red:Milk);
+            cellarRim.sharedMaterial=m.Paint(hover?Gold:f.CellarCount==f.CellarLimit?Red:Milk);
         }
 
         // Only the top layer is exposed. Lower layers remain identified in the save.
         void RestingCellar()
         {
-            // Both bays fill up evenly.
             var batch=f.rawStock;
             for(int j=Mathf.Max(0,batch.count-84);j<batch.count;j++)
             {
                 var item=batch.items[j];
-                int bay=j%2, id=j/2%42;
-                float x=(id%6-2.5f)*.187f,z=(id/6-3)*.19f;
+                int id=j%84;
+                float x=(id%6-2.5f)*.187f, z=(id/6-6.5f)*.205f;
                 float y=.80f+.157f*Mathf.Min(1,batch.count/130f)+.019f*Mathf.Sin(item.id*7f);
-                Place(item,new Vector3(Handling.CellarX+x,y,Handling.CellarZ(bay)+z),Quaternion.Euler(5,item.id*59%360,4),.94f);
+                Place(item,new Vector3(Handling.CellarX+x,y,Handling.CellarZ+z),Quaternion.Euler(5,item.id*59%360,4),.94f);
             }
         }
         public void PourEffect(Batch source,int count)
@@ -137,8 +131,7 @@ namespace Potato
         }
         bool CatchCellar(Loose p,Bulb v,ref Vector3 position)
         {
-            int lane=Handling.CellarCrossing(p.x,p.y,p.z,position.x,position.y,position.z);
-            if(lane<0) return false;
+            if(!Handling.CellarCrossing(p.x,p.y,p.z,position.x,position.y,position.z)) return false;
             if(game.CatchInCellar(p.item.id))
             {
                 Park(v);

@@ -23,7 +23,8 @@ namespace Potato
         public bool Working(int hire) => Active(hireIds[hire]);
         // A fifth of the base speed for each training, half as much again at the favourite job.
         public float StaffPace(int hire) => StaffPace(hire,PostOf(hire));
-        public float StaffPace(int hire,Post post) => LevelRate(hireIds[hire])*(post==Talent(hire)?1.5f:1);
+        public float StaffPace(int hire,Post post) => LevelRate(hireIds[hire])*(post==Talent(hire)?1.5f:1)*(post==Post.Field?ToolRate:1);
+        public bool HasFarmers => owns[Worker] || PeopleAt(Post.Field)>0;
         public int PeopleAt(Post post)
         {
             int n=0;
@@ -56,8 +57,8 @@ namespace Potato
         // Seconds for one task at each post, the walk included.
         static readonly float[] taskTime={8,10,7,10};
         const float HelpingHand=.6f, Patience=3;
-        // The jobs of the store keeper. The first two end when machines take them over, the rest never does.
-        public const int FillHopper=0, FillShelf=1, SellBags=2, SellSpare=3, PickLoose=4;
+        // The jobs of the store keeper. The first one ends when a machine takes it over, the rest never does.
+        public const int FillHopper=0, SellBags=1, SellSpare=2, PickLoose=3;
         // What everybody is doing right now: a bed, a machine or a store job. -1 means nothing to do.
         public readonly int[] staffJob=Array.ConvertAll(new int[Farm.Hires],i => -1);
         // The post where a person really works at the moment, the field when their own has no work.
@@ -116,7 +117,7 @@ namespace Potato
                 f.shifts[i]+=Math.Min(1,dt*pace/taskTime[(int)post]);
                 if(f.shifts[i]<1) continue;
                 f.shifts[i]=0;
-                bool done=post==Post.Field?job<Farm.MaxBeds?WorkBed(i,job):EmptyBarrow(i,job):post==Post.Belt || (post==Post.Store?Haul(job):SellAtStall());
+                bool done=post==Post.Field?job<Farm.MaxBeds?Pass(job,i,bed => WorkBed(i,bed),() => f.staffLoad[i]):EmptyBarrow(i,job):post==Post.Belt || (post==Post.Store?Haul(job):SellAtStall());
                 if(!done) continue;
                 staffDone[i]=true;
                 f.tasksDone[i]=(int)Math.Min(Farm.MaxCash,(long)f.tasksDone[i]+1);
@@ -151,7 +152,7 @@ namespace Potato
                 case Soil.Wet:
                     if(p.pests>0 && !f.Active(Farm.Guard)) { rank=4; return true; }
                     rank=1;
-                    return !p.enriched && p.growth<.8f && !f.owns[Farm.Feeder] && f.cash>=HarvestReserve+Farm.FeedPrice+StaffPay;
+                    return !p.enriched && p.growth<.8f && f.cash>=HarvestReserve+Farm.FeedPrice+StaffPay;
                 default: rank=2; return f.cash>=Farm.SeedPrice+StaffPay;
             }
         }
@@ -198,10 +199,7 @@ namespace Potato
         int StoreJob()
         {
             bool crop=f.workshop && !f.autoIntake && !f.rawStock.Empty && Intact(f.rawStock) && f.HopperFree>=Math.Min(StaffLoad,f.rawStock.count);
-            bool goods=f.workshop && !f.autoPack && ShelfLot()>=0;
-            if(goods && f.DepotCount>=StaffLoad && (!crop || f.hopper>=StaffLoad)) return FillShelf;
             if(crop) return FillHopper;
-            if(goods) return FillShelf;
             if(f.peels>=2*Farm.PeelBag && !f.Active(Farm.Starch)) return SellBags;
             if(SpareCrop>=StaffLoad) return SellSpare;
             return !f.Active(Farm.Drone) && LooseLot()!=null?PickLoose:-1;
@@ -218,7 +216,6 @@ namespace Potato
                     if(count<=0) return false;
                     ToHopper(ref f.rawStock,count);
                     return true;
-                case FillShelf: return ToShelf(StaffLoad)>=0;
                 case SellBags: return SellPeels();
                 case SellSpare:
                     Batch crop=default;
@@ -237,25 +234,23 @@ namespace Potato
             }
         }
 
-        int StallBin()
+        int StallLot()
         {
-            for(int i=0;i<Farm.StockCount;i++) if(ReadyToShip(f.Stock(i)) && Spare(f.Stock(i))>0) return i;
+            for(int i=0;i<f.DepotKinds;i++) if(Spare(i)>0) return i;
             return -1;
         }
-        int StallJob() => StallBin()>=0 || f.rawStock.count>f.RawKept && Intact(f.rawStock)?0:-1;
+        int StallJob() => StallLot()>=0 || f.rawStock.count>f.RawKept && Intact(f.rawStock)?0:-1;
         // Goods first. Without them the seller offers potatoes that the line will not miss.
         bool SellAtStall()
         {
-            int bin=StallBin(), money;
+            int kind=StallLot(), money;
             Batch lot=default;
-            if(bin>=0)
+            if(kind>=0)
             {
-                ref Batch stock=ref f.Bin(bin);
-                lot=new Batch(Math.Min(StaffLoad,Spare(stock)),stock.quality,stock.stage) {flavor=stock.flavor};
-                money=f.LotPrice(rules,lot)+(IsPacks(lot)?f.BonusAt(lot.count):0);
-                stock.count-=lot.count;
-                if(stock.count==0) stock=default;
-                if(DispatchQuote(out _)==0) f.courierTimer=0;
+                lot=f.TakeLot(kind,Math.Min(StaffLoad,Spare(kind)));
+                money=LotValue(lot)+(IsPacks(lot)?f.BonusAt(lot.count):0);
+                if(lot.stage==Stage.Raw) f.CountRaw(lot.count);
+                if(f.DepotCount==0) f.courierTimer=0;
             }
             else
             {
