@@ -8,9 +8,11 @@ namespace Potato
     {
         static string PathName => Path.Combine(Application.persistentDataPath,"farma-v1.json");
         internal static bool Exists => File.Exists(PathName)||File.Exists(PathName+".bak");
+        internal static long Now => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         internal static bool Write(Farm f)
         {
             if(!f.Valid()) return false;
+            f.savedAt=Now;
             try
             {
                 string path=PathName;

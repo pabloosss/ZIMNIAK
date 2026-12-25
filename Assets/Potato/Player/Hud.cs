@@ -11,9 +11,43 @@ namespace Potato
         float width,height;
         static void Fill(float x,float y,float w,float h,Color color)
         {
-            GUI.color=color;
-            GUI.DrawTexture(new Rect(x,y,w,h),Texture2D.whiteTexture);
-            GUI.color=Color.white;
+            // Thin strips are progress bars. Round their ends to match the panels.
+            Shape(x,y,w,h,color,0,Mathf.Min(w,h)<=12 && Mathf.Max(w,h)<2000?Mathf.Min(w,h)*.5f:0);
+        }
+        static void Shape(float x,float y,float w,float h,Color color,float border,float radius)
+        {
+            if(w<=0 || h<=0) return;
+            GUI.DrawTexture(new Rect(x,y,w,h),Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0,color,border,radius);
+        }
+        static readonly Color shade=new Color(0,0,0,.22f), rim=new Color(1,.95f,.8f,.09f);
+        static void Card(float x,float y,float w,float h,Color color)
+        {
+            float radius=Mathf.Min(12,h*.3f);
+            if(h>60) Shape(x+1,y+4,w,h,shade,0,radius);
+            Shape(x,y,w,h,color,0,radius);
+            if(h>28) Shape(x,y,w,h,rim,1,radius);
+        }
+        static void Stripe(float x,float y,float w,float h,Color color) => Shape(x+7,y+11,4,h-22,color,0,2);
+        static readonly System.Globalization.NumberFormatInfo digits=new System.Globalization.NumberFormatInfo
+            {NumberGroupSeparator=" ",NumberDecimalSeparator=","};
+        static string Number(double n) => System.Math.Abs(n)>=1e7?(n/1e6).ToString("#,0.0",digits)+" mln":n.ToString("#,0",digits);
+        static string Zl(double n) => Number(n)+" zł";
+
+        // The balance counts up to its new value, and each change pops up beside it.
+        float shownCash=-1, cashPop;
+        int lastCash, cashChange;
+        void WatchCash(float dt)
+        {
+            if(shownCash<0) { shownCash=lastCash=f.cash; cashPop=0; }
+            if(f.cash!=lastCash)
+            {
+                int change=f.cash-lastCash;
+                cashChange=cashPop>0 && change>0==cashChange>0?cashChange+change:change;
+                cashPop=1.8f;
+                lastCash=f.cash;
+            }
+            cashPop=Mathf.Max(0,cashPop-dt);
+            shownCash=Mathf.MoveTowards(shownCash,f.cash,Mathf.Max(20,Mathf.Abs(f.cash-shownCash)*7)*dt);
         }
         void Text(float x,float y,float w,float h,string label,int size,Color color,bool bold=false,
             TextAnchor align=TextAnchor.MiddleLeft)
@@ -29,8 +63,8 @@ namespace Potato
             Rect area=new Rect(x,y,w,h);
             var col=!active?ink:accent?yellow:green;
             if(active && area.Contains(Event.current.mousePosition)) col=Color.Lerp(col,Color.white,.18f);
-            Fill(x,y,w,h,col);
-            Text(x,y,w,h,label,15,!active?muted:accent?ink:cream,true,TextAnchor.MiddleCenter);
+            Shape(x,y,w,h,col,0,Mathf.Min(8,h*.3f));
+            Text(x,y,w,h,label,label.Length*8.6f>w?13:15,!active?muted:accent?ink:cream,true,TextAnchor.MiddleCenter);
             return active && GUI.Button(area,GUIContent.none,GUIStyle.none);
         }
         void OnGUI()
@@ -52,8 +86,10 @@ namespace Potato
             }
             if(noticeLeft>0)
             {
-                Fill(width/2-270,18,540,42,ink);
-                Text(width/2-265,18,530,42,notice,16,cream,true,TextAnchor.MiddleCenter);
+                // Below the shop window, so a message never covers its header.
+                float top=panel==Panel.Store?height-47:18, wide=Mathf.Max(540,notice.Length*9.2f);
+                Card(width/2-wide/2,top,wide,42,ink);
+                Text(width/2-wide/2+5,top,wide-10,42,notice,16,cream,true,TextAnchor.MiddleCenter);
             }
             GUI.matrix=Matrix4x4.identity;
         }
@@ -146,8 +182,8 @@ namespace Potato
             Vector3 destination=guide.focus?guide.focus.transform.position:body.transform.position;
             Vector3 screen=eye.WorldToViewportPoint(destination);
             float distance=Vector3.Distance(body.transform.position,destination);
-            Fill(24,22,336,76,dark);
-            Fill(24,22,5,76,yellow);
+            Card(24,22,336,76,dark);
+            Stripe(24,22,5,76,yellow);
             Text(44,30,290,20,"POTATO  EMPIRE      /      CEL",12,yellow,true);
             Text(44,51,310,36,guide.title,20,cream,true);
             if(aim!=guide.focus && distance>1.3f)
@@ -159,14 +195,21 @@ namespace Potato
                 if(Mathf.Abs(px-cx)<72 && Mathf.Abs(py-cy)<100) py=cy-84;
                 Fill(px-33,py-15,66,29,yellow);
                 Text(px-33,py-15,66,29,(px<=61?"< ":"")+Mathf.RoundToInt(distance)+" m"+(px>=width-61?" >":""),14,ink,true,TextAnchor.MiddleCenter);
-                Fill(px-2,py+14,4,8,yellow);
+                Stripe(px-2,py+14,4,8,yellow);
             }
             if(Input.GetKey(KeyCode.Tab)) LineMonitor();
-            Fill(width-266,22,242,76,dark);
+            Card(width-266,22,242,76,dark);
             int minutes=(420+(int)(f.time*1440/Farm.Day))%1440;
             Text(width-248,29,206,23,$"DZIEŃ {f.day}       {minutes/60:00}:{minutes%60:00}",14,muted,true);
-            Text(width-248,48,207,42,f.cash+" zł",28,yellow,true);
-            Fill(24,height-96,319,72,dark);
+            Text(width-248,48,212,42,Zl(Mathf.Abs(shownCash-f.cash)<1?f.cash:Mathf.Round(shownCash)),28,yellow,true);
+            if(cashPop>0 && cashChange!=0)
+            {
+                bool gain=cashChange>0;
+                var tint=gain?Models.Hex("8BE079"):Models.Hex("FF9C7A");
+                tint.a=Mathf.Clamp01(cashPop*1.6f);
+                Text(width-252,100+8*Mathf.Clamp01((1.8f-cashPop)*5),222,28,(gain?"+":"−")+Zl(Mathf.Abs(cashChange)),20,tint,true,TextAnchor.MiddleRight);
+            }
+            Card(24,height-96,319,72,dark);
             string hand=!f.carrying?"Wiadro na ziemi   "+f.hand.count+" / "+Farm.Capacity:f.hand.Empty?"Wiadro   0 / "+Farm.Capacity:
                 rules.products[(int)f.hand.stage].label+"   "+f.hand.count+" / "+Farm.Capacity;
             Text(41,height-91,288,33,hand,19,cream,true);
@@ -174,24 +217,25 @@ namespace Potato
                 f.hand.done>0?"Wykonano   "+f.hand.done+" / "+f.hand.count:
                 "Jakość   "+f.hand.quality+" / 100"+(f.hand.stage<=Stage.Peeled?"      Q   Wyjmij sztukę":"");
             Text(41,height-60,296,25,detail,14,muted);
-            Fill(24,height-139,319,38,dark);
+            Card(24,height-139,319,38,dark);
             Text(41,height-138,285,32,"Magazyn przy polu   "+f.CellarCount+" / "+f.CellarLimit,16,
                 f.CellarCount==f.CellarLimit?yellow:muted,true);
             Fill(24,height-104,319f*f.CellarCount/f.CellarLimit,3,yellow);
             PickFeedback();
-            Fill(width-311,height-96,287,72,dark);
-            Text(width-294,height-88,255,24,f.todaySold>=12?"Premia zdobyta   +18 zł":"Zamówienie   •   12 paczek   +18 zł",15,cream,true);
+            Card(width-311,height-96,287,72,dark);
+            int size=Farm.OrderSize(f.order);
+            Text(width-294,height-88,262,24,"Zamówienie "+(f.order+1)+"   •   nagroda "+Zl(f.OrderReward(f.order)),15,cream,true);
             Fill(width-293,height-49,184,6,green);
-            Fill(width-293,height-49,184*Mathf.Min(1,f.todaySold/12f),6,yellow);
-            Text(width-100,height-60,66,25,f.todaySold+" / 12",14,cream,true);
+            Fill(width-293,height-49,184f*f.orderDone/size,6,yellow);
+            Text(width-100,height-60,66,25,f.orderDone+" / "+size,14,cream,true);
             if(f.owns[Farm.Courier])
             {
-                Fill(width-311,height-139,287,38,dark);
+                Card(width-311,height-139,287,38,dark);
                 Text(width-294,height-137,265,30,"Kurier   •   "+DeviceLabel(Farm.Courier),15,muted,true);
             }
             var action=Describe(aim);
-            Fill(cx-4,cy-4,8,8,ink);
-            Fill(cx-2.5f,cy-2.5f,5,5,action.duration>0?yellow:cream);
+            Card(cx-4,cy-4,8,8,ink);
+            Stripe(cx-2.5f,cy-2.5f,5,5,action.duration>0?yellow:cream);
             if(f.grip.Present && AimedThrow) AimArc();
             if(aim && aim.kind==Kind.Cellar) CellarHud(cx,cy);
             else if(aim && aim.kind==Kind.Stock) StockHud(cx,cy);
@@ -199,13 +243,13 @@ namespace Potato
             else if(aim && aim.kind==Kind.Plot) FieldHud(cx,cy);
             else if(aim && aim.kind==Kind.Bucket && bucketPick>0)
             {
-                Fill(cx-189,cy+54,378,46,dark);
+                Card(cx-189,cy+54,378,46,dark);
                 Text(cx-188,cy+54,376,46,action.label,17,yellow,true,TextAnchor.MiddleCenter);
             }
             else if(aim)
             {
                 float y=cy+52;
-                Fill(cx-216,y,432,47,dark);
+                Card(cx-216,y,432,47,dark);
                 if(action.duration>0)
                 {
                     Fill(cx-205,y+8,78,31,yellow);
@@ -216,7 +260,7 @@ namespace Potato
                 if(progress>0) Fill(cx-216,y+44,432*progress,4,yellow);
                 if(game.ScanProgress>0)
                 {
-                    Fill(cx-216,y+47,432,29,ink);
+                    Card(cx-216,y+47,432,29,ink);
                     Fill(cx-216,y+47,432*game.ScanProgress,29,green);
                     Text(cx-216,y+47,432,29,game.Loading?"Skaner   •   załadunek":"Ramię   •   odbiór",
                         14,cream,true,TextAnchor.MiddleCenter);
@@ -226,38 +270,42 @@ namespace Potato
             if(aim && aim.kind==Kind.Sale)
             {
                 int revenue=game.DispatchQuote(out int n);
-                Fill(cx-216,cy+100,432,39,dark);
+                Card(cx-216,cy+100,432,39,dark);
                 Text(cx-208,cy+100,416,39,n>0?"F    Wyślij z regału   •   "+n+" szt.    +"+revenue+" zł":
                     "Wyślij też paczki odłożone na regał",15,n>0?yellow:muted,true,TextAnchor.MiddleCenter);
             }
-            Fill(cx-268,height-64,536,32,dark);
+            // Once the player knows the basics, keep the bottom of the view clear.
+            if(f.sold>=24 || f.stars>0) return;
+            Card(cx-268,height-64,536,32,dark);
             Text(cx-310,height-63,620,28,"WASD   Ruch      Shift   Bieg      E / LPM   Praca      Tab   Linia      Esc   Menu",14,cream,true,TextAnchor.MiddleCenter);
         }
         void Store()
         {
             float x=width/2-550,y=height/2-327;
-            Fill(x,y,1100,654,dark);
-            Fill(x,y,1100,5,yellow);
+            Card(x,y,1100,654,dark);
+            Fill(x+26,y,1048,4,yellow);
             Text(x+30,y+14,650,55,"Wyposażenie    "+OwnedCount()+" / "+Farm.EquipmentCount,30,cream,true);
-            Text(x+765,y+14,182,55,f.cash+" zł",26,yellow,true);
+            Text(x+765,y+14,182,55,Zl(f.cash),26,yellow,true);
             if(Button(x+956,y+21,115,40,"Zamknij")) { Open(Panel.Play); return; }
             ShopItems(x+28,y+75);
             x+=766;
             if(shopPage==9) { FieldPlans(x,y+80); return; }
+            if(shopPage==LevelPage) { StarPanel(x,y+80); return; }
+            if(shopPage==FlavorPage) { MarketPanel(x,y+80); return; }
             Text(x,y+81,294,34,"Dzisiaj",23,cream,true);
             void Stat(int i,string title,string value)
             {
                 Text(x,y+125+32*i,182,30,title,16,muted);
                 Text(x+155,y+125+32*i,140,30,value,16,cream,true,TextAnchor.MiddleRight);
             }
-            Stat(0,"Przychody",f.income+" zł");
-            Stat(1,"Wydatki",f.expenses+" zł");
-            Stat(2,"Wynik dnia",(f.income-f.expenses)+" zł");
+            Stat(0,"Przychody",Zl(f.income));
+            Stat(1,"Wydatki",Zl(f.expenses));
+            Stat(2,"Wynik dnia",Zl(f.income-f.expenses));
             Stat(3,"Produkcja",f.produced+" pacz.");
             Stat(4,"Sprzedaż",f.todaySold+" pacz.");
-            Stat(5,"Cena bazowa",(rules.products[6].price+f.Demand)+" zł / szt.");
+            Stat(5,"Najlepsza paczka",f.PackPrice(rules,100,f.flavor).ToString("0.0",digits)+" zł");
             Stat(6,"Łącznie sprzedano",f.sold+" pacz.");
-            Text(x,y+349,310,25,"W wydatkach   •   prąd "+f.powerBill+" zł",14,muted);
+            Text(x,y+349,310,25,"W wydatkach   •   prąd "+Zl(f.powerBill),14,muted);
             Fill(x,y+376,296,2,green);
             Text(x,y+380,295,36,"Maja   /   rolniczka",21,cream,true);
             if(f.owns[7])
@@ -283,9 +331,10 @@ namespace Potato
         }
         void PauseMenu()
         {
-            float x=width/2-217,y=height/2-234;
-            Fill(x,y,434,468,dark);
-            Fill(x,y,434,5,yellow);
+            float x=width/2-217,y=height/2-280;
+            bool settings=panel!=Panel.New;
+            Card(x,y,434,settings?560:320,dark);
+            Fill(x+24,y,386,4,yellow);
             Text(x+34,y+19,365,60,panel==Panel.New?"Nowa gra":"Potato Empire",30,cream,true);
             if(panel==Panel.New)
             {
@@ -301,8 +350,35 @@ namespace Potato
 #if !UNITY_EDITOR
             if(Button(x+34,y+322,366,47,"Zapisz i wyjdź",canSave)) { Save(false); Application.Quit(); }
 #endif
-            Text(x+34,y+390,370,28,"E   Zbieraj       LPM   Chwyć       Q   Wyjmij",15,muted);
-            Text(x+34,y+418,370,28,"Autozapis co 45 sekund gry",15,muted);
+            Setting(x+34,y+386,"Czułość myszy",SensitivityKey,ref sensitivity,.25f,3);
+            Setting(x+34,y+426,"Głośność",VolumeKey,ref volume,0,1);
+            Setting(x+34,y+466,"Pole widzenia",ViewKey,ref fieldOfView,60,95);
+            Text(x+34,y+514,370,28,"Autozapis co 45 sekund gry",15,muted);
+        }
+
+        const string SensitivityKey="mysz", VolumeKey="glosnosc", ViewKey="widok";
+        float sensitivity=1, volume=1, fieldOfView=71;
+        void LoadSettings()
+        {
+            sensitivity=Mathf.Clamp(PlayerPrefs.GetFloat(SensitivityKey,1),.25f,3);
+            volume=Mathf.Clamp01(PlayerPrefs.GetFloat(VolumeKey,1));
+            fieldOfView=Mathf.Clamp(PlayerPrefs.GetFloat(ViewKey,71),60,95);
+            AudioListener.volume=volume;
+        }
+        void Setting(float x,float y,string title,string key,ref float value,float min,float max)
+        {
+            Text(x,y,170,34,title,16,cream,true);
+            float step=(max-min)/(key==VolumeKey?10:key==ViewKey?7:11), before=value;
+            if(Button(x+182,y,38,34,"−",value>min+.001f)) value-=step;
+            if(Button(x+328,y,38,34,"+",value<max-.001f)) value+=step;
+            Fill(x+230,y+14,88,6,green);
+            Fill(x+230,y+14,Mathf.Max(6,88*Mathf.InverseLerp(min,max,value)),6,yellow);
+            if(value==before) return;
+            value=Mathf.Clamp(value,min,max);
+            PlayerPrefs.SetFloat(key,value);
+            PlayerPrefs.Save();
+            AudioListener.volume=volume;
+            if(!atBench && !panFocus) eye.fieldOfView=fieldOfView;
         }
     }
 }

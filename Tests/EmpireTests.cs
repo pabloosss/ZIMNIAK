@@ -23,6 +23,7 @@ static class EmpireTests
         var whole=new Dictionary<int,int>();
         var seen=new HashSet<int>();
         int cut=0, harvested=0;
+        var book=new OrderBook();
 
         void Require(bool good,string detail)
         {
@@ -78,7 +79,7 @@ static class EmpireTests
                 soldCosts+=4*((lot.count+4)/5);
             }
             Require(count>0 && f.autoCourier,"Pusty lub wstrzymany odbiór");
-            if(sales-oldSales<12 && sales-oldSales+count>=12) amount+=18;
+            amount+=book.Deliver(count);
             sales+=count;
             income+=amount;
             pickups++;
@@ -115,8 +116,8 @@ static class EmpireTests
             Count(f.washedStock);
             foreach(var slot in f.slots) Count(slot.batch);
             for(int i=0;i<Farm.StockCount;i++) Count(f.Stock(i));
-            expenses+=work/2;
-            Require(f.energyRemainder==work%2 && f.Valid() && f.hand.Empty && !f.grip.Present && f.loose.Count==0 &&
+            expenses+=work/10;
+            Require(f.energyRemainder==work%10 && f.Valid() && f.hand.Empty && !f.grip.Present && f.loose.Count==0 &&
                 harvested==units && harvested==f.nextId-1 && seen.Count==whole.Count && goods==cut,
                 "Nie zgadza się bilans przed krojeniem lub po nim");
             Require(f.sold==sales && f.todaySold==sales-oldSales && f.produced==packed-oldPacked &&

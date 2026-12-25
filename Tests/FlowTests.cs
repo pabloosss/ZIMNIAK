@@ -27,6 +27,7 @@ static class FlowTests
         int day=1, priorSales=0, priorRevenue=0, priorExpenses=0, priorPacked=0;
         int jams=0, held=0, restarts=0, reloads=0;
         bool savedBelt=false, savedBlock=false, waitingForRestart=false;
+        var book=new OrderBook();
         int[] market={0,1,-1,2};
 
         void Require(bool good,string message)
@@ -46,16 +47,15 @@ static class FlowTests
         void Dispatch()
         {
             int amount=f.Stock(0).count+f.Stock(2).count+f.Stock(1).count;
-            int today=shipped-priorSales;
-            bool bonus=today<12 && today+amount>=12;
+            int bonus=book.Deliver(amount);
             // Each harvest is unfertilized. Its grade is 90, adding 1 zł per pack.
             int price=rules.products[6].price+1+market[(f.day-1)%4];
-            int value=amount*price+(bonus?18:0);
+            int value=amount*price+bonus;
             Require(b.DispatchQuote(out int count)==value && count==amount &&
                     b.Dispatch()==value && b.Dispatch()==0,"Niezgodna wycena lub podwójna sprzedaż");
             revenue+=value;
             shipped+=amount;
-            if(bonus) bonuses++;
+            if(bonus>0) bonuses++;
         }
 
         // Recreate the ledger from inventories and farm operations, independently
@@ -79,8 +79,8 @@ static class FlowTests
             Count(f.rawStock);
             for(int i=0;i<Farm.StockCount;i++) Count(f.Stock(i));
             foreach(var slot in f.slots) Count(slot.batch);
-            expenses+=work/2;
-            Require(f.energyRemainder==work%2 && f.Valid() && f.hand.Empty && !f.grip.Present && f.loose.Count==0 &&
+            expenses+=work/10;
+            Require(f.energyRemainder==work%10 && f.Valid() && f.hand.Empty && !f.grip.Present && f.loose.Count==0 &&
                 units==crops*perCrop && f.sold==shipped && f.nextId==97+units && f.washedStock.count==96,"Nie zgadza się liczba porcji");
             Require(f.cash==opening+revenue-expenses && f.income==revenue-priorRevenue &&
                 f.expenses==expenses-priorExpenses,"Nie zgadza się saldo lub przepływy dnia");
@@ -144,7 +144,7 @@ static class FlowTests
         check(jams>=20 && restarts==jams,
             "Pełne magazyny wstrzymują produkcję. Każda wysyłka wznawia linię");
         check(f.day>=5 && bonuses>=4 && revenue>expenses && f.cash==opening+revenue-expenses,
-            "Cztery doby produkcji z uwzględnieniem kosztów, dziennych cen i premii");
+            "Cztery doby produkcji z uwzględnieniem kosztów, dziennych cen i zamówień");
         check(crops==direct+buffered && shipped==crops*perCrop && packed==shipped,
             "Po opróżnieniu linii każda zebrana porcja została sprzedana dokładnie raz");
         Console.WriteLine($"Cykl magazynu • {step+1} kroków, {jams} zatorów, dostawy przez magazyn przy polu {fed}, sprzedane paczki {shipped}, przychód {revenue} zł, wydatki {expenses} zł, saldo {f.cash} zł.");

@@ -106,11 +106,11 @@ namespace Potato
             for(int i=0;i<bins.Length;i++)
             {
                 Batch stock=f.Stock(i);
-                int key=stock.count*10000+(int)stock.stage*1000+stock.quality;
+                int key=stock.count*100000+stock.flavor*10000+(int)stock.stage*1000+stock.quality;
                 if(key!=binKeys[i])
                 {
                     binKeys[i]=key;
-                    tags[i].text=stock.Empty?"Wolne":shortLabel[(int)stock.stage]+"\n"+stock.count+" / "+Farm.Capacity;
+                    tags[i].text=stock.Empty?"Wolne":(stock.flavor>0?game.rules.flavors[stock.flavor].label:shortLabel[(int)stock.stage])+"\n"+stock.count+" / "+Farm.Capacity;
                     for(int j=0;j<5;j++) marks[i,j].sharedMaterial=m.Paint(j*Farm.Capacity<stock.count*5?Gold:Dark);
                 }
                 string color=flashBin==i && flash>0?"ADFF99":chosen==i?Gold:hover==i?Milk:Oak;

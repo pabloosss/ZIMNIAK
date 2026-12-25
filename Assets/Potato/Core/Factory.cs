@@ -23,7 +23,7 @@ namespace Potato
             !slots[i].batch.Empty && !slots[i].Ready(i);
 
         // Add bonuses as percentages of the base rate so one purchase cannot
-        // multiply the speed of every other upgrade.
+        // multiply the speed of every other upgrade. Tuning levels scale the total.
         public float MachineRate(int i,int previewCount=-1)
         {
             int count=previewCount>=0?previewCount:slots[i].batch.count;
@@ -38,7 +38,7 @@ namespace Potato
             }
             if(i==4 && Active(SpiceMill)) rate+=.25f;
             if(previewCount<0 && Active(FlowSensor) && Jammed(i)) rate+=.35f;
-            return rate;
+            return rate*(1+.1f*levels[Tuning]);
         }
     }
 
@@ -52,7 +52,7 @@ namespace Potato
             switch(b.stage)
             {
                 case Stage.Sliced: return f.Active(Farm.OilFilter)?units:2*units;
-                case Stage.Fried: return units;
+                case Stage.Fried: return units*(1+rules.flavors[f.flavor].spice);
                 case Stage.Salted: return f.Active(Farm.FilmReel)?units-(f.filmScraps+units)/3:units;
                 default: return 0;
             }

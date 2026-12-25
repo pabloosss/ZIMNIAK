@@ -11,12 +11,20 @@ namespace Potato
         public readonly Product[] products;
         public readonly Machine[] machines;
         public readonly Recipe[] recipes;
+        public readonly Level[] levels;
+        public readonly Flavor[] flavors;
 
-        public Rules(Product[] p, Machine[] m, Recipe[] r)
+        public Rules(Product[] p, Machine[] m, Recipe[] r, Level[] l, Flavor[] v)
         {
+            levels = l;
+            flavors = v;
             products = p;
             machines = m;
             recipes = r;
+            if (l.Length != Farm.LevelCount || v.Length != Farm.FlavorCount ||
+                Array.Exists(l, x => x.cost <= 0 || x.growth <= 1 || x.max <= 0 || x.max > 1000) ||
+                Array.Exists(v, x => x.price < 0 || x.spice < 0))
+                throw new ArgumentException("Niekompletny katalog rozwoju");
             if (p.Length != 7 || m.Length != Farm.EquipmentCount || r.Length != 6 ||
                 Array.Exists(m, x => x.cost <= 0 || x.seconds <= 0) ||
                 Array.Exists(r, x => x.seconds <= 0))
@@ -43,12 +51,12 @@ namespace Potato
     // An empty batch has count == 0. Value semantics allow atomic hand-offs.
     [Serializable] public struct Batch
     {
-        public int count, quality, done;
+        public int count, quality, done, flavor;
         public Tuber[] items;
         public Stage stage;
         public bool Empty => count == 0;
         public Batch(int size, int grade = 90, Stage step = Stage.Raw)
-        { count = size; quality = grade; stage = step; done=0; items=null; }
+        { count = size; quality = grade; stage = step; done=0; flavor=0; items=null; }
     }
 
     [Serializable] public class Slot
@@ -72,19 +80,22 @@ namespace Potato
         public Slot[] slots = Array.ConvertAll(new int[6], _ => new Slot());
         static readonly int[] Market={0,1,-1,2};
         public int Demand => Market[(day - 1) % 4];
-        public int BonusAt(int count) => todaySold < 12 && todaySold + count >= 12 ? 18 : 0;
         public int Quote(Rules rules)
         {
             if (hand.Empty) return 0;
             if (hand.stage == Stage.Raw) return rules.products[0].price * hand.count;
             if (hand.stage != Stage.Packed) return 0;
-            return PackPrice(rules, hand.quality) * hand.count + BonusAt(hand.count);
+            return LotPrice(rules, hand) + BonusAt(hand.count);
         }
-        internal int PackPrice(Rules rules, int quality)
+        internal int LotPrice(Rules rules, Batch packs) =>
+            (int)Math.Round(PackPrice(rules, packs.quality, packs.flavor) * packs.count, MidpointRounding.AwayFromZero);
+        // Round whole lots, not single packets. Otherwise small bonuses would vanish.
+        public double PackPrice(Rules rules, int quality, int flavor = 0)
         {
             int price = rules.products[6].price + Demand + (quality >= 95 ? 2 :
                         quality >= 80 ? 1 : quality >= 60 ? 0 : -3);
-            return TradePrice(price,quality);
+            price = TradePrice(price + rules.flavors[flavor].price, quality);
+            return price * PriceFactor * (flavor > 0 && flavor == Trend ? 1.5 : 1);
         }
         bool BaseValid()
         {
@@ -104,7 +115,8 @@ namespace Potato
                 Array.TrueForAll(slots, s => s != null && ValidBatch(s.batch)) &&
                 ValidBatch(hand) && ValidBatch(crate) && ValidBatch(workerLoad) && ValidBatch(rack);
         }
-        static bool ValidBatch(Batch b) => b.count >= 0 && b.count <= Capacity && (int)b.stage >= 0 &&
+        static bool ValidBatch(Batch b) => b.flavor >= 0 && b.flavor < FlavorCount &&
+            (b.flavor == 0 || b.stage >= Stage.Salted) && b.count >= 0 && b.count <= Capacity && (int)b.stage >= 0 &&
             (int)b.stage <= 6 && b.quality >= 0 && b.quality <= 100;
     }
 }

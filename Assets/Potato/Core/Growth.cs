@@ -1,0 +1,134 @@
+using System;
+
+namespace Potato
+{
+    [Serializable] public class Level { public string label, description; public int cost, max; public float growth; }
+    [Serializable] public class Flavor { public string label, color; public int cost, price, spice; }
+
+    // Long-term progress: repeatable upgrades, recipes, a chain of orders, earnings
+    // while the game is closed and a fresh start with a permanent bonus.
+    public sealed partial class Farm
+    {
+        public const int Brand=0, Tuning=1, Compost=2, Grid=3, Orders=4, NightShift=5, LevelCount=6;
+        public const int FlavorCount=5;
+        public const int MaxCash=2000000000;
+        public int[] levels=new int[LevelCount];
+        public bool[] recipes={true,false,false,false,false};
+        public int flavor, order, orderDone, stars;
+        public double earned;           // Income of the current farm. Decides how many stars it is worth.
+        public float autoRate;          // Smoothed net income of unattended sales, zł per second.
+        public long savedAt;            // Unix time in seconds.
+
+        public float GrowthRate => 1+.08f*levels[Compost];
+        public int UnitsPerZloty => 10+5*levels[Grid];
+        public double PriceFactor => (1+.08*levels[Brand])*(1+.1*stars);
+        // One paid recipe is in fashion each day. Selling it brings half as much again.
+        public int Trend => 1+day*3%(FlavorCount-1);
+
+        // Orders stop growing at 120 packets. An endless rise would make packet prices irrelevant.
+        const int LargestOrder=18;
+        public static int OrderSize(int n) => 12+6*Math.Min(n,LargestOrder);
+        public int OrderReward(int n)
+        {
+            n=Math.Min(n,LargestOrder);
+            return (int)Math.Round((18+12*n+n*n)*(1+.15*levels[Orders])*(1+.1*stars));
+        }
+        // A large delivery may complete several orders in a row.
+        public int BonusAt(int count)
+        {
+            int sum=0, n=order, left=orderDone+count;
+            while(left>=OrderSize(n))
+            {
+                left-=OrderSize(n);
+                sum+=OrderReward(n++);
+            }
+            return sum;
+        }
+        internal void AdvanceOrder(int count)
+        {
+            orderDone+=count;
+            while(orderDone>=OrderSize(order)) orderDone-=OrderSize(order++);
+        }
+
+        public int StarsAvailable => (int)Math.Sqrt(earned/6000);
+        public Farm Successor()
+        {
+            int total=stars+StarsAvailable;
+            return new Farm {stars=total,cash=18+60*total};
+        }
+
+        public float AwayShare => .10f+.05f*levels[NightShift];
+        public int AwayLimit => 3600*(2+levels[NightShift]);
+        public bool SellsAlone => (autoCourier && owns[Courier]) || Active(Kiosk);
+        // Moves the clock as well, so the same absence is never paid twice.
+        public int CollectAway(long now)
+        {
+            long away=savedAt>0?Math.Min(now-savedAt,AwayLimit):0;
+            savedAt=now;
+            if(away<60 || !SellsAlone) return 0;
+            int money=(int)Math.Min(MaxCash/4,away*(double)autoRate*AwayShare);
+            if(money<=0) return 0;
+            cash=(int)Math.Min(MaxCash,(long)cash+money);
+            earned+=money;
+            return money;
+        }
+
+        bool GrowthValid()
+        {
+            if(levels?.Length!=LevelCount || Array.Exists(levels,n=>n<0 || n>1000) ||
+                recipes?.Length!=FlavorCount || !recipes[0] || flavor<0 || flavor>=FlavorCount || !recipes[flavor]) return false;
+            return stars>=0 && order>=0 && orderDone>=0 && orderDone<OrderSize(order) &&
+                earned>=0 && !double.IsInfinity(earned) && autoRate>=0 && autoRate<1e7f && savedAt>=0;
+        }
+    }
+
+    public sealed partial class Business
+    {
+        // Investments are left out of the rate used for earnings while away.
+        double unattended;
+        float rateClock;
+
+        public int LevelCost(int i)
+        {
+            var d=rules.levels[i];
+            return (int)Math.Min(Farm.MaxCash,Math.Round(d.cost*Math.Pow(d.growth,f.levels[i])));
+        }
+        public bool Raise(int i)
+        {
+            if(i<0 || i>=Farm.LevelCount || f.levels[i]>=rules.levels[i].max || f.cash<LevelCost(i)) return false;
+            Invest(LevelCost(i));
+            f.levels[i]++;
+            // Cheaper power must not leave more than a full złoty on the meter.
+            f.energyRemainder=Math.Min(f.energyRemainder,f.UnitsPerZloty-1);
+            return true;
+        }
+        // Buys the recipe first, then selects it for the next batches.
+        public bool ChooseFlavor(int i)
+        {
+            if(i<0 || i>=Farm.FlavorCount) return false;
+            if(!f.recipes[i])
+            {
+                if(f.cash<rules.flavors[i].cost) return false;
+                Invest(rules.flavors[i].cost);
+                f.recipes[i]=true;
+            }
+            f.flavor=i;
+            return true;
+        }
+
+        void Invest(int amount)
+        {
+            Pay(amount);
+            unattended+=amount;
+        }
+        void TrackRate(float dt)
+        {
+            rateClock+=dt;
+            if(rateClock<60) return;
+            float rate=f.SellsAlone?(float)Math.Max(0,unattended/rateClock):0;
+            f.autoRate+=(rate-f.autoRate)*(rate<f.autoRate && f.SellsAlone?.15f:.4f);
+            rateClock=0;
+            unattended=0;
+        }
+    }
+}

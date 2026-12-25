@@ -134,8 +134,8 @@ namespace Potato
         }
         void Explore(float dt)
         {
-            f.yaw+=Input.GetAxisRaw("Mouse X")*2.15f;
-            f.pitch=Mathf.Clamp(f.pitch-Input.GetAxisRaw("Mouse Y")*2.15f,-83,85);
+            f.yaw+=Input.GetAxisRaw("Mouse X")*2.15f*sensitivity;
+            f.pitch=Mathf.Clamp(f.pitch-Input.GetAxisRaw("Mouse Y")*2.15f*sensitivity,-83,85);
             Look();
             Vector3 move=new Vector3((Input.GetKey(KeyCode.D)?1:0)-(Input.GetKey(KeyCode.A)?1:0),0,
                 (Input.GetKey(KeyCode.W)?1:0)-(Input.GetKey(KeyCode.S)?1:0));
@@ -186,9 +186,9 @@ namespace Potato
                 if(payout>0)
                 {
                     yard.ShowShipment();
-                    int money=game.Dispatch();
+                    int orders=f.order, money=game.Dispatch();
                     sound.Store();
-                    Notify("Wysłano "+count+" paczek   +"+money+" zł");
+                    Notify((f.order>orders?"Zamówienie zrealizowane!   ":"")+"Wysłano "+count+" paczek   +"+Zl(money));
                 }
                 else Notify("Brak gotowych paczek na regale");
                 waitRelease=true;
@@ -273,6 +273,7 @@ namespace Potato
         void BeginWork(int i)
         {
             stroke=new Stroke(i);
+            noticeLeft=0; // Messages from the farm would cover the progress bar.
             // Holding E can carry through the approach, never into another station.
             repeatDelay=.47f;
             homePosition=eye.transform.position;

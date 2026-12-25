@@ -62,7 +62,7 @@ namespace Potato
             if(amount!=previousAmount || count!=previousCount)
             {
                 previousAmount=amount; previousCount=count;
-                receipt.text=count==0?"BRAK PACZEK":"WYSYŁKA   "+count+" szt.    +"+amount+" zł";
+                receipt.text=count==0?"BRAK PACZEK":"WYSYŁKA   "+count+" szt.    +"+amount.ToString("#,0",System.Globalization.CultureInfo.InvariantCulture).Replace(',',' ')+" zł";
             }
             for(int j=0;j<freight.Length;j++)
             {

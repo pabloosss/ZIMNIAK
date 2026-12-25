@@ -6,7 +6,7 @@ static class TradeTests
 {
     public static void Run(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm { cash=9000, todaySold=11, sold=11, day=3 };
+        var f=new Farm { cash=9000, todaySold=11, sold=11, orderDone=11, day=3 };
         var b=new Business(f,rules);
         check(!b.Purchase(Farm.Express) && b.Purchase(Farm.Courier) && b.CourierInterval==30,
             "Ekspres wymaga kuriera, zwykły odbiór trwa 30 s");
@@ -43,17 +43,17 @@ static class TradeTests
         check(b.TickTrade(4)==0 && b.TickTrade(1)==9+2+18 && f.todaySold==12 && f.Stock(1).Empty &&
             f.Stock(2).count==20 && b.TickTrade(5)==0 && b.KioskSales==1,
             "Automat sprzedaje pojedynczą paczkę z S2, zalicza zamówienie i zostawia paletę");
-        check(b.DispatchQuote(out int count)==180 && count==20 && b.PalletsSent==0 &&
-            b.CourierInterval==10 && b.TickCourier(9)==0 && b.TickCourier(1)==180 &&
-            b.PalletsSent==1 && f.Stock(2).Empty && f.sold==32 && f.cash==cash+22+29+180,
-            "Ekspres odbiera jedną paletę po 10 s bez ponownej premii dziennej");
+        check(b.DispatchQuote(out int count)==180+31 && count==20 && b.PalletsSent==0 &&
+            b.CourierInterval==10 && b.TickCourier(9)==0 && b.TickCourier(1)==180+31 &&
+            b.PalletsSent==1 && f.Stock(2).Empty && f.sold==32 && f.cash==cash+22+29+180+31,
+            "Ekspres odbiera jedną paletę po 10 s i zamyka drugie zamówienie");
         check(f.grip.id==79 && f.hand.count==7 && f.Bin(0).done==1 && f.Valid(),
             "Kurier i automat nie ruszają dłoni, wiadra, ani rozpoczętej pracy");
 
         f.Bin(0)=new Batch(19,95,Stage.Packed);
         f.Bin(1)=new Batch(20,90,Stage.Packed);
         f.Bin(2)=new Batch(2,90,Stage.Packed);
-        int bulk=19*9+22*8;
+        int bulk=19*9+22*8+46;
         check(b.ToggleDevice(Farm.Pallet) && b.DispatchQuote(out count)==bulk && count==41 &&
             b.ToggleDevice(Farm.Pallet) && b.Dispatch()==bulk+40 && b.PalletsSent==3 && b.Dispatch()==0,
             "Dwie pełne palety z 41 paczek w jednej ręcznej wysyłce z trzech półek");

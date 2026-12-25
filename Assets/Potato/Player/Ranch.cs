@@ -7,6 +7,7 @@ namespace Potato
         [SerializeField] Products products = null;
         [SerializeField] Recipes recipes = null;
         [SerializeField] Machines machines = null;
+        [SerializeField] Progress growth = null;
         [SerializeField] Material paint = null;
         [SerializeField] GameObject cratePrefab = null;
         Farm f;
@@ -27,7 +28,8 @@ namespace Potato
 
         void Start()
         {
-            rules=new Rules(products.items,machines.items,recipes.items);
+            rules=new Rules(products.items,machines.items,recipes.items,growth.levels,growth.flavors);
+            LoadSettings();
             var data=SaveGame.Load();
             bool failed=data==null && SaveGame.Exists;
             Enter(data??new Farm());
@@ -35,7 +37,16 @@ namespace Potato
             {
                 canSave=false;
                 Notify("Błąd odczytu. Wybierz nową grę, aby zastąpić zapis.");
+                return;
             }
+            // Pay for the time away only when the game starts, never on F9.
+            long before=f.savedAt, now=SaveGame.Now;
+            int money=f.CollectAway(now);
+            if(money<=0) return;
+            shownCash=-1;
+            long minutes=System.Math.Min(now-before,f.AwayLimit)/60;
+            Notify("Witaj z powrotem!   Linia zarobiła "+Zl(money)+"   ("+minutes/60+" h "+minutes%60+" min)");
+            noticeLeft=9;
         }
         void Enter(Farm state)
         {
@@ -60,7 +71,7 @@ namespace Potato
             eye.tag="MainCamera";
             eye.transform.SetParent(player,false);
             eye.transform.localPosition=Vector3.up*1.63f;
-            eye.nearClipPlane=.034f; eye.farClipPlane=95; eye.fieldOfView=71;
+            eye.nearClipPlane=.034f; eye.farClipPlane=95; eye.fieldOfView=fieldOfView;
             eye.clearFlags=CameraClearFlags.SolidColor;
             Look();
             yard.Hands(eye.transform);
@@ -85,6 +96,8 @@ namespace Potato
             yard.Refresh(eye,0);
             yard.Animate(null,0,false);
             yard.DrawTubers(false,null);
+            shownCash=-1;
+            starConfirm=false;
             aim=last=null;
             progress=saveClock=noticeLeft=0;
             canSave=true;
@@ -142,6 +155,8 @@ namespace Potato
         {
             if(!scene) return;
             noticeLeft-=Time.unscaledDeltaTime;
+            WatchCash(Time.unscaledDeltaTime);
+            if(panel==Panel.Store && Input.GetKeyDown(KeyCode.E)) { Open(Panel.Play); return; }
             if(Input.GetKeyDown(KeyCode.Escape))
             {
                 if(panFocus && panel==Panel.Play) { CancelPan(); return; }
@@ -214,12 +229,12 @@ namespace Potato
                 case Kind.Bucket: sound.Bucket(f.hand.count); f.carrying=true; break;
                 case Kind.Shop: Open(Panel.Store); break;
                 case Kind.Sale:
-                    int money=f.cash;
+                    int money=f.cash, orders=f.order;
                     sound.Click();
                     var sold=f.hand;
                     if(game.Sell()) yard.ShowSale(sold);
                     else game.OddJob();
-                    Notify("Wpływ   +"+(f.cash-money)+" zł");
+                    Notify((f.order>orders?"Zamówienie zrealizowane!":"Sprzedano")+"   +"+Zl(f.cash-money));
                     break;
                 case Kind.Station:
                     bool loading=f.slots[i].batch.Empty;
@@ -248,7 +263,7 @@ namespace Potato
                 case Kind.Plot: return (FieldLabel(i),.01f);
                 case Kind.Sale:
                     int price=f.Quote(rules);
-                    if(price>0) return ((f.hand.stage==Stage.Raw?"Sprzedaj ziemniaki":"Sprzedaj paczki")+"   +"+price+" zł",.48f);
+                    if(price>0) return ((f.hand.stage==Stage.Raw?"Sprzedaj ziemniaki":"Sprzedaj paczki")+"   +"+Zl(price),.48f);
                     return ("Skup ziemniaków i gotowych paczek",0);
                 case Kind.Station:
                     var s=f.slots[i];

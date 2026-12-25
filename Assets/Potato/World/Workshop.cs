@@ -108,6 +108,15 @@ namespace Potato
             return tr.GetComponent<MeshRenderer>();
         }
 
+        // Broad lower leaves and lighter young ones, one shared mesh for each layer.
+        void Bush(Transform parent,Cluster layer,string tint)
+        {
+            int key=(int)layer;
+            if(!clusters[key]) clusters[key]=layer==Cluster.Leaves?
+                m.Foliage(13,.31f,.27f,.085f,0):m.Foliage(8,.2f,.43f,.062f,.7f);
+            m.Round(parent,0,0,0,1,1,1,tint).GetComponent<MeshFilter>().sharedMesh=clusters[key];
+        }
+
         void Field()
         {
             for(int row=0;row<RowCount;row++) BuildFieldSign(row);
@@ -129,8 +138,8 @@ namespace Potato
                 {
                     fieldRows[i,j+1]=m.Round(t,j*.61f,.07f,0,.43f,.12f,1.3f,"845132").GetComponent<MeshRenderer>();
                 }
-                PlantLayer(plants[i],Cluster.Leaves,0,.1f,0,.46f,.49f,.52f,"488536");
-                PlantLayer(plants[i],Cluster.Tips,.1f,.26f,0,.34f,.36f,.42f,Leaf);
+                Bush(plants[i],Cluster.Leaves,"4B8436");
+                Bush(plants[i],Cluster.Tips,Leaf);
                 blossoms[i]=PlantLayer(plants[i],Cluster.Flowers,0,.39f,0,.115f,.12f,.11f,Milk);
                 sprinklers[i]=m.Group(t,"Zraszacz",new Vector3(.9f,.12f,.6f));
                 m.Can(sprinklers[i],0,.23f,0,.049f,.46f,Blue);
@@ -228,21 +237,25 @@ namespace Potato
             right=m.Group(arms,"Prawa",new Vector3(.32f,-.24f,.5f));
             foreach(var tr in new[]{left,right})
             {
-                m.Box(tr,0,-.055f,-.2f,.126f,.13f,.38f,Pine).localEulerAngles=new Vector3(-16,0,0);
-                m.Box(tr,0,-.009f,-.075f,.14f,.13f,.07f,Milk);
-                m.Round(tr,0,0,0,.152f,.149f,.198f,"EBAB76");
-                m.Round(tr,tr==left?.044f:-.044f,.054f,.01f,.061f,.063f,.12f,"F4B886");
+                float inner=tr==left?1:-1;
+                m.Limb(tr,new Vector3(0,-.022f,-.07f),new Vector3(-inner*.05f,-.21f,-.33f),.098f,Pine);
+                m.Limb(tr,new Vector3(0,-.008f,-.05f),new Vector3(-inner*.008f,-.038f,-.093f),.112f,Milk);
+                m.Soft(tr,0,0,0,.108f,.092f,.138f,"EBAB76");
+                for(int j=0;j<4;j++)
+                    m.Soft(tr,(j-1.5f)*.027f,-.004f-.004f*Mathf.Abs(j-1.5f),.062f,.031f,.042f,.074f,"F0B27F");
+                m.Soft(tr,inner*.05f,.018f,.014f,.036f,.038f,.084f,"F4B886");
             }
             pail=Pail(left,Vector3.zero);
             pail.localRotation=Quaternion.Euler(-28,0,0);
             pail.localPosition=pail.localRotation*new Vector3(0,-.218f,.01f);
             bucket=Hit(Kind.Bucket,0,Vector3.zero,new Vector3(.54f,.58f,.54f),true);
             spade=m.Group(right,"Łopatka",Vector3.zero);
-            m.Box(spade,0,.028f,.12f,.052f,.055f,.39f,Wood);
-            m.Box(spade,0,.024f,.4f,.19f,.045f,.24f,Tin);
+            m.Limb(spade,new Vector3(0,.02f,-.1f),new Vector3(0,.028f,.34f),.034f,Wood);
+            m.Box(spade,0,.028f,.42f,.15f,.018f,.2f,Tin);
+            m.Box(spade,0,.03f,.335f,.06f,.03f,.06f,Dark);
             knife=m.Group(right,"Nóż",Vector3.zero);
-            m.Box(knife,0,0,.06f,.043f,.049f,.27f,Wood);
-            m.Box(knife,0,.03f,.29f,.025f,.096f,.28f,Milk);
+            m.Box(knife,0,0,.06f,.03f,.036f,.2f,Wood);
+            m.Box(knife,0,.016f,.28f,.01f,.062f,.26f,Milk);
             can=m.Group(right,"Konewka",Vector3.zero);
             m.Can(can,0,-.02f,.2f,.27f,.24f,Pine);
             m.Box(can,-.07f,.032f,.42f,.069f,.066f,.32f,Pine).localEulerAngles=Vector3.left*28;
@@ -309,8 +322,8 @@ namespace Potato
             }
             m.Box(unit,0,1,0,.48f,.59f,.32f,Gold);
             m.Box(unit,0,.89f,0,.49f,.38f,.34f,Blue);
-            m.Round(unit,0,1.48f,0,.445f,.51f,.43f,"E8A175");
-            m.Round(unit,0,1.5f,-.121f,.48f,.53f,.36f,"643723");
+            m.Soft(unit,0,1.48f,0,.4f,.46f,.39f,"E8A175");
+            m.Soft(unit,0,1.51f,-.075f,.43f,.47f,.33f,"643723");
             m.Can(unit,0,1.69f,0,.73f,.071f,Oak);
             m.Can(unit,0,1.78f,0,.46f,.185f,Gold);
             for(int s=-1;s<=1;s+=2)
@@ -391,12 +404,13 @@ namespace Potato
             float phase=(f.time/Farm.Day+.14f)*Mathf.PI*2;
             float daylight=Mathf.Clamp01(.48f+.75f*Mathf.Sin(phase));
             sun.transform.rotation=Quaternion.Euler(22+daylight*31, -42+f.time*.23f,0);
-            sun.intensity=.28f+daylight*1.04f;
+            sun.intensity=.20f+daylight*.62f;
             sun.color=Color.Lerp(Hex("8BB6FF"),Hex("FFE7BB"),daylight);
             cam.backgroundColor=RenderSettings.fogColor=Color.Lerp(Hex("203255"),Hex("91D2E8"),daylight);
-            RenderSettings.ambientSkyColor=Color.Lerp(Hex("7183AC"),Hex("E4F6FF"),daylight);
-            RenderSettings.ambientEquatorColor=Color.Lerp(Hex("5B6181"),Hex("FFEAC7"),daylight);
-            RenderSettings.ambientGroundColor=Hex("977155");
+            // Sun plus sky must stay close to 1, or bright paint burns out to flat yellow and white.
+            RenderSettings.ambientSkyColor=Color.Lerp(Hex("4B5A80"),Hex("7F8C98"),daylight);
+            RenderSettings.ambientEquatorColor=Color.Lerp(Hex("3F4560"),Hex("7A756B"),daylight);
+            RenderSettings.ambientGroundColor=Color.Lerp(Hex("2E2C38"),Hex("5C5044"),daylight);
             blades.Rotate(0,0,delta*16);
             UpdateFieldSigns();
             for(int i=0;i<beds.Length;i++)
@@ -404,7 +418,7 @@ namespace Potato
                 SetVisible(beds[i].transform,i<f.Area);
                 if(i>=f.Area) continue;
                 Plot p=f.plots[i];
-                var soil=m.Paint(p.soil==Soil.Grass?"94A843":p.soil==Soil.Dug?"A16843":p.soil==Soil.Planted?"965434":"5F3927");
+                var soil=m.Paint(p.soil==Soil.Grass?"7F8F42":p.soil==Soil.Dug?"A16843":p.soil==Soil.Planted?"965434":"5F3927");
                 if(soils[i].sharedMaterial!=soil) soils[i].sharedMaterial=soil;
                 SetVisible(plants[i],p.soil>=Soil.Planted);
                 if(p.soil>=Soil.Planted)

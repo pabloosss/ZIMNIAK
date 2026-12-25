@@ -4,7 +4,7 @@ namespace Potato
 {
     public sealed partial class Farm
     {
-        public const int StockCount=3, SaveVersion=6;
+        public const int StockCount=3, SaveVersion=7;
         public Batch[] bins=new Batch[StockCount];
         public Batch[] transferQueue=Array.Empty<Batch>();
         // Versions 1-5 stored alternating A/B bins as rack, crate and shelves.

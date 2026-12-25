@@ -61,6 +61,8 @@ namespace Potato.Editor
                 NavMesh.AllAreas,path) && path.status==NavMeshPathStatus.PathComplete,"Brak drogi z ostatniej działki do magazynu");
             foreach(string clip in new[]{"Pail","Chop","Rustle","Snap","Wood","Oil","Water"})
                 Require(Resources.Load<AudioClip>("Foley/"+clip),"Brak dźwięku "+clip);
+            var sign=Resources.Load<Shader>("Sign");
+            Require(sign && sign.isSupported,"Brak shadera napisów na tablicach");
             var sample=new Farm {version=1,cash=37,hand=new Batch(4),workerLoad=new Batch(5)};
             Array.Resize(ref sample.plots,6);
             Array.Resize(ref sample.owns,9);
@@ -98,6 +100,15 @@ namespace Potato.Editor
             var modules=JsonUtility.FromJson<Farm>(JsonUtility.ToJson(migrated));
             Require(modules.Valid() && modules.Active(Farm.Drone) && !modules.Active(Farm.Digger) &&
                 modules.digCycle==.75f,"Ustawienia automatów");
+            modules.earned=1234.5;
+            modules.savedAt=1800000000;
+            modules.recipes[2]=true;
+            modules.flavor=2;
+            modules.levels[Farm.Brand]=3;
+            modules.Bin(0)=new Batch(4,90,Stage.Packed) {flavor=2};
+            var grown=JsonUtility.FromJson<Farm>(JsonUtility.ToJson(modules));
+            Require(grown.Valid() && grown.earned==1234.5 && grown.savedAt==1800000000 && grown.flavor==2 &&
+                grown.levels[Farm.Brand]==3 && grown.Stock(0).flavor==2,"Rozwój i smaki w zapisie");
             int flightCount=ThrowCheck.Run(actors);
             Debug.Log("Potato Empire • URP, FPP, interakcje, NavMesh, zapis JSON i rzuty do skrzyń i magazynu ("+flightCount+") działają.");
         }

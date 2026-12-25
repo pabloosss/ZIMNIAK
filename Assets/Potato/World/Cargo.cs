@@ -8,10 +8,12 @@ namespace Potato
     public sealed class Cargo
     {
         readonly Models m;
+        readonly Rules rules;
         readonly Transform root,world;
         readonly Stack<Transform>[] pools = new Stack<Transform>[7];
-        public Cargo(Models models,Transform parent)
+        public Cargo(Models models,Transform parent,Rules definitions)
         {
+            rules=definitions;
             m=models;
             world=parent;
             root=m.Group(parent,"Pula produktów",Vector3.zero);
@@ -52,6 +54,7 @@ namespace Potato
                 Display(view.finished,b.stage+1,done,0,b.count,holder,pos,scale);
             int visible=b.stage>Stage.Peeled?b.count-done:0;
             Display(view,b.stage,visible,done,b.count,holder,pos,scale);
+            if(b.stage==Stage.Packed) Wrap(view,rules.flavors[b.flavor].color);
         }
 
         void Display(View view,Stage stage,int count,int first,int total,Transform holder,Vector3 pos,float scale)
@@ -114,6 +117,18 @@ namespace Potato
             {
                 view.tint=null;
                 Tint(view,"FFE39D");
+            }
+        }
+
+        // Packets take the colour of their flavour. Pooled models may carry another one.
+        public void Wrap(View view,string color)
+        {
+            if(!view.shape || view.stage!=Stage.Packed) return;
+            var paint=m.Paint(color);
+            for(int i=0;i<view.count;i++)
+            {
+                var bag=view.shape.GetChild(i).GetChild(0).GetComponent<MeshRenderer>();
+                if(bag.sharedMaterial!=paint) bag.sharedMaterial=paint;
             }
         }
 

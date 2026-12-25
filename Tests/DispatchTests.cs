@@ -43,9 +43,9 @@ static class DispatchTests
         check(f.day==4 && b.DispatchQuote(out count)==3*9 && count==3 && b.Dispatch()==3*9 &&
             f.todaySold==3 && f.Bin(0).done==2 && f.Stock(1).items[0].id==id && f.Valid(),
             "Nowy dzień zmienia cenę, ziemniaki i niedokończona praca zostają");
-        f.todaySold = 10;
+        f.orderDone = 13;
         f.Bin(2) = new Batch(5,100,Stage.Packed);
-        check(b.Dispatch()==5*11+18 && f.todaySold==15 && f.income==3*9+5*11+18,
-            "Przekroczenie progu z wcześniejszą sprzedażą nalicza premię tylko raz");
+        check(b.Dispatch()==5*11+31 && f.todaySold==8 && f.orderDone==0 && f.income==3*9+5*11+31,
+            "Przekroczenie progu drugiego zamówienia nalicza większą nagrodę tylko raz");
     }
 }

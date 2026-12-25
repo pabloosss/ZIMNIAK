@@ -4,17 +4,21 @@ using System.Text.Json;
 
 // Read the flat definitions from the same YAML assets as the Unity scene.
 var json = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyProperties = true };
-T[] Read<T>(string file)
+T[] Read<T>(string file, string list = "items")
 {
-    var rows = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, file+".asset"))
-        .Replace("\r","").Split("  items:\n")[1].Split("  - ", StringSplitOptions.RemoveEmptyEntries);
+    string text = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, file+".asset"))
+        .Replace("\r","").Split("  "+list+":\n")[1];
+    // One asset may hold several lists. Stop where the next one begins.
+    var rows = System.Text.RegularExpressions.Regex.Split(text, "\n  \\w+:\n")[0]
+        .Split("  - ", StringSplitOptions.RemoveEmptyEntries);
     return rows.Select(row =>
     {
         var fields = row.Trim().Split('\n').Select(line => line.Trim().Split(": ", 2));
         return JsonSerializer.Deserialize<T>("{"+string.Join(",", fields.Select(x => "\""+x[0]+"\":"+x[1]))+"}", json);
     }).ToArray();
 }
-var rules = new Rules(Read<Product>("Products"), Read<Machine>("Machines"), Read<Recipe>("Recipes"));
+var rules = new Rules(Read<Product>("Products"), Read<Machine>("Machines"), Read<Recipe>("Recipes"),
+    Read<Level>("Progress","levels"), Read<Flavor>("Progress","flavors"));
 int checks=0;
 void Check(bool valid, string name)
 {
@@ -246,3 +250,4 @@ AgricultureTests.Run(rules,Check);
 ModuleTests.Run(rules,Check);
 FactoryTests.Run(rules,Check);
 FarmExpansionTests.Run(rules,Check);
+GrowthTests.Run(rules,Check);

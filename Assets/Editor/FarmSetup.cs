@@ -15,6 +15,29 @@ namespace Potato.Editor
         [InitializeOnLoadMethod]
         static void OnLoad() => EditorApplication.delayCall += Prepare;
 
+        // Applied on every load, because older checkouts already have the asset without these values.
+        static void Tune(UniversalRenderPipelineAsset pipeline)
+        {
+            if (pipeline.shadowDistance == 34 && pipeline.msaaSampleCount == 4 && pipeline.shadowCascadeCount == 4) return;
+            pipeline.shadowDistance = 34;
+            pipeline.shadowCascadeCount = 4;
+            pipeline.msaaSampleCount = 4;
+            // These options have no public setter. Skip any that a URP update renames.
+            var data = new SerializedObject(pipeline);
+            Set(data, "m_SoftShadowsSupported", 1);
+            Set(data, "m_MainLightShadowmapResolution", 4096);
+            Set(data, "m_AdditionalLightsPerObjectLimit", 8);
+            data.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(pipeline);
+        }
+        static void Set(SerializedObject data, string field, int value)
+        {
+            var property = data.FindProperty(field);
+            if (property == null) return;
+            if (property.propertyType == SerializedPropertyType.Boolean) property.boolValue = value != 0;
+            else property.intValue = value;
+        }
+
         [MenuItem("Potato Empire/Przygotuj projekt")]
         public static void Prepare()
         {
@@ -29,10 +52,9 @@ namespace Potato.Editor
                     AssetDatabase.CreateAsset(renderer, "Assets/PipelineRenderer.asset");
                 }
                 pipeline = UniversalRenderPipelineAsset.Create(renderer);
-                pipeline.shadowDistance = 55;
-                pipeline.msaaSampleCount = 4;
                 AssetDatabase.CreateAsset(pipeline, "Assets/Pipeline.asset");
             }
+            Tune(pipeline);
             if (GraphicsSettings.defaultRenderPipeline != pipeline)
                 GraphicsSettings.defaultRenderPipeline = pipeline;
             if (QualitySettings.renderPipeline != pipeline)

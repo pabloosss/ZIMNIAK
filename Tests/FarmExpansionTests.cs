@@ -72,15 +72,15 @@ static class FarmExpansionTests
             "Pełne wiadro potrzebuje więcej czasu, praca ręczna skraca cykl o zrobione sztuki");
         int before=f.cash;
         g.Tick(5); g.Tick(18);
-        check(f.powerBill==7 && f.energyRemainder==1 && f.cash==before-7 && f.Valid(),
+        check(f.powerBill==1 && f.energyRemainder==5 && f.cash==before-1 && f.Valid(),
             "Maszyna rozlicza tylko pozostałe 15 sztuk i nie pobiera opłat w bezruchu");
         f=Reload(f); g=new Business(f,rules);
         g.Tick(Farm.Day-f.time+.01f);
-        check(g.UseStation(0) && g.ToCellar()==20 && f.powerBill==0 && f.energyRemainder==1,
-            "Pół jednostki prądu przechodzi przez zapis i północ");
-        f.hand=new Batch(1);
+        check(g.UseStation(0) && g.ToCellar()==20 && f.powerBill==0 && f.energyRemainder==5,
+            "Niepełna złotówka za prąd przechodzi przez zapis i północ");
+        f.hand=new Batch(5);
         g.UseStation(0); g.Tick(4);
-        check(f.powerBill==1 && f.energyRemainder==0 && f.cash==before-8 && f.Valid(),"Podział partii nie obchodzi opłaty");
+        check(f.powerBill==1 && f.energyRemainder==0 && f.cash==before-2 && f.Valid(),"Podział partii nie obchodzi opłaty");
         Legacy(check,rules);
         int prev=0;
         for(int rows=1;rows<=Farm.Rows;rows++)

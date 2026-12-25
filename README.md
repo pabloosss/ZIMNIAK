@@ -1,10 +1,10 @@
-# Potato Empire 0.1.5
+# Potato Empire 0.1.6
 
 Jednoosobowy symulator farmy i produkcji chipsów na PC. Zaczynasz z **18 zł**, trzema grządkami i wiadrem na **20 ziemniaków**. Z czasem możesz prowadzić cztery pola, zatrudnić Maję i zautomatyzować produkcję od sadzenia po wysyłkę.
 
 ## Instrukcja gry
 
-[Uruchomienie](#uruchomienie-na-pc) · [Pierwsza sprzedaż](#pierwsza-partia) · [Sterowanie](#sterowanie) · [Praca w garażu](#praca-przy-blacie) · [Pola](#rozbudowa-gospodarstwa) · [Magazyn](#magazyn-przy-polu) · [Regał i wysyłka](#regał-i-wysyłka) · [Automatyzacja](#ulepszenia-i-automatyzacja) · [Pomoc](#gdy-produkcja-stoi) · [Zapis](#zapis)
+[Uruchomienie](#uruchomienie-na-pc) · [Pierwsza sprzedaż](#pierwsza-partia) · [Sterowanie](#sterowanie) · [Praca w garażu](#praca-przy-blacie) · [Pola](#rozbudowa-gospodarstwa) · [Magazyn](#magazyn-przy-polu) · [Regał i wysyłka](#regał-i-wysyłka) · [Automatyzacja](#ulepszenia-i-automatyzacja) · [Rozwój](#rozwój-smaki-i-złote-ziemniaki) · [Pomoc](#gdy-produkcja-stoi) · [Zapis](#zapis)
 
 **Droga ziemniaka**
 
@@ -12,7 +12,7 @@ Grządka → wiadro → zlew → obieranie → krojenie → garnek → solenie �
 
 Pierwszą partię możesz zanieść prosto z pola do garażu. Jeśli chcesz najpierw zebrać więcej plonów, w magazynie na lewo od grządek masz **100 miejsc** na nieobrane ziemniaki.
 
-[Sprawdź ceny, wymagania i efekty wszystkich 54 zakupów](GAME_DESIGN.md#ulepszenia-w-wersji-015)
+[Sprawdź ceny, wymagania i efekty wszystkich 54 zakupów](GAME_DESIGN.md#ulepszenia-w-wersji-016)
 
 ## Uruchomienie na PC
 
@@ -51,7 +51,7 @@ Wyceluj w przedmiot, żeby zobaczyć dostępne czynności. Przy magazynie i skrz
 | W skupie | E / F | Sprzedaj towar z wiadra / wyślij wszystkie gotowe paczki z regału |
 | Na farmie | Przytrzymaj Tab | Sprawdź obciążenie maszyn, blokady i wartość paczek na regale |
 | Przy blacie lub garnku | PPM lub Esc | Odejdź od stanowiska |
-| Na farmie | Esc / F5 / F9 | Pauza / zapis / wczytanie |
+| Na farmie | Esc / F5 / F9 | Pauza z ustawieniami myszy, głośności i pola widzenia / zapis / wczytanie |
 
 ### Podnoszenie i rzucanie
 
@@ -137,11 +137,11 @@ Przy odkładaniu klawiszem E lub Q gra poszuka miejsca na tym samym regale. Jeś
 
 Maja dostarcza plony do magazynu przy polu lub do wolnej myjki. Po zakupie myjki w zakładce **Sterowanie** wybierzesz, dokąd ma iść w pierwszej kolejności. Gdy zabraknie miejsca, sprawdzi też drugi cel.
 
-W **SKUPIE** naciśnij **E**, żeby sprzedać surowe ziemniaki lub gotowe paczki z wiadra. **F** wysyła wszystkie gotowe paczki ze skrzyń S1–S3. Wycenę widać przed sprzedażą. Za dwunastą paczkę sprzedaną danego dnia dostajesz **18 zł premii**. Doba w grze trwa osiem minut.
+W **SKUPIE** naciśnij **E**, żeby sprzedać surowe ziemniaki lub gotowe paczki z wiadra. **F** wysyła wszystkie gotowe paczki ze skrzyń S1–S3. Wycenę widać przed sprzedażą. Każda sprzedana paczka zalicza się do bieżącego **zamówienia**. Pierwsze to 12 paczek za 18 zł. Doba w grze trwa osiem minut.
 
 ## Ulepszenia i automatyzacja
 
-W sklepie **SPRZĘT** znajdziesz dziewięć zakładek po sześć zakupów oraz osobną zakładkę **Sterowanie**. Zielone kreski pod nazwą zakładki oznaczają zakupione pozycje. Kliknij **Wymaga sprzętu**, żeby przejść do odpowiedniej kategorii. Przed wymianą stanowiska na automat opróżnij je. W zakładkach od **Upraw** po **Ekwipunek** możesz przełączać 34 ulepszenia przyciskami **Wstrzymaj** i **Włącz**. Pola III i IV kupujesz na stałe. Ich tryb pracy zmienisz klawiszem F przy grządce.
+W sklepie **SPRZĘT** znajdziesz dziewięć zakładek po sześć zakupów oraz zakładki **Rozwój**, **Smaki** i **Sterowanie**. Zielone kreski pod nazwą zakładki oznaczają zakupione pozycje. Kliknij **Wymaga sprzętu**, żeby przejść do odpowiedniej kategorii. Przed wymianą stanowiska na automat opróżnij je. W zakładkach od **Upraw** po **Ekwipunek** możesz przełączać 34 ulepszenia przyciskami **Wstrzymaj** i **Włącz**. Pola III i IV kupujesz na stałe. Ich tryb pracy zmienisz klawiszem F przy grządce.
 
 ### Pierwsze zakupy
 
@@ -169,9 +169,21 @@ Przytrzymaj **Tab** i sprawdź, gdzie czekają partie. Jeśli jedno stanowisko p
 | Kilka skrzyń zajmują małe partie gotowych paczek | Scalacz dopełni skrzynie przy odbiorze z pakowarki, jeśli paczki mają tę samą jakość |
 | Pole produkuje więcej, niż garaż przerabia | Skup nadwyżek z zakładki **Handel** sprzeda do 10 surowych ziemniaków co 12 sekund, zostawiając co najmniej 60 sztuk |
 
-**Koszt prądu.** Za każde dwie sztuki obrobione na jednym automatycznym stanowisku płacisz 1 zł. Licznik jest wspólny dla całej linii. Sześć automatów zużywa prąd za 3 zł na paczkę. Praca ręczna i postój maszyn nie zużywają prądu.
+**Koszt prądu.** Za każde 10 sztuk obrobionych przez automaty płacisz 1 zł. Licznik jest wspólny dla całej linii. Sześć automatów zużywa prąd za 60 gr na paczkę. Praca ręczna i postój maszyn nie zużywają prądu.
 
 **Wielkość partii.** Każda rozpoczęta piątka ponad pierwsze pięć sztuk dodaje 20% bazowego czasu cyklu. Zwykła myjka potrzebuje 3 s na 5 sztuk i 4,8 s na pełne wiadro. Jeśli masz już zebrane 20 ziemniaków, podaj je razem.
+
+## Rozwój, smaki i złote ziemniaki
+
+**Zamówienia.** Pasek w prawym dolnym rogu pokazuje bieżące zamówienie. Kolejne są większe i lepiej płatne: 12 paczek za 18 zł, 18 za 31 zł, 24 za 46 zł i tak dalej, do 120 paczek za 558 zł. Postęp przechodzi na następny dzień.
+
+**Rozwój.** Sześć ulepszeń możesz kupować wielokrotnie, a każdy poziom jest droższy od poprzedniego. Marka podnosi ceny, strojenie przyspiesza maszyny, żyzna gleba skraca wzrost, oszczędny prąd obniża rachunki, a lepsze kontrakty zwiększają nagrody. Nocna zmiana poprawia zarobek, gdy gra jest wyłączona.
+
+**Smaki.** Paprykę, ser i cebulę, ostre chilli oraz truflę kupujesz raz. Wybrany smak nadaje solenie. Gotowe paczki go zachowują, nawet jeśli potem zmienisz przepis. Każdego dnia jeden z płatnych smaków jest w modzie i sprzedaje się o połowę drożej.
+
+**Gdy nie grasz.** Ze stałym odbiorem paczek lub automatem z chipsami farma zarabia też po wyłączeniu gry. Na początku to 10% zwykłego tempa przez najwyżej 2 godziny.
+
+**Nowa farma.** Od 6000 zł przychodu możesz zacząć od nowa ze złotym ziemniakiem. Każdy podnosi ceny i nagrody o 10% na stałe i dodaje 60 zł na start. Maszyny, poziomy, smaki i gotówka przepadają, dlatego gra prosi o potwierdzenie.
 
 ## Gdy produkcja stoi
 
@@ -188,7 +200,7 @@ Przytrzymaj **Tab** i sprawdź, gdzie czekają partie. Jeśli jedno stanowisko p
 
 **F5** zapisuje grę, a **F9** wczytuje ostatni zapis. Po wczytaniu stracisz niezapisane zmiany.
 
-Format 6 wczytuje zapisy z wersji 0.1–0.1.4. Po usunięciu magazynu B gra przenosi jego partie do wolnych skrzyń. Gdy wszystkie są zajęte, towar czeka w zapisanej kolejce. Wystarczy zwolnić miejsce. Za cztery usunięte urządzenia z poprzedniej wersji gra zwraca jednorazowo ich dotychczasowe ceny, łącznie do 422 zł.
+Format 7 wczytuje zapisy z wersji 0.1–0.1.5. Dotychczasowa sprzedaż zalicza się do pierwszego zamówienia. Po usunięciu magazynu B gra przenosi jego partie do wolnych skrzyń. Gdy wszystkie są zajęte, towar czeka w zapisanej kolejce. Wystarczy zwolnić miejsce. Za cztery usunięte urządzenia z poprzedniej wersji gra zwraca jednorazowo ich dotychczasowe ceny, łącznie do 422 zł.
 
 Zapis lokalny to `farma-v1.json` w katalogu Unity `Application.persistentDataPath`. Gra trzyma poprzednią kopię z rozszerzeniem `.bak`. Autozapis działa co 45 sekund gry, po zakupie i przy zamykaniu.
 
@@ -196,4 +208,4 @@ Zapis lokalny to `farma-v1.json` w katalogu Unity `Application.persistentDataPat
 
 - W katalogu głównym uruchom `dotnet run --project Tests/Logic.csproj` z .NET 8. Testy korzystają z tych samych definicji co scena. SDK .NET 8 potrzebne jest tylko do tych testów.
 - W Unity po starcie Play wybierz **Potato Empire → Sprawdź scenę podczas gry**. Test sprawdza URP, kamerę, trafianie w cele, trasę NavMesh, siedem odgłosów i serializację Unity. W osobnej scenie fizycznej wykonuje 40 rzutów do kopii skrzyń i komór magazynu bez ingerencji w stan farmy.
-- [Projekt gry](GAME_DESIGN.md) · [Wyniki symulacji i testy ręczne](ROADMAP.md#weryfikacja-015) · [Zasady rozwoju](AGENTS.md)
+- [Projekt gry](GAME_DESIGN.md) · [Wyniki symulacji i testy ręczne](ROADMAP.md#weryfikacja-016) · [Zasady rozwoju](AGENTS.md)

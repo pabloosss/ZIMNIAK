@@ -15,7 +15,7 @@ namespace Potato
                 Batch batch = f.Stock(i);
                 if (!ReadyToShip(batch)) continue;
                 count += batch.count;
-                money += f.PackPrice(rules, batch.quality) * batch.count;
+                money += f.LotPrice(rules, batch);
             }
             // The daily order is a single threshold across all bins and hand sales.
             return money + f.BonusAt(count) + 20 * Pallets(count);
