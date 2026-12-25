@@ -16,9 +16,10 @@ namespace Potato
         }
         const int RainPad=Farm.MaxCollectors, GuardPad=RainPad+1, CargoPad=RainPad+2, Pads=RainPad+3;
         const float DeckHeight=1.95f;
-        static readonly Vector3 Deck=new Vector3(-8.5f,0,-6.35f);
+        static readonly Vector3 Deck=new Vector3(DroneDeck.X,0,DroneDeck.Z);
         static readonly string[] shells={Milk,"FFE2A6","CDE8D5","F3C9B4","D6DCF0","8FD3F2","E8604A","FFC247"};
         readonly Copter[] fleet=new Copter[Pads];
+        readonly Transform[] nets=new Transform[RainPad];
         Transform deck, dish, radarArm, rain, parcel;
         readonly Transform[] drops=new Transform[6];
         int seenCargo;
@@ -55,7 +56,7 @@ namespace Potato
             for(int i=0;i<Pads;i++) fleet[i]=BuildCopter(i);
             FleetView(0);
         }
-        static Vector3 Pad(int i) => Deck+new Vector3(i%2==0?.53f:-.53f,DeckHeight+.17f,-1.42f+i/2*.95f);
+        static Vector3 Pad(int i) => new Vector3(DroneDeck.PadX(i),DeckHeight+.17f,DroneDeck.PadZ(i));
 
         Copter BuildCopter(int i)
         {
@@ -80,7 +81,8 @@ namespace Potato
                 m.Box(hook,0,-.085f,.133f,.03f,.199f,.045f,Gold).localEulerAngles=Vector3.left*16;
                 m.Box(hook,0,-.19f,.113f,.031f,.033f,.112f,Dark);
             }
-            if(i==RainPad)
+            if(i<RainPad) nets[i]=m.Piece(d.tool,heap.GetComponent<MeshFilter>().sharedMesh,m.Paint("C4803A"),Vector3.down*.26f);
+            else if(i==RainPad)
             {
                 m.Can(d.tool,0,-.05f,0,.34f,.2f,"4FB4E0");
                 m.Can(d.tool,0,-.17f,0,.46f,.035f,Tin);
@@ -152,55 +154,42 @@ namespace Potato
             d.body.rotation=Quaternion.Slerp(d.body.rotation,tilt,Mathf.Clamp01(dt*7));
         }
 
+        // The rules move the drone over the farm. The view adds the height, the claws and the load.
         void Collector(int i,float dt)
         {
             var d=fleet[i];
-            var p=game.droneTarget[i];
-            if(!Awake(i,Farm.Drone,dt,p!=null,f.CellarCount>=f.CellarLimit)) return;
-
-            // Reuse the physical bodies. Their new destination is resolved by
-            // DrawTubers even if the intake has moved the crop to a machine.
-            const float flight=.68f;
+            bool busy=game.droneTarget[i]!=null || f.droneBag[i]>0;
+            if(!Awake(i,Farm.Drone,dt,busy) && f.droneBag[i]==0) { SetVisible(nets[i],false); return; }
             if(dt>0)
-                for(int n=0,mine=0;n<game.gatheredCount;n++)
+            {
+                foreach(var grab in game.grabs)
+                    if(grab.drone==i) Toss(new Vector3(grab.x,grab.y,grab.z),d.body.position+Vector3.down*.3f,1);
+                if(game.droneDropped[i]>0)
                 {
-                    if(game.gatheredBy[n]!=i) continue;
-                    int basket=game.gatheredTo[n];
-                    if(!bodies.TryGetValue(game.gathered[n],out var v) || !v.free) continue;
-                    v.start=v.body.position;
-                    if(basket>=0) PourIntoBasket(v.start,basket,1);
-                    Park(v);
-                    v.flight=v.duration=flight+mine++*.016f;
-                    v.arc=1.04f;
-                    // Fly home with the catch only from the spot where it lay. On a large farm the next
-                    // potatoes are ready before the drone lands, and restarting the return from the
-                    // air kept it hopping above the store.
-                    var gap=d.body.position-v.start;
-                    gap.y=0;
-                    if(mine>1 || d.trip>0 || gap.sqrMagnitude>1.7f) continue;
-                    d.leave=d.body.position;
-                    d.goal=basket>=0?BasketMouth(basket):CellarMouth(0);
-                    d.trip=d.span=Mathf.Max(basket>=0?flight*.6f:flight,Vector3.Distance(d.leave,d.goal)/20);
+                    int basket=game.droneDrop[i];
+                    if(basket>=0) PourIntoBasket(d.body.position+Vector3.down*.3f,basket,game.droneDropped[i]);
+                    else if(basket==Business.ToStall) Toss(d.body.position+Vector3.down*.3f,stallTop,game.droneDropped[i]);
+                    else { Toss(d.body.position+Vector3.down*.3f,CellarMouth(i%2),game.droneDropped[i]); sound.Store(); }
                 }
-            if(d.trip>0)
-            {
-                d.trip=Mathf.Max(0,d.trip-dt);
-                float t=1-d.trip/d.span;
-                d.body.position=Vector3.Lerp(d.leave,d.goal+Vector3.up*(.5f+.28f*i),Mathf.SmoothStep(0,1,t))+
-                    Vector3.up*(1.04f*Mathf.Sin(t*Mathf.PI));
-                return;
             }
-            float cycle=f.droneCycles[i];
-            Vector3 dest=p==null?d.home:new Vector3(p.x,Mathf.Lerp(1.65f,p.y+.35f,Mathf.InverseLerp(.79f,1,cycle)),p.z);
-            if(p!=null) dest.y+=Mathf.Sin(Time.time*5+i)*.032f;
-            // Keep the grab aligned with the harvest clock, but never faster than the eye can follow.
-            float speed=7;
-            if(p!=null && dt>0)
+            // Drones cruise at different heights, so they never pass through each other.
+            float cruise=3.1f+.24f*i, high=cruise;
+            var at=new Vector3(game.droneX[i],0,game.droneZ[i]);
+            void Descend(Vector3 to,float height)
             {
-                float remaining=(.92f-cycle)*game.rules.machines[Farm.Drone].seconds/f.DroneRate;
-                speed=Mathf.Clamp(Vector3.Distance(d.body.position,dest)/Mathf.Max(dt,remaining),9,24);
+                float dx=to.x-at.x, dz=to.z-at.z;
+                high=Mathf.Lerp(height,cruise,Mathf.SmoothStep(0,1,Mathf.Sqrt(dx*dx+dz*dz)/2.2f));
             }
-            Fly(d,dest,dt,speed);
+            var goal=game.droneTarget[i];
+            if(goal!=null) Descend(new Vector3(goal.x,0,goal.z),goal.y+.55f);
+            else if(game.DroneHolds(i)) high=d.body.position.y;
+            else if(!busy) Descend(d.home,d.home.y);
+            at.y=high+(busy?Mathf.Sin(Time.time*5+i)*.03f:0);
+            Fly(d,at,dt,Mathf.Max(9,f.DroneSpeed*1.5f));
+            int bag=f.droneBag[i];
+            SetVisible(nets[i],bag>0);
+            float full=(float)bag/f.DroneLoad;
+            if(bag>0) nets[i].localScale=new Vector3(.34f+.16f*full,.34f+.3f*full,.34f+.16f*full);
         }
 
         void RainFlight(float dt)

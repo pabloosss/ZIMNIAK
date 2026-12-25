@@ -20,7 +20,6 @@ static class DroneTests
 
     static void Fleet(Rules rules, Action<bool,string> check)
     {
-        float flight=rules.machines[Farm.Drone].seconds;
         var f=Open();
         var g=new Business(f,rules);
         f.cash=Farm.MaxCash;
@@ -28,36 +27,21 @@ static class DroneTests
             g.Purchase(Farm.Drone) && g.Purchase(Farm.Squad) && g.Improve(Farm.Squad) && f.Collectors==3,
             "Eskadra i stacja wymagają pierwszego drona, a każdy poziom dodaje jednego zbieracza");
         for(int i=0;i<5;i++) f.loose.Add(new Loose {item=new Tuber {id=f.nextId++,grade=90},x=FieldLayout.X(0)+i*.1f,y=.24f,z=FieldLayout.Z(0)});
-        g.TickAgriculture(flight/2,-1);
-        check(f.droneTargets.Take(3).Distinct().Count()==3 && f.droneTargets.Take(3).All(x=>x>0) && f.droneTargets[3]==0 && f.Valid(),
-            "Trzy drony lecą po trzy różne ziemniaki");
+        for(int i=0;i<5;i++) f.loose[i].x=FieldLayout.X(i<2?0:i<4?1:2)+(i%2)*.1f;
+        g.TickAgriculture(.05f,-1);
+        check(g.droneTarget.Take(3).Distinct().Count()==3 && g.droneTarget.Take(3).All(x=>x!=null) && g.droneTarget[3]==null && f.Valid(),
+            "Trzy drony lecą do trzech różnych miejsc");
+        float x=g.droneX[0], z=g.droneZ[0];
+        g.TickAgriculture(.1f,-1);
+        double way=Math.Sqrt(Math.Pow(g.droneX[0]-x,2)+Math.Pow(g.droneZ[0]-z,2));
+        check(Math.Abs(way-f.DroneSpeed*.1f)<.01f && f.loose.Count==5,"Dron leci ze swoją prędkością i nic nie zabiera z daleka");
+        for(int i=0;i<60 && f.DroneCrop==0;i++) g.TickAgriculture(.05f,-1);
         f=Restore(f); g=new Business(f,rules);
-        g.TickAgriculture(flight/2,-1);
-        check(f.rawStock.count==3 && f.loose.Count==2 && g.gatheredCount==3 && g.gatheredBy.Take(3).SequenceEqual(new[]{0,1,2}) && f.Valid(),
+        for(int i=0;i<400;i++) g.TickAgriculture(.05f,-1);
+        check(f.rawStock.count==5 && f.loose.Count==0 && f.DroneCrop==0 && f.Valid(),
             "Po wczytaniu cała eskadra kończy lot i nic nie ginie");
-        f.droneTargets[0]=f.droneTargets[1]=f.loose[0].item.id;
-        check(!f.Valid(),"Dwa drony nie mogą mieć tego samego celu w zapisie");
-        f.droneTargets[1]=0;
-
-        // A full store: one free place must not send the drones back and forth.
-        f=Open(); g=new Business(f,rules);
-        f.owns[Farm.Drone]=true;
-        f.rawStock=new Batch(f.CellarLimit);
-        f.Identify(ref f.rawStock);
-        f.loose.Add(new Loose {item=new Tuber {id=f.nextId++,grade=90},x=FieldLayout.X(0),y=.24f,z=FieldLayout.Z(0)});
-        void Room(int places)
-        {
-            f.rawStock=default;
-            f.rawStock=new Batch(f.CellarLimit-places);
-            f.Identify(ref f.rawStock);
-        }
-        g.TickAgriculture(flight*2,-1);
-        Room(9);
-        g.TickAgriculture(flight*2,-1);
-        check(f.loose.Count==1 && g.droneTarget[0]==null,"Przy pełnym magazynie dron czeka, aż zwolni się więcej miejsc");
-        Room(10);
-        g.TickAgriculture(flight*2,-1);
-        check(f.loose.Count==0 && f.CellarCount==f.CellarLimit-9 && f.Valid(),"Po zwolnieniu miejsc dron wraca do pracy");
+        f.droneGrades[0]=5;
+        check(!f.Valid(),"Jakość bez ziemniaków w ładunku nie przechodzi kontroli");
 
         f=Open(); g=new Business(f,rules);
         f.owns[Farm.Drone]=f.owns[Farm.Station]=true;

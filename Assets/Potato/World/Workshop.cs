@@ -8,8 +8,9 @@ namespace Potato
     {
         readonly Transform[] plants=new Transform[Farm.MaxBeds], sprinklers=new Transform[Farm.MaxBeds];
         readonly MeshRenderer[] soils=new MeshRenderer[Farm.MaxBeds];
-        readonly Cargo.View inHands=new Cargo.View(), inTransit=new Cargo.View();
-        Transform arms, pail, right, left, spade, can, worker, workerPail, legL, legR, unit;
+        Barrow majaBarrow;
+        readonly Cargo.View inHands=new Cargo.View();
+        Transform arms, pail, right, left, spade, can, worker, legL, legR, unit;
         Walker majaWalk;
         int goal=-1;
         float task, stride;
@@ -296,7 +297,7 @@ namespace Potato
             m.Soft(hat,0,0,0,.72f,.06f,.7f,"DAA03A");
             m.Soft(hat,0,.06f,0,.37f,.3f,.36f,"DAA03A");
             m.Can(hat,0,.045f,0,.385f,.055f,Red);
-            workerPail=Pail(unit,new Vector3(.31f,.59f,.33f));
+            majaBarrow=MakeBarrow(worker);
             majaWalk=new Walker(worker,instance.valid);
             worker.gameObject.SetActive(f.owns[Farm.Worker]);
             BuildCrew();
@@ -307,36 +308,28 @@ namespace Potato
             if(!f.owns[Farm.Worker] || delta<=0) return;
             if(!worker.gameObject.activeSelf) worker.gameObject.SetActive(true);
             int next=game.WorkerTarget();
-            Vector3 dest=next==Farm.StoreJob?new Vector3(-6.55f,0,Handling.CellarZ(0)):next==Farm.WashJob?new Vector3(-5.95f,0,4.35f):next==Farm.SellJob?customer:
-                next>=Farm.BasketJob?BasketSide(next-Farm.BasketJob):next>=0?BySide(next):f.workerPaused?worker.position:BySide(Round(Farm.Hires));
-            float speed=(1+Mathf.Min(.6f,f.xp*.045f))*f.WorkerPace;
+            Vector3 dest=next>=0?FarmSpot(next).stand:f.workerPaused?worker.position:BySide(Round(Farm.Hires));
+            float speed=(1+Mathf.Min(.6f,f.xp*.1f))*f.WorkerPace;
             if(next!=goal) { goal=next; task=0; }
             bool walking=majaWalk.Go(dest,.35f,2.35f*speed,delta);
             if(walking) stride+=delta*10;
             else if(next>=0)
             {
-                var point=next==Farm.StoreJob?CellarMouth(0):next==Farm.WashJob?hopper.transform.position:next==Farm.SellJob?stallTop:next>=Farm.BasketJob?BasketMouth(next-Farm.BasketJob):beds[next].transform.position;
+                var point=FarmSpot(next).look;
                 point.y=worker.position.y;
                 worker.LookAt(point);
                 task+=delta*speed;
                 if(task>=game.rules.machines[Farm.Worker].seconds)
                 {
-                    var load=f.workerLoad;
-                    if(game.WorkerAction(next) && next>=Farm.MaxBeds)
-                    {
-                        if(next==Farm.StoreJob) PourEffect(load,load.count);
-                        else if(next==Farm.SellJob) Toss(workerPail.position,stallTop,load.count);
-                        else if(next>=Farm.BasketJob) PourIntoBasket(workerPail.position,next-Farm.BasketJob,load.count);
-                        else PourIntoHopper(workerPail.position,load.count);
-                    }
+                    int load=f.workerLoad.count;
+                    if(game.WorkerAction(next) && next>=Farm.MaxBeds) PourOut(BarrowTop(majaBarrow),next,load-f.workerLoad.count);
                     task=0;
                 }
             }
             unit.localEulerAngles=Vector3.right*(task>0?18+Mathf.Sin(task*9)*13:0);
             legL.localEulerAngles=Vector3.right*(walking?Mathf.Sin(stride)*28:0);
             legR.localEulerAngles=-legL.localEulerAngles;
-            workerPail.gameObject.SetActive(!f.workerLoad.Empty);
-            cargo.Show(inTransit,f.workerLoad,workerPail,Vector3.up*.06f);
+            BarrowView(majaBarrow,true,f.workerLoad.count,f.BarrowSize(0),walking,delta);
             f.workerX=worker.position.x; f.workerZ=worker.position.z;
         }
         public void Refresh(Camera cam,float delta)

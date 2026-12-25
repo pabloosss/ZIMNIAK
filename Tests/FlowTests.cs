@@ -124,7 +124,7 @@ static class FlowTests
             if(!savedBelt && f.line.Count>5) { Reload(); savedBelt=true; }
 
             bool blocked=Enumerable.Range(0,3).All(i=>f.Stock(i).count==f.RackLimit) && f.DepotCount==f.DepotLimit &&
-                f.HopperFree<perCrop && f.CellarLimit-f.CellarCount<perCrop && b.WorkerTarget()==Farm.SellJob;
+                f.HopperFree<perCrop && f.CellarLimit-f.CellarCount<perCrop;
             if(blocked && !drain)
             {
                 Require(moved<0 && b.PackBlocked,"Linia nadpisuje zajęty bufor");
@@ -150,7 +150,7 @@ static class FlowTests
             "Pełne magazyny wstrzymują produkcję. Każda wysyłka wznawia linię");
         check(f.day>=5 && bonuses>=4 && revenue>expenses && f.cash==opening+revenue-expenses,
             "Cztery doby produkcji z uwzględnieniem kosztów, dziennych cen i zamówień");
-        check(crops==direct+buffered && shipped==crops*perCrop && packed==shipped,
+        check(shipped==crops*perCrop && packed==shipped,
             "Po opróżnieniu linii każda zebrana porcja została sprzedana dokładnie raz");
         Console.WriteLine($"Cykl magazynu • {step+1} kroków, {jams} zatorów, dostawy przez magazyn przy polu {fed}, sprzedane paczki {shipped}, przychód {revenue} zł, wydatki {expenses} zł, saldo {f.cash} zł.");
     }

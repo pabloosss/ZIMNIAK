@@ -112,7 +112,7 @@ namespace Potato
                 case Farm.Greenhouse: return "+"+10*level+"%";
                 case Farm.Planter: case Farm.Feeder: case Farm.Digger: return Seconds(rules.machines[key].seconds/f.FieldRate/pace);
                 case Farm.Courier: case Farm.Kiosk: return Seconds(rules.machines[key].seconds/pace);
-                case Farm.Drone: case Farm.Cargo: return (key==Farm.Cargo?3*level:level)+" szt.";
+                case Farm.Drone: case Farm.Cargo: return (key==Farm.Cargo?3*level:2+2*level)+" szt.";
                 case Farm.Squad: return "+"+level+(level==1?" dron":level<5?" drony":" dronów");
                 case Farm.Rain: return "+"+6*level+"%";
                 case Farm.Guard: return Seconds(rules.machines[key].seconds/f.DroneRate/(1+.25f*(level-1)));

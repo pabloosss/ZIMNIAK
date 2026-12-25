@@ -126,7 +126,7 @@ namespace Potato
         {
             if(!f.Working(hire)) return "Ma przerwę";
             int job=game.staffJob[hire];
-            if(job>=0 && game.staffAt[hire]==Post.Field) return game.Helping(hire)?"Pomaga, "+BedWork(job).ToLower():BedWork(job);
+            if(job>=0 && game.staffAt[hire]==Post.Field) return game.Helping(hire)?"Pomaga, "+FieldWork(job).ToLower():FieldWork(job);
             switch(f.PostOf(hire))
             {
                 case Post.Field: return "Dogląda grządek";
@@ -136,11 +136,12 @@ namespace Potato
             }
         }
         static readonly string[] storeWork={"Dosypuje do leja","Nosi towar na regał","Oddaje obierki","Sprzedaje nadwyżkę ziemniaków","Zbiera rozsypane ziemniaki"};
+        string FieldWork(int job) => job<Farm.MaxBeds?BedWork(job):job==Farm.SellJob?"Magazyn pełny, wiezie do skupu":"Wiezie plon";
         // What a farmer is doing at a bed, in one or two words.
         string BedWork(int bed)
         {
             var p=f.plots[bed];
-            string work=p.soil==Soil.Ripe?"Zbiera":p.soil==Soil.Planted?"Podlewa":p.soil==Soil.Wet?p.pests>0?"Strząsa stonkę":"Nawozi":"Sadzi";
+            string work=p.soil==Soil.Ripe || game.LitterAt(bed)?"Zbiera":p.soil==Soil.Planted?"Podlewa":p.soil==Soil.Wet?p.pests>0?"Strząsa stonkę":"Nawozi":"Sadzi";
             return work+", pole "+(bed/3+1);
         }
         string MajaState
@@ -149,7 +150,7 @@ namespace Potato
             {
                 if(f.workerPaused) return "Ma przerwę";
                 int job=game.WorkerTarget();
-                return job<0?"Dogląda grządek":job<f.Area?BedWork(job):job==Farm.SellJob?"Magazyn pełny, niesie do skupu":"Niesie plon";
+                return job<0?"Dogląda grządek":FieldWork(job);
             }
         }
         void MajaCard(Vector2 at)

@@ -12,6 +12,7 @@ namespace Potato
         {
             public Transform root, unit, legL, legR, armR, load;
             public Walker walker;
+            public Barrow barrow;
             public float stride, work;
         }
         // Walks along the NavMesh. When there is no path, or something blocks it, the figure goes
@@ -147,6 +148,7 @@ namespace Potato
             m.Box(p.load,0,.13f,0,.42f,.05f,.27f,Gold);
             m.Weld(p.load);
             p.load.gameObject.SetActive(false);
+            p.barrow=MakeBarrow(p.root);
             p.walker=new Walker(p.root,instance.valid);
             p.root.gameObject.SetActive(false);
             return p;
@@ -167,7 +169,9 @@ namespace Potato
             var crates=new Vector3(-6.45f,0,Handling.CellarZ(1));
             switch(game.staffAt[i])
             {
-                case Post.Field: return (BySide(job),beds[job].transform.position,false);
+                case Post.Field:
+                    var spot=FarmSpot(job);
+                    return (spot.stand,spot.look,false);
                 case Post.Belt:
                     float x=Handling.BeltStart+Farm.Gate(job);
                     return (new Vector3(x+.66f,0,4.72f),new Vector3(x,0,Handling.LineZ),false);
@@ -180,8 +184,8 @@ namespace Potato
                     {
                         var lost=game.LooseLot();
                         if(half || lost==null) return (crates,store.Item2,true);
-                        var spot=new Vector3(lost.x,0,lost.z);
-                        return (spot+Vector3.back*.35f,spot,false);
+                        var at=new Vector3(lost.x,0,lost.z);
+                        return (at+Vector3.back*.35f,at,false);
                     }
                     return half?(new Vector3(5.45f,0,Handling.Z(1)),new Vector3(Handling.X(1),0,Handling.Z(1)),true):
                         (new Vector3(5.5f,0,4.75f),new Vector3(Handling.OutboxX,0,Handling.LineZ),false);
@@ -213,6 +217,8 @@ namespace Potato
                 p.legR.localEulerAngles=-p.legL.localEulerAngles;
                 p.armR.localEulerAngles=Vector3.right*(busy?-28+Mathf.Sin(p.work)*32:walking?Mathf.Sin(p.stride)*20:0);
                 SetVisible(p.load,place.carries);
+                if(game.staffDropped[i]>0) PourOut(BarrowTop(p.barrow),game.staffDrop[i],game.staffDropped[i]);
+                BarrowView(p.barrow,f.Working(i) && game.staffAt[i]==Post.Field,f.staffLoad[i],f.BarrowSize(0),walking,dt);
             }
         }
     }

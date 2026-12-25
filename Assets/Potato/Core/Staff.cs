@@ -89,13 +89,16 @@ namespace Potato
         {
             Array.Clear(help,0,help.Length);
             Array.Clear(staffDone,0,staffDone.Length);
+            Array.Clear(staffDropped,0,staffDropped.Length);
             if(!(dt>0) || float.IsInfinity(dt)) return;
             for(int i=0;i<Farm.Hires;i++)
             {
                 Post own=f.PostOf(i);
+                // Nobody leaves the field with a load: it still goes where it belongs.
+                if(f.staffLoad[i]>0 && (!f.Working(i) || own!=Post.Field && staffAt[i]!=Post.Field)) EmptyBarrow(i,UnloadTarget(f.staffLoad[i],filledAt[i],i));
                 if(!f.Working(i)) { staffJob[i]=-1; staffAt[i]=own; idle[i]=0; continue; }
-                // A helper finishes the bed in hand and then looks whether their own post has work again.
-                if(staffAt[i]!=own && staffJob[i]<0) staffAt[i]=own;
+                // A helper empties the barrow first and then looks whether their own post has work again.
+                if(staffAt[i]!=own && staffJob[i]<0 && f.staffLoad[i]==0) staffAt[i]=own;
                 int job=JobAt(staffAt[i],i,workingBed);
                 if(job>=0 || staffAt[i]!=own) { if(!Helping(i)) idle[i]=0; }
                 else if(own!=Post.Field && (idle[i]+=dt)>=Patience)
@@ -113,7 +116,7 @@ namespace Potato
                 f.shifts[i]+=Math.Min(1,dt*pace/taskTime[(int)post]);
                 if(f.shifts[i]<1) continue;
                 f.shifts[i]=0;
-                bool done=post==Post.Field?WorkBed(job):post==Post.Belt || (post==Post.Store?Haul(job):SellAtStall());
+                bool done=post==Post.Field?job<Farm.MaxBeds?WorkBed(i,job):EmptyBarrow(i,job):post==Post.Belt || (post==Post.Store?Haul(job):SellAtStall());
                 if(!done) continue;
                 staffDone[i]=true;
                 f.tasksDone[i]=(int)Math.Min(Farm.MaxCash,(long)f.tasksDone[i]+1);
@@ -133,15 +136,17 @@ namespace Potato
         int JobAt(Post post,int hire,int workingBed) =>
             post==Post.Field?FieldJob(hire,workingBed):post==Post.Belt?BeltJob(hire):post==Post.Store?StoreJob():StallJob();
 
-        // Everything a bed may need, the most urgent first: harvest, beetles, water, a new plant, fertilizer.
+        // Everything a bed may need, the most urgent first: harvest, potatoes on the ground, beetles, water, a new plant, fertilizer.
+        const int Pickup=5, Harvest=6;
         bool BedNeedsWork(int i,out int rank)
         {
             rank=0;
             var p=f.plots[i];
             if(!f.Automated(i)) return false;
+            if(p.soil!=Soil.Ripe && Littered(i)) { rank=Pickup; return true; }
             switch(p.soil)
             {
-                case Soil.Ripe: rank=5; return true;
+                case Soil.Ripe: rank=Harvest; return true;
                 case Soil.Planted: rank=3; return !f.owns[Farm.Sprinkler];
                 case Soil.Wet:
                     if(p.pests>0 && !f.Active(Farm.Guard)) { rank=4; return true; }
@@ -153,35 +158,9 @@ namespace Potato
         int FieldJob(int hire,int workingBed)
         {
             playerBed=workingBed;
-            return NextBed(staffJob[hire],hire,WorkerTarget());
-        }
-        // Stays with a bed as long as it needs anything. Otherwise takes the most urgent one that nobody is working on.
-        int NextBed(int now,int hire,int maja)
-        {
-            int best=-1, high=0;
-            bool Free(int i) => i!=playerBed && i!=maja && i!=diggingBed && !BedTaken(i,hire);
-            if(now>=0 && now<f.Area && Free(now) && BedNeedsWork(now,out _)) return now;
-            for(int i=0;i<f.Area;i++)
-                if(Free(i) && BedNeedsWork(i,out int rank) && rank>high) { best=i; high=rank; }
-            return best;
+            return Chore(f.staffLoad[hire],filledAt[hire],staffJob[hire],hire,WorkerTarget());
         }
         int playerBed=-1;
-        bool WorkBed(int i)
-        {
-            var p=f.plots[i];
-            if(p.soil==Soil.Wet) return p.pests>0?Brush(i):Field(i);
-            if(p.soil!=Soil.Ripe) return (p.soil!=Soil.Grass || Field(i)) && Field(i);
-            var crop=new Batch(f.CropSize(i),f.GradeFor(i,p.enriched));
-            f.Identify(ref crop);
-            Harvested(crop.count);
-            if(!LoadCrop(i,crop))
-            {
-                if(CanStoreCrop(crop.count)) Move(ref crop,ref f.rawStock,false);
-                else SellCrop(ref crop);
-            }
-            p.Clear();
-            return true;
-        }
 
         // With the store full the harvest goes straight to the buying station, so the beds never stand idle.
         void SellCrop(ref Batch crop)

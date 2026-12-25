@@ -9,8 +9,7 @@ namespace Potato
             compostBins=new Transform[RowCount], qualityFlags=new Transform[RowCount], ploughs=new Transform[Farm.MaxBeds],
             diggers=new Transform[Farm.MaxBeds];
         readonly Light[] growLights=new Light[RowCount];
-        Transform wheelbarrow, cartWheel, thermos;
-        Vector3 cartLast;
+        Transform thermos;
         int lifting=-1;
         float forkTime;
 
@@ -26,7 +25,7 @@ namespace Potato
             for(int i=0;i<beds.Length;i++) BuildDiggers(i);
             BuildFleet();
             BuildTown();
-            BuildCart();
+            BuildThermos();
             AgricultureView(0);
         }
 
@@ -99,22 +98,8 @@ namespace Potato
                 m.Can(fork,s*.713f,.017f,0,.185f,.08f,Dark).localEulerAngles=Vector3.forward*90;
         }
 
-        void BuildCart()
+        void BuildThermos()
         {
-            cartLast=worker.position;
-            wheelbarrow=m.Group(worker,"Taczka",Vector3.zero);
-            for(int s=-1;s<=1;s+=2)
-            {
-                m.Box(wheelbarrow,s*.29f,.595f,.498f,.044f,.048f,.845f,Wood).localEulerAngles=Vector3.right*29;
-                m.Box(wheelbarrow,s*.29f,.523f,.689f,.061f,.22f,.55f,Pine,s*-12);
-            }
-            m.Box(wheelbarrow,0,.422f,.689f,.53f,.055f,.552f,Tin);
-            m.Box(wheelbarrow,0,.527f,.95f,.56f,.223f,.043f,Pine);
-            m.Box(wheelbarrow,0,.533f,.419f,.56f,.219f,.043f,Pine);
-            cartWheel=m.Group(wheelbarrow,"Koło",new Vector3(0,.209f,.855f));
-            m.Can(cartWheel,0,0,0,.411f,.117f,Dark).localEulerAngles=Vector3.forward*90;
-            m.Can(cartWheel,0,0,0,.237f,.13f,Gold).localEulerAngles=Vector3.forward*90;
-            m.Box(cartWheel,0,0,0,.133f,.038f,.229f,Tin);
             thermos=m.Group(unit,"Termos",new Vector3(-.263f,.803f,-.094f));
             m.Can(thermos,0,0,0,.107f,.253f,Red);
             m.Can(thermos,0,.13f,0,.113f,.059f,Milk);
@@ -155,13 +140,7 @@ namespace Potato
             }
             FleetView(dt);
             TownView(dt);
-            bool rolling=f.Rank(Farm.Worker)>=ShownRank;
-            SetVisible(wheelbarrow,rolling);
             SetVisible(thermos,f.Rank(Farm.Worker)>1);
-            if(rolling) cartWheel.Rotate(Vector3.right,Vector3.Distance(cartLast,worker.position)*277);
-            cartLast=worker.position;
-            workerPail.localPosition=rolling?unit.InverseTransformPoint(worker.TransformPoint(0,.492f,.695f)):
-                new Vector3(.31f,.59f,.33f);
         }
     }
 }

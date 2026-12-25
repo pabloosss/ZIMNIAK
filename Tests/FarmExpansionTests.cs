@@ -51,10 +51,11 @@ static class FarmExpansionTests
             f.loose.Count==8 && f.CellarCount==0 && g.WorkerTarget()<9 && Reload(f).manualField[3],
             "Tryb ręczny chroni cały rząd przed Mają, maszynami, zraszaczem i dronem");
         check(g.ToggleField(3) && g.ToggleField(0) && g.ToggleField(1) && g.ToggleField(2) &&
-            g.WorkerTarget()==9 && g.WorkerAction(9) && g.WorkerTarget()==Farm.StoreJob && g.WorkerAction(Farm.StoreJob),
+            g.WorkerTarget()==9 && g.WorkerAction(9) && BarrowTests.Unloads(g,Farm.StoreJob),
             "Maja odróżnia nowe grządki od celu dostawy");
-        g.TickAgriculture(2,-1);
-        check(f.rawStock.count==8 && f.loose.Count==4 && f.Valid(),"Dron zbiera po wznowieniu pola 4");
+        for(int i=0;i<60 && f.DroneCrop==0;i++) g.TickAgriculture(.05f,-1);
+        for(int i=0;i<200 && f.DroneCrop>0;i++) g.TickAgriculture(.05f,-1);
+        check(f.rawStock.count==12 && f.loose.Count==0 && f.Valid(),"Dron zbiera po wznowieniu pola 4");
 
         // Beds must not overlap each other, the yard buildings or the fence.
         bool room=true;
@@ -172,14 +173,15 @@ static class FarmExpansionTests
             g.TickFieldMachines(dt,-1);
             g.TickAgriculture(dt,-1);
             if(g.dugBed>=0) yields[g.dugBed]++;
-            harvested+=g.gatheredCount;
+            harvested+=g.grabs.Count;
+            for(int n=0;n<f.Collectors;n++) if(g.droneDrop[n]<0) renumbered+=g.droneDropped[n];
             g.TickDocks(dt); g.TickIntake(dt);
             int raw=f.rawStock.count;
             g.TickTrade(dt); g.TickCourier(dt);
             excess+=raw-f.rawStock.count;
             if((step%64)==0 && !f.Valid()) throw new Exception("Błąd stanu pola w kroku "+step);
         }
-        int count=f.CellarCount+f.loose.Count+f.OnLine+f.InTransit+f.bins.Sum(b=>b.count)+f.sold+excess;
+        int count=f.CellarCount+f.loose.Count+f.OnLine+f.InTransit+f.DroneCrop+f.bins.Sum(b=>b.count)+f.sold+excess;
         if(!f.Valid() || f.nextId-1-renumbered!=count || yields.Take(f.Area).Any(n=>n==0) || yields.Skip(f.Area).Any(n=>n>0))
             throw new Exception("Bilans plonów lub grządki bez obsługi");
         Console.WriteLine($"Pola {f.Area} • zebrano {harvested}, sprzedano {f.sold} paczek, {excess} surowych, prąd {energy+f.powerBill} zł, wynik {f.cash-cash} zł.");
