@@ -43,6 +43,10 @@ Shader "Potato/Sign"
                 o.position = UnityObjectToClipPos(v.vertex);
                 o.uv = v.uv;
                 o.color = v.color;
+                // Text colours arrive as picked, so convert them when the project uses linear light.
+                #ifndef UNITY_COLORSPACE_GAMMA
+                    o.color.rgb = GammaToLinearSpace(o.color.rgb);
+                #endif
                 // Text is readable from its local -Z side.
                 float3 camera = mul(unity_WorldToObject, float4(_WorldSpaceCameraPos, 1)).xyz;
                 o.front = -camera.z;

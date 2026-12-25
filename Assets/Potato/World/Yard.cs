@@ -76,6 +76,7 @@ namespace Potato
             if(navigation) Object.Destroy(navigation);
             if(dirt) Object.Destroy(dirt);
             foreach(var mesh in clusters) if(mesh) Object.Destroy(mesh);
+            ClearAtmosphere();
             m.Dispose();
         }
         static float Hash(int x,int y)
@@ -94,8 +95,8 @@ namespace Potato
             u*=u*(3-2*u); v*=v*(3-2*v);
             return Mathf.Lerp(Mathf.Lerp(Hash(i,j),Hash(i+1,j),u),Mathf.Lerp(Hash(i,j+1),Hash(i+1,j+1),u),v);
         }
-        static readonly Color grassA=Hex("6F9A3F"), grassB=Hex("93B552"), meadow=Hex("7FA046"),
-            earthA=Hex("A9804F"), earthB=Hex("C6A06B");
+        static readonly Color grassA=Hex("5F8A38"), grassB=Hex("8FB04C"), meadow=Hex("7A9C43"),
+            earthA=Hex("A5835A"), earthB=Hex("CBAE80"), rut=Hex("84643F");
         // Trodden paths with ragged edges. The lane between both columns of fields leads
         // to the shop, the chute and the garage.
         static float PathDepth(float x,float z)
@@ -119,14 +120,18 @@ namespace Potato
         static Color GroundColor(float x,float z)
         {
             float path=PathDepth(x,z);
-            float fine=Noise(x*7.3f,z*7.3f), broad=Noise(x*.55f+9,z*.55f), grain=Hash(Mathf.FloorToInt(x*23),Mathf.FloorToInt(z*23));
-            var grass=Color.Lerp(grassA,grassB,.55f*broad+.3f*fine+.15f*grain);
-            var earth=Color.Lerp(earthA,earthB,.45f*Noise(x*1.4f,z*1.4f)+.35f*fine+.2f*grain);
-            float ragged=path+(Noise(x*2.6f,z*2.6f)-.5f)*.42f+(fine-.5f)*.16f;
-            var color=Color.Lerp(grass,earth,Mathf.SmoothStep(0,1,ragged/.16f+.5f));
+            float fine=Noise(x*7.3f,z*7.3f), broad=Noise(x*.55f+9,z*.55f), patch=Noise(x*.19f+2,z*.19f+6);
+            var grass=Color.Lerp(grassA,grassB,.5f*broad+.25f*fine+.25f*patch);
+            var earth=Color.Lerp(earthA,earthB,.5f*Noise(x*1.4f,z*1.4f)+.35f*fine+.15f*patch);
+            // Two worn tracks along the middle lane.
+            if(z<-7) earth=Color.Lerp(earth,rut,.5f*Ramp(.26f,.05f,Mathf.Abs(Mathf.Abs(x-3.25f)-.52f))*(.5f+.5f*broad));
+            float ragged=path+(Noise(x*2.6f,z*2.6f)-.5f)*.5f+(fine-.5f)*.2f;
+            // Damp, darker soil where the path meets the grass.
+            var color=Color.Lerp(grass,Color.Lerp(earth,rut,.45f),Ramp(-.13f,.02f,ragged));
+            color=Color.Lerp(color,earth,Ramp(.02f,.3f,ragged));
             // Blend into the plain meadow well before the edge of the sheet.
             float edge=Mathf.Min(30-Mathf.Abs(x-3),32-Mathf.Abs(z+10));
-            return Color.Lerp(meadow,color,Mathf.Clamp01(edge/5));
+            return Color.Lerp(meadow,color,Mathf.Clamp01(edge/6));
         }
         void Garage()
         {
@@ -141,7 +146,10 @@ namespace Potato
                 Wall(7.35f*side,2,5.35f,.23f,4,4.6f);
                 m.Box(set,7.26f*side,1.89f,3,.32f,3.78f,.32f,Milk);
                 m.Box(set,6.77f*side,3.12f,3,.18f,1.6f,.21f,Milk,-side*45);
-                m.Box(set,3.93f*side,4.57f,5.26f,8.2f,.21f,5.92f,"354E59",-side*13);
+                var slope=m.Group(set,"Połać",new Vector3(3.93f*side,4.57f,5.26f));
+                slope.localRotation=Quaternion.Euler(0,0,-side*13);
+                m.Box(slope,0,0,0,8.2f,.19f,5.92f,"5A4135");
+                Tiles(slope,8.2f,5.92f,.1f,17,14,side,"3F5A66");
                 m.Box(set,3.93f*side,4.57f,2.26f,8.2f,.22f,.18f,Milk,-side*13);
                 for(int j=0;j<18;j++)
                 {

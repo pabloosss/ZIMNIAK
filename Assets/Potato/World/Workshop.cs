@@ -29,7 +29,7 @@ namespace Potato
         void BuildFieldSign(int row)
         {
             var post=fieldPosts[row]=m.Group(root,"Pole "+(row+1),new Vector3(FieldLayout.Middle(row)+4.47f,0,FieldLayout.Z(row*3)));
-            m.Box(post,0,.39f,0,.103f,.78f,.103f,Wood);
+            m.Box(post,0,.27f,0,.103f,.54f,.103f,Wood);
             m.Box(post,0,.84f,0,1.14f,.67f,.086f,Dark);
             m.Box(post,0,1.054f,0,1.16f,.246f,.099f,rowColors[row]);
             m.Box(post,0,1.185f,0,1.22f,.054f,.137f,Oak);
@@ -88,8 +88,8 @@ namespace Potato
         }
 
         // Each coloured layer of six plants shares a single mesh across the entire farm.
-        enum Cluster { Leaves, Tips, Flowers, Pollen, Petals, GrainA, GrainB }
-        readonly Mesh[] clusters=new Mesh[7];
+        enum Cluster { Leaves, Tips, Flowers, Petals, GrainA, GrainB }
+        readonly Mesh[] clusters=new Mesh[6];
         MeshRenderer PlantLayer(Transform parent,Cluster layer,float x,float y,float z,float w,float h,float d,string tint)
         {
             var tr=m.Round(parent,x,y,z,1,1,1,tint);
@@ -112,17 +112,25 @@ namespace Potato
         }
 
         // Broad lower leaves and lighter young ones, one shared mesh for each layer.
-        void Bush(Transform parent,Cluster layer,string tint)
+        void Bush(Transform parent,Cluster layer)
         {
             int key=(int)layer;
             if(!clusters[key]) clusters[key]=layer==Cluster.Leaves?
-                m.Foliage(13,.31f,.27f,.085f,0):m.Foliage(8,.2f,.43f,.062f,.7f);
-            m.Round(parent,0,0,0,1,1,1,tint).GetComponent<MeshFilter>().sharedMesh=clusters[key];
+                m.Foliage(15,.33f,.27f,.105f,0,"35642C","7DA544"):m.Foliage(8,.2f,.42f,.08f,.7f,"4B7F33","A2C255");
+            m.Piece(parent,clusters[key],m.LeafPaint,Vector3.zero);
+        }
+        // Five-petalled flowers. Their paint follows the variety.
+        MeshRenderer Bloom(Transform parent,Cluster layer,float height,float size,string tint)
+        {
+            int key=(int)layer;
+            if(!clusters[key]) clusters[key]=m.Flowers(height,size,3);
+            return m.Piece(parent,clusters[key],m.Paint(tint),Vector3.zero).GetComponent<MeshRenderer>();
         }
 
         void Field()
         {
             for(int row=0;row<RowCount;row++) BuildFieldSign(row);
+            var ridge=m.Ridge(.52f,.088f,1.37f);
             for(int i=0;i<beds.Length;i++)
             {
                 float x=FieldLayout.X(i),z=FieldLayout.Z(i);
@@ -139,11 +147,11 @@ namespace Potato
                 plants[i]=m.Group(t,"Ziemniaki",Vector3.up*.085f);
                 for(int j=-1;j<=1;j++)
                 {
-                    fieldRows[i,j+1]=m.Round(t,j*.61f,.07f,0,.43f,.12f,1.3f,"845132").GetComponent<MeshRenderer>();
+                    fieldRows[i,j+1]=m.Piece(t,ridge,m.Paint("845132"),new Vector3(j*.61f,.074f,0),(i+j)%2*180).GetComponent<MeshRenderer>();
                 }
-                Bush(plants[i],Cluster.Leaves,"4B8436");
-                Bush(plants[i],Cluster.Tips,Leaf);
-                blossoms[i]=PlantLayer(plants[i],Cluster.Flowers,0,.39f,0,.115f,.12f,.11f,Milk);
+                Bush(plants[i],Cluster.Leaves);
+                Bush(plants[i],Cluster.Tips);
+                blossoms[i]=Bloom(plants[i],Cluster.Flowers,.47f,.05f,Milk);
                 sprinklers[i]=m.Group(t,"Zraszacz",new Vector3(.9f,.12f,.6f));
                 m.Can(sprinklers[i],0,.23f,0,.049f,.46f,Blue);
                 m.Box(sprinklers[i],0,.47f,0,.23f,.053f,.06f,Gold);
@@ -232,6 +240,24 @@ namespace Potato
             m.Box(tr,0,.217f,0,.5f,.03f,.032f,Wood);
             return tr;
         }
+        // A half-closed hand around a handle that runs along the local Z axis.
+        void Hand(Transform tr,float inner)
+        {
+            const string skin="EBAB76", light="F0B27F";
+            m.Limb(tr,new Vector3(0,-.026f,-.09f),new Vector3(-inner*.05f,-.21f,-.36f),.104f,Pine);
+            m.Limb(tr,new Vector3(0,-.014f,-.062f),new Vector3(-inner*.012f,-.05f,-.112f),.114f,Milk);
+            m.Soft(tr,0,-.004f,-.045f,.076f,.066f,.09f,skin);
+            m.Soft(tr,0,.004f,.004f,.104f,.068f,.112f,skin);
+            for(int j=0;j<4;j++)
+            {
+                float x=(j-1.5f)*.0262f, reach=.006f-.0055f*Mathf.Abs(j-1.3f);
+                m.Soft(tr,x,.014f,.056f+reach,.0285f,.034f,.062f,light);
+                m.Soft(tr,x,-.004f,.085f+reach,.0265f,.05f,.031f,light);
+                m.Soft(tr,x,-.027f,.071f+reach,.025f,.027f,.04f,skin);
+            }
+            m.Soft(tr,inner*.047f,.013f,-.004f,.042f,.04f,.066f,skin).localRotation=Quaternion.Euler(0,inner*24,0);
+            m.Soft(tr,inner*.055f,.014f,.044f,.03f,.031f,.058f,light).localRotation=Quaternion.Euler(0,-inner*16,0);
+        }
         public void Hands(Transform camera)
         {
             arms=m.Group(camera,"Ręce",Vector3.zero);
@@ -240,13 +266,7 @@ namespace Potato
             right=m.Group(arms,"Prawa",new Vector3(.32f,-.24f,.5f));
             foreach(var tr in new[]{left,right})
             {
-                float inner=tr==left?1:-1;
-                m.Limb(tr,new Vector3(0,-.022f,-.07f),new Vector3(-inner*.05f,-.21f,-.33f),.098f,Pine);
-                m.Limb(tr,new Vector3(0,-.008f,-.05f),new Vector3(-inner*.008f,-.038f,-.093f),.112f,Milk);
-                m.Soft(tr,0,0,0,.108f,.092f,.138f,"EBAB76");
-                for(int j=0;j<4;j++)
-                    m.Soft(tr,(j-1.5f)*.027f,-.004f-.004f*Mathf.Abs(j-1.5f),.062f,.031f,.042f,.074f,"F0B27F");
-                m.Soft(tr,inner*.05f,.018f,.014f,.036f,.038f,.084f,"F4B886");
+                Hand(tr,tr==left?1:-1);
             }
             pail=Pail(left,Vector3.zero);
             pail.localRotation=Quaternion.Euler(-28,0,0);
@@ -318,24 +338,45 @@ namespace Potato
             unit=m.Group(worker,"Rolniczka",Vector3.zero);
             legL=m.Group(unit,"L",new Vector3(-.115f,.73f,0));
             legR=m.Group(unit,"P",new Vector3(.115f,.73f,0));
+            const string skin="E8A175", hair="643723", shirt="974548";
             foreach(var leg in new[]{legL,legR})
             {
-                m.Box(leg,0,-.31f,0,.19f,.63f,.21f,Blue);
-                m.Box(leg,0,-.63f,.043f,.196f,.18f,.31f,Dark);
+                m.Can(leg,0,-.24f,0,.185f,.56f,Blue);
+                m.Can(leg,0,-.5f,0,.2f,.09f,"2B6E85");
+                m.Can(leg,0,-.58f,0,.165f,.24f,Dark);
+                m.Soft(leg,0,-.665f,.05f,.18f,.13f,.32f,Dark);
             }
-            m.Box(unit,0,1,0,.48f,.59f,.32f,Gold);
-            m.Box(unit,0,.89f,0,.49f,.38f,.34f,Blue);
-            m.Soft(unit,0,1.48f,0,.4f,.46f,.39f,"E8A175");
-            m.Soft(unit,0,1.51f,-.075f,.43f,.47f,.33f,"643723");
-            m.Can(unit,0,1.69f,0,.73f,.071f,Oak);
-            m.Can(unit,0,1.78f,0,.46f,.185f,Gold);
+            m.Soft(unit,0,1.03f,0,.47f,.66f,.33f,shirt);
+            m.Soft(unit,0,.83f,0,.455f,.36f,.34f,Blue);
+            m.Box(unit,0,1.05f,.135f,.27f,.27f,.06f,Blue);
+            m.Box(unit,0,1.0f,.168f,.14f,.1f,.02f,"2B6E85");
+            m.Can(unit,0,1.3f,0,.13f,.14f,skin);
+            m.Soft(unit,0,1.485f,.005f,.31f,.36f,.32f,skin);
+            m.Soft(unit,0,1.535f,-.045f,.355f,.35f,.33f,hair);
             for(int s=-1;s<=1;s+=2)
             {
-                m.Round(unit,s*.084f,1.5f,.189f,.039f,.058f,.044f,Dark);
-                m.Box(unit,s*.157f,1.178f,.165f,.056f,.23f,.025f,Blue);
-                m.Box(unit,s*.306f,1,.1f,.14f,.49f,.17f,Gold).localEulerAngles=Vector3.left*27;
-                m.Round(unit,s*.305f,.797f,.225f,.162f,.2f,.178f,"E8A175");
+                m.Limb(unit,new Vector3(s*.115f,1.16f,.155f),new Vector3(s*.13f,1.29f,-.02f),.05f,Blue);
+                m.Round(unit,s*.105f,1.15f,.168f,.035f,.035f,.02f,Gold);
+                m.Round(unit,s*.063f,1.5f,.155f,.032f,.046f,.022f,Dark);
+                m.Round(unit,s*.063f+.006f,1.51f,.165f,.009f,.012f,.008f,Milk);
+                m.Soft(unit,s*.1f,1.445f,.135f,.06f,.035f,.03f,"E58C6C");
+                // Two plaits over the shoulders.
+                for(int j=0;j<4;j++) m.Soft(unit,s*(.165f+.008f*j),1.4f-.075f*j,.03f+.02f*j,.085f-.008f*j,.095f,.085f-.008f*j,hair);
+                m.Can(unit,s*.19f,1.115f,.095f,.06f,.03f,Red);
+                m.Limb(unit,new Vector3(s*.225f,1.22f,0),new Vector3(s*.285f,.99f,.06f),.125f,shirt);
+                m.Soft(unit,s*.225f,1.225f,0,.17f,.16f,.17f,shirt);
+                m.Limb(unit,new Vector3(s*.285f,1.0f,.055f),new Vector3(s*.3f,.83f,.2f),.085f,skin);
+                m.Can(unit,s*.287f,.985f,.068f,.135f,.05f,Milk);
+                m.Soft(unit,s*.302f,.805f,.225f,.095f,.1f,.11f,skin);
             }
+            m.Soft(unit,0,1.46f,.172f,.04f,.045f,.045f,"E58C6C");
+            // A smile: the corners of the mouth sit higher than its middle.
+            for(int j=-2;j<=2;j++) m.Round(unit,j*.017f,1.392f+.0045f*j*j,.158f-.002f*j*j,.021f,.013f,.014f,Red);
+            var hat=m.Group(unit,"Kapelusz",new Vector3(0,1.655f,-.02f));
+            hat.localRotation=Quaternion.Euler(-7,0,0);
+            m.Soft(hat,0,0,0,.72f,.06f,.7f,"DAA03A");
+            m.Soft(hat,0,.06f,0,.37f,.3f,.36f,"DAA03A");
+            m.Can(hat,0,.045f,0,.385f,.055f,Red);
             workerPail=Pail(unit,new Vector3(.31f,.59f,.33f));
             if(instance.valid && NavMesh.SamplePosition(worker.position,out var pt,3,NavMesh.AllAreas))
             {
@@ -404,21 +445,14 @@ namespace Potato
         {
             AnimateDirt(delta);
             FactoryView(delta);
-            float phase=(f.time/Farm.Day+.14f)*Mathf.PI*2;
-            float daylight=Mathf.Clamp01(.48f+.75f*Mathf.Sin(phase));
-            sun.transform.rotation=Quaternion.Euler(22+daylight*31, -42+f.time*.23f,0);
-            sun.intensity=.20f+daylight*.62f;
-            sun.color=Color.Lerp(Hex("8BB6FF"),Hex("FFE7BB"),daylight);
-            cam.backgroundColor=RenderSettings.fogColor=Color.Lerp(Hex("203255"),Hex("91D2E8"),daylight);
-            // Sun plus sky must stay close to 1, or bright paint burns out to flat yellow and white.
-            RenderSettings.ambientSkyColor=Color.Lerp(Hex("4B5A80"),Hex("7F8C98"),daylight);
-            RenderSettings.ambientEquatorColor=Color.Lerp(Hex("3F4560"),Hex("7A756B"),daylight);
-            RenderSettings.ambientGroundColor=Color.Lerp(Hex("2E2C38"),Hex("5C5044"),daylight);
+            DayCycle(cam);
+            AmbienceView();
             blades.Rotate(0,0,delta*16);
             UpdateFieldSigns();
             for(int i=0;i<beds.Length;i++)
             {
                 SetVisible(beds[i].transform,i<f.Area);
+                SetVisible(overgrown[i],i>=f.Area);
                 if(i>=f.Area) continue;
                 Plot p=f.plots[i];
                 var soil=m.Paint(p.soil==Soil.Grass?"7F8F42":p.soil==Soil.Dug?"A16843":p.soil==Soil.Planted?"965434":"5F3927");

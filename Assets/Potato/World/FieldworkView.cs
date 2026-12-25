@@ -45,8 +45,7 @@ namespace Potato
                 var t=beds[i].transform;
                 readyBlooms[i]=m.Group(t,"Dojrzałe kwiaty",Vector3.zero);
                 soilSpecks[i]=m.Group(t,"Nawożona ziemia",Vector3.zero);
-                PlantLayer(readyBlooms[i],Cluster.Pollen,.04f,.59f,0,.084f,.064f,.078f,Gold);
-                PlantLayer(readyBlooms[i],Cluster.Petals,.123f,.54f,.059f,.092f,.084f,.091f,Milk);
+                Bloom(readyBlooms[i],Cluster.Petals,.6f,.072f,Milk);
                 PlantLayer(soilSpecks[i],Cluster.GrainA,-.102f,.122f,.187f,.039f,.028f,.037f,"E5C982");
                 PlantLayer(soilSpecks[i],Cluster.GrainB,.106f,.129f,-.153f,.031f,.029f,.034f,"E5C982");
                 for(int j=0;j<9;j++)
