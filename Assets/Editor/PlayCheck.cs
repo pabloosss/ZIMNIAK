@@ -25,6 +25,7 @@ namespace Potato.Editor
             var actors=UnityEngine.Object.FindObjectsByType<Target>(FindObjectsInactive.Include,FindObjectsSortMode.None);
             Require(Array.FindAll(actors,t=>t.kind==Kind.Station).Length==6,"Niepoprawna liczba stanowisk");
             Require(Array.FindAll(actors,t=>t.kind==Kind.Plot).Length==Farm.MaxBeds,"Niepoprawna liczba grządek");
+            Require(Array.FindAll(actors,t=>t.kind==Kind.Land).Length==1,"Brak tabliczki z nową grządką");
             Require(Array.FindAll(actors,t=>t.kind==Kind.Stock).Length==Farm.StockCount,"Brak skrzyń magazynu");
             Require(Array.FindAll(actors,t=>t.kind==Kind.Cellar).Length==2,"Brak komór magazynu przy polu");
             Physics.SyncTransforms();
@@ -104,9 +105,13 @@ namespace Potato.Editor
             migrated.owns[Farm.Digger]=true;
             migrated.disabled[Farm.Digger]=true;
             migrated.digCycle=.75f;
+            migrated.land=14;
+            migrated.extra[Farm.Drone]=4;
+            migrated.plots[13].soil=Soil.Wet;
             var modules=JsonUtility.FromJson<Farm>(JsonUtility.ToJson(migrated));
             Require(modules.Valid() && modules.Active(Farm.Drone) && !modules.Active(Farm.Digger) &&
-                modules.digCycle==.75f,"Ustawienia automatów");
+                modules.digCycle==.75f && modules.land==14 && modules.Rank(Farm.Drone)==5 && modules.plots[13].soil==Soil.Wet &&
+                modules.mission==migrated.mission,"Ustawienia automatów, ziemia i poziomy");
             modules.earned=1234.5;
             modules.savedAt=1800000000;
             modules.recipes[2]=true;

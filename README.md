@@ -1,6 +1,8 @@
-# Potato Empire 0.1.8
+# Potato Empire 0.1.9
 
-Jednoosobowy symulator farmy i produkcji chipsów na PC. Zaczynasz z **18 zł**, trzema grządkami i wiadrem na **20 ziemniaków**. Najpierw sprzedajesz surowe ziemniaki, a za zarobione **150 zł** otwierasz w garażu chipsownię. Z czasem możesz prowadzić cztery pola, zatrudnić Maję i zautomatyzować produkcję od sadzenia po wysyłkę.
+Jednoosobowy symulator farmy i produkcji chipsów na PC. Zaczynasz z **5 zł**, jedną grządką i wiadrem na **20 ziemniaków**. Sprzedajesz ziemniaki po złotówce, dokupujesz grządki, a za **140 zł** otwierasz w garażu chipsownię. Z czasem prowadzisz dziesięć pól, zatrudniasz Maję i automatyzujesz wszystko od sadzenia po wysyłkę.
+
+**Nie wiesz, co dalej?** Panel w lewym górnym rogu pokazuje następny krok kampanii, jego cenę i miejsce zakupu.
 
 ## Instrukcja gry
 
@@ -14,7 +16,7 @@ Po otwarciu chipsowni: grządka → wiadro → zlew → obieranie → krojenie �
 
 Pierwszą partię zanieś prosto z pola do skupu. Jeśli chcesz najpierw zebrać więcej plonów, w magazynie na lewo od grządek masz **100 miejsc** na nieobrane ziemniaki.
 
-[Sprawdź ceny, wymagania i efekty wszystkich 54 zakupów](GAME_DESIGN.md#ulepszenia-w-wersji-016)
+[Sprawdź ceny i efekty wszystkich ulepszeń](GAME_DESIGN.md#ulepszenia-w-wersji-019)
 
 ## Uruchomienie na PC
 
@@ -29,23 +31,23 @@ Jeżeli po imporcie w projekcie brakuje ustawień URP, wybierz **Potato Empire �
 
 Na początek wystarczy jedna grządka odmiany **Złota**. LPM i PPM oznaczają lewy i prawy przycisk myszy.
 
-1. **Posadź.** Wyceluj w grządkę przed sobą. Kliknij LPM, żeby przekopać ziemię. Przytrzymaj LPM lub E, wyceluj w bruzdę i puść przycisk. Sadzeniaki kosztują 2 zł.
+1. **Posadź.** Wyceluj w grządkę przed sobą. Kliknij LPM, żeby przekopać ziemię. Przytrzymaj LPM lub E, wyceluj w bruzdę i puść przycisk. Sadzeniaki kosztują 1 zł.
 2. **Podlej i użyźnij.** Przytrzymaj LPM lub E i przeprowadź strumień przez trzy bruzdy. Kiedy ziemia ściemnieje i pojawi się podpowiedź o nawozie, kliknij jeszcze raz. Nawóz kosztuje 1 zł. Od podlania do zbioru miną 22 sekundy.
 3. **Zbierz pięć ziemniaków.** Gdy na tablicy zaświeci się złota lampka, przytrzymaj LPM lub E i puść. Krótkie naciśnięcie zostawi bulwy blisko grządki. Ruch myszą w górę wyrzuci je dalej. Przytrzymaj E i przesuń celownik po ziemniakach, żeby zebrać je do wiadra.
-4. **Sprzedaj ziemniaki.** Zanieś wiadro do czerwonego stoiska **SKUP** i naciśnij E. Zwykły ziemniak kosztuje 2 zł, a o jakości od 95 (podlany i nawożony) 3 zł. Pasek w prawym dolnym rogu pokazuje, ile brakuje do chipsowni.
-5. **Otwórz chipsownię.** Gdy masz 150 zł, podejdź do drewnianej bramy garażu i naciśnij E. Możesz też kliknąć przycisk w sklepie **SPRZĘT**, w zakładce **Produkcja**. Znajdziesz tam porównanie zysku z ziemniaka i z paczki.
+4. **Sprzedaj ziemniaki.** Zanieś wiadro do czerwonego stoiska **SKUP** i naciśnij E. Zwykły ziemniak kosztuje 1 zł, a nawożony 1,50 zł. Pasek w prawym dolnym rogu pokazuje, ile brakuje do chipsowni.
+5. **Otwórz chipsownię.** Kupuj kolejne grządki przy tabliczce na polu i pierwszy sprzęt w sklepie. Gdy masz 140 zł, podejdź do drewnianej bramy garażu i naciśnij E. Możesz też kliknąć przycisk w sklepie **SPRZĘT**, w zakładce **Maszyny**. Znajdziesz tam porównanie zysku z ziemniaka i z paczki.
 6. **Przygotuj plastry.** W garażu wyceluj w zlew i naciśnij E. Przytrzymaj E, żeby umyć całą partię, albo wykonuj [ruchy myszą](#praca-przy-blacie). W ten sam sposób przejdź przez obieranie i krojenie.
 7. **Usmaż i zapakuj.** Wsyp plastry do garnka. Gdy zobaczysz zielone pole i komunikat „Złociste!”, naciśnij E lub LPM. Najlepszy moment przypada między 5. a 9. sekundą na wskaźniku. Posól chipsy i zapakuj je przy zgrzewarce.
-8. **Sprzedaj paczki.** Z paczkami w wiadrze wróć do **SKUPU**. Sprawdź wycenę i naciśnij E. W niebieskim sklepie **SPRZĘT** możesz teraz kupić zbierak za 24 zł, zraszacze za 32 zł lub myjkę za 45 zł.
+8. **Sprzedaj paczki.** Z paczkami w wiadrze wróć do **SKUPU**. Sprawdź wycenę i naciśnij E. W niebieskim sklepie **SPRZĘT** znajdziesz pierwsze maszyny.
 
 **Czy chipsy się opłacają?** Z jednego ziemniaka powstaje jedna paczka. Pierwszego dnia, przy najwyższej jakości i 5 sztukach:
 
 | | Surowe ziemniaki | Paczki chipsów |
 | --- | ---: | ---: |
-| Sprzedaż | 15 zł | 45 zł |
-| Sadzenie i nawóz | 3 zł | 3 zł |
+| Sprzedaż | 7 zł | 35 zł |
+| Sadzenie i nawóz | 2 zł | 2 zł |
 | Olej 2 zł, sól 1 zł, folia 5 × 1 zł | – | 8 zł |
-| Zostaje | **12 zł** | **34 zł** |
+| Zostaje | **5 zł** | **25 zł** |
 
 Przy obróbce maszynami dochodzi prąd, 60 gr na paczkę. Surowe ziemniaki możesz sprzedawać także po otwarciu chipsowni.
 
@@ -92,36 +94,27 @@ Każdego ziemniaka możesz podnieść i rzucić osobno. Do wiadra mieszczą się
 | Solenie | Trzymaj LPM i potrząsaj solniczką na boki |
 | Pakowanie | Dociśnij zgrzewarkę LPM. Gdy zaświeci się zielona lampka, puść |
 
-Na blatach **E** wykonuje jeden ruch. Przytrzymaj E, aby kontynuować serię. Potrójne uchwyty pozwalają obrabiać do trzech sztuk naraz. **PPM lub Esc** kończy zbliżenie i zachowuje ukończone sztuki. Po odejściu od garnka olej dalej się grzeje. Pilnuj wskaźnika na ekranie.
+Na blatach **E** wykonuje jeden ruch. Przytrzymaj E, aby kontynuować serię. Każdy poziom Sprawnych rąk dodaje jedną sztukę na ruch. **PPM lub Esc** kończy zbliżenie i zachowuje ukończone sztuki. Po odejściu od garnka olej dalej się grzeje. Pilnuj wskaźnika na ekranie.
 
 ## Rozbudowa gospodarstwa
 
-Każde pole ma trzy grządki. Na początku gry masz przed sobą pole I i miejsce na pole II. Za plecami masz teren pod pola III i IV. Działki kupujesz po kolei.
+Grządki kupujesz pojedynczo. Podejdź do tabliczki **NOWA GRZĄDKA** i naciśnij **E** albo użyj karty w zakładce **Pole**. Druga grządka kosztuje 10 zł, a każda następna o 36% więcej. Trzy grządki tworzą jedno pole, a na mapie jest miejsce na dziesięć pól, czyli 30 grządek.
 
-| Pole | Gdzie kupić w sklepie SPRZĘT | Cena | Łącznie grządek | Odmiana początkowa |
-| --- | --- | ---: | ---: | --- |
-| I | Dostępne od początku | 0 zł | 3 | Złota |
-| II | Pole → Druga działka | 105 zł | 6 | Złota |
-| III | Pola i logistyka → Pole 3 • Południe | 320 zł | 9 | Wczesna |
-| IV | Pola i logistyka → Pole 4 • Za sadem | 720 zł | 12 | Olbrzym |
-
-Po zakupie pola III wspólna sadzarka, kopaczka i dron pracują o 20% szybciej. Pole IV zwiększa łączną premię do 40%.
-
-**Plan zasiewów** znajdziesz w **SPRZĘT → Sterowanie**. Możesz też podejść z wolną prawą dłonią do pustej lub przekopanej grządki i nacisnąć **R**. Zmiana dotyczy kolejnych nasadzeń na całym polu. Rosnące ziemniaki zachowują odmianę.
+**Zasiewy** ustawisz w **SPRZĘT → Sterowanie**. Możesz też podejść z wolną prawą dłonią do pustej lub przekopanej grządki i nacisnąć **R**. Zmiana dotyczy kolejnych nasadzeń na całym polu.
 
 | Odmiana | Wzrost bez ulepszeń | Plon zwykły / z nawozem | Kiedy warto |
 | --- | ---: | ---: | --- |
-| Złota | 22 s | 4 / 5 | Na start. Z nawozem daje pięć sztuk o jakości 100. Za materiały zapłacisz tylko raz. |
+| Złota | 22 s | 4 / 5 | Na start. Z nawozem daje jakość 100. |
 | Wczesna | 15 s | 3 / 4 | Gdy zależy Ci na szybkim uzupełnieniu zapasów. |
-| Olbrzym | 34 s | 6 / 7 | Kiedy Maja ma daleko do magazynu. Przy nawożeniu i selekcji uzyskasz 8 sztuk. |
+| Olbrzym | 34 s | 6 / 7 | Gdy masz dużo grządek i mało rąk do zbioru. |
 
-**F przy grządce** zmienia tryb pracy całego pola. W trybie ręcznym Maja i maszyny polowe omijają działkę. Podlane rośliny nadal rosną, a tunel i lampy nadal działają. Możesz zostawić sobie jedno pole do ręcznego zbioru, a pozostałe oddać pod opiekę Mai.
+**F przy grządce** zmienia tryb pracy całego pola. W trybie ręcznym Maja i maszyny polowe omijają pole.
 
 **Lampki na tablicy** odpowiadają trzem grządkom. Niebieska oznacza, że trzeba podlać ziemię, zielona oznacza wzrost, a złota zapowiada zbiory.
 
 ## Magazyn przy polu
 
-Magazyn ma osobne komory na surowe i umyte ziemniaki. Obie dzielą limit **100 sztuk**. Ulepszenia **Magazyn II** i **Magazyn III** zwiększają go kolejno do 200 i 400 sztuk. Przy odkładaniu klawiszem E gra kieruje ziemniaki do właściwej komory. Przy rzucie trzeba trafić w odpowiedni otwór.
+Magazyn ma osobne komory na surowe i umyte ziemniaki. Obie dzielą limit **100 sztuk**. Każdy poziom **Silosu** dodaje 100 miejsc. Przy odkładaniu klawiszem E gra kieruje ziemniaki do właściwej komory. Przy rzucie trzeba trafić w odpowiedni otwór.
 
 | Klawisz | Działanie |
 | --- | --- |
@@ -154,49 +147,34 @@ W **SKUPIE** naciśnij **E**, żeby sprzedać surowe ziemniaki lub gotowe paczki
 
 ## Ulepszenia i automatyzacja
 
-W sklepie **SPRZĘT** znajdziesz dziewięć zakładek po sześć zakupów oraz zakładki **Rozwój**, **Smaki** i **Sterowanie**. Każdy zakup ma kartę z rysunkiem, opisem i ceną. Zielona ramka oznacza, że już Cię na niego stać, a żółte tło ceny pokazuje, ile masz odłożone. Liczba w zielonym kółku przy zakładce mówi, ile rzeczy możesz od razu kupić, a zielone kreski, ile już masz. Przy karcie z kłódką kliknij **Pokaż**, żeby przejść do wymaganego sprzętu. Przed wymianą stanowiska na automat opróżnij je. W zakładkach od **Upraw** po **Ekwipunek** możesz przełączać 34 ulepszenia przełącznikiem na karcie. Pola III i IV kupujesz na stałe. Ich tryb pracy zmienisz klawiszem F przy grządce.
+Prawie każde ulepszenie ma wiele poziomów i jedno działanie. Karta w sklepie pokazuje, co masz teraz i co będzie po zakupie, na przykład „co 3 s → co 2,5 s”. Zielona ramka oznacza, że już Cię na nie stać. Znaczek **Cel** oznacza zakup z kampanii. Zakładki otwierają się razem z rozdziałami.
 
-### Pierwsze zakupy
-
-- **Szybszy zbiór.** Zbierak za 24 zł poszerza obszar zbierania z wciśniętym E. Chwytak teleskopowy za 52 zł pozwala sięgnąć do 5,5 m. Po zakupie kraty zsypowej przejdź z wiadrem przez żółty zsyp przed garażem. Miej wolną prawą dłoń. Ziemniaki, które się nie zmieszczą, zostaną w wiadrze.
-- **Praca w garażu.** Potrójne uchwyty za 59 zł pozwalają obrabiać do trzech sztuk jednym ruchem. Termostat za 62 zł podnosi kosz w odpowiednim momencie. Możesz odejść od garnka, a potem odebrać chipsy.
-- **Obsługa maszyn.** Po zakupie skanera wyceluj na 0,7 s w wolny automat z pasującą partią w wiadrze. Ramię odbiorcze oddaje produkt po 0,6 s celowania w ostatnią maszynę z pustym wiadrem. Oba działania można przerwać, odwracając wzrok.
-
-### Linia od grządki do sprzedaży
-
-1. **Uprawa.** W zakładce **Pole** kup sadzarkę i zraszacze. Dozownik nawozu dodaje jedną bulwę i poprawia jakość. W **Sterowaniu** sprawdź, czy pola, które chcesz zautomatyzować, mają włączoną automatykę.
-2. **Zbiór.** Zatrudnij Maję za 120 zł i płać 4 zł za zbiór z grządki albo kup **kopaczkę i drona** w zakładce **Zbiory**. Kopaczka wykopuje plon, dron przenosi bulwy do magazynu. Radar zwiększa zasięg, a poczwórny chwytak pozwala zabrać do czterech sztuk naraz.
-3. **Produkcja.** W zakładce **Produkcja** kup kolejno myjkę, obieraczkę, krajalnicę, frytkownicę, dozownik soli i pakowarkę. Sąsiednie automaty łączą się taśmami. Dopóki brakuje któregoś urządzenia, odbierz partię pustym wiadrem i wykonaj brakujący etap ręcznie.
-4. **Transport.** W **Rozbudowie** kup **Podajnik z magazynu** za 145 zł. Wybierz **SPRZĘT → Sterowanie → Połącz linię**. Przycisk włącza dostępny podajnik i odbiór z pakowarki na regał. Ustawienia Mai i kuriera pozostają bez zmian.
-5. **Sprzedaż.** Wysyłaj paczki z regału klawiszem **F** w skupie albo kup **Stały odbiór paczek** za 290 zł w **Rozbudowie**. Sprawdź przełącznik **Kurier z regału** w **Sterowaniu**. Kurier zabierze paczki 30 sekund po pojawieniu się pierwszej partii na regale. Ekspres skraca ten czas do 10 sekund.
-
-### Co ulepszyć w następnej kolejności
-
-Przytrzymaj **Tab** i sprawdź, gdzie czekają partie. Jeśli jedno stanowisko pracuje bez przerwy, zajrzyj do **Modułów**. Jeśli problemem jest transport, otwórz **Pola i logistykę**.
-
-| Co widzisz | Co pomoże |
+| Zakładka | Do czego służy |
 | --- | --- |
-| Na polu zostają wykopane ziemniaki | Radar drona zwiększy zasięg, a poczwórny chwytak zwiększy liczbę bulw zabieranych w jednym locie |
-| Między dwoma automatami brakuje jednego etapu | Robot liniowy obsłuży go za 3 zł od każdej rozpoczętej piątki plus materiały. Na pełnej linii przyspieszy frytkownicę o 20% |
-| Na regale leżą niedokończone partie | Podajnik zwrotny skieruje je do pasującego automatu |
-| Kilka skrzyń zajmują małe partie gotowych paczek | Scalacz dopełni skrzynie przy odbiorze z pakowarki, jeśli paczki mają tę samą jakość |
-| Pole produkuje więcej, niż garaż przerabia | Skup nadwyżek z zakładki **Handel** sprzeda do 10 surowych ziemniaków co 12 sekund. Po otwarciu chipsowni zostawia co najmniej 60 sztuk |
+| Pole | Grządki, zraszacze, zbierak, buty, żyzna gleba, szklarnia |
+| Pomocnicy | Maja, sadzarka, dozownik nawozu, kopaczka, dron, silos |
+| Maszyny | Myjka, obieraczka, krajalnica, frytkownica, solniczka, pakowarka |
+| Linia | Sprawne ręce, termostat, podajnik do myjki, kurier, napęd linii, prąd |
+| Sprzedaż | Skup z magazynu, marka, zamówienia, automat z chipsami, certyfikat, palety |
+| Smaki | Droższe przepisy i moda dnia |
+| Nowa farma | Zarobek przy wyłączonej grze i złote ziemniaki |
+| Sterowanie | Włączniki urządzeń i plan zasiewów |
 
-**Koszt prądu.** Za każde 10 sztuk obrobionych przez automaty płacisz 1 zł. Licznik jest wspólny dla całej linii. Sześć automatów zużywa prąd za 60 gr na paczkę. Praca ręczna i postój maszyn nie zużywają prądu.
+**Co przyspieszyć?** Przytrzymaj **Tab** i sprawdź, gdzie czekają partie. Najwolniejsza maszyna wyznacza tempo całej linii.
 
-**Wielkość partii.** Każda rozpoczęta piątka ponad pierwsze pięć sztuk dodaje 20% bazowego czasu cyklu. Zwykła myjka potrzebuje 3 s na 5 sztuk i 4,8 s na pełne wiadro. Jeśli masz już zebrane 20 ziemniaków, podaj je razem.
+**Koszt prądu.** Za każde 10 sztuk obrobionych przez maszyny płacisz 1 zł. Praca ręczna i postój maszyn nie zużywają prądu.
+
+**Wielkość partii.** Każda rozpoczęta piątka ponad pierwsze pięć sztuk dodaje 20% bazowego czasu cyklu. Jeśli masz już zebrane 20 ziemniaków, podaj je razem.
 
 ## Rozwój, smaki i złote ziemniaki
 
 **Zamówienia.** Pasek w prawym dolnym rogu pokazuje bieżące zamówienie. Kolejne są większe i lepiej płatne: 12 paczek za 18 zł, 18 za 31 zł, 24 za 46 zł i tak dalej, do 120 paczek za 558 zł. Postęp przechodzi na następny dzień.
 
-**Rozwój.** Sześć ulepszeń możesz kupować wielokrotnie, a każdy poziom jest droższy od poprzedniego. Marka podnosi ceny, strojenie przyspiesza maszyny, żyzna gleba skraca wzrost, oszczędny prąd obniża rachunki, a lepsze kontrakty zwiększają nagrody. Nocna zmiana poprawia zarobek, gdy gra jest wyłączona.
-
 **Smaki.** Paprykę, ser i cebulę, ostre chilli oraz truflę kupujesz raz. Wybrany smak nadaje solenie. Gotowe paczki go zachowują, nawet jeśli potem zmienisz przepis. Każdego dnia jeden z płatnych smaków jest w modzie i sprzedaje się o połowę drożej.
 
-**Gdy nie grasz.** Ze stałym odbiorem paczek lub automatem z chipsami farma zarabia też po wyłączeniu gry. Na początku to 10% zwykłego tempa przez najwyżej 2 godziny.
+**Gdy nie grasz.** Z kurierem lub automatem z chipsami farma zarabia też po wyłączeniu gry. Na początku to 10% zwykłego tempa przez najwyżej 2 godziny.
 
-**Nowa farma.** Od 6000 zł przychodu możesz zacząć od nowa ze złotym ziemniakiem. Każdy podnosi ceny i nagrody o 10% na stałe i dodaje 60 zł na start. Maszyny, poziomy, smaki i gotówka przepadają, dlatego gra prosi o potwierdzenie.
+**Nowa farma.** Od 15 000 zł przychodu możesz zacząć od nowa ze złotym ziemniakiem. Każdy podnosi ceny i nagrody o 10% na stałe i dodaje 50 zł na start. Grządki, maszyny, poziomy, smaki i gotówka przepadają, dlatego gra prosi o potwierdzenie.
 
 ## Gdy produkcja stoi
 
@@ -204,16 +182,16 @@ Przytrzymaj **Tab** i sprawdź, gdzie czekają partie. Jeśli jedno stanowisko p
 | --- | --- |
 | Nie mogę zebrać kolejnego ziemniaka | Sprawdź, czy niesiesz wiadro, masz w nim miejsce i zbierasz ten sam produkt. Jeśli zacząłeś obrabiać partię, dokończ etap lub odłóż ją do pustej skrzyni na regale |
 | Magazyn nie przyjmuje towaru | Sprawdź wspólny limit obu komór. Przy odkładaniu użyj E. Obrane ziemniaki i dalsze produkty zanieś na regał w garażu |
-| Sadzarka lub dozownik stoi | Sprawdź tryb pola, przełączniki w **Sterowaniu**, miejsce na plon i gotówkę. Po opłaceniu sadzeniaków lub nawozu musi Ci zostać co najmniej 6 zł |
+| Sadzarka lub dozownik stoi | Sprawdź tryb pola, przełączniki w **Sterowaniu**, miejsce na plon i gotówkę. Po opłaceniu sadzeniaków lub nawozu musi Ci zostać co najmniej 2 zł |
 | Maja czeka z plonem | Zrób miejsce na całą partię w magazynie lub opróżnij myjkę. Po trzech dostawach Maja robi też krótką przerwę |
 | Pakowarka jest pełna | Włącz odbiór na regał klawiszem F przy skrzyni. Jeśli skrzynie są pełne, wyślij gotowe paczki klawiszem F w skupie lub odbierz inne partie pustym wiadrem |
-| Brakuje pieniędzy na sadzenie | Sprzedaj surowe ziemniaki lub paczki. Gdy masz mniej niż 2 zł i nic do sprzedaży w wiadrze, przytrzymaj E przez 3 sekundy w skupie, żeby zarobić 10 zł za rozładunek |
+| Brakuje pieniędzy na sadzenie | Sprzedaj surowe ziemniaki lub paczki. Gdy nie masz ani złotówki i nic do sprzedaży w wiadrze, przytrzymaj E przez 3 sekundy w skupie, żeby zarobić 3 zł za rozładunek |
 
 ## Zapis
 
 **F5** zapisuje grę, a **F9** wczytuje ostatni zapis. Po wczytaniu stracisz niezapisane zmiany.
 
-Format 8 wczytuje zapisy ze wszystkich wcześniejszych wersji. W starszych zapisach chipsownia jest już otwarta. Przy przejściu z wersji 0.1–0.1.5 dotychczasowa sprzedaż zalicza się do pierwszego zamówienia. Po usunięciu magazynu B gra przenosi jego partie do wolnych skrzyń. Gdy wszystkie są zajęte, towar czeka w zapisanej kolejce. Wystarczy zwolnić miejsce. Za cztery usunięte urządzenia z poprzedniej wersji gra zwraca jednorazowo ich dotychczasowe ceny, łącznie do 422 zł.
+Format 9 wczytuje zapisy ze wszystkich wcześniejszych wersji. Zachowujesz pola, zapasy i sprzęt, a za ulepszenia wycofane w 0.1.9 gra zwraca pełną cenę. W zapisach sprzed 0.1.8 chipsownia jest już otwarta. Przy przejściu z wersji 0.1–0.1.5 dotychczasowa sprzedaż zalicza się do pierwszego zamówienia. Po usunięciu magazynu B gra przenosi jego partie do wolnych skrzyń. Gdy wszystkie są zajęte, towar czeka w zapisanej kolejce. Wystarczy zwolnić miejsce. Za cztery usunięte urządzenia z poprzedniej wersji gra zwraca jednorazowo ich dotychczasowe ceny, łącznie do 422 zł.
 
 Zapis lokalny to `farma-v1.json` w katalogu Unity `Application.persistentDataPath`. Gra trzyma poprzednią kopię z rozszerzeniem `.bak`. Autozapis działa co 45 sekund gry, po zakupie i przy zamykaniu.
 
@@ -221,4 +199,4 @@ Zapis lokalny to `farma-v1.json` w katalogu Unity `Application.persistentDataPat
 
 - W katalogu głównym uruchom `dotnet run --project Tests/Logic.csproj` z .NET 8. Testy korzystają z tych samych definicji co scena. SDK .NET 8 potrzebne jest tylko do tych testów.
 - W Unity po starcie Play wybierz **Potato Empire → Sprawdź scenę podczas gry**. Test sprawdza URP, kamerę, trafianie w cele, trasę NavMesh, siedem odgłosów i serializację Unity. W osobnej scenie fizycznej wykonuje 40 rzutów do kopii skrzyń i komór magazynu bez ingerencji w stan farmy.
-- [Projekt gry](GAME_DESIGN.md) · [Wyniki symulacji i testy ręczne](ROADMAP.md#weryfikacja-016) · [Zasady rozwoju](AGENTS.md)
+- [Projekt gry](GAME_DESIGN.md) · [Wyniki symulacji i testy ręczne](ROADMAP.md#weryfikacja-019) · [Zasady rozwoju](AGENTS.md)

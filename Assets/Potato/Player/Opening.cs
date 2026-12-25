@@ -57,7 +57,7 @@ namespace Potato
         {
             Sheet(x,y+44,664,533,sheet,line);
             Text(x+20,y+54,624,38,"Rób chipsy zamiast sprzedawać surowe",24,bark,true,TextAnchor.MiddleCenter);
-            Paragraph(x+40,y+92,584,42,"Z jednego ziemniaka powstaje jedna paczka. Sprzedasz ją drożej, ale zapłacisz za materiały i sam przejdziesz sześć stanowisk albo kupisz do nich automaty.",14,soft,TextAnchor.UpperCenter);
+            Paragraph(x+40,y+92,584,42,"Z jednego ziemniaka powstaje jedna paczka. Sprzedasz ją drożej, ale zapłacisz za materiały i sam przejdziesz sześć stanowisk albo kupisz do nich maszyny.",14,soft,TextAnchor.UpperCenter);
             Offer(x+14,y+142,(int)Icon.Raw,"Ziemniak",f.RawPrice(rules,100),0,"Jakość od 95. Sprzedajesz od razu.",Hex("F0D9A8"));
             Offer(x+338,y+142,(int)Icon.Packed,"Paczka chipsów",f.PackPrice(rules,100),game.PacketCost,"Jakość od 95. Praca przy blatach.",Hex("DCEBBE"));
             for(int i=0;i<6;i++)

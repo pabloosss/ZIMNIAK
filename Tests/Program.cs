@@ -17,16 +17,18 @@ T[] Read<T>(string file, string list = "items")
         return JsonSerializer.Deserialize<T>("{"+string.Join(",", fields.Select(x => "\""+x[0]+"\":"+x[1]))+"}", json);
     }).ToArray();
 }
+double Setting(string name) => double.Parse(File.ReadAllLines(Path.Combine(AppContext.BaseDirectory,"Progress.asset"))
+    .First(x=>x.StartsWith("  "+name+": ")).Split(": ")[1],System.Globalization.CultureInfo.InvariantCulture);
 var rules = new Rules(Read<Product>("Products"), Read<Machine>("Machines"), Read<Recipe>("Recipes"),
     Read<Level>("Progress","levels"), Read<Flavor>("Progress","flavors"),
-    int.Parse(File.ReadAllLines(Path.Combine(AppContext.BaseDirectory,"Progress.asset")).First(x=>x.StartsWith("  workshop: "))[12..]));
+    (int)Setting("workshop"), (int)Setting("land"), Setting("landGrowth"));
 int checks=0;
 void Check(bool valid, string name)
 {
     if (!valid) throw new Exception(name);
     Console.WriteLine($"OK {++checks}  {name}");
 }
-Farm f = new() {workshop=true};
+Farm f = new() {workshop=true,land=3,cash=18};
 Business b = new(f,rules);
 Check(!b.Sell() && !b.Purchase(0) && !b.Field(3), "Blokady startowe");
 Check(b.Field(0) && b.Field(0) && b.Field(0) && b.Field(0) && !b.Field(0), "Kopanie, sadzenie, woda, nawóz tylko raz");
@@ -49,7 +51,8 @@ Check(!b.UseStation(1) && Work(0) && Work(1) && Work(2) && b.UseStation(3), "Kol
 Check(!b.UseStation(3), "Nie można wyjąć od razu");
 b.Tick(6);
 Check(b.UseStation(3) && f.hand.quality==100 && Work(4) && Work(5), "Idealne smażenie, sól i pakowanie");
-Check(b.Sell() && !b.Sell() && f.cash==52 && f.sold==5 && f.expenses==11, "Bilans i pojedyncza sprzedaż");
+Check(b.Sell() && !b.Sell() && f.cash==43 && f.sold==5 && f.expenses==10, "Bilans i pojedyncza sprzedaż");
+f.cash=rules.machines[0].cost+7;
 Check(b.Purchase(0) && !b.Purchase(0) && f.cash==7, "Zakup i blokada duplikatu");
 foreach(var t in new[]{3,12})
 {
@@ -60,11 +63,12 @@ foreach(var t in new[]{3,12})
 }
 f.cash=0;
 f.hand=default;
-Check(b.OddJob() && !b.OddJob() && f.cash==10,"Zlecenie ratunkowe");
+Check(b.OddJob() && !b.OddJob() && f.cash==3,"Zlecenie ratunkowe");
 f.hand=new Batch(4);
-Check(b.Sell() && f.cash==18,"Skup ziemniaków");
-f.cash=2000;
-for(int i=1;i<9;i++) Check(b.Purchase(i), "Zakup "+i);
+Check(b.Sell() && f.cash==7,"Skup ziemniaków");
+f.cash=20000;
+f.land=6;
+for(int i=1;i<8;i++) Check(b.Purchase(i), "Zakup "+i);
 Check(f.Area==6 && b.WorkerAction(0) && b.WorkerAction(0),"Pracownik przygotowuje pole");
 b.Tick(23);
 Check(f.plots[0].soil==Soil.Ripe && b.WorkerAction(0) && b.WorkerAction(Farm.WashJob) && f.xp==1,"Zraszacze i dostawa pracownika");
@@ -86,7 +90,7 @@ Check(f.day==2 && f.income==0 && f.expenses==0 && f.todaySold==0 && f.sold==14,"
 f.version=0;
 Check(!f.Valid(),"Odrzucenie złej wersji");
 
-f=new Farm {workshop=true,cash=300};
+f=new Farm {workshop=true,land=3,cash=900};
 b=new Business(f,rules);
 b.Purchase(Farm.Worker);
 f.workerToCellar=false;
@@ -108,9 +112,9 @@ f.carrying=false;
 Check(!b.Sell() && !b.UseStation(1),"Obowiązkowe wiadro");
 
 // Exercise backpressure, interrupted transfers and resuming after serialization.
-f=new Farm {workshop=true,cash=3000};
+f=new Farm {workshop=true,land=6,cash=30000};
 b=new Business(f,rules);
-for(int i=0;i<9;i++) b.Purchase(i);
+for(int i=0;i<8;i++) b.Purchase(i);
 f.workerToCellar=false;
 int start=f.cash;
 int harvested=0, paid=0;
@@ -149,7 +153,7 @@ Check(f.sold>400 && f.xp>100 && f.cash>start && paid>=f.cash-start,"80 minut sym
 Console.WriteLine($"Dostawy {f.xp}, sprzedane paczki {f.sold}, saldo początkowe {start} zł, końcowe {f.cash} zł.");
 
 Farm Restore(Farm data) => JsonSerializer.Deserialize<Farm>(JsonSerializer.Serialize(data,json),json);
-f=new Farm {workshop=true,version=1,hand=new Batch(3,90,Stage.Washed),crate=new Batch(4),workerLoad=new Batch(5)};
+f=new Farm {workshop=true,land=3,version=1,hand=new Batch(3,90,Stage.Washed),crate=new Batch(4),workerLoad=new Batch(5)};
 f.owns[0]=true;
 f.slots[0].batch=new Batch(4);
 f=Restore(f);
@@ -157,7 +161,7 @@ Check(f.Upgrade() && f.nextId==17 && f.hand.items.Length==3 && f.hand.items[0].s
 Check(f.Upgrade() && f.nextId==17,"Ponowny odczyt zachowuje identyfikatory");
 f.hand.items[0]=f.hand.items[1];
 Check(!f.Valid(),"Odrzucenie powtórzonej bulwy w zapisie");
-f=new Farm {workshop=true};
+f=new Farm {workshop=true,land=3};
 b=new Business(f,rules);
 f.plots[0].soil=f.plots[1].soil=Soil.Ripe;
 f.plots[1].enriched=true;
@@ -215,7 +219,7 @@ Check(!seal.Step(.1f,9,0,true,true,false) && !seal.Step(.1f,0,0,false,false,fals
     seal.Step(.02f,0,0,false,false,false) && !seal.hot,"Zgrzewarka zachowuje ciepło i pakuje po zwolnieniu nacisku");
 Check(new[]{0,1,2,4,5}.All(i=>new Stroke(i).Step(.016f,0,0,false,false,true)),"Pojedynczy ruch klawiszem E na każdym blacie");
 
-f=new Farm {workshop=true};
+f=new Farm {workshop=true,land=3};
 b=new Business(f,rules);
 f.plots[0].soil=Soil.Ripe;
 b.Field(0);
@@ -248,7 +252,9 @@ EmpireTests.Run(rules,Check);
 ExpansionTests.Run(rules,Check);
 TradeTests.Run(rules,Check);
 AgricultureTests.Run(rules,Check);
-ModuleTests.Run(rules,Check);
+MigrationTests.Run(rules,Check);
+LevelTests.Run(rules,Check);
+CampaignTests.Run(rules,Check);
 FactoryTests.Run(rules,Check);
 FarmExpansionTests.Run(rules,Check);
 GrowthTests.Run(rules,Check);

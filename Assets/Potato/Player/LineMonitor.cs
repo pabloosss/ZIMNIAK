@@ -7,7 +7,7 @@ namespace Potato
         void LineMonitor()
         {
             // Keep the crosshair and pan timer visible while inspecting the line.
-            float x=20, y=102;
+            float x=20, y=18;
             bool extended=f.owns[Farm.Drone] || f.owns[Farm.Digger] || f.owns[Farm.Kiosk] || f.owns[Farm.Surplus];
             Card(x,y,352,extended?476:396,dark);
             Text(x+17,y+7,318,30,"Linia produkcyjna",18,yellow,true);
@@ -74,7 +74,7 @@ namespace Potato
             }
             Device(Farm.Digger,x+14,y+394,"Kopaczka",game.diggingBed>=0);
             Device(Farm.Drone,x+180,y+394,"Dron",game.droneTarget!=null);
-            Device(Farm.Surplus,x+14,y+434,"Skup nadwyżek",f.surplusTimer>0);
+            Device(Farm.Surplus,x+14,y+434,"Skup",f.surplusTimer>0);
             Device(Farm.Kiosk,x+180,y+434,"Automat",f.kioskTimer>0);
         }
         string LineAdvice()

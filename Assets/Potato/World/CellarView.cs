@@ -101,7 +101,7 @@ namespace Potato
                 for(int i=0;i<2;i++)
                 {
                     cellarSigns[i].text=f.Cellar(i).count+" szt.";
-                    extensions[i].gameObject.SetActive(f.owns[Farm.SiloII+i]);
+                    extensions[i].gameObject.SetActive(f.Rank(Farm.Silo)>2*i);
                 }
                 float ratio=(float)f.CellarCount/previousLimit;
                 gauge.localPosition=Vector3.right*(1.455f*ratio);

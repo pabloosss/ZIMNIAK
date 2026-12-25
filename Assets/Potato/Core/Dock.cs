@@ -13,7 +13,6 @@ namespace Potato
         const float DockInterval=.7f;
         float dockDelay;
         public Batch PacksMoved { get; private set; }
-        internal int mergedLoads;
 
         public bool ToggleDock(int i)
         {
@@ -34,7 +33,7 @@ namespace Potato
                 {
                     if(empty<0) empty=i;
                 }
-                else if(f.Active(Farm.Consolidator) && ReadyToShip(stock) &&
+                else if(ReadyToShip(stock) &&
                     stock.quality==packs.quality && stock.flavor==packs.flavor && stock.count<Farm.Capacity) return i;
             }
             return empty;
@@ -57,18 +56,14 @@ namespace Potato
             int count=Math.Min(packer.batch.count,Farm.Capacity-stock.count);
             PacksMoved=new Batch(count,packer.batch.quality,Stage.Packed) {flavor=packer.batch.flavor};
             if(stock.Empty) stock=PacksMoved;
-            else
-            {
-                stock.count+=count;
-                mergedLoads++;
-            }
+            else stock.count+=count;
             packer.batch.count-=count;
             if(packer.batch.Empty)
             {
                 packer.batch=default;
                 packer.elapsed=0;
             }
-            dockDelay=f.Active(Farm.Consolidator)?rules.machines[Farm.Consolidator].seconds:DockInterval;
+            dockDelay=DockInterval;
             return bin;
         }
     }

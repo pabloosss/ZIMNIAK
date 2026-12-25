@@ -1,6 +1,6 @@
 # Potato Empire • postęp
 
-Zaznaczenie oznacza implementację w kodzie. Testy uruchomieniowe mają osobną listę. Projekt jest prototypem na PC. Aktualne zasady i cennik opisuje [projekt gry](GAME_DESIGN.md#ulepszenia-w-wersji-016). Wpisy do 0.1.4 przedstawiają historię wcześniejszych wersji.
+Zaznaczenie oznacza implementację w kodzie. Testy uruchomieniowe mają osobną listę. Projekt jest prototypem na PC. Aktualne zasady i cennik opisuje [projekt gry](GAME_DESIGN.md#ulepszenia-w-wersji-019). Wpisy do 0.1.4 przedstawiają historię wcześniejszych wersji.
 
 ## 0.1 • gospodarstwo i garaż
 
@@ -189,6 +189,24 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 - [x] Przejście od pierwszej grządki przez bramę do sprzedaży paczek oraz losowe sterowanie na zastępczym silniku. Podgląd bramy, HUD i sklepu.
 - [x] Symulacja tempa: chipsownia po około 4 minutach, wszystkie urządzenia po około 42 minutach.
 - [ ] W Unity 6000.2.5f1: wygląd i kolizja bramy, animacja otwierania, czytelność szyldu, tempo pierwszych 10 minut oraz **Potato Empire → Sprawdź scenę podczas gry**.
+
+## 0.1.9 • od jednej grządki
+
+- [x] Start z 5 zł i jedną grządką. Nowe ceny od złotówki za ziemniaka po 120 000 zł za ostatni przepis.
+- [x] Kampania w lewym górnym rogu: 50 kroków w siedmiu rozdziałach z wyjaśnieniem, paskiem postępu, ceną i nagrodą. Po niej stałe porady zakupowe.
+- [x] 30 grządek na dziesięciu polach, kupowanych pojedynczo przy tabliczce na polu lub w sklepie.
+- [x] Większa mapa: wschodnia i południowa część farmy, alejka z latarniami, staw, droga, dom, traktor, strach na wróble i sad.
+- [x] Sklep od nowa: osiem zakładek otwieranych z rozdziałami, 24 urządzenia i 6 ulepszeń ogólnych, na każdej karcie jedno działanie „teraz → po zakupie”.
+- [x] 30 wycofanych pozycji. Ich działanie weszło do poziomów innych ulepszeń albo zniknęło, a stare zapisy dostają zwrot.
+- [x] Format zapisu 9 z migracją formatów 1–8.
+
+### Weryfikacja 0.1.9
+
+- [x] 330 testów logiki .NET, w tym przejście całej kampanii, każdy poziom każdego ulepszenia, 30 grządek, migracja z formatu 8 i zwroty.
+- [x] Kompilacja gry i osobno skryptów edytora poza Unity z bibliotekami 2021.3.33, z zamienionymi nazwami fizyki.
+- [x] Przejście od pierwszej grządki do paczek oraz losowe sterowanie na zastępczym silniku. Podgląd kampanii, sklepu i mapy.
+- [x] Symulacja tempa: chipsownia po około 21 minutach, pełna automatyka po około 110, wszystkie pola po około 5 godzinach.
+- [ ] W Unity 6000.2.5f1: tempo pierwszych 20 minut, droga Mai na wschodnie pola, wydajność przy 30 grządkach, wygląd nowej mapy oraz **Potato Empire → Sprawdź scenę podczas gry**.
 
 ## 0.2 • mały biznes
 

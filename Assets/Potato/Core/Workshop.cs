@@ -8,9 +8,8 @@ namespace Potato
     {
         public bool workshop;
 
-        public static bool NeedsWorkshop(int id) => id>=0 && id<6 || id==Triple || id==Intake || id==Drive ||
-            id==Courier || id>=PressureWash && id<=FilmReel || id>=Consolidator && id<=FlowSensor ||
-            id>=Express && id<=Kiosk || id>=AutoLoad && id<=AutoUnload;
+        public static bool NeedsWorkshop(int id) => id>=0 && id<6 || id==Triple || id==Intake || id==Thermostat ||
+            id==Courier || id==Premium || id==Pallet || id==Kiosk;
         public static bool LevelNeedsWorkshop(int i) => i==Brand || i==Tuning || i==Grid || i==Orders;
         // Without a chip line there is nothing to keep raw potatoes for.
         public int RawKept => workshop?RawReserve:0;
@@ -23,11 +22,12 @@ namespace Potato
             return flavor==0 && Array.TrueForAll(slots,s=>s.batch.Empty) && sold==0;
         }
 
-        // Clean, fertilized potatoes bring one złoty more. Golden potatoes raise this price too.
+        // Fertilized potatoes bring half as much again. Golden potatoes raise this price too.
         public double RawPrice(Rules rules,int quality) =>
-            (rules.products[0].price+(quality>=95?1:0))*(1+.1*stars);
+            rules.products[0].price*(quality>=95?1.5:1)*(1+.1*stars);
+        // Rounded down, so that selling one by one never pays more than a full pail.
         internal int RawValue(Rules rules,Batch crop) =>
-            (int)Math.Round(RawPrice(rules,crop.quality)*crop.count,MidpointRounding.AwayFromZero);
+            (int)Math.Floor(RawPrice(rules,crop.quality)*crop.count+1e-6);
     }
 
     public sealed partial class Business

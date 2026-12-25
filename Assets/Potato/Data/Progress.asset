@@ -12,38 +12,40 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2ff530729022b3175875787781536173, type: 3}
   m_Name: Progress
   m_EditorClassIdentifier:
-  workshop: 150
+  workshop: 140
+  land: 10
+  landGrowth: 1.36
   levels:
   - label: "Marka"
-    description: "Każdy poziom podnosi cenę wszystkich paczek o 8%."
-    cost: 60
-    max: 40
-    growth: 1.38
-  - label: "Strojenie maszyn"
-    description: "Każdy poziom przyspiesza automaty i taśmy o 10%."
-    cost: 90
-    max: 20
-    growth: 1.45
-  - label: "Żyzna gleba"
-    description: "Każdy poziom przyspiesza wzrost ziemniaków o 8%."
-    cost: 50
-    max: 20
-    growth: 1.4
-  - label: "Oszczędny prąd"
-    description: "Za 1 zł maszyny obrobią o 5 sztuk więcej."
-    cost: 70
-    max: 10
-    growth: 1.6
-  - label: "Lepsze kontrakty"
-    description: "Każdy poziom podnosi nagrody za zamówienia o 15%."
-    cost: 75
-    max: 15
-    growth: 1.5
-  - label: "Nocna zmiana"
-    description: "Zarobek przy wyłączonej grze: +5% tempa i +1 godzina limitu."
+    description: "Każdy poziom: ceny paczek +8%."
     cost: 120
-    max: 8
+    max: 40
+    growth: 1.42
+  - label: "Napęd linii"
+    description: "Każdy poziom: wszystkie maszyny i taśmy +10% szybkości."
+    cost: 2200
+    max: 20
+    growth: 1.5
+  - label: "Żyzna gleba"
+    description: "Każdy poziom: jeden ziemniak więcej z każdej grządki."
+    cost: 75
+    max: 6
+    growth: 4.2
+  - label: "Oszczędny prąd"
+    description: "Każdy poziom: 1 zł prądu wystarcza na 5 sztuk więcej."
+    cost: 900
+    max: 10
     growth: 1.7
+  - label: "Lepsze zamówienia"
+    description: "Każdy poziom: nagrody za zamówienia +15%."
+    cost: 400
+    max: 15
+    growth: 1.6
+  - label: "Nocna zmiana"
+    description: "Zarobek, gdy nie grasz. Każdy poziom: +5% i +1 godzina."
+    cost: 1500
+    max: 8
+    growth: 1.9
   flavors:
   - label: "Solone"
     color: "B84332"
@@ -52,21 +54,21 @@ MonoBehaviour:
     spice: 0
   - label: "Papryka"
     color: "E0702A"
-    cost: 250
+    cost: 1200
     price: 3
     spice: 1
   - label: "Ser i cebula"
     color: "D9A92B"
-    cost: 1200
+    cost: 9000
     price: 6
     spice: 2
   - label: "Ostre chilli"
     color: "8E2431"
-    cost: 5000
+    cost: 30000
     price: 11
     spice: 4
   - label: "Trufla"
     color: "5B4466"
-    cost: 20000
+    cost: 120000
     price: 20
     spice: 8

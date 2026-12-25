@@ -13,235 +13,327 @@ MonoBehaviour:
   m_Name: Machines
   m_EditorClassIdentifier:
   items:
-  - label: "Myjka bębnowa"
-    description: "Myje plon z wiadra, od Mai lub z podajnika przy polu."
-    cost: 45
+  - label: "Myjka"
+    description: "Myje ziemniaki sama. Każdy poziom: +20% szybkości."
+    cost: 180
     seconds: 3
+    max: 15
+    growth: 1.5
   - label: "Obieraczka"
-    description: "Obiera bulwy. Łączy się z myjką."
-    cost: 72
+    description: "Obiera umyte ziemniaki. Każdy poziom: +20% szybkości."
+    cost: 230
     seconds: 3.8
+    max: 15
+    growth: 1.5
   - label: "Krajalnica"
-    description: "Tnie ziemniaki na równe plasterki."
-    cost: 94
-    seconds: 2.4
-  - label: "Frytkownica"
-    description: "Pilnuje temperatury i czasu. Koniec przypaleń."
-    cost: 165
-    seconds: 6
-  - label: "Dozownik soli"
-    description: "Automatycznie doprawia każdą partię."
-    cost: 100
-    seconds: 2
-  - label: "Pakowarka"
-    description: "Pakuje chipsy. Klawiszem F przy regale włączysz odbiór paczek."
-    cost: 220
-    seconds: 4
-  - label: "Zraszacze"
-    description: "Podlewają obsadzone grządki na polach z włączoną automatyką."
-    cost: 32
-    seconds: 1
-  - label: "Maja • rolniczka"
-    description: "Uprawia i zbiera za 4 zł od zbioru. Dostarcza plon do magazynu lub myjki."
-    cost: 120
-    seconds: 1.8
-  - label: "Druga działka"
-    description: "Dodatkowe trzy grządki z oddzielnym wyborem odmiany i trybu pracy."
-    cost: 105
-    seconds: 1
-  - label: "Sadzarka"
-    description: "Przekopuje lub sadzi za 2 zł. Zostawia 6 zł na zbiór."
-    cost: 125
-    seconds: 2.5
-  - label: "Dozownik nawozu"
-    description: "Za 1 zł nawozi podlane grządki. Dodaje 1 bulwę i 10 pkt jakości."
-    cost: 78
-    seconds: 1
-  - label: "Magazyn II"
-    description: "Zwiększa wspólne miejsce na surowe i umyte ziemniaki do 200 szt."
-    cost: 110
-    seconds: 1
-  - label: "Magazyn III"
-    description: "Druga nadstawka zwiększa pojemność magazynu do 400 szt."
-    cost: 285
-    seconds: 1
-  - label: "Zbierak do wiadra"
-    description: "Przytrzymaj E. Szerszy chwyt zbierze także bulwy obok celownika."
-    cost: 24
-    seconds: 1
-  - label: "Potrójne uchwyty"
-    description: "Przy każdym ręcznym ruchu obrabiasz do 3 sztuk naraz."
-    cost: 59
-    seconds: 1
-  - label: "Podajnik z magazynu"
-    description: "Kieruje do 20 szt. do wolnej myjki lub obieraczki według rodzaju."
-    cost: 145
-    seconds: 1.6
-  - label: "Napęd linii"
-    description: "Zwiększa tempo maszyn i taśm o 25%. Bonusy maszyn sumują się."
-    cost: 310
-    seconds: 1
-  - label: "Stały odbiór paczek"
-    description: "Kurier sprzedaje gotowe paczki z regału co 30 s."
+    description: "Kroi ziemniaki na plastry. Każdy poziom: +20% szybkości."
     cost: 290
-    seconds: 30
-  - label: "Tunel szklarniowy"
-    description: "Złota dojrzewa w 18 zamiast 22 s. Inne odmiany zyskują tyle samo procent."
-    cost: 165
+    seconds: 2.4
+    max: 15
+    growth: 1.5
+  - label: "Frytkownica"
+    description: "Smaży i nigdy nie przypala. Każdy poziom: +20% szybkości."
+    cost: 480
+    seconds: 6
+    max: 15
+    growth: 1.5
+  - label: "Solniczka"
+    description: "Soli chipsy wybranym smakiem. Każdy poziom: +20% szybkości."
+    cost: 380
+    seconds: 2
+    max: 15
+    growth: 1.5
+  - label: "Pakowarka"
+    description: "Pakuje chipsy i odkłada na regał. Każdy poziom: +20% szybkości."
+    cost: 650
+    seconds: 4
+    max: 15
+    growth: 1.5
+  - label: "Zraszacze"
+    description: "Podlewają same. Każdy poziom: wzrost szybszy o 5%."
+    cost: 40
     seconds: 1
-  - label: "Własne sadzeniaki"
-    description: "Każde sadzenie kosztuje tylko 1 zł, również u Mai i w sadzarce."
-    cost: 38
-    seconds: 1
-  - label: "Pług z siewnikiem"
-    description: "Sadzarka przekopuje i obsadza grządkę w jednym przejeździe."
-    cost: 175
-    seconds: 1
-    requires: 10
-  - label: "Kompostownik"
-    description: "Zwraca 1 zł za co drugą porcję z automatycznego dozownika nawozu."
-    cost: 46
-    seconds: 1
-    requires: 11
-  - label: "Selekcja bulw"
-    description: "Bez nawozu +5 pkt jakości. Na nawożonej grządce dodatkowa bulwa."
-    cost: 225
-    seconds: 1
-  - label: "Lampy nocne"
-    description: "Od 19 do 7 wzrost jest o 25% szybszy. Współpracują z tunelem."
-    cost: 155
-    seconds: 1
-  - label: "Kopaczka polowa"
-    description: "Wykopuje plon co 2,5 s. Zostawia miejsce na cały zbiór. Limit 20 luźnych na polu."
-    cost: 245
-    seconds: 2.5
-  - label: "Dron zbierający"
-    description: "Co 1,2 s zabiera jedną surową bulwę z pola do magazynu. Omija pola ręczne."
-    cost: 325
-    seconds: 1.2
-  - label: "Radar drona"
-    description: "Dron dostrzega też ziemniaki do metra poza grządką."
-    cost: 42
-    seconds: 1
-    requires: 26
-  - label: "Poczwórny chwytak"
-    description: "Dron zabiera do 4 sąsiednich bulw w jednym locie."
-    cost: 295
-    seconds: 1
-    requires: 26
-  - label: "Taczka dla Mai"
-    description: "Maja pracuje o 40% szybciej. Stawka za zbiór pozostaje bez zmian."
-    cost: 85
-    seconds: 1
-    requires: 8
-  - label: "Termos z kawą"
-    description: "Po trzech dostawach Maja odpoczywa 4 s zamiast 12 s."
-    cost: 55
-    seconds: 1
-    requires: 8
-  - label: "Dysze ciśnieniowe"
-    description: "Myjka przyspiesza o 50% przy partii do 5 bulw, a przy większej o 20%."
-    cost: 65
-    seconds: 1
-    requires: 1
-  - label: "Szczotki polerujące"
-    description: "Obieraczka działa o 20% szybciej i dodaje 5 pkt jakości obrabianym bulwom, do 100."
-    cost: 110
-    seconds: 1
-    requires: 2
-  - label: "Podwójne ostrza"
-    description: "Krajalnica przyspiesza o 20% przy małej partii i o 50% od 10 bulw."
-    cost: 85
-    seconds: 1
-    requires: 3
-  - label: "Filtr oleju"
-    description: "Frytkownica odzyskuje połowę oleju. Koszt spada z 2 do 1 zł za każde rozpoczęte 5 szt."
-    cost: 155
-    seconds: 1
-    requires: 4
-  - label: "Młynek do przypraw"
-    description: "Dozownik soli działa o 25% szybciej i dodaje 10 pkt jakości, maksymalnie do 100."
-    cost: 120
-    seconds: 1
-    requires: 5
-  - label: "Nawijarka folii"
-    description: "Pakowarka zbiera ścinki. Co trzecia paczka nie zużywa folii, także między partiami."
-    cost: 95
-    seconds: 1
-    requires: 6
-  - label: "Pole 3 • Południe"
-    description: "Grządki 7–9 i osobny plan zasiewów. Sadzarka, kopaczka i dron +20% tempa."
+    max: 10
+    growth: 1.7
+  - label: "Maja, rolniczka"
+    description: "Sadzi i zbiera za 1 zł od zbioru. Każdy poziom: +20% szybkości."
     cost: 320
+    seconds: 1.8
+    max: 10
+    growth: 1.6
+  - label: "Druga działka"
+    description: "Wycofane w wersji 0.1.9."
+    cost: 1
     seconds: 1
-    requires: 9
-  - label: "Pole 4 • Za sadem"
-    description: "Grządki 10–12. Sadzarka, kopaczka i dron mają łącznie +40% tempa."
-    cost: 720
+    max: 1
+    growth: 2
+  - label: "Sadzarka"
+    description: "Kopie i sadzi za 1 zł. Każdy poziom: +20% szybkości."
+    cost: 950
+    seconds: 2.5
+    max: 10
+    growth: 1.6
+  - label: "Dozownik nawozu"
+    description: "Nawozi grządki za 1 zł. Każdy poziom: +20% szybkości."
+    cost: 700
     seconds: 1
-    requires: 37
-  - label: "Scalacz paczek"
-    description: "Przy odbiorze z pakowarki dopełnia skrzynie do 20 paczek tej samej jakości."
-    cost: 165
-    seconds: 0.7
-    requires: 6
-  - label: "Podajnik zwrotny"
-    description: "Wznawia obróbkę partii ze skrzyń w pasującym automacie. Taśma ma pierwszeństwo."
-    cost: 150
-    seconds: 0.9
-  - label: "Robot liniowy"
-    description: "Uzupełnia lukę między maszynami za 3 zł/5 szt. i materiały. Frytkownica +20% tempa."
-    cost: 235
-    seconds: 3
-  - label: "Czujniki zatorów"
-    description: "Gdy partia czeka na taśmę, sąsiedni automat blokujący przejazd przyspiesza o 35%."
-    cost: 245
+    max: 10
+    growth: 1.6
+  - label: "Silos"
+    description: "Każdy poziom to miejsce na 100 ziemniaków więcej."
+    cost: 240
     seconds: 1
-  - label: "Skup nadwyżek"
-    description: "Co 12 s sprzedaje do 10 surowych z magazynu. Z otwartą chipsownią zostawia 60."
-    cost: 160
-    seconds: 12
-  - label: "Kurier ekspres"
-    description: "Kurier zabiera gotowe paczki z regału co 10 s zamiast co 30 s."
-    cost: 255
-    seconds: 10
-    requires: 18
-  - label: "Złoty certyfikat"
-    description: "+1 zł za każdą sprzedaną paczkę o jakości co najmniej 95."
-    cost: 280
+    max: 8
+    growth: 1.9
+  - label: "Magazyn III"
+    description: "Wycofane w wersji 0.1.9."
+    cost: 1
     seconds: 1
-  - label: "Cena gwarantowana"
-    description: "Cena co najmniej 8 zł przy jakości od 80. Nie obejmuje przypalonych chipsów."
-    cost: 105
+    max: 1
+    growth: 2
+  - label: "Zbierak"
+    description: "Zbierasz ziemniaki z daleka. Każdy poziom: +0,45 m zasięgu."
+    cost: 16
     seconds: 1
-  - label: "Palety hurtowe"
-    description: "+20 zł za każde pełne 20 paczek z regału w jednej wysyłce."
-    cost: 325
-    seconds: 1
-  - label: "Automat z chipsami"
-    description: "Co 5 s sprzedaje paczkę z regału (+2 zł). Pełne palety zostawia kurierowi."
-    cost: 170
-    seconds: 5
-  - label: "Buty terenowe"
-    description: "Chodzisz i biegasz o 30% szybciej, także z pełnym wiadrem."
-    cost: 28
-    seconds: 1
-  - label: "Chwytak teleskopowy"
-    description: "Pozwala zebrać lub chwycić widoczną bulwę z odległości do 5,5 m."
-    cost: 52
-    seconds: 1
-  - label: "Krata zsypowa"
-    description: "Wejdź na żółtą kratę przed garażem. Nieobrane trafią z wiadra do magazynu."
-    cost: 82
-    seconds: 1
-  - label: "Skaner załadunku"
-    description: "Wyceluj w wolny automat na 0,7 s. Skaner załaduje pasującą partię z wiadra."
+    max: 6
+    growth: 2
+  - label: "Sprawne ręce"
+    description: "Każdy poziom: jedna sztuka więcej w jednym ruchu przy blacie."
     cost: 60
-    seconds: 0.7
-  - label: "Termostat z koszem"
-    description: "Sam podnosi kosz w złotym momencie. Frytkownica działa o 20% szybciej."
-    cost: 62
     seconds: 1
+    max: 4
+    growth: 2.4
+  - label: "Podajnik do myjki"
+    description: "Sam przenosi ziemniaki z magazynu do myjki i obieraczki."
+    cost: 450
+    seconds: 1.6
+    max: 1
+    growth: 2
+  - label: "Napęd linii"
+    description: "Wycofane w wersji 0.1.9."
+    cost: 1
+    seconds: 1
+    max: 1
+    growth: 2
+  - label: "Kurier"
+    description: "Sprzedaje paczki z regału. Każdy poziom: 20% częściej."
+    cost: 800
+    seconds: 30
+    max: 10
+    growth: 1.6
+  - label: "Szklarnia"
+    description: "Dach nad polami. Każdy poziom: wzrost szybszy o 10%."
+    cost: 4000
+    seconds: 1
+    max: 10
+    growth: 1.7
+  - label: "Własne sadzeniaki"
+    description: "Wycofane w wersji 0.1.9."
+    cost: 1
+    seconds: 1
+    max: 1
+    growth: 2
+  - label: "Pług z siewnikiem"
+    description: "Wycofane w wersji 0.1.9."
+    cost: 1
+    seconds: 1
+    max: 1
+    growth: 2
+  - label: "Kompostownik"
+    description: "Wycofane w wersji 0.1.9."
+    cost: 1
+    seconds: 1
+    max: 1
+    growth: 2
+  - label: "Selekcja bulw"
+    description: "Wycofane w wersji 0.1.9."
+    cost: 1
+    seconds: 1
+    max: 1
+    growth: 2
+  - label: "Lampy nocne"
+    description: "Wycofane w wersji 0.1.9."
+    cost: 1
+    seconds: 1
+    max: 1
+    growth: 2
+  - label: "Kopaczka"
+    description: "Wykopuje dojrzałe ziemniaki. Każdy poziom: +20% szybkości."
+    cost: 1500
+    seconds: 2.5
+    max: 10
+    growth: 1.6
+  - label: "Dron"
+    description: "Nosi plon do magazynu. Każdy poziom: jedna sztuka więcej."
+    cost: 2000
+    seconds: 1.2
+    max: 10
+    growth: 1.6
+  - label: "Radar drona"
+    description: "Wycofane w wersji 0.1.9."
+    cost: 1
+    seconds: 1
+    max: 1
+    growth: 2
+  - label: "Poczwórny chwytak"
+    description: "Wycofane w wersji 0.1.9."
+    cost: 1
+    seconds: 1
+    max: 1
+    growth: 2
+  - label: "Taczka dla Mai"
+    description: "Wycofane w wersji 0.1.9."
+    cost: 1
+    seconds: 1
+    max: 1
+    growth: 2
+  - label: "Termos z kawą"
+    description: "Wycofane w wersji 0.1.9."
+    cost: 1
+    seconds: 1
+    max: 1
+    growth: 2
+  - label: "Dysze ciśnieniowe"
+    description: "Wycofane w wersji 0.1.9."
+    cost: 1
+    seconds: 1
+    max: 1
+    growth: 2
+  - label: "Szczotki polerujące"
+    description: "Wycofane w wersji 0.1.9."
+    cost: 1
+    seconds: 1
+    max: 1
+    growth: 2
+  - label: "Podwójne ostrza"
+    description: "Wycofane w wersji 0.1.9."
+    cost: 1
+    seconds: 1
+    max: 1
+    growth: 2
+  - label: "Filtr oleju"
+    description: "Wycofane w wersji 0.1.9."
+    cost: 1
+    seconds: 1
+    max: 1
+    growth: 2
+  - label: "Młynek do przypraw"
+    description: "Wycofane w wersji 0.1.9."
+    cost: 1
+    seconds: 1
+    max: 1
+    growth: 2
+  - label: "Nawijarka folii"
+    description: "Wycofane w wersji 0.1.9."
+    cost: 1
+    seconds: 1
+    max: 1
+    growth: 2
+  - label: "Pole 3 • Południe"
+    description: "Wycofane w wersji 0.1.9."
+    cost: 1
+    seconds: 1
+    max: 1
+    growth: 2
+  - label: "Pole 4 • Za sadem"
+    description: "Wycofane w wersji 0.1.9."
+    cost: 1
+    seconds: 1
+    max: 1
+    growth: 2
+  - label: "Scalacz paczek"
+    description: "Wycofane w wersji 0.1.9."
+    cost: 1
+    seconds: 1
+    max: 1
+    growth: 2
+  - label: "Podajnik zwrotny"
+    description: "Wycofane w wersji 0.1.9."
+    cost: 1
+    seconds: 1
+    max: 1
+    growth: 2
+  - label: "Robot liniowy"
+    description: "Wycofane w wersji 0.1.9."
+    cost: 1
+    seconds: 1
+    max: 1
+    growth: 2
+  - label: "Czujniki zatorów"
+    description: "Wycofane w wersji 0.1.9."
+    cost: 1
+    seconds: 1
+    max: 1
+    growth: 2
+  - label: "Skup z magazynu"
+    description: "Co 12 s sprzedaje ziemniaki. Każdy poziom: 10 sztuk więcej."
+    cost: 130
+    seconds: 12
+    max: 10
+    growth: 1.7
+  - label: "Kurier ekspres"
+    description: "Wycofane w wersji 0.1.9."
+    cost: 1
+    seconds: 1
+    max: 1
+    growth: 2
+  - label: "Certyfikat jakości"
+    description: "Każdy poziom: +1 zł za paczkę o jakości od 95."
+    cost: 9000
+    seconds: 1
+    max: 10
+    growth: 2
+  - label: "Cena gwarantowana"
+    description: "Wycofane w wersji 0.1.9."
+    cost: 1
+    seconds: 1
+    max: 1
+    growth: 2
+  - label: "Wysyłka na paletach"
+    description: "Każdy poziom: +10 zł za każde 20 paczek w jednej wysyłce."
+    cost: 14000
+    seconds: 1
+    max: 10
+    growth: 1.7
+  - label: "Automat z chipsami"
+    description: "Sprzedaje paczki o 2 zł drożej. Każdy poziom: 20% szybciej."
+    cost: 5500
+    seconds: 5
+    max: 10
+    growth: 1.6
+  - label: "Buty"
+    description: "Chodzisz szybciej. Każdy poziom: +10%."
+    cost: 35
+    seconds: 1
+    max: 6
+    growth: 1.9
+  - label: "Chwytak teleskopowy"
+    description: "Wycofane w wersji 0.1.9."
+    cost: 1
+    seconds: 1
+    max: 1
+    growth: 2
+  - label: "Krata zsypowa"
+    description: "Wycofane w wersji 0.1.9."
+    cost: 1
+    seconds: 1
+    max: 1
+    growth: 2
+  - label: "Skaner załadunku"
+    description: "Wycofane w wersji 0.1.9."
+    cost: 1
+    seconds: 1
+    max: 1
+    growth: 2
+  - label: "Termostat"
+    description: "Sam wyjmuje złote chipsy. Frytkownica szybsza o 20%."
+    cost: 160
+    seconds: 1
+    max: 1
+    growth: 2
   - label: "Ramię odbiorcze"
-    description: "Wyceluj na 0,6 s w koniec linii. Ramię poda gotowy produkt do pustego wiadra."
-    cost: 78
-    seconds: 0.6
+    description: "Wycofane w wersji 0.1.9."
+    cost: 1
+    seconds: 1
+    max: 1
+    growth: 2

@@ -19,7 +19,7 @@ namespace Potato
             {
                 if(i!=3)
                 {
-                    var jig=guides[i]=m.Group(tools[i],"Uchwyt potrójny",new Vector3(0,-.17f,-.661f));
+                    var jig=guides[i]=m.Group(tools[i],"Uchwyt",new Vector3(0,-.17f,-.661f));
                     m.Box(jig,0,0,0,.686f,.105f,.056f,Dark);
                     for(int j=-1;j<=1;j++)
                     {
@@ -97,7 +97,7 @@ namespace Potato
             {
                 if(i!=3) guides[i].gameObject.SetActive(f.owns[Farm.Triple]);
                 var drive=driveWheels[i];
-                drive.gameObject.SetActive(f.owns[Farm.Drive]);
+                drive.gameObject.SetActive(f.levels[Farm.Tuning]>0);
                 if(!f.slots[i].batch.Empty && !f.slots[i].Ready(i)) drive.Rotate(0,0,dt*310);
                 if(i>=2) continue;
                 intakeLines[i].gameObject.SetActive(f.owns[i]);

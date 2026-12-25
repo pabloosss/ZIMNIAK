@@ -5,22 +5,17 @@ namespace Potato
 {
     public sealed partial class Yard
     {
-        readonly Transform[] modules=new Transform[6], moduleParts=new Transform[6],
-            rackArms=new Transform[2], rackJoints=new Transform[2], sensors=new Transform[6];
-        readonly MeshRenderer[] moduleLights=new MeshRenderer[6], rackLights=new MeshRenderer[2],
-            sensorLights=new MeshRenderer[6], filmMarks=new MeshRenderer[2];
-        readonly int[] rackDevices={Farm.Consolidator,Farm.ShelfLoader};
-        Transform jets, bridgeRail, bridgeHead;
-        MeshRenderer bridgeLight;
-        float factoryPulse, mergePulse;
-        int seenMerges;
-        int lastFactoryAction=-1;
+        readonly Transform[] modules=new Transform[6], moduleParts=new Transform[6];
+        readonly MeshRenderer[] moduleLights=new MeshRenderer[6];
+        Transform jets;
+        // A machine grows an extra mechanism once it has been improved twice.
+        const int ShownRank=3;
 
         public void BuildFactory()
         {
             for(int i=0;i<6;i++)
             {
-                var mount=modules[i]=m.Group(motors[i],game.rules.machines[Farm.PressureWash+i].label,
+                var mount=modules[i]=m.Group(motors[i],"Dodatek "+game.rules.machines[i].label,
                     new Vector3(.59f,.627f,-.328f));
                 m.Box(mount,0,.033f,0,.327f,.066f,.32f,Dark);
                 moduleLights[i]=m.Box(mount,0,.033f,-.165f,.2f,.032f,.018f,Gold).GetComponent<MeshRenderer>();
@@ -69,98 +64,24 @@ namespace Potato
                     case 5:
                         m.Can(part,0,0,0,.256f,.225f,Milk).localEulerAngles=Vector3.right*90;
                         for(int j=0;j<3;j++) m.Box(part,0,0,-.116f,.218f,.026f,.018f,Blue,j*60);
-                        for(int j=0;j<2;j++)
-                            filmMarks[j]=m.Box(mount,-.059f+j*.118f,.399f,.05f,.089f,.054f,.045f,Tin)
-                                .GetComponent<MeshRenderer>();
                         m.Box(mount,0,.385f,.097f,.275f,.101f,.045f,Dark);
                         m.Box(mount,0,.218f,.13f,.056f,.32f,.048f,Dark);
                         break;
                 }
-                if(i==0) continue;
-                var sensor=sensors[i]=m.Group(motors[i],"Fotokomórka",new Vector3(-.675f,.627f,-.45f));
-                m.Can(sensor,0,.086f,0,.07f,.174f,Dark);
-                sensorLights[i]=m.Can(sensor,0,.19f,0,.096f,.11f,Gold).GetComponent<MeshRenderer>();
-                m.Can(sensor,0,.254f,0,.107f,.029f,Tin);
             }
-            BuildRackArms();
-            bridgeRail=m.Group(root,"Robot liniowy",new Vector3(0,2.88f,6.49f));
-            m.Box(bridgeRail,0,0,0,6.72f,.123f,.154f,Blue);
-            for(int s=-1;s<=1;s+=2) m.Box(bridgeRail,s*3.23f,-.479f,0,.101f,.958f,.125f,Tin);
-            bridgeHead=m.Group(bridgeRail,"Ramię robota",Vector3.zero);
-            m.Box(bridgeHead,0,0,0,.51f,.226f,.251f,Pine);
-            m.Can(bridgeHead,0,-.204f,0,.093f,.263f,Tin);
-            m.Box(bridgeHead,0,-.355f,-.119f,.377f,.196f,.355f,Milk);
-            m.Box(bridgeHead,0,-.347f,-.301f,.318f,.123f,.021f,Dark);
-            bridgeLight=m.Box(bridgeHead,0,-.347f,-.317f,.207f,.048f,.024f,Gold).GetComponent<MeshRenderer>();
-            for(int s=-1;s<=1;s+=2) m.Box(bridgeHead,s*.122f,-.505f,-.13f,.061f,.151f,.105f,Gold,s*19);
-        }
-
-        void BuildRackArms()
-        {
-            string[] labels={"SCALACZ","POWRÓT"};
-            for(int j=0;j<rackDevices.Length;j++)
-            {
-                var frame=rackArms[j]=m.Group(root,labels[j],new Vector3(Handling.X(j)+.48f,2.7f,Handling.Z(j)));
-                frame.localEulerAngles=Vector3.up*90;
-                m.Box(frame,0,0,0,.907f,.248f,.116f,Dark);
-                m.Sign(frame,labels[j],-.063f,0,-.066f,.113f);
-                rackLights[j]=m.Round(frame,.35f,0,-.068f,.084f,.084f,.051f,Gold).GetComponent<MeshRenderer>();
-                for(int s=-1;s<=1;s+=2) m.Box(frame,s*.385f,-.213f,0,.072f,.277f,.086f,Tin);
-                var joint=rackJoints[j]=m.Group(frame,"Chwytak",new Vector3(0,-.149f,0));
-                string accent=j==0?Gold:Pine;
-                m.Box(joint,0,0,-.123f,.081f,.074f,.303f,Tin);
-                m.Box(joint,0,0,-.281f,.38f,.067f,.096f,accent);
-                for(int s=-1;s<=1;s+=2)
-                    m.Box(joint,s*.17f,-.057f,-.29f,.05f,.126f,.11f,accent);
-            }
-        }
-
-        void FactoryTransfer()
-        {
-            int from=game.factoryFrom, to=game.factoryTo;
-            lastFactoryAction=game.factoryEvent;
-            factoryPulse=.72f;
-            Vector3 start=from<Business.FirstBin?new Vector3(-5+2*from,1.7f,5.92f):Mouth(from-Business.FirstBin);
-            if(from>=Business.FirstBin)
-            {
-                flashBin=from-Business.FirstBin;
-                flash=.52f;
-            }
-            TransferEffect(game.factoryLoad,true,start,goods[to]);
-            if(game.factoryLoad.items==null) return;
-            // Keep individual tubers above the other trays while the grabber crosses the line.
-            foreach(var item in game.factoryLoad.items)
-                if(bodies.TryGetValue(item.id,out var v)) v.arc=lastFactoryAction==Farm.Bypass?.58f:1.04f;
         }
 
         public void FactoryView(float dt)
         {
-            factoryPulse=Mathf.Max(0,factoryPulse-dt);
-            if(dt>0 && game.factoryEvent>=0) FactoryTransfer();
-            if(seenMerges!=game.mergedLoads)
-            {
-                seenMerges=game.mergedLoads;
-                mergePulse=.68f;
-            }
-            mergePulse=Mathf.Max(0,mergePulse-dt);
-            float pulse=Mathf.Sin(factoryPulse*Mathf.PI/.72f);
             for(int i=0;i<6;i++)
             {
-                if(i>0)
-                {
-                    sensors[i].gameObject.SetActive(f.owns[Farm.FlowSensor]);
-                    sensorLights[i].sharedMaterial=m.Paint(!f.Active(Farm.FlowSensor)?Red:
-                        f.Jammed(i) && Mathf.Sin(Time.time*23)>0?Gold:"82EABA");
-                }
-                int id=Farm.PressureWash+i;
-                modules[i].gameObject.SetActive(f.owns[id]);
-                if(!f.owns[id]) continue;
+                bool shown=f.Rank(i)>=ShownRank;
+                SetVisible(modules[i],shown);
+                if(!shown) continue;
                 var slot=f.slots[i];
-                bool run=f.Active(id) && !slot.batch.Empty && !slot.Ready(i);
-                moduleLights[i].sharedMaterial=m.Paint(!f.Active(id)?Red:run?"94F869":Gold);
-                if(i==0) jets.gameObject.SetActive(run);
-                if(i==5)
-                    for(int j=0;j<2;j++) filmMarks[j].sharedMaterial=m.Paint(j<f.filmScraps?Gold:Tin);
+                bool run=!slot.batch.Empty && !slot.Ready(i);
+                moduleLights[i].sharedMaterial=m.Paint(run?"94F869":Gold);
+                if(i==0) SetVisible(jets,run);
                 if(!run) continue;
                 var part=moduleParts[i];
                 if(i==1 || i==4) part.Rotate(0,360*dt*f.MachineRate(i),0);
@@ -168,28 +89,6 @@ namespace Potato
                 else part.localPosition=Vector3.up*(.21f+(i==0?.021f:i==2?.048f:.091f)*
                     Mathf.Sin(slot.elapsed*(i==3?6:15)));
             }
-
-            for(int j=0;j<rackDevices.Length;j++)
-            {
-                int id=rackDevices[j];
-                rackArms[j].gameObject.SetActive(f.owns[id]);
-                if(!f.owns[id]) continue;
-                float swing=id==Farm.Consolidator?Mathf.Sin(mergePulse*Mathf.PI/.68f):
-                    lastFactoryAction==id?pulse:0;
-                rackJoints[j].localEulerAngles=new Vector3(-22*swing,(j==1?67:-55)*swing,0);
-                bool working=f.Active(id) && (id!=Farm.Consolidator || f.autoPack);
-                rackLights[j].sharedMaterial=m.Paint(!working?Red:swing>0?Milk:"90ED7D");
-            }
-            bridgeRail.gameObject.SetActive(f.owns[Farm.Bypass]);
-            if(!f.owns[Farm.Bypass]) return;
-            bool assisting=game.robotStation<0 && f.Active(Farm.Bypass) && f.owns[3] &&
-                !f.slots[3].batch.Empty && !f.slots[3].Ready(3);
-            int gap=assisting?3:game.robotStation;
-            float cycle=assisting?Mathf.Repeat(f.slots[3].elapsed,1):f.robotCycle;
-            float target=gap<0?bridgeHead.localPosition.x:-5+2*gap;
-            float x=Mathf.MoveTowards(bridgeHead.localPosition.x,target,dt*6);
-            bridgeHead.localPosition=new Vector3(x,gap<0?0:-.16f*Mathf.Sin(cycle*Mathf.PI),0);
-            bridgeLight.sharedMaterial=m.Paint(!f.Active(Farm.Bypass)?Red:gap<0?Gold:"9BEC6C");
         }
     }
 }

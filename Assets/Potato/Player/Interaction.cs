@@ -146,32 +146,10 @@ namespace Potato
             yard.ClearSelection();
             bucketPick=aim && aim.kind==Kind.Bucket?
                 yard.SelectFromPail(new Ray(eye.transform.position,eye.transform.forward)):0;
-            if(!Assist(dt)) Interact(dt);
+            Interact(dt);
             yard.Animate(aim,progress,move.sqrMagnitude>0);
             yard.FieldMotion(dt);
         }
-        bool Assist(float dt)
-        {
-            var before=f.hand;
-            int moved=game.CrossGrate(f.playerX,f.playerZ);
-            if(moved>0)
-            {
-                yard.PourEffect(before,moved);
-                sound.Store();
-                Notify("Zsyp   +"+moved+" szt.    •    Magazyn "+f.CellarCount+" / "+f.CellarLimit);
-                intakeHold=.55f;
-            }
-            bool manual=Input.GetKey(KeyCode.E) || Input.GetMouseButton(0) ||
-                Input.GetMouseButton(1) || Input.GetKey(KeyCode.Q);
-            int i=aim && aim.kind==Kind.Station && !manual?aim.index:-1;
-            if(!game.TickScan(i,dt)) return false;
-            yard.StationTransfer(i,game.Loading);
-            sound.Click();
-            progress=0;
-            waitRelease=true;
-            return true;
-        }
-
         void Interact(float dt)
         {
             bool key=Input.GetKeyDown(KeyCode.E), tap=Input.GetMouseButtonDown(0);

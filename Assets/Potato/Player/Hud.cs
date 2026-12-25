@@ -55,7 +55,8 @@ namespace Potato
             if(aim && aim.kind==Kind.Cellar && !f.hand.Empty && game.PreviewDeposit()>0)
                 return (aim,"Rozładuj wiadro   × "+game.PreviewDeposit());
             if(f.hand.Empty && !f.owns[3] && !f.slots[3].batch.Empty) return (yard.stations[3],f.basketRaised?"Odbierz złociste chipsy":"Pilnuj czasu smażenia");
-            if(!f.workshop && f.hand.Empty && f.cash>=rules.workshop) return (yard.gate,"Otwórz chipsownię w garażu");
+            if(f.hand.Empty && f.mission<Campaign.Count && GoalAffordable)
+                return (goalNow.goal==Goal.Workshop?yard.gate:goalNow.goal==Goal.Land?yard.landSign:yard.shop,MissionTitle(goalNow));
             if(f.hand.Empty || f.hand.stage<=Stage.Peeled && f.hand.count<Farm.Capacity)
             {
                 var potato=yard.Closest(body.transform.position);
@@ -80,7 +81,6 @@ namespace Potato
             {
                 if(!f.slots[i].Ready(i) || f.slots[i].belt>0) continue;
                 if(i<5 && f.owns[i+1]) continue;
-                if(game.robotStation==i+1) continue;
                 if(i==5 && f.autoPack)
                 {
                     if(!game.PackBlocked) continue;
@@ -97,7 +97,6 @@ namespace Potato
             {
                 Batch b=f.Stock(i);
                 if(b.Empty || ((f.autoCourier || f.Active(Farm.Kiosk)) && b.stage==Stage.Packed)) continue;
-                if(f.Active(Farm.ShelfLoader) && b.stage!=Stage.Packed && f.owns[(int)b.stage]) continue;
                 if(stored<0 || b.stage>f.Stock(stored).stage) stored=i;
             }
             if(game.DispatchQuote(out int ready)>0 && !f.autoCourier && !f.Active(Farm.Kiosk)) return (yard.sale,"Wyślij paczki   × "+ready);
@@ -107,9 +106,6 @@ namespace Potato
             if(stored>=0) return (yard.bins[stored],"Odbierz partię z "+Handling.BinName(stored));
             if(f.autoIntake && game.PreviewWithdrawal(0)>0 && !f.owns[0])
                 return (yard.cellarDoors[0],"Przenieś surowe do zlewu");
-            if((f.sold>0 || !f.workshop && f.income>0) && !f.owns[6] && !f.owns[0] && f.cash>=rules.machines[6].cost &&
-                System.Array.TrueForAll(f.plots,plot=>plot.soil==Soil.Grass))
-                return (yard.shop,"Stać Cię na zraszacze");
             if(f.Active(Farm.Digger) && f.Active(Farm.Drone) && f.autoPlant && f.owns[Farm.Sprinkler] &&
                 !System.Array.Exists(f.manualField,on=>on) && f.autoIntake && f.autoPack && (f.autoCourier || f.Active(Farm.Kiosk)) &&
                 System.Array.IndexOf(f.owns,false,0,6)<0 && f.CellarCount<f.CellarLimit && game.PlanterReady)
@@ -120,7 +116,7 @@ namespace Potato
                    f.plots[i].soil==Soil.Wet && f.plots[best].soil==Soil.Wet &&
                    f.plots[i].growth>f.plots[best].growth) best=i;
             var p=f.plots[best];
-            if(p.soil<=Soil.Dug && f.cash<f.SeedPrice) return (yard.sale,"Zlecenie ratunkowe w skupie");
+            if(p.soil<=Soil.Dug && f.Broke) return (yard.sale,"Zlecenie ratunkowe w skupie");
             string label=p.soil==Soil.Grass?"Przekop grządkę":p.soil==Soil.Dug?"Posadź ziemniaki":
                 p.soil==Soil.Planted?"Podlej pole":p.soil==Soil.Ripe?"Wykop ziemniaki":
                 "Do zbioru   "+Mathf.CeilToInt((1-p.growth)*f.GrowthFor(best))+" s";
@@ -139,10 +135,16 @@ namespace Potato
             Vector3 destination=guide.focus?guide.focus.transform.position:body.transform.position;
             Vector3 screen=eye.WorldToViewportPoint(destination);
             float distance=Vector3.Distance(body.transform.position,destination);
-            Card(20,18,352,74,dark);
-            Symbol(Icon.Goal,29,27,54);
-            Text(92,24,268,20,"CEL",13,yellow,true);
-            Prompt(92,43,268,38,guide.title,20,cream);
+            bool details=Input.GetKey(KeyCode.Tab);
+            if(details) LineMonitor();
+            else
+            {
+                CampaignPanel();
+                // The step to take right now sits below the longer goal.
+                Card(20,goalNow==null?100:168,376,44,dark);
+                Symbol(Icon.Goal,29,goalNow==null?105:173,34);
+                Prompt(70,goalNow==null?100:168,316,43,guide.title,17,cream);
+            }
             if(aim!=guide.focus && distance>1.3f)
             {
                 bool behind=screen.z<0;
@@ -153,7 +155,6 @@ namespace Potato
                 py+=Mathf.Sin(Time.unscaledTime*4)*3;
                 Marker(px,py,Mathf.RoundToInt(distance)+" m",px<=66?-1:px>=width-66?1:0);
             }
-            if(Input.GetKey(KeyCode.Tab)) LineMonitor();
             Wallet();
             Carried();
             PickFeedback();
@@ -177,12 +178,6 @@ namespace Potato
                 Card(cx-216,y,432,52,dark);
                 Prompt(cx-202,y,404,51,(action.duration>0?"E / LPM   ":"")+action.label,18,action.duration>0?cream:muted,true);
                 if(progress>0) Bar(cx-206,y+47,412,12,progress,yellow);
-                if(game.ScanProgress>0)
-                {
-                    Card(cx-150,y+62,300,46,ink);
-                    Text(cx-140,y+64,280,24,game.Loading?"Skaner ładuje maszynę":"Ramię odbiera produkt",14,cream,true,TextAnchor.MiddleCenter);
-                    Bar(cx-136,y+88,272,11,game.ScanProgress,good);
-                }
             }
             if(!f.owns[3] && !f.slots[3].batch.Empty) FryHud(cx,93);
             if(aim && aim.kind==Kind.Sale)
@@ -280,9 +275,8 @@ namespace Potato
             Paint.Picture(Art.Shop,x,y,1206,736);
             Symbol(Icon.Shop,x+34,y+61,52);
             Embossed(x+94,y+60,330,52,"Sprzęt i ulepszenia",30,cream);
-            int owned=OwnedCount();
-            Bar(x+446,y+79,200,17,(float)owned/Farm.EquipmentCount,good);
-            Embossed(x+656,y+66,150,42,owned+" / "+Farm.EquipmentCount,18,cream);
+            Bar(x+446,y+79,200,17,(float)f.mission/Campaign.Count,good);
+            Embossed(x+656,y+66,190,42,"Kampania "+f.mission+" / "+Campaign.Count,18,cream);
             Card(x+884,y+62,214,50,ink);
             Symbol(Icon.Coin,x+890,y+65,43);
             Text(x+940,y+62,148,49,Zl(f.cash),25,yellow,true);
@@ -293,7 +287,7 @@ namespace Potato
             if(panel!=Panel.Store) return;
             x+=918; y+=130;
             if(shopPage==ControlPage) FieldPlans(x,y);
-            else if(shopPage==LevelPage) StarPanel(x,y);
+            else if(shopPage==FreshPage) StarPanel(x,y);
             else if(shopPage==FlavorPage) MarketPanel(x,y);
             else Ledger(x,y);
         }
@@ -338,15 +332,15 @@ namespace Potato
             Divider(x,y+432);
 
             Symbol(Farm.Worker,x-6,y+440,76);
-            Text(x+76,y+444,174,30,"Maja, rolniczka",19,bark,true);
+            Text(x+76,y+444,174,30,rules.machines[Farm.Worker].label,19,bark,true);
             if(!f.owns[Farm.Worker])
             {
-                Paragraph(x+76,y+474,174,44,"Zatrudnisz ją w zakładce Pole.",14,soft);
-                if(shopPage!=0 && Button(x,y+530,250,40,"Pokaż zakładkę Pole",true,true)) { shopPage=0; sound.Click(); }
+                Paragraph(x+76,y+474,174,44,PageOpen(HelpPage)?"Zatrudnisz ją w zakładce Pomocnicy.":"Pojawi się w dalszej części kampanii.",14,soft);
+                if(shopPage!=HelpPage && PageOpen(HelpPage) && Button(x,y+530,250,40,"Pokaż Pomocników",true,true)) { shopPage=HelpPage; sound.Click(); }
                 return;
             }
             string state=f.workerPaused?"Wstrzymana":f.rest>0?"Ma przerwę":game.WorkerTarget()>=0?"Pracuje":
-                f.cash<4?"Za mało gotówki":!f.workerLoad.Empty?"Czeka na miejsce":
+                f.cash<Business.WorkerPay?"Za mało gotówki":!f.workerLoad.Empty?"Czeka na miejsce":
                 !game.CanStoreCrop(3)?"Magazyn pełny":"Czeka na plony";
             Text(x+76,y+471,174,22,state,15,soft,true);
             Text(x+76,y+491,174,22,"Dostawy "+f.xp,14,soft);
@@ -368,7 +362,7 @@ namespace Potato
             {
                 Symbol(Icon.Warning,x+124,y+20,120);
                 Text(x,y+160,368,36,"Zastąpić bieżący zapis?",24,bark,true,TextAnchor.MiddleCenter);
-                Paragraph(x+24,y+200,320,60,"Zaczniesz z 18 zł i trzema grządkami. Obecna farma przepadnie.",16,soft,TextAnchor.UpperCenter);
+                Paragraph(x+24,y+200,320,60,"Zaczniesz z "+Zl(Farm.StartCash)+" i jedną grządką. Obecna farma przepadnie.",16,soft,TextAnchor.UpperCenter);
                 if(Button(x,y+284,368,54,"Wróć",true,true)) Open(Panel.Pause);
                 if(Button(x,y+348,368,54,"Rozpocznij od nowa",true,brick)) { Enter(new Farm()); Save(true); }
                 return;

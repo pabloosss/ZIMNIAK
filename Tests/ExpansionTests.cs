@@ -9,7 +9,7 @@ static class ExpansionTests
     {
         var options=new JsonSerializerOptions { IncludeFields=true, IgnoreReadOnlyProperties=true };
         Farm Restore(Farm f) => JsonSerializer.Deserialize<Farm>(JsonSerializer.Serialize(f,options),options);
-        var old=new Farm {workshop=true,version=3,owns=new bool[9],cash=71,autoPack=true,autoWash=true};
+        var old=new Farm {workshop=true,land=3,version=3,owns=new bool[9],cash=71,autoPack=true,autoWash=true};
         old.owns[0]=old.owns[5]=old.owns[7]=true;
         old.shelves[1]=new Batch(5,98,Stage.Peeled){done=3};
         old.Identify(ref old.shelves[1]);
@@ -40,7 +40,7 @@ static class ExpansionTests
 
         foreach(bool triple in new[]{false,true})
         {
-            f=new Farm {workshop=true,cash=500};
+            f=new Farm {workshop=true,land=3,cash=500};
             var game=new Business(f,rules);
             if(triple && !game.Purchase(Farm.Triple)) throw new Exception("Uchwyty");
             for(int j=0;j<4;j++)
@@ -74,35 +74,35 @@ static class ExpansionTests
                     }
                 }
             }
-            check(moves==(triple?35:100) && f.produced==20 && f.hand.count==20 && f.hand.stage==Stage.Packed,
+            check(moves==(triple?50:100) && f.produced==20 && f.hand.count==20 && f.hand.stage==Stage.Packed,
                 "Pełne wiadro przez wszystkie blaty i garnek, liczba ruchów przy pięciu blatach "+moves);
-            check(f.expenses==12+12+20+(triple?rules.machines[Farm.Triple].cost:0) && game.Sell() &&
-                f.income==198 && f.todaySold==20 && f.Valid(),"Materiały na cztery piątki i jedna premia za 20 paczek");
+            check(f.expenses==4*2+12+20+(triple?rules.machines[Farm.Triple].cost:0) && game.Sell() &&
+                f.income==158 && f.todaySold==20 && f.Valid(),"Materiały na cztery piątki i jedna premia za 20 paczek");
         }
 
-        f=new Farm {workshop=true,cash=3000};
+        f=new Farm {workshop=true,land=3,cash=20000};
         var b=new Business(f,rules);
-        check(!b.Purchase(-1) && !b.Purchase(Farm.EquipmentCount) && !b.Purchase(Farm.Drive) && !b.Purchase(Farm.Intake) &&
-            !b.Purchase(Farm.SiloIII) && f.cash==3000,"Wymagania ulepszeń bez pobierania opłaty");
-        check(b.Purchase(Farm.SiloII) && b.Purchase(Farm.SiloIII) && !b.Purchase(Farm.SiloII) &&
-            f.CellarLimit==400 && b.Purchase(Farm.Rake) && b.Purchase(Farm.Worker),"Kolejne nadstawki, zbierak i pracownica");
+        check(!b.Purchase(-1) && !b.Purchase(Farm.EquipmentCount) && !b.Purchase(16) && !b.Purchase(Farm.Intake) &&
+            !b.Improve(Farm.Silo) && f.cash==20000,"Wymagania ulepszeń bez pobierania opłaty");
+        check(b.Purchase(Farm.Silo) && b.Improve(Farm.Silo) && b.Improve(Farm.Silo) && !b.Purchase(Farm.Silo) &&
+            f.CellarLimit==400 && b.Purchase(Farm.Rake) && b.Purchase(Farm.Worker),"Kolejne poziomy silosu, zbierak i pracownica");
         f.plots[0].soil=Soil.Ripe;
         check(b.WorkerAction(0) && b.WorkerTarget()==Farm.StoreJob && b.WorkerAction(Farm.StoreJob) && f.CellarCount==4 &&
             !b.ToggleDevice(Farm.Worker) && f.workerToCellar,"Trasa do magazynu przed zakupem myjki");
-        check(b.Purchase(0) && b.Purchase(Farm.Drive) && b.Purchase(Farm.Intake) && b.TickIntake(.1f)==0 &&
-            Math.Abs(b.SecondsLeft(0)-2.4f)<.0001f,"Napęd zwiększa prędkość myjki o 25 procent");
-        b.Tick(2.35f);
+        check(b.Purchase(0) && b.Raise(Farm.Tuning) && b.Purchase(Farm.Intake) && b.TickIntake(.1f)==0 &&
+            Math.Abs(b.SecondsLeft(0)-3/1.1f)<.0001f,"Napęd zwiększa prędkość myjki o 10 procent");
+        b.Tick(2.7f);
         check(!f.slots[0].Ready(0),"Napęd nie pomija ostatniego kroku");
-        b.Tick(.051f);
-        check(f.slots[0].Ready(0) && b.Purchase(1) && Math.Abs(f.BeltTime-.92f)<.0001f,"Umyta partia i szybsza taśma");
+        b.Tick(.03f);
+        check(f.slots[0].Ready(0) && b.Purchase(1) && Math.Abs(f.BeltTime-1.15f/1.1f)<.0001f,"Umyta partia i szybsza taśma");
         f.hand=new Batch(20,90,Stage.Sliced);
         b.UseStation(3);
         b.Tick(4);
         check(f.slots[3].elapsed==4 && f.slots[1].batch.count==4,"Napęd nie przyspiesza ręcznego smażenia");
         f.Bin(0)=new Batch(20,100,Stage.Packed);
-        check(b.Purchase(Farm.Courier) && b.TickCourier(29)==0 && b.Dispatch()==198 && f.courierTimer==0 &&
+        check(b.Purchase(Farm.Courier) && b.TickCourier(29)==0 && b.Dispatch()==158 && f.courierTimer==0 &&
             b.TickCourier(1)==0 && f.todaySold==20 && f.Valid(),"Ręczny odbiór przed kurierem anuluje licznik i drugą zapłatę");
-        check(!b.ToggleDevice(Farm.SiloIII) && !b.ToggleDevice(-1) && !b.ToggleDevice(Farm.Feeder),
+        check(!b.ToggleDevice(Farm.Silo) && !b.ToggleDevice(-1) && !b.ToggleDevice(Farm.Feeder),
             "Panel automatyzacji odrzuca niedostępne przełączniki");
 
         int hits=0;

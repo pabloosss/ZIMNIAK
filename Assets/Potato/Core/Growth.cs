@@ -19,7 +19,6 @@ namespace Potato
         public float autoRate;          // Smoothed net income of unattended sales, zł per second.
         public long savedAt;            // Unix time in seconds.
 
-        public float GrowthRate => 1+.08f*levels[Compost];
         public int UnitsPerZloty => 10+5*levels[Grid];
         public double PriceFactor => (1+.08*levels[Brand])*(1+.1*stars);
         // One paid recipe is in fashion each day. Selling it brings half as much again.
@@ -50,11 +49,12 @@ namespace Potato
             while(orderDone>=OrderSize(order)) orderDone-=OrderSize(order++);
         }
 
-        public int StarsAvailable => (int)Math.Sqrt(earned/6000);
+        public const double StarIncome=15000;
+        public int StarsAvailable => (int)Math.Sqrt(earned/StarIncome);
         public Farm Successor()
         {
             int total=stars+StarsAvailable;
-            return new Farm {stars=total,cash=18+60*total};
+            return new Farm {stars=total,cash=StartCash+50*total};
         }
 
         public float AwayShare => .10f+.05f*levels[NightShift];
@@ -88,10 +88,11 @@ namespace Potato
         double unattended;
         float rateClock;
 
-        public int LevelCost(int i)
+        public int LevelCost(int i) => LevelPrice(i,f.levels[i]);
+        int LevelPrice(int i,int level)
         {
             var d=rules.levels[i];
-            return (int)Math.Min(Farm.MaxCash,Math.Round(d.cost*Math.Pow(d.growth,f.levels[i])));
+            return (int)Math.Min(Farm.MaxCash,Math.Round(d.cost*Math.Pow(d.growth,level)));
         }
         public bool Raise(int i)
         {
