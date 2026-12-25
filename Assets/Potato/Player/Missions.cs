@@ -30,6 +30,7 @@ namespace Potato
                 }
             }
             goalNow=game.Advice();
+            gearIcon=GearIcon(Mathf.Min(f.Rank(Farm.Pail)+1,rules.machines[Farm.Pail].max));
             RefreshTips();
         }
         // Bought in the tree and not at some place on the farm.
@@ -62,10 +63,10 @@ namespace Potato
             switch(m.goal)
             {
                 case Goal.Dig: return "Zbierz pierwsze ziemniaki";
-                case Goal.SellRaw: return "Sprzedaj "+m.amount+" ziemniaki";
-                case Goal.Feed: return "Nawieź grządkę";
-                case Goal.Land: return m.amount==f.land+1?"Kup następną grządkę":"Miej "+Effect(LandCard,m.amount);
-                case Goal.Buy: return m.amount==1?"Kup: "+rules.machines[m.id].label:rules.machines[m.id].label+", poziom "+m.amount;
+                case Goal.SellRaw: return "Sprzedaj "+m.amount+" ziemniaków";
+                case Goal.Feed: return "Obsadź puste miejsce";
+                case Goal.Land: return m.amount==f.Fields+1?"Kup następne wielkie pole":"Miej "+Effect(LandCard,m.amount);
+                case Goal.Buy: return m.id==Farm.Pail?"Kup: "+GearName(m.amount):m.amount==1?"Kup: "+rules.machines[m.id].label:rules.machines[m.id].label+", poziom "+m.amount;
                 case Goal.Raise: return rules.levels[m.id].label+", poziom "+m.amount;
                 case Goal.Workshop: return "Otwórz garaż z myjką";
                 case Goal.Station: return "Postaw: "+rules.recipes[m.amount-1].station;

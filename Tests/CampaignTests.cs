@@ -11,26 +11,32 @@ static class CampaignTests
     public static void Run(Rules rules, Action<bool,string> check)
     {
         var f=new Farm();
+       
         var b=new Business(f,rules);
-        check(f.cash==5 && f.land==1 && f.Fields==1 && !f.owns.Any(x=>x) && !b.Field(1) && b.Advice().goal==Goal.Dig && f.Valid(),
-            "Nowa gra to 5 zł, jedna grządka i pierwszy krok kampanii");
-        for(int i=0;i<3;i++) b.Field(0);
-        check(b.Field(0) && f.fed==1 && f.cash==3 && b.FinishMission()==null,"Nawożenie liczy się do późniejszej lekcji");
-        b.Tick(23);
-        b.Field(0);
-        check(f.dug==5 && b.FinishMission().goal==Goal.Dig && f.cash==5 && b.FinishMission()==null && f.mission==1,
-            "Pierwszy zbiór kończy pierwszy krok i wypłaca nagrodę raz");
-        foreach(var p in f.loose.ToArray()) b.Pick(p.item.id,true);
-        b.Sell();
-        f=Reload(f); b=new Business(f,rules);
-        check(f.rawSold==5 && b.FinishMission().goal==Goal.SellRaw && b.FinishMission().goal==Goal.Feed && f.mission==3 && f.Valid(),
-            "Sprzedaż przechodzi przez zapis, a wcześniej wykonana lekcja zalicza się od razu");
-        check(b.Advice().goal==Goal.Land && b.PriceOf(b.Advice())==10 && f.cash==5+7+2+2 && b.BuyLand() && f.cash==6 && f.land==2 &&
-            b.Field(1) && b.LandCost==14 && !b.BuyLand(),"Pierwszy obchód wystarcza na drugą grządkę, a każda następna jest droższa");
+        check(f.cash==5 && f.land==Farm.Patches && f.Fields==1 && !f.owns.Any(x=>x) && b.Advice().goal==Goal.Dig && f.Valid(),
+            "Nowa gra to 5 zł, jedno wielkie pole i pierwszy krok kampanii");
+        int need=b.Advice().amount;
+        while(f.dug<need) { f.Clear(); if(b.Gather(0,1)==0) throw new Exception("Nie da się zbierać"); }
+        check(b.FinishMission().goal==Goal.Dig && f.mission==1,"Pierwsze zebrane ziemniaki kończą pierwszy krok");
+        for(int i=0;i<200 && b.Advice().goal==Goal.SellRaw;i++)
+        {
+            int bed=Enumerable.Range(0,f.Area).First(n => f.plots[n].soil==Soil.Ripe);
+            b.Gather(bed,99); b.Shoot(Into.Sale,99);
+            if(i==2) { f=Reload(f); b=new Business(f,rules); }
+            b.FinishMission();
+        }
+        check(f.mission>=2 && f.Valid(),"Sprzedaż przechodzi przez zapis i kończy krok");
+        check(b.PriceOf(b.Advice())<=50 && Enumerable.Range(0,f.Area).Sum(f.CropLeft)>100,"Po pierwszej sprzedaży na polu dalej jest pełno ziemniaków");
+        int owned=f.land;
+        f.cash=Farm.MaxCash;
+        int first=b.LandCost;
+        check(b.BuyLand() && f.land==owned+Farm.Patches && f.Fields==2 && b.LandCost>first && f.plots[owned].soil==Soil.Ripe && f.Valid(),"Pole kupuje się w całości, od razu pełne, a następne jest droższe");
 
+        // Planting without a grosz.
         f=new Farm {cash=0};
         b=new Business(f,rules);
-        check(f.Broke && b.OpenMound(0) && f.loose.Count>=3 && b.Pick(f.loose[0].item.id,true) && b.Shoot(Into.Sale,1)==1 && f.cash==1 && !f.Broke,"Bez pieniędzy na sadzeniaka ratują dzikie ziemniaki z kopca");
+        f.plots[0].Clear();
+        check(b.Tend(0) && b.Tend(0) && f.plots[0].soil==Soil.Planted && f.cash==0 && f.Valid(),"Bez pieniędzy też da się sadzić");
 
         // Spend unlimited money strictly on the advice. Every step must be possible when it comes up.
         f=new Farm();
@@ -99,6 +105,6 @@ static class CampaignTests
         // The next farm repeats the campaign with a better start.
         f.earned=Farm.StarIncome;
         var next=f.Successor();
-        check(next.mission==0 && next.land==1 && next.cash==105 && next.Valid(),"Nowa farma zaczyna kampanię od początku");
+        check(next.mission==0 && next.land==Farm.Patches && next.cash==105 && next.Valid(),"Nowa farma zaczyna kampanię od początku");
     }
 }

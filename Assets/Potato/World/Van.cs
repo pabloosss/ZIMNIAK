@@ -7,7 +7,7 @@ namespace Potato
     // The driver's van, its parking place, the gate in the eastern fence and the road to the town.
     public sealed partial class Yard
     {
-        const float TrackZ=.6f, TrackX=18.2f, GateNorth=2.2f, GateSouth=-1f;
+        const float TrackZ=.6f, TrackX=22.4f, GateNorth=2.2f, GateSouth=-1f;
         public Target truck;
         public Vector3 TruckSpot => parking;
         static readonly Vector3 parking=new Vector3(12.2f,0,TrackZ);
@@ -54,8 +54,8 @@ namespace Potato
 
         void BuildVan()
         {
-            Lay(wayOut,milesOut,12.2f,TrackZ,14,TrackZ,16.4f,TrackZ,17.8f,1.4f,TrackX,3.6f,TrackX,14,TrackX,28,TrackX,46,TrackX,64);
-            Lay(wayBack,milesBack,TrackX,64,TrackX,46,TrackX,28,TrackX,14,TrackX,3.6f,17.8f,1.4f,16.4f,TrackZ,14.6f,.1f,13.4f,-1.9f,11.8f,-2.6f,10.5f,-1.4f,10.8f,.2f,12.2f,TrackZ);
+            Lay(wayOut,milesOut,12.2f,TrackZ,14,TrackZ,18,TrackZ,20.6f,TrackZ,22,1.4f,TrackX,3.6f,TrackX,14,TrackX,28,TrackX,46,TrackX,64);
+            Lay(wayBack,milesBack,TrackX,64,TrackX,46,TrackX,28,TrackX,14,TrackX,3.6f,22,1.4f,20.6f,TrackZ,17.4f,.4f,14.9f,-.2f,13.4f,-1.9f,11.8f,-2.6f,10.5f,-1.4f,10.8f,.2f,12.2f,TrackZ);
 
             // The van faces +z in its own space.
             van=m.Group(root,"Auto kierowcy",parking);

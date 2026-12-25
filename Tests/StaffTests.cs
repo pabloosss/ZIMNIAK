@@ -10,9 +10,9 @@ static class StaffTests
     static Farm Restore(Farm f) => JsonSerializer.Deserialize<Farm>(JsonSerializer.Serialize(f,Options),Options);
     static void Work(Business g,float seconds,int bed=-1) { for(float t=0;t<seconds;t+=.05f) g.TickStaff(.05f,bed); }
     static int Hire(Post talent) => Enumerable.Range(0,Farm.Hires).First(i=>Farm.Talent(i)==talent);
-    static (Farm,Business) With(Rules rules,Post post,int land=3)
+    static (Farm,Business) With(Rules rules,Post post,int land=6)
     {
-        var f=new Farm {workshop=true,steps=6,land=land,cash=1000};
+        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=land,cash=1000}.Bucket();
         f.owns[Farm.HireId(Hire(post))]=true;
         return (f,new Business(f,rules));
     }
@@ -33,7 +33,7 @@ static class StaffTests
 
     static void Posts(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm {workshop=true,steps=6,cash=100000};
+        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,cash=100000}.Bucket();
         var g=new Business(f,rules);
         check(!g.Assign(0,Post.Field) && f.PeopleAt(Post.Store)==0,"Niezatrudnionej osoby nie da się przydzielić");
         for(int i=0;i<Farm.Hires;i++) if(!g.Purchase(Farm.HireId(i))) throw new Exception("Zatrudnienie "+i);
@@ -51,15 +51,15 @@ static class StaffTests
     {
         var (f,g)=With(rules,Post.Field);
         f.owns[Farm.Intake]=true;
-        Work(g,60);
-        check(f.plots.Take(3).All(p=>p.soil==Soil.Wet && p.enriched) && f.wagesToday==f.tasksDone[Hire(Post.Field)] && f.wagesToday==9,
+        Work(g,150);
+        check(f.plots.Take(6).All(p=>p.soil==Soil.Wet && p.enriched) && f.wagesToday==f.tasksDone[Hire(Post.Field)] && f.wagesToday==18,
             "Rolnik sam sadzi, podlewa i nawozi wszystkie grządki, a za każdą pracę dostaje 1 zł");
         foreach(var p in f.plots.Take(3)) p.soil=Soil.Ripe;
         int crop=Enumerable.Range(0,3).Sum(f.CropSize);
         // The player is standing at the first bed.
         g.TickStaff(.05f,0);
         check(g.staffJob[Hire(Post.Field)]>0,"Ogrodnik nie wchodzi na grządkę, przy której pracuje gracz");
-        for(int i=0;i<4000 && f.rawStock.Empty;i++) g.TickStaff(.05f,-1);
+        for(int i=0;i<8000 && f.rawStock.count<crop;i++) g.TickStaff(.05f,-1);
         check(f.rawStock.count==crop && g.Grown==crop && f.Valid(),"Cały wykopany plon trafia do magazynu");
         foreach(var p in f.plots.Take(3)) p.soil=Soil.Ripe;
         f.cash=0;
@@ -70,13 +70,13 @@ static class StaffTests
         foreach(var p in f.plots.Take(3)) { p.Clear(); p.soil=Soil.Ripe; }
         f.hopper=f.HopperLimit; f.hopperGrades=90*f.hopper;
         int sold=f.rawSold;
-        for(int i=0;i<4000 && f.rawSold<sold+12;i++) g.TickStaff(.05f,-1);
-        check(f.rawSold>=sold+12 && f.CellarCount==f.CellarLimit && f.Valid(),"Przy pełnym magazynie plon idzie prosto do skupu");
+        for(int i=0;i<4000 && f.rawSold<sold+120;i++) g.TickStaff(.05f,-1);
+        check(f.rawSold>=sold+120 && f.CellarCount==f.CellarLimit && f.Valid(),"Przy pełnym magazynie plon idzie prosto do skupu");
     }
     // The complaint was: Maja stops and does nothing.
     static void Maja(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm {workshop=true,steps=6,land=3,cash=100};
+        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=6,cash=100}.Bucket();
         f.owns[Farm.Worker]=true;
         var g=new Business(f,rules);
         for(int i=0;i<4;i++) g.WorkerAction(g.WorkerTarget());
@@ -90,7 +90,7 @@ static class StaffTests
         check(g.WorkerTarget()==2 && g.WorkerAction(2) && f.plots[2].soil==Soil.Dug,"Potem przychodzi kolej na ostatnią grządkę");
 
         // A long day with a full store, an empty till and other people around: there is always a next step.
-        f=new Farm {workshop=true,steps=6,land=12,cash=0};
+        f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=12,cash=0}.Bucket();
         foreach(int id in new[]{Farm.Worker,Farm.Olek,Farm.Franek,Farm.Zosia,Farm.Bartek}) f.owns[id]=true;
         g=new Business(f,rules);
         FillStore(f);
@@ -175,20 +175,21 @@ static class StaffTests
     }
     static void Pail(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm {workshop=true,steps=6,cash=100000};
+        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,cash=100000}.Bucket();
         var g=new Business(f,rules);
-        check(f.PailLimit==20 && g.Purchase(Farm.Pail) && f.PailLimit==30 && g.Improve(Farm.Pail) && f.PailLimit==45,"Każdy poziom zbiornika mieści więcej");
-        for(int i=0;i<50;i++) f.loose.Add(new Loose {item=new Tuber {id=f.nextId++,grade=90},x=0,y=.24f,z=-5});
+        f.owns[Farm.Pail]=false;
+        check(f.PailLimit==5 && g.Purchase(Farm.Pail) && f.PailLimit==20 && g.Improve(Farm.Pail) && f.PailLimit==100,"Ręce, wiadro i taczka mieszczą coraz więcej");
+        for(int i=0;i<105;i++) f.loose.Add(new Loose {item=new Tuber {id=f.nextId++,grade=90},x=0,y=.24f,z=-5});
         foreach(var p in f.loose.ToArray()) g.Pick(p.item.id,true);
-        check(f.hand.count==45 && f.loose.Count==5 && f.Valid() && Restore(f).Valid(),"Do powiększonego zbiornika wchodzi 45 ziemniaków i ani jeden więcej");
+        check(f.hand.count==100 && f.loose.Count==5 && f.Valid() && Restore(f).Valid(),"Na taczkę wchodzi 100 ziemniaków i ani jeden więcej");
         g.PourIn();
-        check(f.hopper+f.hand.count==45 && f.Valid(),"Pełny duży zbiornik wsypuje się do leja bez strat");
-        while(!g.Maxed(Farm.Pail)) if(!g.Improve(Farm.Pail)) throw new Exception("Zbiornik");
-        check(f.PailLimit==300 && f.Valid(),"Największy zbiornik mieści 300 sztuk");
+        check(f.hopper+f.hand.count==100 && f.Valid(),"Pełna taczka wsypuje się do leja bez strat");
+        while(!g.Maxed(Farm.Pail)) if((f.cash=Farm.MaxCash)>0 && !g.Improve(Farm.Pail)) throw new Exception("Zbiornik");
+        check(f.PailLimit==1200 && f.Valid(),"Największy odkurzacz mieści 1200 sztuk");
     }
     static void Yard(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm {land=3,cash=100};
+        var f=new Farm {plots=Goods.Bare(),land=6,cash=100}.Bucket();
         f.owns[Farm.Drone]=true;
         var g=new Business(f,rules);
         // One by the path to the stall, one inside the garage.
@@ -201,7 +202,7 @@ static class StaffTests
     }
     static void Advice(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm {workshop=true,steps=6,land=6,cash=5000,mission=Campaign.Count};
+        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=6,cash=5000,mission=Campaign.Count}.Bucket();
         for(int i=0;i<Farm.Machines;i++) f.owns[i]=true;
         var g=new Business(f,rules);
         var tips=g.Tips();
@@ -223,7 +224,7 @@ static class StaffTests
     static void OldSave(Action<bool,string> check)
     {
         // Format 12 did not know employees or the pail.
-        var old=new Farm {version=12,workshop=true,steps=6,cash=321,land=9,sold=80,order=2,mission=30};
+        var old=new Farm {plots=Goods.Bare(),version=12,workshop=true,steps=6,cash=321,land=12,sold=80,order=2,mission=30};
         old.owns[0]=old.owns[Farm.Driver]=old.owns[64]=true;
         old.hand=new Batch(20,80);
         old.Identify(ref old.hand);
@@ -231,10 +232,10 @@ static class StaffTests
         foreach(string name in new[]{"posts","shifts","tasksDone","wagesToday"}) doc.Remove(name);
         foreach(string name in new[]{"owns","extra","disabled"}) while(doc[name].AsArray().Count>65) doc[name].AsArray().RemoveAt(65);
         var f=doc.Deserialize<Farm>(Options);
-        check(f.owns.Length==65 && f.Upgrade() && f.Upgrade() && f.Valid() && f.version==Farm.SaveVersion && f.cash==321 && f.hand.count==20 && f.land==9 &&
-            f.owns[Farm.Driver] && f.owns.Length==Farm.EquipmentCount && !f.owns[Farm.Pail] && f.PailLimit==20,"Zapis 0.4 zachowuje farmę, a nowe pozycje są puste");
+        check(f.owns.Length==65 && f.Upgrade() && f.Upgrade() && f.Valid() && f.version==Farm.SaveVersion && f.cash==321 && f.hand.count==20 && f.Fields==2 &&
+            f.owns[Farm.Driver] && f.owns.Length==Farm.EquipmentCount && f.owns[Farm.Pail] && f.PailLimit==20,"Zapis 0.4 zachowuje farmę, a nowe pozycje są puste");
         // Format 17 knew four people.
-        old=new Farm {version=17,workshop=true,steps=6,cash=50,land=9,posts=new[]{0,1,2,3},shifts=new float[4],tasksDone=new[]{7,8,9,1}};
+        old=new Farm {plots=Goods.Bare(),version=17,workshop=true,steps=6,cash=50,land=12,posts=new[]{0,1,2,3},shifts=new float[4],tasksDone=new[]{7,8,9,1}};
         old.owns[Farm.Bartek]=old.owns[Farm.Worker]=true;
         doc=JsonSerializer.SerializeToNode(old,Options).AsObject();
         doc["rest"]=4.5f;

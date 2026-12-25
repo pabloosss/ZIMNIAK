@@ -12,7 +12,7 @@ static class StationTests
 
     public static void Run(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm {land=3,cash=100000};
+        var f=new Farm {plots=Goods.Bare(),land=6,cash=100000}.Bucket();
         var b=new Business(f,rules);
         void Crank(int rounds)
         {
@@ -47,7 +47,7 @@ static class StationTests
         check(sells && b.StationCost==0 && b.StationGain==0 && !b.BuildStation(),"Skup płaci za towar z każdego etapu, a siódmej maszyny nie ma");
 
         // Potatoes already past the new machine leave the belt as they are.
-        f=new Farm {land=3,cash=1000,workshop=true,steps=1};
+        f=new Farm {plots=Goods.Bare(),land=6,cash=1000,workshop=true,steps=1}.Bucket();
         b=new Business(f,rules);
         for(int i=0;i<2;i++) { f.hand=new Batch(15); b.PourIn(); }
         for(int i=0;i<3000 && (f.line.Count==0 || f.line[0].at<5);i++) { b.Tick(.02f); if(f.Waiting(0) && f.work[0]<1) b.Turn(0,1); }
@@ -61,7 +61,7 @@ static class StationTests
         check(f.outStage==2 && f.line.Count==0 && f.outCount==before-washed && f.peels==f.outCount && f.Valid(),"Reszta partii schodzi z taśmy obrana");
 
         // Requirements follow the machines.
-        f=new Farm {cash=100000,workshop=true,steps=1};
+        f=new Farm {plots=Goods.Bare(),cash=100000,workshop=true,steps=1}.Bucket();
         b=new Business(f,rules);
         check(b.MissingRequirement(0)=="" && b.MissingRequirement(1)=="Obieraczka" && b.MissingRequirement(Farm.Slices)=="Krajalnica" &&
             b.MissingRequirement(Farm.Cargo)=="Pakowarka" && !b.Purchase(1) && b.Purchase(0),"Silnik kupisz dopiero do maszyny, która już stoi");
@@ -72,7 +72,7 @@ static class StationTests
         check(b.BuyRecipe(1) && f.Valid(),"Solniczka otwiera przepisy");
 
         // Goods of every kind in the chest, in the van and with the employees.
-        f=new Farm {cash=200000,workshop=true,steps=3,land=3};
+        f=new Farm {plots=Goods.Bare(),cash=200000,workshop=true,steps=3,land=6}.Bucket();
         b=new Business(f,rules);
         f.Put(new Batch(30,96,Stage.Washed));
         f.Put(new Batch(12,90,Stage.Sliced));
@@ -90,7 +90,7 @@ static class StationTests
         check(b.TownSales==1 && f.goodsSold==shipped+load && f.sold==0 && f.orderDone==0,"Sprzedaż w mieście nie zalicza zamówienia na paczki");
 
         // Fields added in format 14 are missing from older saves.
-        var old=new Farm {version=13,workshop=true,land=6,cash=77,hopper=3,hopperGrades=270,outCount=5,outGrades=450};
+        var old=new Farm {plots=Goods.Bare(),version=13,workshop=true,land=6,cash=77,hopper=3,hopperGrades=270,outCount=5,outGrades=450};
         old.line.Add(new Row {stage=Stage.Washed,count=2,quality=90,at=4});
         old.bins=new[]{default,new Batch(9,90,Stage.Packed),default};
         var doc=JsonSerializer.SerializeToNode(old,Options).AsObject();
@@ -98,18 +98,18 @@ static class StationTests
         f=doc.Deserialize<Farm>(Options);
         check(f.steps==0 && f.Upgrade() && f.steps==6 && f.FullLine && f.Outbox.stage==Stage.Packed && f.OnLine==19 && f.cash==77 && f.version==Farm.SaveVersion && f.Stored()==14,
             "Zapis w formacie 13 zachowuje całą linię i towar");
-        old=new Farm {version=13,land=4,cash=12,dug=20,rawSold=20,fed=3};
+        old=new Farm {plots=Goods.Bare(),version=13,land=6,cash=12,dug=20,rawSold=20,fed=3};
         doc=JsonSerializer.SerializeToNode(old,Options).AsObject();
         doc.Remove("steps");
         f=doc.Deserialize<Farm>(Options);
-        check(f.Upgrade() && f.steps==0 && !f.workshop && Campaign.At(f.mission).id==Farm.Rake,"Zapis sprzed otwarcia garażu dalej zaczyna od ziemniaków");
+        check(f.Upgrade() && f.steps==0 && !f.workshop && Campaign.At(f.mission).chapter==0,"Zapis sprzed otwarcia garażu dalej zaczyna od ziemniaków");
         var broken=new Action<Farm>[] {
             x => x.steps=7, x => x.steps=0, x => x.workshop=false, x => x.goodsSold=-1, x => x.played=double.NaN, x => x.truckHalf=-1, x => x.outStage=-1,
             x => x.line.Add(new Row {stage=Stage.Peeled,count=2,quality=90,at=5}), x => x.owns[1]=true, x => x.sold=4, x => x.flavor=1
         };
         bool refused=broken.All(spoil =>
         {
-            var x=new Farm {workshop=true,steps=1,outCount=2,outGrades=180,outStage=1};
+            var x=new Farm {plots=Goods.Bare(),workshop=true,steps=1,outCount=2,outGrades=180,outStage=1}.Bucket();
             bool good=x.Valid();
             spoil(x);
             return good && !x.Valid();

@@ -81,16 +81,16 @@ namespace Potato
                         PriceTag(cx,y,rules.recipes[aim.index].station,game.StationCost,aim.index>f.steps?rules.recipes[f.steps].station:"");
                     return;
                 case Kind.Gate: if(near) PriceTag(cx,y,"Garaż z myjką",rules.workshop); return;
-                case Kind.Land: if(near) PriceTag(cx,y,"Nowa grządka",game.LandCost); return;
+                case Kind.Land: if(near) PriceTag(cx,y,"Nowe wielkie pole",game.LandCost); return;
                 case Kind.Sale:
                 {
                     int worth=f.Quote(rules)*(game.chance==Chance.Rush?(int)Business.RushFactor:1), ready=near?game.StockQuote(out int count):0;
                     float at=Plate(cx,y,(int)Icon.Coin,"SKUP",worth>0?"+"+Zl(worth):"");
                     if(ready>0) KeyTag(cx,at,"E   Cała skrzynia towarów   •   +"+Zl(ready));
-                    else if(Learning) Hint(cx,at,f.hand.Empty?"Wciągnij najpierw ziemniaki":"PPM   Strzelaj, żeby sprzedać");
+                    else if(Learning) Hint(cx,at,f.hand.Empty?"Najpierw zbierz ziemniaki":"PPM   Trzymaj, żeby sprzedać");
                     return;
                 }
-                case Kind.Cellar: Store(Farm.Silo,"Plony",f.CellarCount,f.CellarLimit,"PPM   Wrzucaj        LPM   Wciągaj"); return;
+                case Kind.Cellar: Store(Farm.Silo,"Plony",f.CellarCount,f.CellarLimit,"PPM   Wrzucaj        LPM   Bierz"); return;
                 case Kind.Hopper: Store((int)Icon.Raw,"Lej na taśmę",f.hopper,f.HopperLimit,"PPM   Wrzucaj surowe ziemniaki"); return;
                 case Kind.Basket: Store(Farm.Lane,"Kosz na plony",f.baskets[aim.index],Farm.BasketLimit,"PPM   Wrzucaj, taśma zawiezie do skrzyni"); return;
                 case Kind.Truck:
@@ -105,7 +105,7 @@ namespace Potato
                     return;
                 }
                 case Kind.Board:
-                    if(!f.hand.Empty && game.HandOffer>=0) { float at=Plate(cx,y,Farm.Fame,"Miasto czeka na paczki","× "+game.Room(Into.Town)); Hint(cx,at,"PPM   Strzelaj"); }
+                    if(!f.hand.Empty && game.HandOffer>=0) { float at=Plate(cx,y,Farm.Fame,"Miasto czeka na paczki","× "+game.Room(Into.Town)); Hint(cx,at,"PPM   Wrzucaj"); }
                     else if(near) KeyTag(cx,y,"E   Umowy z miastem");
                     return;
                 case Kind.Prize: KeyTag(cx,y,"LPM   Rekordowa bulwa!   •   +"+Zl(game.PrizeValue)); return;
@@ -134,7 +134,20 @@ namespace Potato
                 Text(x+w-58,y,44,39,Mathf.CeilToInt((1-p.growth)*f.GrowthTime)+" s",16.5f,cream,true,TextAnchor.MiddleRight);
                 return;
             }
-            if(Learning) Hint(cx,y,"LPM   "+(p.soil==Soil.Grass?"Przekop":p.soil==Soil.Dug?"Posadź":p.soil==Soil.Planted?"Podlej":"Zbierz"));
+            if(p.soil==Soil.Ripe)
+            {
+                // How much still lies on this patch.
+                const float w=176;
+                float x=cx-w/2;
+                int left=f.CropLeft(i);
+                Pill(x,y,w,40);
+                Symbol(Icon.Raw,x+8,y+3,34);
+                Bar(x+48,y+14,w-108,12,(float)left/f.CropSize(i),yellow);
+                Text(x+w-56,y,44,39,left.ToString(),17,cream,true,TextAnchor.MiddleRight);
+                if(Learning) Hint(cx,y+50,"LPM   Trzymaj i zbieraj");
+                return;
+            }
+            if(Learning) Hint(cx,y,"LPM   "+(p.soil==Soil.Grass?"Przekop":p.soil==Soil.Dug?"Posadź":"Podlej"));
         }
     }
 }

@@ -149,8 +149,7 @@ namespace Potato
                 bags[i].gameObject.SetActive(false);
             }
         }
-        public Vector3 PailMouth => tank.TransformPoint(0,.02f,0);
-        public Vector3 NozzleMouth => horn.TransformPoint(0,0,.15f);
+        public Vector3 PailMouth => f.Gear==Gear.Vacuum?tank.TransformPoint(0,.02f,0):NozzleMouth;
 
         // Potatoes in the stream leave the ground and fly into the nozzle. Returns how many got in.
         // Blocked means that the tank has no room for something the stream has reached.
@@ -296,7 +295,7 @@ namespace Potato
             fan.localRotation=Quaternion.Euler(0,0,fanTurn=Mathf.Repeat(fanTurn+dt*(suction*1500+40),360));
             tank.localScale=new Vector3(1+.05f*gulp,1-.045f*gulp,1+.05f*gulp);
             TankView();
-            bool blowing=suction>.02f;
+            bool blowing=f.Gear==Gear.Vacuum && suction>.02f;
             Vector3 mouth=NozzleMouth, axis=windEnd-mouth;
             float length=axis.magnitude;
             if(length<.2f) blowing=false;

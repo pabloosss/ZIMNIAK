@@ -46,7 +46,8 @@ namespace Potato
         public Soil soil;
         public float growth;
         public bool enriched, golden;     // A golden bed gives twice the crop.
-        public void Clear() { soil = Soil.Grass; growth = 0; enriched = golden = false; }
+        public int picked;                // Potatoes already taken from a ripe patch.
+        public void Clear() { soil = Soil.Grass; growth = 0; picked = 0; enriched = golden = false; }
     }
 
     // An empty batch has count == 0. Value semantics allow atomic hand-offs.
@@ -71,14 +72,21 @@ namespace Potato
     {
         public const int Sprinkler = 6, Worker = 7;
         public const int StartCash = 5;
-        public const float Growth = 22, Day = 480;
+        public const float Day = 480;
         public int version = SaveVersion, cash = StartCash, day = 1, sold, todaySold, income, expenses, produced, xp;
-        public float time, playerX = -2.4f, playerZ = -7.8f, yaw, pitch = 16, workerX = -6, workerZ;
+        public float time, playerX = 5.2f, playerZ = -8.6f, yaw = 125, pitch = 18, workerX = -6, workerZ;
         public float bucketX, bucketZ;
         public bool carrying = true, workerPaused;
         public bool[] owns = new bool[EquipmentCount];
         public Batch hand, crate, workerLoad, rack;
-        public Plot[] plots = Array.ConvertAll(new int[MaxBeds], _ => new Plot());
+        public Plot[] plots = FirstField();
+        // The first field is ripe from the start, so there is a lot to pick at once.
+        static Plot[] FirstField()
+        {
+            var all = Array.ConvertAll(new int[MaxBeds], _ => new Plot());
+            for (int i = 0; i < Patches; i++) { all[i].soil = Soil.Ripe; all[i].growth = 1; }
+            return all;
+        }
         // Up to format 10 each station held one lot. Read only by the migration.
         public Slot[] slots = Array.Empty<Slot>();
         public int Quote(Rules rules)
@@ -97,7 +105,7 @@ namespace Potato
         }
         bool BaseValid()
         {
-            if (owns?.Length != EquipmentCount || plots?.Length != MaxBeds) return false;
+            if (owns?.Length != EquipmentCount || extra?.Length != EquipmentCount || plots?.Length != MaxBeds) return false;
             return Map.Inside(playerX,playerZ,3) && Math.Abs(pitch)<=90 &&
                 Map.Inside(workerX,workerZ,3) && Map.Inside(bucketX,bucketZ,3) &&
                 day > 0 && time >= 0 && time < Day &&

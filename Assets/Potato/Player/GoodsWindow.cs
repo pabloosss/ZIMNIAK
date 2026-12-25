@@ -25,11 +25,11 @@ namespace Potato
             if(count==0) return;
             yard.TakeEffect(f.hand);
             sound.Pop(count);
-            Notify("Do zbiornika   +"+count+"   "+ProductName(f.hand));
+            Notify("Bierzesz   +"+count+"   "+ProductName(f.hand));
             Open(Panel.Play);
         }
         // Why a kind cannot be taken now.
-        string TakeError() => f.hand.count>=f.PailLimit?"Zbiornik jest pełny":"W zbiorniku jest już inny towar";
+        string TakeError() => f.hand.count>=f.PailLimit?"Nie uniesiesz więcej":HeldIn+" jest już inny towar";
 
         void GoodsWindow()
         {
@@ -47,7 +47,7 @@ namespace Potato
             if(Button(x+w-64,y+10,52,46,"",true,brick,(int)Icon.Cross)) { Open(Panel.Play); return; }
 
             if(kinds==0) Paragraph(x+40,y+96,w-80,100,f.steps==0?"Skrzynia jest pusta. Towar z taśmy wpadnie tu sam.":
-                "Skrzynia jest pusta. Towar z taśmy wpada tu sam, a ze zbiornika wystrzelisz go prawym przyciskiem.",17,soft,TextAnchor.MiddleCenter);
+                "Skrzynia jest pusta. Towar z taśmy wpada tu sam, a to, co niesiesz, wrzucisz prawym przyciskiem.",17,soft,TextAnchor.MiddleCenter);
             float wide=(w-32-(columns-1)*10)/columns;
             for(int i=0;i<shown;i++)
             {
@@ -63,7 +63,7 @@ namespace Potato
             }
             float foot=y+h-122;
             Paint.Box(x+16,foot,w-32,2.4f,fold,1);
-            string hand=f.hand.Empty?"Zbiornik jest pusty":"W zbiorniku:  "+ProductName(f.hand)+" × "+f.hand.count;
+            string hand=f.hand.Empty?EmptyText:HeldIn+":  "+ProductName(f.hand)+" × "+f.hand.count;
             Symbol(Icon.Bucket,x+18,foot+10,40);
             Text(x+66,foot+8,w-330,24,hand,16,bark,true);
             Text(x+66,foot+30,w-330,22,kinds>most?"i jeszcze "+(kinds-most)+" rodzaje na dnie":!f.hand.Empty && f.DepotFree<=0?"Skrzynia jest pełna":kinds>0 && !System.Array.Exists(Kinds(shown),i=>game.PreviewTake(i)>0)?TakeError():

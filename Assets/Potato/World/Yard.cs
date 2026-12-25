@@ -43,7 +43,6 @@ namespace Potato
             BuildLane();
             BuildBoosts();
             BuildHeirlooms();
-            BuildMounds();
             BuildChances();
             m.Merge();
             BuildPaths();
@@ -74,9 +73,9 @@ namespace Potato
         {
             var settings=NavMesh.GetSettingsByIndex(0);
             settings.overrideVoxelSize=true;
-            settings.voxelSize=.09f;
+            settings.voxelSize=.11f;
             navigation=NavMeshBuilder.BuildNavMeshData(settings,ground,
-                new Bounds(new Vector3(3,0,Map.MidZ),new Vector3(30,6,Map.North-Map.South+6)),Vector3.zero,Quaternion.identity);
+                new Bounds(new Vector3((Map.West+Map.East)*.5f,0,Map.MidZ),new Vector3(Map.East-Map.West+4,6,Map.North-Map.South+6)),Vector3.zero,Quaternion.identity);
             if(navigation) instance=NavMesh.AddNavMeshData(navigation);
         }
         public void Dispose()
@@ -116,18 +115,13 @@ namespace Potato
             }
             float path=Inside(0,1,18.4f,4.6f);
             path=Mathf.Max(path,Inside(5.2f,-4,4.6f,11.2f));
-            path=Mathf.Max(path,Inside(3.25f,(Map.South+.8f)*.5f,1.9f,-Map.South-2));
-            for(int block=1;block<FieldLayout.Blocks;block++)
-                path=Mathf.Max(path,Inside(3.25f,-7.1f-10*block,17.4f,2.2f));
+            path=Mathf.Max(path,Inside(3.25f,(Map.South+.8f)*.5f,2.3f,-Map.South-2));
+            // An alley in front of every pair of fields and behind the last one.
+            for(int row=0;row<=FieldLayout.Lines;row++)
+                path=Mathf.Max(path,Inside(3.3f,FieldLayout.First+FieldLayout.Step*(.5f-row),31,1.7f));
             path=Mathf.Max(path,Inside(-1.9f,-6.82f,9.4f,1.4f));
-            // The field by the garage door is an island of turf in the yard.
-            path=Mathf.Min(path,-Inside(FieldLayout.Middle(1),FieldLayout.Z(3)+.1f,8.1f,2.3f));
             path=Mathf.Max(path,Inside(12.4f,5.2f,7.6f,2.6f));
-            path=Mathf.Max(path,TrackDepth(x,z));
-            if(z<0)
-                for(int field=0;field<RowCount;field++)
-                    path=Mathf.Max(path,Inside(FieldLayout.Middle(field)+.45f,FieldLayout.Z(field*3)-1.49f,9.4f,1.4f));
-            return path;
+            return Mathf.Max(path,TrackDepth(x,z));
         }
         // How deep a point lies in bare earth, in metres from the ragged edge of the turf.
         static float Bare(float x,float z) =>
@@ -145,7 +139,7 @@ namespace Potato
             .5f*Noise(x*.62f+9,z*.62f)+.38f*Noise(x*.21f+2,z*.21f+6)+.12f*Noise(x*3.1f,z*3.1f);
         // The yard blends into the plain meadow well before the edge of its sheet.
         static float Showing(float x,float z) =>
-            Mathf.Clamp01(Mathf.Max(Mathf.Min(30-Mathf.Abs(x-3),42-Mathf.Abs(z-Map.MidZ))/6,TrackDepth(x,z)*3));
+            Mathf.Clamp01(Mathf.Max(Mathf.Min(33-Mathf.Abs(x-3),54-Mathf.Abs(z-Map.MidZ))/6,TrackDepth(x,z)*3));
         // The colour of the turf at one point, for the blades that grow out of it.
         static Color TurfColor(float x,float z)
         {

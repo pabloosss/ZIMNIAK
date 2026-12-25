@@ -6,11 +6,11 @@ namespace Potato
     // the next ripe one follows. The way to the store waits for a full load or an idle field.
     public sealed partial class Farm
     {
-        public const int BarrowBeds=6, BarrowLimit=200;
+        public const int BarrowBeds=3, BarrowLimit=2000;
         // Maja carries numbered potatoes in workerLoad, the others only a count and the sum of grades.
         public int[] staffLoad=new int[Hires], staffGrades=new int[Hires];
-        // Room for the crop of six beds, whatever the yield is.
-        public int BarrowSize => Math.Max(BarrowBeds*YieldFor(true),30);
+        // Room for the crop of three patches, whatever the yield is.
+        public int BarrowSize => BarrowBeds*YieldFor(true);
 
         bool BarrowsValid()
         {
@@ -58,11 +58,11 @@ namespace Potato
         bool Littered(int bed)
         {
             float dx=f.playerX-FieldLayout.X(bed), dz=f.playerZ-FieldLayout.Z(bed);
-            return litter[bed]>0 && dx*dx+dz*dz>9;
+            return litter[bed]>0 && dx*dx+dz*dz>16;
         }
 
         public bool LitterAt(int bed) => Littered(bed);
-        bool Fits(int load,int bed) => load==0 || load+f.CropSize(bed)<=f.BarrowSize;
+        bool Fits(int load,int bed) => load==0 || load+f.CropLeft(bed)<=f.BarrowSize;
         bool FreeBed(int i,int hire,int maja) => i!=playerBed && i!=maja && !BedTaken(i,hire);
         // What a farmer does next: a bed, or a place to empty the barrow. Whoever starts a bed finishes it.
         int Chore(int load,int from,int now,int hire,int maja)
@@ -88,7 +88,7 @@ namespace Potato
         // the farmers keep the hopper full before anything goes to the store.
         int UnloadTarget(int count,int bed)
         {
-            if(f.OnLane(bed) && f.BasketRoom(bed/3)>=Math.Min(count,Farm.Capacity)) return Farm.BasketJob+bed/3;
+            if(f.OnLane(bed) && f.BasketRoom(Farm.FieldOf(bed))>=Math.Min(count,Farm.BasketLimit/4)) return Farm.BasketJob+Farm.FieldOf(bed);
             int least=Math.Min(count,4);
             bool hopper=f.workshop && f.HopperFree>=least;
             if(hopper && !f.owns[Farm.Intake]) return Farm.WashJob;
@@ -134,7 +134,7 @@ namespace Potato
             var p=f.plots[i];
             if(p.soil==Soil.Ripe)
             {
-                var crop=new Batch(f.CropSize(i),Farm.GradeFor(p.enriched));
+                var crop=new Batch(f.CropLeft(i),Farm.GradeFor(p.enriched));
                 Harvested(crop.count);
                 LeaveSome(i,crop.count,crop.quality);
                 f.staffLoad[hire]+=crop.count;

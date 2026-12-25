@@ -8,9 +8,9 @@ static class FlowTests
     public static void Run(Rules rules, Action<bool,string> check)
     {
         const float dt=.125f;
-        const int opening=5000, perCrop=5;
+        const int opening=5000, perCrop=50;
         var json=new JsonSerializerOptions { IncludeFields=true, IgnoreReadOnlyProperties=true };
-        var f=new Farm {workshop=true,steps=6,land=6,cash=opening };
+        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=6,cash=opening }.Bucket();
         var b=new Business(f,rules);
         int investments=rules.machines.Take(8).Sum(m=>m.cost);
         for(int i=0;i<8;i++)
@@ -87,9 +87,11 @@ static class FlowTests
         // Four full in-game days at 8 Hz. Simulate arrival once per second,
         // leaving movement, rendering and NavMesh to the Unity Play checks.
         int productionSteps=(int)(4*Farm.Day/dt);
-        for(step=0;step<productionSteps+1200;step++)
+        for(step=0;step<productionSteps+12000;step++)
         {
             bool drain=step>=productionSteps;
+            // Nothing new ripens at the end, so Maja only brings the last load home.
+            if(drain) foreach(var p in f.plots.Take(f.Area)) { p.soil=Soil.Wet; p.enriched=true; p.growth=0; }
             if(drain && f.workerLoad.Empty) f.workerPaused=true;
             // The ledger needs equal harvests.
             foreach(var p in f.plots) p.enriched|=p.soil==Soil.Wet;

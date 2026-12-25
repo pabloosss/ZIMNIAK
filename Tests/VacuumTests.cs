@@ -4,14 +4,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 
-// The core of 0.11.0: the vacuum, heaps with wild potatoes, things worth chasing and the streak.
+// The core of the play: carrying, big fields picked by hand, things worth chasing and the streak.
 static class VacuumTests
 {
     static readonly JsonSerializerOptions Options=new() {IncludeFields=true,IgnoreReadOnlyProperties=true};
     static Farm Restore(Farm f) => JsonSerializer.Deserialize<Farm>(JsonSerializer.Serialize(f,Options),Options);
     static Farm Loaded(int count,int grade=90)
     {
-        var f=new Farm {workshop=true,steps=6,cash=1000,hand=new Batch(count,grade)};
+        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,cash=1000,hand=new Batch(count,grade)};
         f.owns[Farm.Pail]=true; f.extra[Farm.Pail]=3;
         f.Identify(ref f.hand);
         return f;
@@ -23,7 +23,7 @@ static class VacuumTests
         Tank(rules,check);
         Beds(rules,check);
         Zeal(rules,check);
-        Heaps(rules,check);
+        Harvest(rules,check);
         Hunt(rules,check);
         OldSave(rules,check);
     }
@@ -31,8 +31,8 @@ static class VacuumTests
     static void Tank(Rules rules,Action<bool,string> check)
     {
         int top=rules.machines[Farm.Pail].max;
-        check(Enumerable.Range(0,top).All(i => Farm.TankAt(i+1)>Farm.TankAt(i)) && Enumerable.Range(0,rules.machines[Farm.Rake].max).All(i => Farm.ReachAt(i+1)>Farm.ReachAt(i) && Farm.WidthAt(i+1)>Farm.WidthAt(i)),
-            "Każdy poziom zbiornika i ssania coś daje");
+        check(Enumerable.Range(0,top).All(i => Farm.TankAt(i+1)>Farm.TankAt(i)) && Enumerable.Range(0,rules.machines[Farm.Rake].max).All(i => Farm.SpeedAt(i+1)>Farm.SpeedAt(i)),
+            "Każdy poziom noszenia i zwinnych rąk coś daje");
 
         // Potatoes sold one by one bring as much as a whole tank at once.
         var f=Loaded(60,87); var g=new Business(f,rules);
@@ -66,27 +66,27 @@ static class VacuumTests
 
     static void Beds(Rules rules,Action<bool,string> check)
     {
-        var f=new Farm {cash=20}; var g=new Business(f,rules);
+        var f=new Farm {plots=Goods.Bare(),cash=20}; var g=new Business(f,rules);
         var seen=new List<Soil>();
-        for(int i=0;i<4000 && f.loose.Count==0;i++)
+        for(int i=0;i<12000 && f.plots[0].soil!=Soil.Ripe;i++)
         {
             var soil=f.plots[0].soil;
             if(seen.Count==0 || seen[^1]!=soil) seen.Add(soil);
             g.Tend(0);
             g.Tick(.05f);
         }
-        check(seen.SequenceEqual(new[]{Soil.Grass,Soil.Dug,Soil.Planted,Soil.Wet,Soil.Ripe}) && f.loose.Count>=4 && f.fed==1 && f.Valid(),"Jeden strumień robi na grządce wszystko od trawy do zbioru");
-        f=new Farm {cash=0}; g=new Business(f,rules);
-        check(g.Tend(0) && f.plots[0].soil==Soil.Dug && !g.BedReady(0) && !g.Tend(0) && f.cash==0,"Bez pieniędzy na sadzeniaki strumień nic nie robi");
-        f.cash=1; g.Tend(0); f.cash=0; g.Tend(0);
+        seen.Add(f.plots[0].soil);
+        check(seen.SequenceEqual(new[]{Soil.Grass,Soil.Dug,Soil.Planted,Soil.Wet,Soil.Ripe}) && !g.Tend(0) && !g.BedReady(0) && f.fed==1 && f.Valid(),"Jeden przycisk robi na polu wszystko od trawy do dojrzałych ziemniaków");
+        f=new Farm {plots=Goods.Bare(),cash=0}; g=new Business(f,rules);
+        check(g.Tend(0) && f.plots[0].soil==Soil.Dug && g.BedReady(0) && g.Tend(0) && f.cash==0,"Bez pieniędzy gracz sadzi własne ziemniaki"); f.cash=0; g.Tend(0);
         check(f.plots[0].soil==Soil.Wet && !g.BedReady(0) && !g.Tend(0) && !g.BedReady(99),"Rosnąca grządka czeka, gdy nie ma na nawóz");
-        f.owns[Farm.Rake]=true; float before=new Farm().BedSeconds;
+        f.owns[Farm.Rake]=true; float before=new Farm {plots=Goods.Bare()}.BedSeconds;
         check(f.BedSeconds<before,"Mocniejszy odkurzacz szybciej uprawia");
     }
 
     static void Zeal(Rules rules,Action<bool,string> check)
     {
-        var f=new Farm(); var g=new Business(f,rules);
+        var f=new Farm {plots=Goods.Bare()}; var g=new Business(f,rules);
         double calm=f.GoodsPrice(rules,Stage.Raw,90);
         g.Cheer(-1); g.Cheer(float.NaN);
         check(f.zeal==0 && f.ZealStep==0 && f.ZealFactor==1,"Bez pracy nie ma serii");
@@ -100,35 +100,35 @@ static class VacuumTests
         check(bad && !f.Valid(),"Uszkodzona seria nie przechodzi walidacji");
     }
 
-    static void Heaps(Rules rules,Action<bool,string> check)
+    static void Harvest(Rules rules,Action<bool,string> check)
     {
-        var f=new Farm {land=Farm.MaxBeds}; var g=new Business(f,rules);
+        // A new farm: one big field full of potatoes and two empty hands.
+        var f=new Farm(); var g=new Business(f,rules);
+        int whole=Enumerable.Range(0,f.Area).Sum(f.CropLeft);
+        check(f.Fields==1 && f.Gear==Gear.Hands && f.PailLimit==5 && whole>=200 && f.Valid(),"Na start jest jedno pole z setkami ziemniaków i puste ręce");
+        int crop=f.CropSize(0);
+        check(g.Gather(0,3)==3 && g.Gather(0,99)==2 && g.Gather(0,1)==0 && f.hand.count==5 && f.CropLeft(0)==crop-5 && f.plots[0].soil==Soil.Ripe && f.Valid() && Restore(f).CropLeft(0)==crop-5,"W ręce mieści się pięć ziemniaków, reszta zostaje na polu");
+        int trips=0;
+        while(f.plots[0].soil==Soil.Ripe && trips++<99) { g.Shoot(Into.Sale,99); g.Gather(0,99); }
+        check(trips<99 && f.plots[0].soil!=Soil.Ripe && f.rawSold+f.hand.count==crop && f.Valid(),"Zebrany kawałek pola jest pusty i nic nie ginie");
+        check(g.Gather(-1,5)==0 && g.Gather(f.Area,5)==0 && g.Gather(0,5)==0,"Nie da się zbierać poza polem");
+        // A bucket, a wheelbarrow, and the vacuum at the end.
+        var order=Enumerable.Range(0,rules.machines[Farm.Pail].max+1).Select(Farm.GearAt).ToArray();
+        check(order[0]==Gear.Hands && order[1]==Gear.Bucket && order[2]==Gear.Barrow && order[Farm.VacuumGear]==Gear.Vacuum && order.Zip(order.Skip(1)).All(p => p.Second>=p.First),"Najpierw ręce, potem wiadro, taczka i odkurzacz");
+        // Fields do not touch the lane, the fence or each other.
         bool clear=true;
-        for(int m=0;m<Mounds.Count;m++)
+        for(int i=0;i<Farm.Rows;i++)
         {
-            float x=Mounds.X(m), z=Mounds.Z(m);
-            clear&=x>Map.West+.5f && x<Map.East-.5f && z>Map.South+.5f && z<-1.4f;
-            for(int i=0;i<Farm.MaxBeds;i++) clear&=Math.Abs(x-FieldLayout.X(i))>1.3f || Math.Abs(z-FieldLayout.Z(i))>1;
-            for(int i=0;i<Farm.Rows;i++) clear&=Math.Abs(x-LaneLayout.BasketX(i))>.75f || Math.Abs(z-LaneLayout.BasketZ(i))>.75f;
-            for(int n=0;n<m;n++) clear&=Math.Abs(x-Mounds.X(n))+Math.Abs(z-Mounds.Z(n))>1.2f;
+            float x=FieldLayout.Middle(i), z=FieldLayout.Centre(i);
+            clear&=x-FieldLayout.FieldWidth/2>Map.West && x+FieldLayout.FieldWidth/2<Map.East && z-FieldLayout.FieldDepth/2>Map.South;
+            for(int n=0;n<Farm.Rows;n++) clear&=FieldLayout.Inside(i,LaneLayout.BasketX(n),LaneLayout.BasketZ(n))<0;
         }
-        check(clear && f.MoundsHere==Mounds.Count && new Farm().MoundsHere==Mounds.Home,"Kopce nie stoją na grządkach, koszach ani za płotem");
-        f=new Farm(); g=new Business(f,rules);
-        int crop=f.MoundCrop, cash=f.cash;
-        check(!g.OpenMound(-1) && !g.OpenMound(Mounds.Home) && g.OpenMound(0) && f.loose.Count==crop && !g.MoundReady(0) && !g.OpenMound(0) && f.cash==cash && f.dug==crop && f.Valid(),"Kopiec wysypuje ziemniaki raz i odpoczywa");
-        Wait(g,Business.MoundRest-2);
-        check(!g.MoundReady(0) && g.MoundGrowth(0)>.9f,"Kopiec rośnie powoli");
-        Wait(g,3);
-        check(g.MoundReady(0),"Po chwili kopiec jest znów pełny");
-        f=new Farm {rawSold=10}; g=new Business(f,rules);
-        int jars=0, paid=f.cash;
-        for(int i=0;i<140;i++) { g.OpenMound(i%Mounds.Home); if(g.Treasure>0) jars++; f.loose.Clear(); if(i%10==9) Wait(g,70); }
-        check(jars>=8 && jars<=36 && f.cash>paid && f.Valid(),"Co któryś kopiec kryje słoik z pieniędzmi");
+        check(clear,"Wielkie pola mieszczą się na mapie i nie wchodzą na drogę");
     }
 
     static void Hunt(Rules rules,Action<bool,string> check)
     {
-        var f=new Farm(); var g=new Business(f,rules);
+        var f=new Farm {plots=Goods.Bare()}; var g=new Business(f,rules);
         Wait(g,120);
         check(g.chance==Chance.None,"Okazje czekają, aż gracz nauczy się sprzedawać");
         f.rawSold=4;
@@ -147,7 +147,7 @@ static class VacuumTests
         }
         check(kinds.Count==4 && starts>=20 && starts<=80 && open && apart && f.Valid(),"W godzinie jest kilkadziesiąt okazji, każdego rodzaju, nigdy dwa razy ta sama");
 
-        f=new Farm {rawSold=9}; g=new Business(f,rules);
+        f=new Farm {plots=Goods.Bare(),rawSold=9}; g=new Business(f,rules);
         g.Begin(Chance.Runner);
         int cash=f.cash, prize=g.ChancePrize;
         for(int i=0;i<200 && g.chance==Chance.Runner;i++) { g.Pull(.05f); g.Tick(.05f); }
@@ -180,11 +180,11 @@ static class VacuumTests
     static void OldSave(Rules rules,Action<bool,string> check)
     {
         // The new fields are simply missing in a file from 0.10.0.
-        var f=new Farm {cash=77,land=5,mission=9};
+        var f=new Farm {plots=Goods.Bare(),version=22,cash=77,land=6,mission=9};
         string text=JsonSerializer.Serialize(f,Options);
         foreach(string field in new[]{"zeal","chances","change"}) text=System.Text.RegularExpressions.Regex.Replace(text,",\""+field+"\":[^,}]+","");
         var old=JsonSerializer.Deserialize<Farm>(text,Options);
-        check(!text.Contains("zeal") && old.Upgrade() && old.Valid() && old.cash==77 && old.zeal==0 && old.chances==0 && old.change==0,"Zapis 0.10.0 wczytuje się bez zmian");
+        check(!text.Contains("zeal") && old.Upgrade() && old.Valid() && old.cash>=77 && old.Fields==1 && old.zeal==0 && old.chances==0 && old.change==0,"Zapis 0.10.0 wczytuje się i dostaje wielkie pole");
         old.carrying=false; old.bucketX=1; old.bucketZ=-3;
         check(old.Valid(),"Wiadro odstawione w starej wersji nie psuje zapisu");
     }

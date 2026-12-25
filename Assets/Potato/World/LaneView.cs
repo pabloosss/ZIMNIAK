@@ -20,7 +20,7 @@ namespace Potato
         struct Hop { public Vector3 from, to; public float time, wait; }
 
         readonly Basket[] baskets=new Basket[Farm.Rows];
-        readonly Transform[] stretches=new Transform[2*FieldLayout.Blocks];
+        readonly Transform[] stretches=new Transform[FieldLayout.Lines];
         readonly List<Transform> sliders=new List<Transform>(), slideOwner=new List<Transform>();
         readonly List<Vector3> slideFrom=new List<Vector3>(), slideWay=new List<Vector3>();
         readonly List<MeshFilter> riders=new List<MeshFilter>();
@@ -37,7 +37,7 @@ namespace Potato
         public Vector3 BasketMouth(int field) => BasketAt(field)+Vector3.up*LaneLayout.BasketLip;
 
         // Where Maja stands to empty her pail.
-        static Vector3 BasketSide(int field) => BasketAt(field)+Vector3.forward*(LaneLayout.BasketZ(field)<FieldLayout.Z(field*3)?-.85f:.85f);
+        static Vector3 BasketSide(int field) => BasketAt(field)+Vector3.forward*.95f;
 
         // A point on the way of a parcel, measured in metres from the store.
         static Vector3 LanePoint(int field,float left)
@@ -58,8 +58,8 @@ namespace Potato
             return BasketAt(field)+new Vector3(-out_*LiftX,Mathf.Max(LaneLayout.BasketLip-.3f,BeltY-(left-spur)),0);
         }
 
-        // Every stretch after the first one ends at the first field of the next row, counted from the garage.
-        static int StretchField(int i) => i/2*4+(i%2==1?3:2);
+        // There is one stretch for each pair of fields. It ends at their baskets.
+        static int StretchField(int i) => 2*i;
 
         void BuildLane()
         {
@@ -77,15 +77,16 @@ namespace Potato
             var a=stretches[0]=m.Group(root,"Taśma z pola",Vector3.zero);
             var turn=new Vector3(LaneLayout.X,BeltY,LaneLayout.TurnZ);
             var corner=new Vector3(LaneLayout.EndX,BeltY,LaneLayout.TurnZ);
-            Belt(a,new Vector3(LaneLayout.X,BeltY,LaneLayout.BasketZ(1)),turn);
-            Belt(a,new Vector3(LaneLayout.X,BeltY,LaneLayout.BasketZ(2)),turn);
-            Belt(a,turn,corner);
+            // Long belts come in halves, because the outline does not like very long boxes.
+            void Long(Transform t,Vector3 from,Vector3 to) { var half=(from+to)*.5f; Belt(t,from,half); Belt(t,half,to); }
+            Long(a,new Vector3(LaneLayout.X,BeltY,LaneLayout.BasketZ(0)),turn);
+            Long(a,turn,corner);
             Belt(a,corner,new Vector3(LaneLayout.EndX,BeltY-LaneLayout.Drop,LaneLayout.StoreZ));
             for(int i=1;i<stretches.Length;i++)
             {
-                int field=StretchField(i), before=i==1?2:StretchField(i-1);
+                int field=StretchField(i), before=StretchField(i-1);
                 stretches[i]=m.Group(root,"Taśma do pola "+(field+1),Vector3.zero);
-                Belt(stretches[i],new Vector3(LaneLayout.X,BeltY,LaneLayout.BasketZ(field)),new Vector3(LaneLayout.X,BeltY,LaneLayout.BasketZ(before)));
+                Long(stretches[i],new Vector3(LaneLayout.X,BeltY,LaneLayout.BasketZ(field)),new Vector3(LaneLayout.X,BeltY,LaneLayout.BasketZ(before)));
             }
             // Boxes over the corners hide where one belt hands over to the next.
             foreach(var at in new[]{turn,corner})
@@ -93,14 +94,13 @@ namespace Potato
                 m.Box(a,at.x,at.y+.03f,at.z,.62f,.26f,.62f,Pine);
                 m.Box(a,at.x,at.y+.175f,at.z,.68f,.04f,.68f,Gold);
             }
-            foreach(float z in new[]{-1.9f,-6.9f}) Pole(a,z);
+            foreach(float z in new[]{-6.6f,-9.4f,-12.2f}) Pole(a,z);
             for(int i=1;i<stretches.Length;i++)
             {
-                float block=-10*(i/2);
-                if(i%2==1) Pole(stretches[i],-12.15f+block);
-                else { Pole(stretches[i],-6.4f+block); Pole(stretches[i],-8.6f+block); }
+                float end=LaneLayout.BasketZ(StretchField(i));
+                for(int j=0;j<3;j++) Pole(stretches[i],end+1.4f+j*3.4f);
             }
-            Pole(stretches[stretches.Length-1],LaneLayout.BasketZ(StretchField(stretches.Length-1))-.65f);
+            Pole(stretches[stretches.Length-1],LaneLayout.BasketZ(Farm.Rows-1)-.65f);
             for(int i=0;i<3;i++) Leg(a,new Vector3(-.4f-i*2.9f,0,LaneLayout.TurnZ),true);
             Leg(a,new Vector3(-7.12f,0,LaneLayout.TurnZ),true);
             foreach(var part in stretches) m.Weld(part);
@@ -287,7 +287,7 @@ namespace Potato
                 SetVisible(riders[i].transform,shown);
                 if(!shown) continue;
                 var p=f.parcels[i];
-                var mesh=clumps[p.count<=4?p.count:Mathf.Min(Clump,4+(p.count+2)/6)];
+                var mesh=clumps[Mathf.Clamp(1+(p.count+2)/12,1,Clump)];
                 if(riders[i].sharedMesh!=mesh) riders[i].sharedMesh=mesh;
                 riders[i].transform.position=LanePoint(p.field,p.left)+Vector3.up*.02f;
             }

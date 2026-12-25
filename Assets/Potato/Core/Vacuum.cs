@@ -2,28 +2,35 @@ using System;
 
 namespace Potato
 {
-    // The player's only tool. The left button draws potatoes in, the right one shoots them out.
+    // What the player carries potatoes with: first the bare hands, then a bucket, a wheelbarrow and at last
+    // the vacuum. The left button picks up, the right one throws in.
     // Every hand-off happens here, so the view can never lose or double a potato.
     public sealed partial class Farm
     {
-        // How large the tank is with each level of the upgrade.
-        static readonly int[] tank={Capacity,30,45,65,90,120,160,220,300};
+        // How many pieces fit with each level of the upgrade, and what the player holds then.
+        static readonly int[] tank={5,Capacity,100,150,220,400,600,850,1200};
+        public const int BarrowGear=2, VacuumGear=5;
+        public static Gear GearAt(int rank) => rank<=0?Gear.Hands:rank<BarrowGear?Gear.Bucket:rank<VacuumGear?Gear.Barrow:Gear.Vacuum;
+        public Gear Gear => GearAt(Rank(Pail));
         public int PailLimit => tank[Math.Min(Rank(Pail),tank.Length-1)];
         public static int TankAt(int rank) => tank[Math.Max(0,Math.Min(rank,tank.Length-1))];
-        // Metres in front of the nozzle, and the radius of the stream at its far end.
-        public static float ReachAt(int rank) => 3.9f+.4f*rank;
-        public static float WidthAt(int rank) => .75f+.27f*rank;
-        public float PickupReach => ReachAt(Rank(Rake));
-        public float StreamWidth => WidthAt(Rank(Rake));
-        // Both ways a full tank takes about two seconds, whatever its size.
+        // How far the player reaches, and the radius around the crosshair at that distance. The vacuum clears whole rows.
+        public float PickupReach => Gear==Gear.Vacuum?6.5f:3.4f;
+        public float StreamWidth => Gear==Gear.Vacuum?3.4f:.9f;
+        // Pieces a second from a ripe patch.
+        static readonly float[] pickSpeed={6,10,22,70};
+        public static float SpeedAt(int rank) => 1+.25f*rank;
+        public float PickRate => pickSpeed[(int)Gear]*SpeedAt(Rank(Rake));
+        // A full load leaves in about two seconds, whatever its size.
         public float ShotRate => 6+PailLimit/2.2f;
         // Seconds of work that one stage of a bed needs under the stream.
-        public float BedSeconds => .2f/(1+.18f*Rank(Rake));
+        public float BedSeconds => (Gear==Gear.Vacuum?.3f:.45f)/SpeedAt(Rank(Rake));
         // Fractions of a złoty left over from selling one potato at a time.
         public double change;
         bool VacuumValid() => change>=0 && change<1;
     }
 
+    public enum Gear { Hands, Bucket, Barrow, Vacuum }
     public enum Into { Sale, Cellar, Hopper, Basket, Goods, Town, Van }
 
     public sealed partial class Business
@@ -143,7 +150,7 @@ namespace Potato
         {
             if(i<0 || i>=f.Area) return false;
             var p=f.plots[i];
-            if(p.soil==Soil.Dug) return f.cash>=Farm.SeedPrice;
+            if(p.soil==Soil.Ripe) return false;
             return p.soil!=Soil.Wet || !p.enriched && f.cash>Farm.FeedPrice;
         }
         public bool Tend(int i)

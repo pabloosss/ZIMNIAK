@@ -113,7 +113,7 @@ namespace Potato
             who.armR.localRotation=Quaternion.Slerp(who.armR.localRotation,Quaternion.Euler(right,0,0),ease);
         }
         static Vector3 Resting(int i) => new Vector3(-8.2f+.8f*(i%4),0,.9f-.9f*(i/4));
-        Vector3 BySide(int bed) => beds[bed].transform.position+Vector3.back*1.44f;
+        Vector3 BySide(int bed) => beds[bed].transform.position+Vector3.back*1.1f;
         // With every bed looked after, a farmer walks from one to the next instead of standing still.
         int Round(int person) => (int)((3*person+5*(long)((f.played+2.3*person)/9))%f.Area);
         static readonly Vector3 customer=new Vector3(7.1f,0,1.7f), stallTop=new Vector3(8.4f,1.05f,1.7f);

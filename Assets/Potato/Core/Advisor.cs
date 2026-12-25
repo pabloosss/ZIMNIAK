@@ -97,7 +97,7 @@ namespace Potato
             switch(Weakest)
             {
                 case Choke.Field:
-                    return Cheapest(CheapestOf(morePotatoes),f.land<Farm.MaxBeds?new Mission(0,Goal.Land,0,f.land+1,""):null,
+                    return Cheapest(CheapestOf(morePotatoes),f.land<Farm.MaxBeds?new Mission(0,Goal.Land,0,f.Fields+1,""):null,
                         f.levels[Farm.Compost]<rules.levels[Farm.Compost].max?new Mission(0,Goal.Raise,Farm.Compost,f.levels[Farm.Compost]+1,""):null);
                 case Choke.Hopper: return CheapestOf(moreFeed);
                 case Choke.Belt:
@@ -121,7 +121,7 @@ namespace Potato
             if(f.workshop && !f.FullLine) Add(new Mission(0,Goal.Station,0,f.steps+1,""),"Droższy towar");
             Add(Remedy(),Weakest==Choke.Field?"Więcej ziemniaków":Weakest==Choke.Hopper?"Pusty lej":Weakest==Choke.Belt?"Zator na taśmie":"Za mało sprzedajesz");
             var rest=new List<Mission>();
-            if(f.land<Farm.MaxBeds) rest.Add(new Mission(0,Goal.Land,0,f.land+1,""));
+            if(f.land<Farm.MaxBeds) rest.Add(new Mission(0,Goal.Land,0,f.Fields+1,""));
             for(int i=0;i<Farm.LevelCount;i++)
                 if(f.levels[i]<rules.levels[i].max && f.levels[i]>0 && !Farm.BundledLevel(i)) rest.Add(new Mission(0,Goal.Raise,i,f.levels[i]+1,""));
             for(int i=0;i<Farm.EquipmentCount;i++) if(Farm.ForSale(i) && f.owns[i] && !Outdated(i)) rest.Add(NextLevel(i));

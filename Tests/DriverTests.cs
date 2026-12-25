@@ -12,7 +12,7 @@ static class DriverTests
     public static void Run(Rules rules, Action<bool,string> check)
     {
         const float dt=.1f;
-        var f=new Farm {workshop=true,steps=6,cash=1000,orderDone=11};
+        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,cash=1000,orderDone=11}.Bucket();
         var g=new Business(f,rules);
         int Drive(float seconds)
         {
@@ -80,7 +80,7 @@ static class DriverTests
         check(f.truckPacks==7 && f.DepotCount==3,"Kierowca zostawia dronowi paczki na umowę");
 
         // A new field farm can use the driver before the chip line is open.
-        var early=new Farm {cash=rules.machines[Farm.Driver].cost,rawStock=new Batch(30)};
+        var early=new Farm {plots=Goods.Bare(),cash=rules.machines[Farm.Driver].cost,rawStock=new Batch(30)}.Bucket();
         early.Identify(ref early.rawStock);
         var e=new Business(early,rules);
         check(e.Purchase(Farm.Driver),"Kierowcę można mieć przed chipsownią");
@@ -89,11 +89,11 @@ static class DriverTests
 
         var bad=Restore(f); bad.truckTrip=1;
         var over=Restore(f); over.truckPacks=500;
-        var empty=new Farm {workshop=true,steps=6,truckPacks=1,truckValue=5};
+        var empty=new Farm {plots=Goods.Bare(),workshop=true,steps=6,truckPacks=1,truckValue=5}.Bucket();
         check(!bad.Valid() && !over.Valid() && !empty.Valid(),"Uszkodzony stan auta nie przechodzi kontroli");
 
         // Format 11 did not know the driver.
-        var old=new Farm {version=11,workshop=true,steps=6,cash=70,land=6,sold=40,order=1,mission=25};
+        var old=new Farm {plots=Goods.Bare(),version=11,workshop=true,steps=6,cash=70,land=6,sold=40,order=1,mission=25};
         old.owns[0]=old.owns[1]=old.owns[2]=old.owns[Farm.Triple]=old.owns[Farm.Width]=true;
         old.dug=old.rawSold=old.fed=old.peelsSold=1000;
         foreach(int i in new[]{Farm.Rake,Farm.Sprinkler,Farm.Boots}) old.owns[i]=true;
@@ -104,6 +104,6 @@ static class DriverTests
         foreach(string name in new[]{"owns","extra","disabled"}) while(doc[name].AsArray().Count>62) doc[name].AsArray().RemoveAt(62);
         var now=doc.Deserialize<Farm>(Options);
         check(now.owns.Length==62 && now.Upgrade() && now.Upgrade() && now.Valid() && now.version==Farm.SaveVersion && now.cash==70 && now.hopper==3 &&
-            now.owns[Farm.Width] && !now.owns[Farm.Driver] && Campaign.At(now.mission).id==Farm.Worker,"Zapis 0.3.0 zachowuje farmę, a kampania wskazuje pierwszą rolniczkę");
+            now.owns[Farm.Width] && !now.owns[Farm.Driver] && Campaign.At(now.mission).id==Farm.Pail && now.Rank(Farm.Pail)==1,"Zapis 0.3.0 zachowuje farmę, a kampania wskazuje taczkę");
     }
 }

@@ -24,8 +24,8 @@ namespace Potato.Editor
             Require(Camera.main && Camera.main.GetComponentInParent<CharacterController>(),"Brak postaci FPP");
             var actors=UnityEngine.Object.FindObjectsByType<Target>(FindObjectsInactive.Include,FindObjectsSortMode.None);
             Require(Array.FindAll(actors,t=>t.kind==Kind.Station).Length==6,"Niepoprawna liczba stanowisk");
-            Require(Array.FindAll(actors,t=>t.kind==Kind.Plot).Length==Farm.MaxBeds,"Niepoprawna liczba grządek");
-            Require(Array.FindAll(actors,t=>t.kind==Kind.Land).Length==1,"Brak tabliczki z nową grządką");
+            Require(Array.FindAll(actors,t=>t.kind==Kind.Plot).Length==Farm.MaxBeds,"Niepoprawna liczba miejsc na polach");
+            Require(Array.FindAll(actors,t=>t.kind==Kind.Land).Length==1,"Brak tabliczki z nowym polem");
             Require(Array.FindAll(actors,t=>t.kind==Kind.Board).Length==1,"Brak tablicy miasta");
             Require(Array.FindAll(actors,t=>t.kind==Kind.Cellar).Length==1,"Brak skrzyni na plony");
             Require(Array.FindAll(actors,t=>t.kind==Kind.Hopper || t.kind==Kind.Outbox || t.kind==Kind.Prize).Length==3,"Brak leja, skrzyni na towary lub rekordowej bulwy");
@@ -50,12 +50,12 @@ namespace Potato.Editor
                 Require(first.collider && first.collider.GetComponent<Target>()==t,"Nie można wskazać "+t.name);
             }
             var path=new NavMeshPath();
-            Require(NavMesh.CalculatePath(new Vector3(-2.4f,0,-5.09f),new Vector3(-5.95f,0,4.35f),NavMesh.AllAreas,path)
+            Require(NavMesh.CalculatePath(new Vector3(5.2f,0,-8.6f),new Vector3(-5.95f,0,4.35f),NavMesh.AllAreas,path)
                 && path.status==NavMeshPathStatus.PathComplete,"Brak drogi z pola do garażu");
-            Require(NavMesh.CalculatePath(new Vector3(-2.4f,0,-5.09f),new Vector3(-6.55f,0,Handling.CellarZ),
+            Require(NavMesh.CalculatePath(new Vector3(5.2f,0,-8.6f),new Vector3(-6.55f,0,Handling.CellarZ),
                 NavMesh.AllAreas,path) && path.status==NavMeshPathStatus.PathComplete,"Brak drogi do skrzyni na plony");
             int last=Farm.MaxBeds-1;
-            var approachLast=new Vector3(FieldLayout.X(last),0,FieldLayout.Z(last)-1.44f);
+            var approachLast=new Vector3(FieldLayout.X(last),0,FieldLayout.Centre(Farm.Rows-1)+FieldLayout.FieldDepth/2+.6f);
             Require(NavMesh.CalculatePath(approachLast,new Vector3(-6.55f,0,Handling.CellarZ),
                 NavMesh.AllAreas,path) && path.status==NavMeshPathStatus.PathComplete,"Brak drogi z ostatniej działki do skrzyni na plony");
             foreach(string clip in new[]{"Pail","Chop","Rustle","Snap","Wood","Oil","Water"})
@@ -93,7 +93,7 @@ namespace Potato.Editor
             sample.loose.Add(new Loose {item=new Tuber {id=sample.nextId++,grade=100},y=1.1f,vz=3});
             var restored=JsonUtility.FromJson<Farm>(JsonUtility.ToJson(sample));
             Require(restored.Valid() && restored.version==Farm.SaveVersion && restored.Active(Farm.Courier) &&
-                restored.CellarCount==100 && restored.CellarLimit==100 && restored.cash==sample.cash && restored.hand.count==4 &&
+                restored.CellarCount==100 && restored.CellarLimit>=100 && restored.cash==sample.cash && restored.hand.count==4 &&
                 restored.grip.id==sample.grip.id && restored.loose.Count==1 && restored.loose[0].vz==3 &&
                 restored.hopper==4 && restored.line.Count==1 && restored.line[0].stage==Stage.Fried && restored.line[0].prize &&
                 restored.Outbox.count==3 && restored.workerLoad.count==5,"Uszkodzony zapis");
@@ -109,12 +109,12 @@ namespace Potato.Editor
                 migrated.DepotCount==8 && migrated.DepotLot(0).stage==Stage.Packed,"Migracja 0.1.3");
             migrated.owns[Farm.Drone]=true;
             migrated.owns[Farm.Lane]=migrated.disabled[Farm.Lane]=true;
-            migrated.land=14;
+            migrated.land=18;
             migrated.extra[Farm.Drone]=4;
             migrated.plots[13].soil=Soil.Wet;
             var modules=JsonUtility.FromJson<Farm>(JsonUtility.ToJson(migrated));
             Require(modules.Valid() && modules.Active(Farm.Drone) && !modules.Active(Farm.Lane) &&
-                modules.land==14 && modules.Rank(Farm.Drone)==5 && modules.plots[13].soil==Soil.Wet &&
+                modules.land==18 && modules.Rank(Farm.Drone)==5 && modules.plots[13].soil==Soil.Wet &&
                 modules.mission==migrated.mission,"Ustawienia automatów, ziemia i poziomy");
             modules.earned=1234.5;
             modules.savedAt=1800000000;

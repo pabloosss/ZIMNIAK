@@ -309,6 +309,39 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 - [ ] W wersji Windows sprawdzić zmianę rozdzielczości, pełny ekran i trzy poziomy grafiki.
 - [ ] Przed wydaniem na Steam ustalić nazwę firmy i produktu w ustawieniach projektu, a zapisy przenieść do nowego folderu.
 
+## 0.13.0 • wielkie pola: ręce, wiadro, taczka, odkurzacz
+
+Prośba gracza: bez odkurzacza na starcie i bez kopców. Na początku jedno duże pole pełne ziemniaków, które nosi się w rękach, potem w wiadrze, potem na taczce, a na końcu zbiera odkurzaczem. Pola bardzo duże i ma być ich dużo.
+
+- [x] Dwanaście wielkich pól po obu stronach drogi. Kupuje się je w całości i od razu są pełne ziemniaków.
+- [x] Pierwsze pole ma na starcie 240 ziemniaków. Krzaki znikają stopniowo w miarę zbierania.
+- [x] Nowe modele w dłoniach: złożone rękawice, wiadro, taczka z obracającym się kołem. W każdym widać, ile jest w środku.
+- [x] Odkurzacz to piąty poziom noszenia i zbiera całe rzędy.
+- [x] Kopce i słoiki dziadka zniknęły.
+- [x] Większa mapa, nowe rozmieszczenie taśmy z pola, koszy, szklarni, uli i starego płotu.
+- [x] Nowe ceny, 101 kroków kampanii, podpowiedzi, list dziadka i drzewko ulepszeń.
+- [x] Bez pieniędzy gracz sadzi za darmo, więc nie może utknąć.
+- [x] Olbrzym nie chowa się już w skrzyni na plony.
+- [x] Format zapisu 23 z migracją i testem zapisu 0.12.0.
+
+### Weryfikacja 0.13.0
+
+Wykonane poza Unity:
+
+- [x] 508 testów zasad gry i wczytywania starych zapisów.
+- [x] Kompilacja całego projektu z bibliotekami Unity.
+- [x] Krótka rozgrywka od zera prawdziwym sterowaniem (12 minut gry). Znalazła za wolne odrastanie pola i olbrzyma w skrzyni, oba poprawione.
+- [x] Symulacja tempa trzech godzin gry.
+- [x] Podgląd obrazów w silniku zastępczym: start, cztery sposoby noszenia, mapa na początku i później, drzewko.
+
+Do sprawdzenia w Unity:
+
+- [ ] Odczucie zbierania i noszenia: ruch rąk, wiadra i taczki przy chodzeniu.
+- [ ] Trasy rolników po większej mapie i polecenie **Sprawdź scenę podczas gry**.
+- [ ] Liczba klatek przy dwunastu pełnych polach. Mierzone było sześć, bez rysowania na karcie graficznej.
+- [ ] Wczytanie prawdziwego zapisu z 0.12.0.
+- [ ] Tempo dziesiątego, jedenastego i dwunastego pola. W trzygodzinnej symulacji ostatnie nie zostało kupione.
+
 ## 0.12.0 • nowy wygląd i prostsza gra
 
 Prośba gracza: przebudować grę, zrobić ją bardziej graficzną, trochę uprościć i poprawić ręce, bo są dziwne.

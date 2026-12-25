@@ -16,7 +16,7 @@ namespace Potato
     {
         const int HarvestReserve=2;
         // Of this many potatoes a farmer leaves one in the soil. Only the drones find it.
-        const int Overlooked=6;
+        const int Overlooked=30;
         int overlooked;
         // The bed that a farmer has just worked on, for the view.
         internal readonly bool[] worked=new bool[Farm.MaxBeds];
@@ -25,7 +25,7 @@ namespace Potato
         bool Pass(int bed,int hire,Func<int,bool> step,Func<int> load)
         {
             int maja=hire<0?-1:WorkerTarget();
-            int first=f.WorksFields?bed/3*3:bed, end=f.WorksFields?Math.Min(first+3,f.Area):bed+1;
+            int first=f.WorksFields?Farm.FieldOf(bed)*Farm.Patches:bed, end=f.WorksFields?Math.Min(first+Farm.Patches,f.Area):bed+1;
             bool any=false;
             for(int n=0;n<end-first;n++)
             {
@@ -58,7 +58,7 @@ namespace Potato
                 float side=id%2==0?-1:1;
                 f.loose.Add(new Loose {
                     item=new Tuber {id=id,grade=grade,stage=Stage.Raw},
-                    x=FieldLayout.X(bed)+side*(.55f+.06f*(id%7)),z=FieldLayout.Z(bed)+.12f*(id%9-4),y=.3f,
+                    x=FieldLayout.X(bed)+side*(.4f+.22f*(id%7)),z=FieldLayout.Z(bed)+.34f*(id%9-4),y=.3f,
                     vx=side*.2f,vy=1.3f,wx=side*4,wz=side*2
                 });
             }

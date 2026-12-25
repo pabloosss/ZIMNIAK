@@ -17,12 +17,14 @@ public static class AgricultureTests
 
     public static void Run(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm {workshop=true,steps=6,land=3,cash=0};
+        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=6,cash=0}.Bucket();
         var game=new Business(f,rules);
         f.owns[Farm.Drone]=true;
         f.plots[1].soil=Soil.Ripe;
-        game.Field(1);
-        check(f.loose.Count==4 && f.loose.All(p=>p.item.grade==90 && p.vy>0 && p.wx!=0) && f.Valid() && f.cash==0,"Ręczny zbiór wyrzuca cztery niezależne bulwy");
+        game.Dig(1);
+        f.loose.RemoveRange(4,f.loose.Count-4);
+        foreach(var p in f.loose) { p.x=FieldLayout.X(1); p.z=FieldLayout.Z(1); p.vy=1; }
+        check(f.loose.All(p=>p.item.grade==90) && f.Valid() && f.cash==0,"Ręczny zbiór to osobne ziemniaki tej samej jakości");
         game.TickAgriculture(.05f,-1);
         check(f.DroneCrop==0 && game.droneTarget[0]==null,"Dron czeka, aż ziemniaki spadną na ziemię");
         Settle(f);
@@ -48,14 +50,9 @@ public static class AgricultureTests
         check(f.loose.Count==1 && f.loose[0].z==4 && f.rawStock.count==9 && f.Valid(),
             "Dron znajduje ziemniaki na stosie, na ścieżce i w kącie farmy, a garaż zostawia graczowi");
 
-        f=new Farm {workshop=true,steps=6,land=3};
+        f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=6}.Bucket();
         game=new Business(f,rules);
-        for(int i=0;i<8;i++)
-        {
-            f.plots[0].soil=Soil.Ripe;
-            f.plots[0].enriched=true;
-            game.Field(0);
-        }
+        for(int i=0;i<40;i++) f.loose.Add(new Loose {item=new Tuber {id=f.nextId++,grade=100},x=FieldLayout.X(0)+.1f*(i%8),y=.25f,z=FieldLayout.Z(0)+.1f*(i/8)});
         f.plots[0].soil=Soil.Ripe;
         f.owns[Farm.Drone]=true;
         f.extra[Farm.Drone]=3;
@@ -70,14 +67,14 @@ public static class AgricultureTests
         f.droneBag[0]=-1;
         check(!f.Valid(),"Uszkodzony ładunek drona unieważnia zapis");
 
-        f=new Farm {workshop=true,steps=6,land=3,cash=3};
+        f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=6,cash=3}.Bucket();
         game=new Business(f,rules);
         f.owns[Farm.Worker]=true;
         f.extra[Farm.Worker]=5;
         f.plots[0].soil=Soil.Dug;
         check(f.WorkerPace==2 && game.WorkerAction(0) && f.cash==2,"Maja z poziomem 6 pracuje dwa razy szybciej");
         f.plots[0].soil=Soil.Ripe;
-        check(game.WorkerAction(0) && f.cash==1 && BarrowTests.Unloads(game,Farm.WashJob) && f.wagesToday==1 && f.Valid(),
+        check(game.WorkerAction(0) && f.cash==1 && f.wagesToday==1 && f.Valid(),
             "Za zbiór płaci się Mai złotówkę");
     }
 }

@@ -3,7 +3,7 @@ using static Potato.Models;
 
 namespace Potato
 {
-    // Everything that can be bought, as one tree that grows out of the first bed.
+    // Everything that can be bought, as one tree that grows out of the first field.
     // Drag to move, scroll to come closer, click to buy, hold to keep buying.
     public sealed partial class Ranch
     {
@@ -29,11 +29,11 @@ namespace Potato
             new Node(Farm.Silo,LandCard,Field,1.05f,-1.2f),
             new Node(Farm.Lane,Farm.Silo,Field,2.1f,-1.5f),
 
-            new Node(Farm.Rake,LandCard,Mine,-1.3f,-.12f),
-            new Node(Farm.Pail,Farm.Rake,Mine,-2.4f,-.5f),
-            new Node(Farm.Boots,Farm.Rake,Mine,-2.4f,.52f),
+            new Node(Farm.Pail,LandCard,Mine,-1.3f,-.12f),
+            new Node(Farm.Rake,Farm.Pail,Mine,-2.4f,-.5f),
+            new Node(Farm.Boots,Farm.Pail,Mine,-2.4f,.52f),
 
-            new Node(Farm.Drone,Farm.Pail,Air,-3.5f,-.7f),
+            new Node(Farm.Drone,Farm.Rake,Air,-3.5f,-.7f),
             new Node(Farm.Guard,Farm.Drone,Air,-4.55f,-1.2f),
             new Node(Farm.Cargo,Farm.Drone,Air,-4.6f,-.16f),
 
@@ -361,7 +361,7 @@ namespace Potato
             if(rank>0 && max>1) Paint.Ring(x-r,y-r,2*r,Mathf.Max(.04f,(float)rank/max),full?Hex("FFE48A"):yellow);
             else if(full) Paint.Ring(x-r,y-r,2*r,1,Hex("FFE48A"));
             float art=inner*1.62f;
-            Paint.Symbol(key,x-art/2,y-art/2,art,new Color(1,1,1,locked?.42f:buy || rank>0?1:.72f));
+            Paint.Symbol(PictureOf(key),x-art/2,y-art/2,art,new Color(1,1,1,locked?.42f:buy || rank>0?1:.72f));
 
             if(grown<.9f) return;
             float mark=30*zoom, under=y+r+5*zoom;

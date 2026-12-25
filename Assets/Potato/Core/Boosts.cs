@@ -14,7 +14,7 @@ namespace Potato
 
         public int GoldenChance => GoldenStep*Rank(Golden);
         public float BeeInterval(int rank) => BeeSeconds/(1+.2f*(rank-1));
-        public const float BeeSeconds=20;
+        public const float BeeSeconds=200;
         public static int BellSeconds(int rank) => 10+5*rank;
         public bool Ringing => bellTime>0;
         // How fast the beds and the people on them work at the moment.
@@ -61,14 +61,14 @@ namespace Potato
             for(int field=0;field<f.Fields;field++)
             {
                 float left=0;
-                for(int i=field*3;i<Math.Min(field*3+3,f.Area);i++) if(f.plots[i].soil==Soil.Wet) left+=1-f.plots[i].growth;
+                for(int i=field*Farm.Patches;i<(field+1)*Farm.Patches;i++) if(f.plots[i].soil==Soil.Wet) left+=1-f.plots[i].growth;
                 if(left>most) { best=field; most=left; }
             }
             if(best<0) return;
             f.beeTimer=0;
             beeField=best;
             BeeFlights++;
-            for(int i=best*3;i<Math.Min(best*3+3,f.Area);i++)
+            for(int i=best*Farm.Patches;i<(best+1)*Farm.Patches;i++)
             {
                 var p=f.plots[i];
                 if(p.soil!=Soil.Wet) continue;
