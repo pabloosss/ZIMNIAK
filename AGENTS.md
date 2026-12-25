@@ -1,6 +1,6 @@
 # Potato Empire • zasady pracy
 
-- Projekt to jednoosobowa gra FPP na PC w Unity 2022.3 LTS, C# i URP. Język gry to polski.
+- Projekt to jednoosobowa gra FPP na PC w Unity 6000.2, C# i URP. Język gry to polski.
 - Przed zmianami przeczytaj GAME_DESIGN.md i ROADMAP.md. Zaktualizuj oba po zmianie mechanik.
 - Zachowaj grywalną drogę od pierwszej grządki do sprzedaży. Nowe urządzenie musi mieć model, koszt, efekt w symulacji i działającą interakcję. Nie dodawaj pustych przycisków.
 - Assets/Potato/Core zawiera reguły i zapisywalny stan niezależne od silnika. Dane produktów, maszyn i receptur trzymaj w Assets/Potato/Data. Widok w World odtwarza stan, sterowanie i HUD są w Player.

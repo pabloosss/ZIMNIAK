@@ -146,6 +146,11 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 | 9 | 2354 | 0 | 32 891 zł |
 | 12 | 2518 | 430 | 36 247 zł |
 
+### Przejście na Unity 6
+
+- [x] Projekt działa odtąd na Unity 6000.2.5f1 i URP 17.2. Nowe nazwy fizyki: `linearVelocity`, `linearDamping`, `PhysicsMaterial`. Starsze wersje Unity nie skompilują projektu.
+- [x] Naprawiony błąd CS1061 w `PlayCheck.cs`, który blokował uruchomienie gry. Skrypty edytora są teraz sprawdzane poza Unity jako osobny moduł, z atrapami `UnityEditor` i URP.
+
 ### Do sprawdzenia w Unity 0.1.6
 
 - [ ] Import projektu, konsola bez błędów, Play i **Potato Empire → Sprawdź scenę podczas gry**.
