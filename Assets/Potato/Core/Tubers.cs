@@ -21,11 +21,16 @@ namespace Potato
     {
         // Two columns of fields, one on each side of the lane. The first bed of a field
         // is the middle one, so signs and roofs stand by a bed that is always there.
-        static readonly float[] Rows={-3.65f,-.55f,-10.6f,-13.7f,-10.6f,-13.7f,-20.6f,-23.7f,-20.6f,-23.7f};
-        public static bool East(int field) => field==4 || field==5 || field>=8;
+        // The first two fields lie by the garage. Farther south come blocks of four: two west of the lane, two east of it.
+        public const int Blocks=(Farm.Rows-2)/4;
+        public static bool East(int field) => field>1 && (field-2)%4>1;
         public static float Middle(int field) => East(field)?8.9f:-2.4f;
         public static float X(int i) => Middle(i/3)+(i%3==0?0:i%3==1?-2.4f:2.4f);
-        public static float Z(int i) => Rows[i/3];
+        public static float Z(int i)
+        {
+            int field=i/3;
+            return field==0?-3.65f:field==1?-.55f:-10.6f-10*((field-2)/4)-3.1f*(field%2);
+        }
     }
 
     public sealed partial class Farm
@@ -49,8 +54,8 @@ namespace Potato
         public bool Upgrade()
         {
             if(version==SaveVersion) return Valid();
-            if(version>=1 && version<20) { WidenCatalog(); WidenStaff(); }
-            if(version>=11 && version<=19) return UpgradeCampaign();
+            if(version>=1 && version<21) { WidenCatalog(); WidenStaff(); WidenLand(); }
+            if(version>=11 && version<=20) return UpgradeCampaign();
             if(version==10) return UpgradeLine();
             if(version==9) return UpgradeLine();
             if(version==8) return UpgradeLand();
@@ -136,6 +141,20 @@ namespace Potato
             plots=wide;
             land=owns[OldField4]?12:owns[OldField3]?9:owns[OldField2]?6:3;
         }
+        // Up to format 20 the farm ended after ten fields.
+        void WidenLand()
+        {
+            const int beds=30, fields=10;
+            if(plots?.Length==beds)
+            {
+                Array.Resize(ref plots,MaxBeds);
+                for(int i=beds;i<MaxBeds;i++) plots[i]=new Plot();
+            }
+            if(plantingPlan?.Length==fields) Array.Resize(ref plantingPlan,Rows);
+            if(manualField?.Length==fields) Array.Resize(ref manualField,Rows);
+            if(baskets?.Length==fields) Array.Resize(ref baskets,Rows);
+            if(basketGrades?.Length==fields) Array.Resize(ref basketGrades,Rows);
+        }
         bool UpgradeLand()
         {
             if(owns?.Length!=EquipmentCount || disabled?.Length!=EquipmentCount) return false;
@@ -156,10 +175,10 @@ namespace Potato
         }
         // Up to format 9 the catalog had 54 entries and a single collecting drone.
         // Format 10 had 61 of them, format 11 had 62, format 12 had 65 and formats 13 and 14 had 70,
-        // formats 15 and 16 had 71.
+        // formats 15 and 16 had 71, format 17 had 72 and formats 18 to 20 had 75.
         void WidenCatalog()
         {
-            bool Old<T>(T[] list) => list?.Length==54 || list?.Length==61 || list?.Length==62 || list?.Length==65 || list?.Length==70 || list?.Length==71 || list?.Length==72;
+            bool Old<T>(T[] list) => list?.Length==54 || list?.Length==61 || list?.Length==62 || list?.Length==65 || list?.Length==70 || list?.Length==71 || list?.Length==72 || list?.Length==75;
             if(Old(owns)) Array.Resize(ref owns,EquipmentCount);
             if(Old(disabled)) Array.Resize(ref disabled,EquipmentCount);
             if(Old(extra)) Array.Resize(ref extra,EquipmentCount);
@@ -266,12 +285,19 @@ namespace Potato
             {
                 Tuber t=crop.items[i];
                 float side=(i%2==0?-1:1);
-                // Rich soil brings up to 13 potatoes. Each one needs a spot of its own.
+                // Rich soil brings many potatoes, a golden bed even more. Each one needs a spot of its own.
                 float dx=i<4?side*.39f:i<7?0:i<9?-side*.72f:(i%4<2?.76f:-.76f);
                 float dz=i<4?(i<2?-.23f:.23f):i==5?-.39f:i==6?.39f:i<9?0:side*.4f;
+                float dy=.33f+.027f*i;
+                if(i>12)
+                {
+                    dx=((i-13)%7-3)*.25f;
+                    dz=((i-13)/7%3-1)*.34f;
+                    dy=.9f+.22f*((i-13)/21);
+                }
                 f.loose.Add(new Loose {
                     item=t, x=FieldLayout.X(plot)+dx,
-                    z=FieldLayout.Z(plot)+dz,y=.33f+.027f*i,
+                    z=FieldLayout.Z(plot)+dz,y=dy,
                     vx=side*.19f,vy=1.47f+(t.id%3)*.14f,vz=((t.id%5)-2)*.10f,
                     wx=side*4, wy=i, wz=side*2
                 });

@@ -25,7 +25,7 @@ namespace Potato
 
     public sealed partial class Farm
     {
-        public const int Lane=70, BasketLimit=120, Portion=4, FullPortion=40;
+        public const int Lane=70, BasketLimit=120, Portion=4, FullPortion=80;
         public const float LaneSpeed=2.4f, LaneGap=.6f;
         // What lies in each basket. Potatoes on the belt lose their numbers and get new ones in the store.
         public int[] baskets=new int[Rows], basketGrades=new int[Rows];
@@ -139,7 +139,7 @@ namespace Potato
         {
             int waiting=f.baskets[field];
             if(waiting==0) return;
-            int share=Math.Min(waiting,Math.Max(Farm.Portion,waiting/6));
+            int share=Math.Min(waiting,Math.Max(Farm.Portion,waiting/4));
             float left=LaneLayout.Length(field);
             bool free=true;
             for(int i=0;i<f.parcels.Count;i++)

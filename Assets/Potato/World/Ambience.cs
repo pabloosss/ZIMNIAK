@@ -73,7 +73,7 @@ namespace Potato
                 SetVisible(butterflies[i],day);
                 if(!day) continue;
                 float a=t*(.22f+.03f*(i%4))+i*2.3f;
-                float homeX=i%3==0?-6.5f+i:i%3==1?13.2f:6.2f-i, homeZ=-8.3f-i*2.05f;
+                float homeX=i%3==0?-6.5f+i:i%3==1?13.2f:6.2f-i, homeZ=-8.3f-i*4.2f;
                 var at=new Vector3(homeX+1.6f*Mathf.Sin(a)+.5f*Mathf.Sin(a*2.7f),.75f+.3f*Mathf.Sin(a*3.1f)+.06f*Mathf.Sin(t*9+i),homeZ+1.5f*Mathf.Cos(a*.8f));
                 var step=at-butterflies[i].position;
                 butterflies[i].position=at;
@@ -99,13 +99,13 @@ namespace Potato
                 SetVisible(fireflies[i],dark);
                 if(!dark) continue;
                 float a=t*.21f+i*1.37f;
-                fireflies[i].position=new Vector3(-9+(i*7.31f)%24.5f+Mathf.Sin(a*1.9f)*.8f,.65f+.5f*Mathf.Sin(a*2.3f+i),-27+(i*5.17f)%22+Mathf.Cos(a*1.4f)*.8f);
+                fireflies[i].position=new Vector3(-9+(i*7.31f)%24.5f+Mathf.Sin(a*1.9f)*.8f,.65f+.5f*Mathf.Sin(a*2.3f+i),Map.South+1+(i*7.17f)%42+Mathf.Cos(a*1.4f)*.8f);
                 fireflies[i].localScale=Vector3.one*(.045f*Mathf.Max(0,Mathf.Sin(t*1.7f+i*2.4f)));
             }
             for(int i=0;i<drifting.Length;i++)
             {
                 float k=Mathf.Repeat(t*.085f+i*.391f,1);
-                drifting[i].position=new Vector3(Map.West-3.6f+(i%4)*.9f+k*2.6f+.3f*Mathf.Sin(k*9+i),2.6f*(1-k)+.02f,-1.5f-i*2.1f+.25f*Mathf.Cos(k*8));
+                drifting[i].position=new Vector3(Map.West-3.6f+(i%4)*.9f+k*2.6f+.3f*Mathf.Sin(k*9+i),2.6f*(1-k)+.02f,-1.5f-i*3.7f+.25f*Mathf.Cos(k*8));
                 drifting[i].rotation=Quaternion.Euler(200*k+i*40,310*k,130*k);
                 drifting[i].localScale=new Vector3(.07f,.006f,.045f)*Mathf.Min(1,(1-k)*8);
             }

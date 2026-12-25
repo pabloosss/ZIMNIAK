@@ -24,6 +24,7 @@ namespace Potato
             switch(id)
             {
                 case Starch: return 2;
+                case Slices: return (int)Stage.Sliced;
                 case Thermostat: return 4;
                 case Premium: case Pallet: case Kiosk: case Cargo: case Fame: return Machines;
                 case Triple: case Intake: case Courier: case Width: case Depot: case Guard:

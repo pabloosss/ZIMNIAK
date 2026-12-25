@@ -41,6 +41,7 @@ namespace Potato
             BuildLandSign();
             BuildVan();
             BuildLane();
+            BuildBoosts();
             BuildHeirlooms();
             m.Merge();
             BuildPaths();
@@ -73,7 +74,7 @@ namespace Potato
             settings.overrideVoxelSize=true;
             settings.voxelSize=.09f;
             navigation=NavMeshBuilder.BuildNavMeshData(settings,ground,
-                new Bounds(new Vector3(3,0,-10),new Vector3(30,6,42)),Vector3.zero,Quaternion.identity);
+                new Bounds(new Vector3(3,0,Map.MidZ),new Vector3(30,6,Map.North-Map.South+6)),Vector3.zero,Quaternion.identity);
             if(navigation) instance=NavMesh.AddNavMeshData(navigation);
         }
         public void Dispose()
@@ -114,8 +115,9 @@ namespace Potato
             }
             float path=Inside(0,1,18.4f,4.6f);
             path=Mathf.Max(path,Inside(5.2f,-4,4.6f,11.2f));
-            path=Mathf.Max(path,Inside(3.25f,-13.6f,1.9f,26f));
-            path=Mathf.Max(path,Inside(3.25f,-17.1f,17.4f,2.2f));
+            path=Mathf.Max(path,Inside(3.25f,(Map.South+.8f)*.5f,1.9f,-Map.South-2));
+            for(int block=1;block<FieldLayout.Blocks;block++)
+                path=Mathf.Max(path,Inside(3.25f,-7.1f-10*block,17.4f,2.2f));
             path=Mathf.Max(path,Inside(-1.9f,-6.82f,9.4f,1.4f));
             path=Mathf.Max(path,Inside(12.4f,5.2f,7.6f,2.6f));
             path=Mathf.Max(path,TrackDepth(x,z));
@@ -137,7 +139,7 @@ namespace Potato
             var color=Color.Lerp(grass,Color.Lerp(earth,rut,.45f),Ramp(-.13f,.02f,ragged));
             color=Color.Lerp(color,earth,Ramp(.02f,.3f,ragged));
             // Blend into the plain meadow well before the edge of the sheet.
-            float edge=Mathf.Min(30-Mathf.Abs(x-3),32-Mathf.Abs(z+10));
+            float edge=Mathf.Min(30-Mathf.Abs(x-3),42-Mathf.Abs(z-Map.MidZ));
             return Color.Lerp(meadow,color,Mathf.Clamp01(Mathf.Max(edge/6,TrackDepth(x,z)*3)));
         }
         void Garage()

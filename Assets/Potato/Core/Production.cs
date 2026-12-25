@@ -72,6 +72,7 @@ namespace Potato
                     if (f.cash < (employee ? WorkerPay+Farm.SeedPrice : Farm.SeedPrice)) return false;
                     Pay(Farm.SeedPrice);
                     p.variety=f.plantingPlan[i/3];
+                    PlantLuck(p);
                     p.soil = Soil.Planted;
                     break;
                 case Soil.Planted: p.soil = Soil.Wet; break;
@@ -122,12 +123,14 @@ namespace Potato
             TickPests(dt);
             TickContracts(dt);
             TickDrones(dt);
+            float tempo=f.FieldTempo;
+            TickBoosts(dt);
             for (int i = 0; i < f.Area; i++)
             {
                 var p = f.plots[i];
                 Sprinkle(i);
                 if (p.soil != Soil.Wet) continue;
-                p.growth = Math.Min(1, p.growth + dt / f.GrowthFor(i));
+                p.growth = Math.Min(1, p.growth + tempo * dt / f.GrowthFor(i));
                 if (p.growth >= 1) p.soil = Soil.Ripe;
             }
             TickLane(dt);

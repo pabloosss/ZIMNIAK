@@ -23,12 +23,12 @@ MonoBehaviour:
   - label: "Wszystkie silniki"
     description: "Cała taśma jedzie szybciej."
     cost: 2200
-    max: 20
+    max: 30
     growth: 1.6
   - label: "Żyzna gleba"
     description: "Więcej ziemniaków z każdej grządki."
     cost: 75
-    max: 6
+    max: 10
     growth: 4.2
   - label: "Oszczędny prąd"
     description: "1 zł prądu wystarcza na dłużej."

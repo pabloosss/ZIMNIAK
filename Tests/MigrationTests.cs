@@ -57,7 +57,7 @@ static class MigrationTests
         old.sold=60;
         f=Read(old);
         check(f.Upgrade() && f.Upgrade() && f.Valid() && f.version==Farm.SaveVersion && f.land==12 && f.Fields==4 && f.plots.Length==Farm.MaxBeds &&
-            f.plantingPlan.SequenceEqual(new[]{0,1,2,0,0,0,0,0,0,0}) && f.manualField[3] && f.manualField.Length==Farm.Rows,
+            f.plantingPlan.SequenceEqual(new[]{0,1,2}.Concat(new int[Farm.Rows-3])) && f.manualField[3] && f.manualField.Length==Farm.Rows,
             "Zapis w formacie 8 zachowuje cztery pola, plan zasiewów i tryb ręczny");
         // Every crop stays at the same place in the world although beds are numbered differently.
         bool crops=true;

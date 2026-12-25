@@ -14,8 +14,8 @@ namespace Potato
                 width=Map.East-Map.West, depth=Map.North-Map.South;
             Wall(midX,-.15f,midZ,width+6,.3f,depth+6);
             // The yard with the western fields, then the land south and east of the shop.
-            Ground(new Vector3(-1,-.12f,-10.7f),new Vector3(16,.24f,31.4f),0);
-            Ground(new Vector3(10.9f,-.12f,-17.45f),new Vector3(8.2f,.24f,17.9f),0);
+            Ground(new Vector3(-1,-.12f,(5+Map.South+1.6f)*.5f),new Vector3(16,.24f,5-Map.South-1.6f),0);
+            Ground(new Vector3(10.9f,-.12f,(-8.5f+Map.South+1.6f)*.5f),new Vector3(8.2f,.24f,-8.5f-Map.South-1.6f),0);
             FarmGround();
             Countryside();
             Fence();
@@ -28,7 +28,7 @@ namespace Potato
             Tractor(new Vector3(12.9f,0,4.9f));
             Scarecrow(new Vector3(14.6f,0,-9.2f));
             // Lamps along the middle lane show the way to the far fields.
-            for(int j=0;j<3;j++) LaneLamp(4.5f,-7.4f-j*9.6f);
+            for(int j=0;j<=FieldLayout.Blocks;j++) LaneLamp(4.5f,-7.4f-j*9.6f);
             Woods();
             Yardware();
             BuildAmbience();
@@ -37,7 +37,7 @@ namespace Potato
         // The painted sheet under the farm and the pebbles on its paths.
         void FarmGround()
         {
-            const float x=3, z=-10, w=60, d=64;
+            const float x=3, z=Map.MidZ, w=60, d=84;
             var sheet=new Sculpt();
             for(int j=0;j<2;j++) for(int i=0;i<2;i++)
                 sheet.Add(new Vector3((i-.5f)*w,0,(j-.5f)*d),Vector3.up,Color.white,new Vector2(i,j));
@@ -45,7 +45,7 @@ namespace Potato
             m.Piece(root,m.Own(sheet.Build("Ziemia")),m.Land("Ziemia",1280,x,z,w,d,GroundColor),new Vector3(x,.004f,z),0,1,false);
             var dice=new System.Random(3);
             var stones=new Sculpt();
-            for(int j=0;j<1500;j++)
+            for(int j=0;j<2300;j++)
             {
                 float px=Between(dice,Map.West,Map.East), pz=Between(dice,Map.South,4);
                 float path=PathDepth(px,pz);
@@ -67,7 +67,7 @@ namespace Potato
         // How far a point lies outside the flat land of the farm.
         static float Beyond(float x,float z)
         {
-            float dx=Mathf.Max(0,Mathf.Abs(x-3)-34), dz=Mathf.Max(0,Mathf.Abs(z+10)-36);
+            float dx=Mathf.Max(0,Mathf.Abs(x-3)-34), dz=Mathf.Max(0,Mathf.Abs(z-Map.MidZ)-46);
             return Mathf.Sqrt(dx*dx+dz*dz);
         }
         static float Relief(float x,float z)
@@ -75,7 +75,7 @@ namespace Potato
             float away=Beyond(x,z);
             float rise=Ramp(0,70,away)*6.5f*Noise(x*.021f+40,z*.021f+40)+Ramp(35,210,away)*34*Noise(x*.0085f+90,z*.0085f+17);
             // The road runs through a flat valley.
-            return -.05f+rise*Ramp(5,42,Mathf.Abs(z+34));
+            return -.05f+rise*Ramp(5,42,Mathf.Abs(z-Map.Road));
         }
         static readonly Color[] crops=System.Array.ConvertAll(
             new[]{"8FAE4B","C9B45A","6E963F","A9B95A","D8C173","5E8A3E","9C8A55","B4C267"},Hex);
@@ -124,7 +124,7 @@ namespace Potato
             {
                 float a=Between(dice,0,2*Mathf.PI), r=Mathf.Sqrt(Between(dice,.03f,.8f))*300;
                 float px=x+Mathf.Cos(a)*r, pz=z+Mathf.Sin(a)*r;
-                if(Beyond(px,pz)<16 || pz>0 && Mathf.Abs(px-TrackX)<6 || Mathf.Abs(pz+34)<12) continue;
+                if(Beyond(px,pz)<16 || pz>0 && Mathf.Abs(px-TrackX)<6 || Mathf.Abs(pz-Map.Road)<12) continue;
                 float thick=Noise(px*.018f+11,pz*.018f+5);
                 if(thick<.60f && dice.Next(26)!=0) continue;
                 bool needles=Noise(px*.03f+50,pz*.03f)>.5f;
@@ -199,7 +199,7 @@ namespace Potato
             if(x>-7.9f && x<7.9f && z>2.2f && z<8.3f) return false;
             if(x<-6.7f && x>-9.6f && z>-8.5f && z<1.2f || x>6.4f && x<10.4f && z>-3.4f && z<7.2f) return false;
             if(x>11 && x<15.2f && z>-8.4f && z<-3.4f) return false;
-            return !Near(x,z,PondAt.x,PondAt.z,8.4f) && Mathf.Abs(z+34)>3.3f &&
+            return !Near(x,z,PondAt.x,PondAt.z,8.4f) && Mathf.Abs(z-Map.Road)>3.3f &&
                 !(Mathf.Abs(x-24)<4.2f && Mathf.Abs(z-13)<3.3f) && !Near(x,z,-16,15,2.9f);
         }
         void Meadow()
@@ -209,7 +209,7 @@ namespace Potato
             grass=m.Group(root,"Łąka",Vector3.zero);
             Color[] petals={Tone("FFF6E6"),Tone("F4C63C"),Tone("D94A3A"),Tone("6D86D6"),Tone("E7A6C4")};
             Color eye=Tone("E9A72E"), straw=Tone("C2C465");
-            for(float cz=-41;cz<21;cz+=cell) for(float cx=-26;cx<32;cx+=cell)
+            for(float cz=Map.South-13;cz<21;cz+=cell) for(float cx=-26;cx<32;cx+=cell)
             {
                 var s=new Sculpt();
                 int tries=(int)(cell*cell*11);
@@ -251,21 +251,21 @@ namespace Potato
         void Woods()
         {
             var dice=new System.Random(12);
-            for(int j=0;j<150;j++)
+            for(int j=0;j<190;j++)
             {
-                float a=j*2.4f, r=Between(dice,23,58), s=Between(dice,.85f,1.5f);
-                float x=3+Mathf.Cos(a)*r, z=-10+Mathf.Sin(a)*r;
+                float a=j*2.4f, r=Between(dice,23,68), s=Between(dice,.85f,1.5f);
+                float x=3+Mathf.Cos(a)*r, z=Map.MidZ+Mathf.Sin(a)*r;
                 // Leave the farm, the road, the pond and the buildings in the open.
-                if(Map.Inside(x,z,3.6f) || Mathf.Abs(z+34)<5.4f || z>-3 && Mathf.Abs(x-TrackX)<3.4f || Near(x,z,PondAt.x,PondAt.z,11) || Near(x,z,24,13,8.5f) || Near(x,z,-16,15,7) ||
-                    x<Map.West && x>Map.West-9 && z<4 && z>-26) continue;
+                if(Map.Inside(x,z,3.6f) || Mathf.Abs(z-Map.Road)<5.4f || z>-3 && Mathf.Abs(x-TrackX)<3.4f || Near(x,z,PondAt.x,PondAt.z,11) || Near(x,z,24,13,8.5f) || Near(x,z,-16,15,7) ||
+                    x<Map.West && x>Map.West-9 && z<4 && z>Map.South+2) continue;
                 var kind=Noise(x*.06f+4,z*.06f+9)>.56f?Models.Wild.Spruce:j%4==0?Models.Wild.Birch:Models.Wild.Oak;
                 m.Tree(root,kind,j%3+(r>36?3:0),x,z,kind==Models.Wild.Spruce?s*1.2f:s,j*47);
             }
             // Bushes along the outer side of the fence.
-            for(int j=0;j<34;j++)
+            for(int j=0;j<54;j++)
             {
                 bool east=j%2==0;
-                float x=(east?Map.East+1.3f:Map.West-1.3f)+Between(dice,-.3f,.5f), z=Between(dice,-27,7);
+                float x=(east?Map.East+1.3f:Map.West-1.3f)+Between(dice,-.3f,.5f), z=Between(dice,Map.South+1,7);
                 if(east && Mathf.Abs(z-TrackZ)<3 || east && z>0 && x>17) continue;
                 if(east && Near(x,z,PondAt.x,PondAt.z,9.4f)) continue;
                 m.Bush(root,j%3,x,z,Between(dice,.75f,1.35f),j*71);
@@ -275,7 +275,7 @@ namespace Potato
 
         void Orchard()
         {
-            for(int j=0;j<14;j++)
+            for(int j=0;j<24;j++)
                 m.Tree(root,Models.Wild.Apple,j%3,Map.West-3.4f-(j%2)*3.1f,1-(j/2)*4.1f,1.12f+.12f*(j%3),j*83);
             for(int j=0;j<5;j++)
             {
@@ -376,22 +376,22 @@ namespace Potato
         }
         void Road()
         {
-            m.Box(set,3,-.006f,-34,640,.04f,5,"6E6A63");
+            m.Box(set,3,-.006f,Map.Road,640,.04f,5,"6E6A63");
             for(int e=-1;e<=1;e+=2)
             {
-                m.Box(set,3,-.012f,-34+e*2.75f,640,.03f,.7f,"C6A06B");
-                m.Box(set,3,.012f,-34+e*2.25f,300,.012f,.09f,Milk);
+                m.Box(set,3,-.012f,Map.Road+e*2.75f,640,.03f,.7f,"C6A06B");
+                m.Box(set,3,.012f,Map.Road+e*2.25f,300,.012f,.09f,Milk);
             }
-            for(int j=-24;j<=24;j++) m.Box(set,3+j*3.6f,.012f,-34,1.7f,.012f,.14f,Milk);
+            for(int j=-24;j<=24;j++) m.Box(set,3+j*3.6f,.012f,Map.Road,1.7f,.012f,.14f,Milk);
             for(int j=-3;j<=3;j++)
             {
                 float x=3+j*11;
-                m.Can(set,x,3.2f,-30.5f,.2f,6.4f,Wood);
-                m.Box(set,x,5.9f,-30.5f,.12f,.14f,1.7f,Wood);
+                m.Can(set,x,3.2f,Map.Road+3.5f,.2f,6.4f,Wood);
+                m.Box(set,x,5.9f,Map.Road+3.5f,.12f,.14f,1.7f,Wood);
                 for(int s=-1;s<=1;s+=2)
                 {
-                    m.Can(set,x,6.06f,-30.5f+s*.7f,.1f,.2f,Milk);
-                    if(j<3) m.Box(set,x+5.5f,6.08f,-30.5f+s*.7f,11,.025f,.025f,Dark);
+                    m.Can(set,x,6.06f,Map.Road+3.5f+s*.7f,.1f,.2f,Milk);
+                    if(j<3) m.Box(set,x+5.5f,6.08f,Map.Road+3.5f+s*.7f,11,.025f,.025f,Dark);
                 }
             }
         }

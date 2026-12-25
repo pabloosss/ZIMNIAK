@@ -1,5 +1,5 @@
 // Every icon is drawn in a 96 × 96 box. Order here is the order in the sheet, so only append.
-// The first 71 match equipment ids, the next 6 levels, the next 5 flavours, then Icon in Paint.cs.
+// The first 79 match equipment ids, the next 6 levels, the next 5 flavours, then Icon in Paint.cs.
 const O='#3a2216', W=3.6;
 const st=`stroke="${O}" stroke-width="${W}" stroke-linejoin="round" stroke-linecap="round"`;
 const p=(d,f)=>`<path d="${d}" fill="${f}" ${st}/>`;
@@ -207,6 +207,14 @@ const equipment=[
  person('#3f6fa8','#e8ae84','#2e221c',straw('#e2b455'),at(78,74,.85,0,sprout())),
  person('#d9733b','#f4c6a0','#d9a441',straw('#eac36a'),at(76,76,.72,0,potato()),1),
  person('#7a5c9a','#db9c74','#b9b4aa',straw('#c98f2e'),at(76,74,.7,0,bucket())),
+ // 75 golden bed
+ Array.from({length:10},(_,i)=>g(48,42,1,i*36,p('M-4-30L0-42L4-30Z',gold))).join('')+at(48,64,.92,0,p('M0-20L42 0L0 22L-42 0Z',soil)+p('M-42 0V9L0 31L42 9V0L0 22Z',gold)+l('M-28 0L4 15M-14-7L18 8M0-13L31 1',soilD,4))+at(48,40,.95,-10,potato('#ffd24a','#e8a21e'))+at(76,22,.4,0,star('#fff')),
+ // 76 hives
+ r(20,22,46,18,5,'#ffe2a6')+r(16,40,54,20,5,'#ffd27a')+r(12,60,62,22,5,gold)+r(24,12,38,11,4,wood)+r(33,66,20,9,4.5,dark)+l('M22 82V90M64 82V90',O,7)+at(76,30,1,16,e(-4,-9,7,9,'#e9f7fb')+e(6,-9,7,9,'#e9f7fb')+e(0,3,14,10,gold)+l('M-3-6V12M4-6V12',O,4)+dot(10,0,2,O))+at(84,58,.62,-14,e(-4,-9,7,9,'#e9f7fb')+e(6,-9,7,9,'#e9f7fb')+e(0,3,14,10,gold)+l('M-3-6V12M4-6V12',O,4)),
+ // 77 bell
+ r(10,10,76,10,4,wood)+l('M48 20V28',O,8)+at(48,54,1,10,p('M-9-28C-6-34 6-34 9-28C22-22 18 4 30 18H-30C-18 4-22-22-9-28Z',gold)+r(-34,16,68,9,4,goldD)+c(0,31,7,dark)+hi('M-11-18C-14-8-13 0-17 9',4))+l('M12 38C6 46 6 56 11 64M84 38C90 46 90 56 85 64',gold,5),
+ // 78 thinner slices
+ [[18,64,0],[30,57,1],[42,50,2],[54,43,3],[66,36,4]].map(([x,y])=>at(x,y,1,0,`<ellipse rx="9" ry="21" transform="rotate(24)" fill="#ffd766" ${st}/><ellipse rx="4.5" ry="14" transform="rotate(24)" fill="none" stroke="#efae3a" stroke-width="2.6"/>`)).join('')+at(80,28,1,0,l('M0-18V-2',O,2))+at(74,70,.86,0,plus(0,0)),
 ];
 // salt grains under the shaker
 equipment[4]+=[[22,64],[14,74],[28,78],[18,86],[34,88],[30,66]].map(([x,y])=>`<rect x="${x-3}" y="${y-3}" width="6" height="6" rx="1.5" fill="#fff" stroke="${O}" stroke-width="1.8"/>`).join('');
@@ -287,4 +295,4 @@ const single=[
  p('M18 14H74C78 14 80 16 80 20V82C80 86 78 88 74 88H18Z','#b04a4c')+p('M24 20H72V82H24Z',cream)+r(14,14,12,74,3,'#8c3638')+at(50,40,.62,0,slice())+l('M34 62H64M34 72H56',woodD,4),
 ];
 module.exports=[...equipment,...levels,...flavors,...single];
-if(equipment.length!==75||levels.length!==6||flavors.length!==5) throw Error('Zła liczba ikon '+equipment.length);
+if(equipment.length!==79||levels.length!==6||flavors.length!==5) throw Error('Zła liczba ikon '+equipment.length);

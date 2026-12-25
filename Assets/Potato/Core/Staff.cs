@@ -23,7 +23,7 @@ namespace Potato
         public bool Working(int hire) => Active(hireIds[hire]);
         // A fifth of the base speed for each training, half as much again at the favourite job.
         public float StaffPace(int hire) => StaffPace(hire,PostOf(hire));
-        public float StaffPace(int hire,Post post) => LevelRate(hireIds[hire])*(post==Talent(hire)?1.5f:1)*(post==Post.Field?ToolRate:1);
+        public float StaffPace(int hire,Post post) => LevelRate(hireIds[hire])*(post==Talent(hire)?1.5f:1)*(post==Post.Field?ToolRate*FieldTempo:1);
         public bool HasFarmers => owns[Worker] || PeopleAt(Post.Field)>0;
         public int PeopleAt(Post post)
         {

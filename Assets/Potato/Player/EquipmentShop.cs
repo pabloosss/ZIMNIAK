@@ -33,11 +33,11 @@ namespace Potato
         }
         static readonly Shelf[][] shelves={
             new Shelf[0],
-            new[]{new Shelf(0,"Grządki",LandCard,FirstLevel+Farm.Compost,Farm.Sprinkler,Farm.Silo),
-                new Shelf(1,"Praca na polu",Farm.Tools,Farm.Lane),new Shelf(1,"Dla Ciebie",Farm.Pail,Farm.Rake,Farm.Boots)},
+            new[]{new Shelf(0,"Grządki",LandCard,FirstLevel+Farm.Compost,Farm.Sprinkler,Farm.Golden,Farm.Hives,Farm.Silo),
+                new Shelf(1,"Praca na polu",Farm.Tools,Farm.Bell,Farm.Lane),new Shelf(1,"Dla Ciebie",Farm.Pail,Farm.Rake,Farm.Boots)},
             new[]{new Shelf(0,"Ludzie",Farm.Worker,Farm.Olek,Farm.Franek,Farm.Zosia,Farm.Staszek,Farm.Bartek,Farm.Kasia,Farm.Hania)},
             new[]{new Shelf(0,"Maszyny w kolejności taśmy",0,1,2,3,4,5),
-                new Shelf(1,"Cała taśma",Farm.Width,FirstLevel+Farm.Tuning,Farm.Thermostat,Farm.Triple),new Shelf(1,"Początek i koniec",Farm.Intake,Farm.Depot)},
+                new Shelf(1,"Cała taśma",Farm.Slices,Farm.Width,FirstLevel+Farm.Tuning,Farm.Thermostat,Farm.Triple),new Shelf(1,"Początek i koniec",Farm.Intake,Farm.Depot)},
             new[]{new Shelf(0,"Sprzedają za Ciebie",Farm.Driver,Farm.Courier,Farm.Surplus,Farm.Kiosk),
                 new Shelf(1,"Wyższe ceny",FirstLevel+Farm.Brand,FirstLevel+Farm.Orders,Farm.Starch)},
             new[]{new Shelf(0,"Twoje drony",Farm.Drone,Farm.Guard,Farm.Cargo)},
@@ -124,6 +124,8 @@ namespace Potato
                 case Farm.Depot: return Farm.DepotSize*(1+level)+" szt.";
                 case Farm.Triple: return 1+level+(level==0?" rząd":level<4?" rzędy":" rzędów");
                 case Farm.Width: return 2+level+" szt.";
+                case Farm.Golden: return Farm.GoldenStep*level+"%";
+                case Farm.Slices: return 100+10*level+" szt.";
                 case Farm.Thermostat: return level==0?"pełny koszt":"−"+10*level+"%";
             }
             if(Farm.IsHire(key)) return level==0?"brak":100+20*(level-1)+"%";
@@ -132,6 +134,9 @@ namespace Potato
             switch(key)
             {
                 case Farm.Sprinkler: return "+"+(5*(level-1)+10*Mathf.Max(0,level-Farm.RoofLevel+1))+"%";
+                case Farm.Hives: return Seconds(f.BeeInterval(level));
+                case Farm.Bell: return Farm.BellSeconds(level)+" s";
+                case Farm.Intake: return PerSecond(f.HopperLimit/2/game.IntakeSeconds(level));
                 case Farm.Worker: return 100+20*(level-1)+"%";
                 case Farm.Courier: case Farm.Kiosk: return Seconds(rules.machines[key].seconds/pace);
                 case Farm.Cargo: return 3*level+" szt.";
@@ -182,7 +187,11 @@ namespace Potato
                 case Farm.Driver: return "na jeden kurs";
                 case Farm.Starch: return "za 10 obierek";
                 case Farm.Surplus: return "ziemniaków na raz";
-                case Farm.Intake: return "podajnik";
+                case Farm.Intake: return "wjeżdża do leja";
+                case Farm.Golden: return "grządek daje podwójny plon";
+                case Farm.Hives: return "jedno pole od razu dojrzewa";
+                case Farm.Bell: return "całe pole pracuje dwa razy szybciej";
+                case Farm.Slices: return "towaru ze 100 ziemniaków";
                 default: return "";
             }
         }
@@ -236,6 +245,7 @@ namespace Potato
                 case Farm.Courier: return !f.autoCourier?"Pauza":f.courierTimer==0?"Czeka na towar":
                     "Odbiór za "+Mathf.CeilToInt(game.CourierInterval-f.courierTimer)+" s";
                 case Farm.Driver: return DriverState();
+                case Farm.Hives: return f.Active(i)?"Wylot za "+Mathf.CeilToInt(Mathf.Max(0,f.BeeInterval(f.Rank(i))-f.beeTimer))+" s":"Pauza";
                 case Farm.Drone: case Farm.Guard: case Farm.Cargo: return f.Active(i)?FleetState(i):"Pauza";
                 default: return f.Active(i)?"Działa":"Pauza";
             }

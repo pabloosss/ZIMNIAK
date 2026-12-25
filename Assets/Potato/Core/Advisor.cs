@@ -79,7 +79,7 @@ namespace Potato
             return f.rawStock.count>=f.RowSize?Choke.Hopper:Choke.Field;
         }
 
-        static readonly int[] morePotatoes={Farm.Sprinkler,Farm.Worker,Farm.Olek,Farm.Franek,Farm.Zosia,Farm.Staszek,Farm.Tools,Farm.Drone},
+        static readonly int[] morePotatoes={Farm.Sprinkler,Farm.Worker,Farm.Olek,Farm.Franek,Farm.Zosia,Farm.Staszek,Farm.Tools,Farm.Golden,Farm.Hives,Farm.Drone},
             moreFeed={Farm.Bartek,Farm.Intake}, moreSpeed={Farm.Width,Farm.Kasia},
             moreSales={Farm.Driver,Farm.Hania,Farm.Depot,Farm.Courier,Farm.Kiosk};
         Predicate<Mission> offered;   // What the shop shows. Null means everything.

@@ -15,7 +15,8 @@ namespace Potato
         int goal=-1;
         float task, stride;
 
-        static readonly string[] rowColors={Pine,Blue,"974548","6F568F","B0702C","4E7A3A","2F6F8F","A04B6A","7A5B34","54608F"};
+        static readonly string[] rowColors={Pine,Blue,"974548","6F568F","B0702C","4E7A3A","2F6F8F","A04B6A","7A5B34","54608F",
+            "3E8E7E","B5533C","8A7A2E","5B4F9E","C0703A","3B7D4F","9E5A86","4C6B7A"};
         readonly TextMesh[,] varietySigns=new TextMesh[RowCount,2], yieldSigns=new TextMesh[RowCount,2];
         readonly MeshRenderer[] fieldLights=new MeshRenderer[Farm.MaxBeds];
         readonly int[] extraYield=new int[RowCount];
@@ -337,6 +338,7 @@ namespace Potato
             AnimateDirt(delta);
             if(f.workshop || !lineShown) { lineShown=true; MachinesView(delta); LineView(delta); }
             LaneMotion(delta);
+            BoostsView(delta);
             HeirloomView(delta);
             DayCycle(cam);
             AmbienceView();

@@ -121,28 +121,42 @@ namespace Potato
             if(Toggle(x+w-68,y+8,on) && game.ToggleDevice(key)) { sound.Click(); Save(false); }
         }
         // Things that can be paused.
-        static readonly int[] switched={Farm.Lane,Farm.Intake,Farm.Courier,Farm.Surplus,Farm.Kiosk,Farm.Starch,Farm.Drone,Farm.Guard,Farm.Cargo};
+        static readonly int[] switched={Farm.Lane,Farm.Intake,Farm.Courier,Farm.Surplus,Farm.Kiosk,Farm.Starch,Farm.Drone,Farm.Guard,Farm.Cargo,Farm.Hives};
 
         // What grows on every field, and whether the farmers may work there.
         void SowingPlan(float x,float y)
         {
-            PageTitle(x,y,FieldPage,"Co sadzić na polach","Zmiana działa od następnego sadzenia");
-            const float w=(LeftWidth-2*Gap)/3, h=110;
+            PageTitle(x,y,FieldPage,"Co sadzić na polach","Od następnego sadzenia");
+            if(f.Fields>1)
+            {
+                Text(x+LeftWidth-374,y,86,34,"Wszędzie",15,bark,true,TextAnchor.MiddleRight);
+                for(int j=0;j<Farm.Varieties;j++)
+                {
+                    if(!Button(x+LeftWidth-280+j*94,y+1,90,34,Farm.Cultivar(j),true,button)) continue;
+                    for(int r=0;r<f.Fields;r++) game.PlanCrop(r,j);
+                    sound.Click();
+                    Save(false);
+                }
+            }
+            // More than twelve fields need smaller cards.
+            int across=f.Fields>12?4:3;
+            bool small=across==4;
+            float w=(LeftWidth-(across-1)*Gap)/across, h=small?88:110;
             for(int r=0;r<f.Fields;r++)
             {
-                float left=x+r%3*(w+Gap), top=y+46+r/3*(h+Gap-1);
+                float left=x+r%across*(w+Gap), top=y+46+r/across*(h+(small?6:Gap-1));
                 Sheet(left,top,w,h,sheet,line);
                 Text(left+12,top+5,90,30,"Pole "+(r+1),18,bark,true);
                 int v=f.plantingPlan[r];
-                Text(left+98,top+5,w-172,30,f.manualField[r]?"tylko Ty":"rolnicy",14,f.manualField[r]?soft:green,true,TextAnchor.MiddleRight);
+                if(!small) Text(left+98,top+5,w-172,30,f.manualField[r]?"tylko Ty":"rolnicy",14,f.manualField[r]?soft:green,true,TextAnchor.MiddleRight);
                 if(Toggle(left+w-68,top+6,!f.manualField[r]) && game.ToggleField(r)) { sound.Click(); Save(false); }
                 float each=(w-24)/Farm.Varieties;
                 for(int j=0;j<Farm.Varieties;j++)
-                    if(Button(left+12+each*j,top+40,each-4,34,Farm.Cultivar(j),true,v==j?yellow:button) && game.PlanCrop(r,j))
+                    if(Button(left+12+each*j,top+(small?37:40),each-4,small?28:34,Farm.Cultivar(j),true,v==j?yellow:button) && game.PlanCrop(r,j))
                     { sound.Click(); Save(false); }
                 int yield=Farm.BaseYield(v)+f.levels[Farm.Compost];
-                Text(left+12,top+78,w-24,24,yield+" szt., "+(yield+1)+" z nawozem, "+
-                    (Farm.BaseGrowth(v)/f.GrowthRate).ToString("0.#",digits)+" s",14,soft,true);
+                Text(left+12,top+(small?65:78),w-24,small?20:24,(small?yield+1+" szt., ":yield+" szt., "+(yield+1)+" z nawozem, ")+
+                    (Farm.BaseGrowth(v)/f.GrowthRate).ToString("0.#",digits)+" s",small?12.5f:14,soft,true);
             }
         }
     }

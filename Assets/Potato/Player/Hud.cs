@@ -226,9 +226,21 @@ namespace Potato
             Paint.Box(x+248-wide,top,wide,34,Fade(line,alpha*.85f),12);
             Text(x+248-wide,top,wide-13,33,change,20,Fade(gain?good:bad,alpha),true,TextAnchor.MiddleRight);
         }
+        // The bell can be rung from anywhere. The bar shows how long it still rings or rests.
+        void BellCard(float y)
+        {
+            Card(20,y,330,40,f.Ringing?Hex("7A5410"):dark);
+            Symbol(Farm.Bell,28,y+4,32);
+            if(game.CanRing) { Prompt(66,y,276,39,"B   Zadzwoń na pole",15,yellow,true); return; }
+            Text(66,y,128,39,f.Ringing?"Pole 2 × szybciej":"Dzwon odpoczywa",15,f.Ringing?yellow:muted,true);
+            Bar(201,y+13,86,13,f.Ringing?f.bellTime/Farm.BellSeconds(f.Rank(Farm.Bell)):1-f.bellRest/Farm.BellRest,f.Ringing?yellow:track2);
+            Text(290,y,50,39,Mathf.CeilToInt(f.Ringing?f.bellTime:f.bellRest)+" s",14,f.Ringing?yellow:muted,true,TextAnchor.MiddleRight);
+        }
+        static readonly Color track2=Hex("B99A6A");
         void Carried()
         {
             float y=height-106;
+            if(f.owns[Farm.Bell]) BellCard(y-92);
             bool full=f.CellarCount>=f.CellarLimit, empty=f.hand.Empty;
             Card(20,y-46,330,40,dark);
             Symbol(Farm.Silo,28,y-42,32);

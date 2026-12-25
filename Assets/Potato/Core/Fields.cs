@@ -4,7 +4,9 @@ namespace Potato
 {
     public sealed partial class Farm
     {
-        public const int MaxBeds=30, Rows=MaxBeds/3, WashJob=MaxBeds, StoreJob=MaxBeds+1, BasketJob=MaxBeds+2, SellJob=BasketJob+Rows;
+        public const int MaxBeds=54, Rows=MaxBeds/3, WashJob=MaxBeds, StoreJob=MaxBeds+1, BasketJob=MaxBeds+2, SellJob=BasketJob+Rows;
+        // The part of the farm that grandpa had fenced: ten fields.
+        public const int OldLand=30;
         public const int Varieties=3;
         public int[] plantingPlan=new int[Rows];
         public bool[] manualField=new bool[Rows];
@@ -27,7 +29,7 @@ namespace Potato
             Math.Min(100,BaseGrade(Variety(i))+(enriched?10:0));
         public float GrowthFor(int i) => BaseGrowth(Variety(i))/GrowthRate;
         // Beetles eat their share, but never the whole crop.
-        public int CropSize(int i) => Math.Max(1,YieldFor(i,plots[i].enriched)-plots[i].pests);
+        public int CropSize(int i) => Math.Max(1,YieldFor(i,plots[i].enriched)*(plots[i].golden?2:1)-plots[i].pests);
 
         bool FieldsValid() => plantingPlan?.Length==Rows && manualField?.Length==Rows &&
             Array.TrueForAll(plantingPlan,v=>v>=0 && v<Varieties) &&
@@ -37,8 +39,10 @@ namespace Potato
     public sealed partial class Business
     {
         public int LandCost => PriceOfLand(f.land);
+        // The land behind the old fence is large, so its prices rise more slowly.
         internal int PriceOfLand(int owned) =>
-            (int)Math.Min(Farm.MaxCash,Math.Round(rules.land*Math.Pow(rules.landGrowth,owned-1)));
+            (int)Math.Min(Farm.MaxCash,Math.Round(rules.land*Math.Pow(rules.landGrowth,Math.Min(owned,Farm.OldLand)-1)*Math.Pow(FarLandGrowth,Math.Max(0,owned-Farm.OldLand))));
+        const double FarLandGrowth=1.16;
         public bool BuyLand()
         {
             if(f.land>=Farm.MaxBeds || f.cash<LandCost) return false;

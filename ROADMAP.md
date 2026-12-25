@@ -1,6 +1,6 @@
 # Potato Empire • postęp
 
-Zaznaczenie oznacza implementację w kodzie. Testy uruchomieniowe mają osobną listę. Projekt jest prototypem na PC. Aktualne zasady i cennik opisuje [projekt gry](GAME_DESIGN.md#ulepszenia-w-wersji-090). Wpisy do 0.1.4 przedstawiają historię wcześniejszych wersji.
+Zaznaczenie oznacza implementację w kodzie. Testy uruchomieniowe mają osobną listę. Projekt jest prototypem na PC. Aktualne zasady i cennik opisuje [projekt gry](GAME_DESIGN.md#ulepszenia-w-wersji-0100). Wpisy do 0.1.4 przedstawiają historię wcześniejszych wersji.
 
 ## 0.1 • gospodarstwo i garaż
 
@@ -308,6 +308,24 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 - [ ] W Unity sprawdzić czcionkę listu, ujęcia kamery na ekranie tytułowym i czas wczytywania farmy.
 - [ ] W wersji Windows sprawdzić zmianę rozdzielczości, pełny ekran i trzy poziomy grafiki.
 - [ ] Przed wydaniem na Steam ustalić nazwę firmy i produktu w ustawieniach projektu, a zapisy przenieść do nowego folderu.
+
+## 0.10.0 • większa farma i więcej chipsów
+
+- [x] 54 grządki na osiemnastu polach zamiast 30 na dziesięciu. Trzydziesta pierwsza grządka zdejmuje stary płot. Mapa, ścieżki, taśma z pola, plan pod Tabem i lista zasiewów obejmują nową część.
+- [x] Cztery nowe ulepszenia: dzwon na polu, podwójny plon, ule z pszczołami i cieńsze plasterki.
+- [x] Silniki mają 24 poziomy, wszystkie silniki 30, żyzna gleba 10, taśma z pola 16, a podajnik do leja 14.
+- [x] Jeden przycisk **Wszędzie** ustawia tę samą odmianę na wszystkich polach.
+- [x] Nowy rozdział kampanii **Za starym płotem**. Kampania ma 99 kroków.
+- [x] Naprawiony błąd z 0.9.0: przy dziesiątym poziomie dronów zbieraczy gra zgłaszała błąd w każdej klatce.
+- [x] Format zapisu 21 z testem farmy z 0.9.1.
+
+### Weryfikacja 0.10.0
+
+- [x] 489 testów logiki .NET, kompilacja gry i edytora z bibliotekami Unity.
+- [x] Silnik zastępczy: pełna farma, dzwon klawiszem B i E, lot pszczół, sklep, zapis i losowe klikanie bez błędów. Kosze przy polach nie stoją pełne, a każdą pamiątkę da się podnieść.
+- [x] Symulacja tempa: 30 grządek po około 1 h 39 min, wszystkie 54 po około 3 h 13 min, najdłuższa przerwa 5,4 min.
+- [ ] W Unity 6000.2.5f1 zmierzyć płynność przy 54 grządkach i sprawdzić drogę rolników na najdalsze pola.
+- [ ] W Unity sprawdzić dźwięk dzwonu, złote ramy, pszczoły i granicę mapy na południu.
 
 ## 0.9.1 • kosze się nie zapychają
 

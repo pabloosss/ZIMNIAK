@@ -12,8 +12,8 @@ static class LevelTests
     public static void Run(Rules rules, Action<bool,string> check)
     {
         var active=Enumerable.Range(0,Farm.EquipmentCount).Where(Farm.ForSale).ToArray();
-        check(active.Length==34 && active.Select(i=>rules.machines[i].label).Distinct().Count()==34 &&
-            active.Count(i=>rules.machines[i].max>=4)==33,"34 ulepszenia, w tym 33 z wieloma poziomami");
+        check(active.Length==38 && active.Select(i=>rules.machines[i].label).Distinct().Count()==38 &&
+            active.Count(i=>rules.machines[i].max>=4)==38,"38 ulepszeń, każde z wieloma poziomami");
         var f=new Farm {workshop=true,steps=6,cash=1000,land=Farm.MaxBeds};
         var g=new Business(f,rules);
         check(!g.Purchase(Farm.Squad) && !g.Purchase(16) && !g.Purchase(12) && !g.Improve(Farm.Boots) && !g.Improve(-1) && !g.Improve(Farm.EquipmentCount) &&
@@ -40,7 +40,7 @@ static class LevelTests
         check(paid && f.Valid(),"Każdy poziom jest droższy od poprzedniego, opłacony raz i kończy się na limicie");
         check(Restore(f).Valid() && Restore(f).extra.SequenceEqual(f.extra),"Maksymalne poziomy przechodzą przez zapis");
         check(Math.Abs(f.WalkRate-1.6f)<.001f && Math.Abs(f.PickupReach-6.05f)<.001f && f.CellarLimit==900 && f.RowsPerTurn==5 && f.RowSize==6 && f.OilCost==20 && f.DroneLoad==22 &&
-            Math.Abs(f.GrowthRate-2.8f)<.001f && Math.Abs(f.MachineRate(0)-3.8f)<.001f,"Najwyższe poziomy butów, zbieraka, silosu, rąk, drona i pola");
+            Math.Abs(f.GrowthRate-2.8f)<.001f && Math.Abs(f.MachineRate(0)-5f)<.001f,"Najwyższe poziomy butów, zbieraka, silosu, rąk, drona i pola");
 
         Automation(rules,active,check);
     }
@@ -50,7 +50,8 @@ static class LevelTests
         const float dt=.0625f;
         var f=new Farm {workshop=true,steps=6,land=12,cash=200000,workerPaused=true};
         var g=new Business(f,rules);
-        foreach(int i in active) if(!g.Purchase(i)) throw new Exception("Zakup "+i);
+        // Thinner slices would add goods that nobody has harvested. BoostTests cover them.
+        foreach(int i in active) if(i!=Farm.Slices && !g.Purchase(i)) throw new Exception("Zakup "+i);
         int spent=f.cash;
         int gathered=0, sent=0, kiosk=0, town=0, peak=0, reloads=0;
         int ticksPerDay=(int)(Farm.Day/dt);

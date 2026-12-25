@@ -46,8 +46,8 @@ namespace Potato
         public Soil soil;
         public int variety, pests;
         public float growth;
-        public bool enriched;
-        public void Clear() { soil = Soil.Grass; growth = 0; pests = 0; enriched = false; variety=0; }
+        public bool enriched, golden;     // A golden bed gives twice the crop.
+        public void Clear() { soil = Soil.Grass; growth = 0; pests = 0; enriched = golden = false; variety=0; }
     }
 
     // An empty batch has count == 0. Value semantics allow atomic hand-offs.

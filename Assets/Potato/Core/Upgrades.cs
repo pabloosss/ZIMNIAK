@@ -6,7 +6,7 @@ namespace Potato
     {
         // IDs are append-only. The first nine belong to the original catalog.
         public const int Silo=11, Rake=13,
-            Triple=14, Intake=15, Courier=17, EquipmentCount=75;
+            Triple=14, Intake=15, Courier=17, EquipmentCount=79;
         public const int FirstModule=18;
         // Purchases withdrawn in 0.1.9 and their last prices, refunded once on migration.
         // Fields are now sold bed by bed, so their entries only mark the ID as taken.
@@ -50,7 +50,7 @@ namespace Potato
             intakeTimer>=0 && intakeTimer<3600 && courierTimer>=0 && courierTimer<3600 &&
             disabled?.Length==EquipmentCount && !basketRaised && LineValid() &&
             DronesValid() && TradeValid() &&
-            PestsValid() && LaneValid() && ChronicleValid() && ContractsValid() && PeelsValid() && DriverValid() && StaffValid();
+            PestsValid() && BoostsValid() && LaneValid() && ChronicleValid() && ContractsValid() && PeelsValid() && DriverValid() && StaffValid();
     }
 
     public sealed partial class Business
@@ -64,7 +64,7 @@ namespace Potato
             if(f.steps<need) return need==1?"Garaż":rules.recipes[need-1].station;
             switch(id)
             {
-                case Farm.Tools: if(!f.HasFarmers) return "Rolnik"; break;
+                case Farm.Tools: case Farm.Bell: if(!f.HasFarmers) return "Rolnik"; break;
                 // Another field on the belt makes sense only when there is one.
                 case Farm.Lane: if(f.owns[id] && !Maxed(id) && f.Linked>=f.Fields) return "Pole "+(f.Linked+1); break;
             }
@@ -117,9 +117,11 @@ namespace Potato
             // Wait for a worthwhile load instead of sending one potato at a time.
             if(count<Math.Min(f.rawStock.count,f.RowSize)) return 0;
             ToHopper(ref f.rawStock,count);
-            f.intakeTimer=rules.machines[Farm.Intake].seconds;
+            f.intakeTimer=IntakeSeconds(f.Rank(Farm.Intake));
             return count;
         }
+
+        public float IntakeSeconds(int rank) => rules.machines[Farm.Intake].seconds/Farm.RateAt(Farm.Intake,rank);
 
         // Start a collection window with the first package. Manual pickup cancels it.
         public int TickCourier(float dt,Action beforePickup=null)
