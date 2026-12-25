@@ -28,7 +28,7 @@ namespace Potato
 
         void Start()
         {
-            rules=new Rules(products.items,machines.items,recipes.items,growth.levels,growth.flavors);
+            rules=new Rules(products.items,machines.items,recipes.items,growth.levels,growth.flavors,growth.workshop);
             LoadSettings();
             var data=SaveGame.Load();
             bool failed=data==null && SaveGame.Exists;
@@ -45,7 +45,7 @@ namespace Potato
             if(money<=0) return;
             shownCash=-1;
             long minutes=System.Math.Min(now-before,f.AwayLimit)/60;
-            Notify("Witaj z powrotem!   Linia zarobiła "+Zl(money)+"   ("+minutes/60+" h "+minutes%60+" min)");
+            Notify("Witaj z powrotem!   Farma zarobiła "+Zl(money)+"   ("+minutes/60+" h "+minutes%60+" min)");
             noticeLeft=9;
         }
         void Enter(Farm state)
@@ -228,6 +228,7 @@ namespace Potato
             {
                 case Kind.Bucket: sound.Bucket(f.hand.count); f.carrying=true; break;
                 case Kind.Shop: Open(Panel.Store); break;
+                case Kind.Gate: OpenWorkshop(); break;
                 case Kind.Sale:
                     int money=f.cash, orders=f.order;
                     sound.Click();
@@ -257,6 +258,8 @@ namespace Potato
             if(t.kind==Kind.Bucket) return (bucketPick>0?"E   Wiadro       LPM   Ziemniak":"Podnieś wiadro",.15f);
             if(t.kind==Kind.Shop) return ("Sprzęt i finanse",.13f);
             if(t.kind==Kind.Sale && f.Quote(rules)==0 && f.cash<2) return ("Pomóż rozładować dostawę   +10 zł",3);
+            if(t.kind==Kind.Gate) return f.cash>=rules.workshop?("Otwórz chipsownię   •   "+Zl(rules.workshop),.1f):
+                ("Chipsownia "+Zl(rules.workshop)+"   •   brakuje "+Zl(rules.workshop-f.cash),0);
             if(!f.carrying && t.kind!=Kind.Plot) return ("Najpierw podnieś wiadro",0);
             switch(t.kind)
             {
@@ -281,7 +284,8 @@ namespace Potato
                         return ("Praca maszyny  •  "+Mathf.CeilToInt(game.SecondsLeft(i))+" s",0);
                     }
                     if(f.hand.Empty || (int)f.hand.stage!=i) return ("Potrzebne  •  "+rules.products[i].label,0);
-                    return f.owns[i]?("Załaduj maszynę",.34f):(rules.recipes[i].verb,rules.recipes[i].seconds);
+                    string materials=StepPrice(i,f.hand.count);
+                    return f.owns[i]?("Załaduj maszynę"+materials,.34f):(rules.recipes[i].verb+materials,rules.recipes[i].seconds);
             }
             return ("",0);
         }

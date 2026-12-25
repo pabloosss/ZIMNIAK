@@ -10,7 +10,7 @@ static class ModuleTests
 
     public static void Run(Rules rules, Action<bool,string> check)
     {
-        var old=new Farm{version=4,owns=new bool[18],cash=71,autoCourier=true,courierTimer=8,
+        var old=new Farm {workshop=true,version=4,owns=new bool[18],cash=71,autoCourier=true,courierTimer=8,
             workerToCellar=false,rawStock=new Batch(92,93),washedStock=new Batch(8,97,Stage.Washed)};
         old.owns[7]=old.owns[17]=true;
         old.Identify(ref old.rawStock);
@@ -28,7 +28,7 @@ static class ModuleTests
         f.disabled=new bool[53];
         check(!f.Valid(),"Niekompletna lista przełączników nie przechodzi walidacji");
 
-        f=new Farm{cash=25000};
+        f=new Farm {workshop=true,cash=25000};
         var g=new Business(f,rules);
         check(!g.Purchase(Farm.AutoLoad) && !g.Purchase(Farm.AutoUnload) &&
             !g.ToggleDevice(Farm.Grabber) && !g.Purchase(Farm.Radar) && f.cash==25000,
@@ -43,7 +43,7 @@ static class ModuleTests
         check(f.Valid() && Enumerable.Range(18,36).Where(i=>i!=Farm.LandIII && i!=Farm.LandIV).All(i=>!f.Active(i) && f.owns[i] && g.ToggleDevice(i) &&
             f.Active(i)) && f.Valid(),"Zapis pauzy i wznowienie 34 modułów bez ponownego zakupu");
 
-        f=new Farm{cash=700,rawStock=new Batch(97),hand=new Batch(20,96,Stage.Washed)};
+        f=new Farm {workshop=true,cash=700,rawStock=new Batch(97),hand=new Batch(20,96,Stage.Washed)};
         f.Identify(ref f.rawStock); f.Identify(ref f.hand);
         g=new Business(f,rules);
         int Enter() => g.CrossGrate(Farm.GrateX,Farm.GrateZ);
@@ -56,7 +56,7 @@ static class ModuleTests
         g.CrossGrate(0,0);
         check(g.Pocket(false) && Enter()==3 && f.Valid(),"Ponowne wejście uruchamia zsyp");
 
-        f=new Farm{cash=2000,hand=new Batch(6,98)};
+        f=new Farm {workshop=true,cash=2000,hand=new Batch(6,98)};
         f.Identify(ref f.hand);
         g=new Business(f,rules);
         check(g.Purchase(0) && g.Purchase(Farm.AutoLoad) && g.Purchase(Farm.AutoUnload) &&
@@ -76,7 +76,7 @@ static class ModuleTests
         f.owns[5]=true;
         check(g.CanScan(5) && g.ToggleDock(0) && !g.CanScan(5) && f.Valid(),"Pakowarka z odbiorem na A ma pierwszeństwo");
 
-        f=new Farm{cash=1000,hand=new Batch(8,98,Stage.Sliced)};
+        f=new Farm {workshop=true,cash=1000,hand=new Batch(8,98,Stage.Sliced)};
         g=new Business(f,rules);
         check(g.Purchase(Farm.Thermostat) && g.UseStation(3),"Włożenie kosza przy włączonym termostacie");
         g.Tick(4.99f); g.Tick(.05f); g.Tick(27);
@@ -94,7 +94,7 @@ static class ModuleTests
     static void Automation(Rules rules,Action<bool,string> check)
     {
         const float dt=.0625f;
-        var f=new Farm{cash=10000,workerPaused=true};
+        var f=new Farm {workshop=true,cash=10000,workerPaused=true};
         var g=new Business(f,rules);
         for(int i=0;i<54;i++) if(!g.Purchase(i)) throw new Exception("Zakup "+i);
         int spent=f.cash;

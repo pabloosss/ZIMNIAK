@@ -44,12 +44,12 @@ namespace Potato
         int SellSurplus(float dt)
         {
             if(!f.Active(Farm.Surplus)) return 0;
-            int extra=f.rawStock.count-Farm.RawReserve;
+            int extra=f.rawStock.count-f.RawKept;
             if(!SaleDue(Farm.Surplus,extra>0 && Intact(f.rawStock) && f.rawStock.stage==Stage.Raw,
                 ref f.surplusTimer,dt)) return 0;
             Batch sold=default;
             Pour(ref f.rawStock,ref sold,Math.Min(10,extra));
-            int money=sold.count*rules.products[0].price;
+            int money=f.RawValue(rules,sold);
             RecordSale(money,0);
             SurplusSales++;
             return money;

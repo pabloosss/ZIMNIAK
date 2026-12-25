@@ -1,6 +1,6 @@
-# Potato Empire 0.1.7
+# Potato Empire 0.1.8
 
-Jednoosobowy symulator farmy i produkcji chipsów na PC. Zaczynasz z **18 zł**, trzema grządkami i wiadrem na **20 ziemniaków**. Z czasem możesz prowadzić cztery pola, zatrudnić Maję i zautomatyzować produkcję od sadzenia po wysyłkę.
+Jednoosobowy symulator farmy i produkcji chipsów na PC. Zaczynasz z **18 zł**, trzema grządkami i wiadrem na **20 ziemniaków**. Najpierw sprzedajesz surowe ziemniaki, a za zarobione **150 zł** otwierasz w garażu chipsownię. Z czasem możesz prowadzić cztery pola, zatrudnić Maję i zautomatyzować produkcję od sadzenia po wysyłkę.
 
 ## Instrukcja gry
 
@@ -8,9 +8,11 @@ Jednoosobowy symulator farmy i produkcji chipsów na PC. Zaczynasz z **18 zł**,
 
 **Droga ziemniaka**
 
-Grządka → wiadro → zlew → obieranie → krojenie → garnek → solenie → pakowanie → **SKUP**
+Na początku: grządka → wiadro → **SKUP**
 
-Pierwszą partię możesz zanieść prosto z pola do garażu. Jeśli chcesz najpierw zebrać więcej plonów, w magazynie na lewo od grządek masz **100 miejsc** na nieobrane ziemniaki.
+Po otwarciu chipsowni: grządka → wiadro → zlew → obieranie → krojenie → garnek → solenie → pakowanie → **SKUP**
+
+Pierwszą partię zanieś prosto z pola do skupu. Jeśli chcesz najpierw zebrać więcej plonów, w magazynie na lewo od grządek masz **100 miejsc** na nieobrane ziemniaki.
 
 [Sprawdź ceny, wymagania i efekty wszystkich 54 zakupów](GAME_DESIGN.md#ulepszenia-w-wersji-016)
 
@@ -30,11 +32,22 @@ Na początek wystarczy jedna grządka odmiany **Złota**. LPM i PPM oznaczają l
 1. **Posadź.** Wyceluj w grządkę przed sobą. Kliknij LPM, żeby przekopać ziemię. Przytrzymaj LPM lub E, wyceluj w bruzdę i puść przycisk. Sadzeniaki kosztują 2 zł.
 2. **Podlej i użyźnij.** Przytrzymaj LPM lub E i przeprowadź strumień przez trzy bruzdy. Kiedy ziemia ściemnieje i pojawi się podpowiedź o nawozie, kliknij jeszcze raz. Nawóz kosztuje 1 zł. Od podlania do zbioru miną 22 sekundy.
 3. **Zbierz pięć ziemniaków.** Gdy na tablicy zaświeci się złota lampka, przytrzymaj LPM lub E i puść. Krótkie naciśnięcie zostawi bulwy blisko grządki. Ruch myszą w górę wyrzuci je dalej. Przytrzymaj E i przesuń celownik po ziemniakach, żeby zebrać je do wiadra.
-4. **Przygotuj plastry.** W garażu wyceluj w zlew i naciśnij E. Przytrzymaj E, żeby umyć całą partię, albo wykonuj [ruchy myszą](#praca-przy-blacie). W ten sam sposób przejdź przez obieranie i krojenie.
-5. **Usmaż i zapakuj.** Wsyp plastry do garnka. Gdy zobaczysz zielone pole i komunikat „Złociste!”, naciśnij E lub LPM. Najlepszy moment przypada między 5. a 9. sekundą na wskaźniku. Posól chipsy i zapakuj je przy zgrzewarce.
-6. **Sprzedaj.** Z paczkami w wiadrze podejdź do czerwonego stoiska **SKUP**. Sprawdź wycenę i naciśnij E. W niebieskim sklepie **SPRZĘT** możesz teraz kupić zbierak za 24 zł, zraszacze za 32 zł lub myjkę za 45 zł.
+4. **Sprzedaj ziemniaki.** Zanieś wiadro do czerwonego stoiska **SKUP** i naciśnij E. Zwykły ziemniak kosztuje 2 zł, a o jakości od 95 (podlany i nawożony) 3 zł. Pasek w prawym dolnym rogu pokazuje, ile brakuje do chipsowni.
+5. **Otwórz chipsownię.** Gdy masz 150 zł, podejdź do drewnianej bramy garażu i naciśnij E. Możesz też kliknąć przycisk w sklepie **SPRZĘT**, w zakładce **Produkcja**. Znajdziesz tam porównanie zysku z ziemniaka i z paczki.
+6. **Przygotuj plastry.** W garażu wyceluj w zlew i naciśnij E. Przytrzymaj E, żeby umyć całą partię, albo wykonuj [ruchy myszą](#praca-przy-blacie). W ten sam sposób przejdź przez obieranie i krojenie.
+7. **Usmaż i zapakuj.** Wsyp plastry do garnka. Gdy zobaczysz zielone pole i komunikat „Złociste!”, naciśnij E lub LPM. Najlepszy moment przypada między 5. a 9. sekundą na wskaźniku. Posól chipsy i zapakuj je przy zgrzewarce.
+8. **Sprzedaj paczki.** Z paczkami w wiadrze wróć do **SKUPU**. Sprawdź wycenę i naciśnij E. W niebieskim sklepie **SPRZĘT** możesz teraz kupić zbierak za 24 zł, zraszacze za 32 zł lub myjkę za 45 zł.
 
-**Ile powinno zostać po pierwszej sprzedaży?** Pierwszego dnia pięć idealnych paczek daje 45 zł. Na sadzenie i nawóz wydasz 3 zł, a na olej, sól i opakowania 4 zł. Przy pracy ręcznej zarobisz **38 zł**. Razem z pieniędzmi na start masz **56 zł** przed zakupami.
+**Czy chipsy się opłacają?** Z jednego ziemniaka powstaje jedna paczka. Pierwszego dnia, przy najwyższej jakości i 5 sztukach:
+
+| | Surowe ziemniaki | Paczki chipsów |
+| --- | ---: | ---: |
+| Sprzedaż | 15 zł | 45 zł |
+| Sadzenie i nawóz | 3 zł | 3 zł |
+| Olej 2 zł, sól 1 zł, folia 5 × 1 zł | – | 8 zł |
+| Zostaje | **12 zł** | **34 zł** |
+
+Przy obróbce maszynami dochodzi prąd, 60 gr na paczkę. Surowe ziemniaki możesz sprzedawać także po otwarciu chipsowni.
 
 ## Sterowanie
 
@@ -167,7 +180,7 @@ Przytrzymaj **Tab** i sprawdź, gdzie czekają partie. Jeśli jedno stanowisko p
 | Między dwoma automatami brakuje jednego etapu | Robot liniowy obsłuży go za 3 zł od każdej rozpoczętej piątki plus materiały. Na pełnej linii przyspieszy frytkownicę o 20% |
 | Na regale leżą niedokończone partie | Podajnik zwrotny skieruje je do pasującego automatu |
 | Kilka skrzyń zajmują małe partie gotowych paczek | Scalacz dopełni skrzynie przy odbiorze z pakowarki, jeśli paczki mają tę samą jakość |
-| Pole produkuje więcej, niż garaż przerabia | Skup nadwyżek z zakładki **Handel** sprzeda do 10 surowych ziemniaków co 12 sekund, zostawiając co najmniej 60 sztuk |
+| Pole produkuje więcej, niż garaż przerabia | Skup nadwyżek z zakładki **Handel** sprzeda do 10 surowych ziemniaków co 12 sekund. Po otwarciu chipsowni zostawia co najmniej 60 sztuk |
 
 **Koszt prądu.** Za każde 10 sztuk obrobionych przez automaty płacisz 1 zł. Licznik jest wspólny dla całej linii. Sześć automatów zużywa prąd za 60 gr na paczkę. Praca ręczna i postój maszyn nie zużywają prądu.
 
@@ -200,7 +213,7 @@ Przytrzymaj **Tab** i sprawdź, gdzie czekają partie. Jeśli jedno stanowisko p
 
 **F5** zapisuje grę, a **F9** wczytuje ostatni zapis. Po wczytaniu stracisz niezapisane zmiany.
 
-Format 7 wczytuje zapisy z wersji 0.1–0.1.5. Dotychczasowa sprzedaż zalicza się do pierwszego zamówienia. Po usunięciu magazynu B gra przenosi jego partie do wolnych skrzyń. Gdy wszystkie są zajęte, towar czeka w zapisanej kolejce. Wystarczy zwolnić miejsce. Za cztery usunięte urządzenia z poprzedniej wersji gra zwraca jednorazowo ich dotychczasowe ceny, łącznie do 422 zł.
+Format 8 wczytuje zapisy ze wszystkich wcześniejszych wersji. W starszych zapisach chipsownia jest już otwarta. Przy przejściu z wersji 0.1–0.1.5 dotychczasowa sprzedaż zalicza się do pierwszego zamówienia. Po usunięciu magazynu B gra przenosi jego partie do wolnych skrzyń. Gdy wszystkie są zajęte, towar czeka w zapisanej kolejce. Wystarczy zwolnić miejsce. Za cztery usunięte urządzenia z poprzedniej wersji gra zwraca jednorazowo ich dotychczasowe ceny, łącznie do 422 zł.
 
 Zapis lokalny to `farma-v1.json` w katalogu Unity `Application.persistentDataPath`. Gra trzyma poprzednią kopię z rozszerzeniem `.bak`. Autozapis działa co 45 sekund gry, po zakupie i przy zamykaniu.
 

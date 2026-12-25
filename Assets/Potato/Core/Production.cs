@@ -101,7 +101,7 @@ namespace Potato
 
         public bool UseStation(int i)
         {
-            if (!f.carrying) return false;
+            if (!f.carrying || !f.workshop) return false;
             Slot slot = f.slots[i];
             if (!slot.batch.Empty)
             {

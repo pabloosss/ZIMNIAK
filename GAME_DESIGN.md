@@ -2,13 +2,20 @@
 
 ## Obietnica dla gracza
 
-Gracz poznaje każdą pracę, zanim przekaże ją maszynie. Na początku osobiście pilnuje oleju i przenosi zawartość wiadra. W miarę rozwoju firmy obserwuje to samo przetwarzanie z boku, odbiera paczki i wybiera kolejne wąskie gardło do usunięcia. Pierwszym celem jest udana sprzedaż w ciągu kilku minut. W wersji 0.1.6 gracz może zautomatyzować cały cykl od sadzenia po wysyłkę i zostawić wybrane pola do pracy ręcznej. Wybiera, które czynności nadal chce wykonywać sam i kiedy bardziej opłaca się poczekać na większą dostawę.
+Gracz poznaje każdą pracę, zanim przekaże ją maszynie. Zaczyna od sprzedaży surowych ziemniaków. Potem otwiera chipsownię, osobiście pilnuje oleju i przenosi zawartość wiadra. W miarę rozwoju firmy obserwuje to samo przetwarzanie z boku, odbiera paczki i wybiera kolejne wąskie gardło do usunięcia. Pierwszym celem jest udana sprzedaż w ciągu kilku minut. W wersji 0.1.6 gracz może zautomatyzować cały cykl od sadzenia po wysyłkę i zostawić wybrane pola do pracy ręcznej. Wybiera, które czynności nadal chce wykonywać sam i kiedy bardziej opłaca się poczekać na większą dostawę.
 
 ## Świat i pierwsza partia
 
-Na początku masz jedną działkę z trzema grządkami, otwarty garaż, stragan kupca i sklep z komputerem. Możesz kupić trzy kolejne działki i obsadzić łącznie 12 grządek. Wykopanie uwalnia pojedyncze ziemniaki. Każda bulwa ma identyfikator, jakość, położenie, obrót i prędkość. Gracz chwyta ją do prawej ręki, upuszcza, rzuca lub przekłada do wiadra trzymanego lewą ręką. Przytrzymanie E pozwala zebrać kilka sztuk kolejnymi ruchami celownika. Podświetlenie wskazuje wybraną sztukę. Wspomaganie celowania uwzględnia przeszkody.
+Na początku masz jedną działkę z trzema grządkami, garaż zamknięty drewnianą bramą, stragan kupca i sklep z komputerem. Możesz kupić trzy kolejne działki i obsadzić łącznie 12 grządek. Wykopanie uwalnia pojedyncze ziemniaki. Każda bulwa ma identyfikator, jakość, położenie, obrót i prędkość. Gracz chwyta ją do prawej ręki, upuszcza, rzuca lub przekłada do wiadra trzymanego lewą ręką. Przytrzymanie E pozwala zebrać kilka sztuk kolejnymi ruchami celownika. Podświetlenie wskazuje wybraną sztukę. Wspomaganie celowania uwzględnia przeszkody.
 
 Wiadro mieści do 20 sztuk na jednakowym etapie obróbki. Może zawierać ziemniaki z różnych grządek. Jakość partii to średnia ocen bulw zaokrąglona w dół. Z odstawionego wiadra można wybrać konkretną bulwę. Przy rzucie gra wykrywa przecięcie otworu wiadra od góry między krokami fizyki. Pełne wiadro odbija kolejną sztukę. Ziemniak wyrzucony za ogrodzenie wraca na ścieżkę.
+
+### Dwa etapy gospodarstwa
+
+1. **Same ziemniaki.** Gracz uprawia i sprzedaje surowe ziemniaki po 2 zł, a o jakości od 95 po 3 zł. Garaż jest zamknięty. Sprzęt do pola, zbiorów, magazynu i sprzedaży surowych można kupować od razu. Automaty linii, urządzenia do paczek, cztery poziomy rozwoju (Marka, Strojenie maszyn, Oszczędny prąd, Lepsze kontrakty) i smaki czekają na chipsownię.
+2. **Chipsy.** Otwarcie chipsowni kosztuje jednorazowo 150 zł, przy bramie albo w zakładce **Produkcja**. Brama się podnosi i pojawiają się zamówienia. Paczka jest warta około trzech ziemniaków, ale każda wymaga folii, oleju, soli i pracy na sześciu stanowiskach albo prądu dla automatów.
+
+W symulacji gracz wydający pieniądze tylko na chipsownię otwiera ją po około 4 minutach. Zakupy na pole wydłużają ten etap. Nowa farma po zdobyciu złotych ziemniaków też zaczyna od pierwszego etapu.
 
 ## Pole i narzędzia
 
@@ -70,9 +77,11 @@ Poniższe kwoty są stawkami bazowymi. Ulepszenia mogą obniżyć koszty materia
 | --- | ---: |
 | Kapitał początkowy | 18 zł |
 | Sadzeniaki / nawóz | 2 zł / 1 zł |
-| Olej / sól / opakowanie za każde rozpoczęte 5 sztuk | 2 zł / 1 zł / 1 zł |
+| Otwarcie chipsowni | 150 zł |
+| Olej / sól za każde rozpoczęte 5 sztuk | 2 zł / 1 zł |
+| Folia za każdą paczkę | 1 zł |
 | Prąd za każde 10 sztuk obrobionych przez automaty | 1 zł |
-| Sprzedaż porcji ziemniaków | 2 zł |
+| Surowy ziemniak / o jakości od 95 | 2 zł / 3 zł |
 | Bazowa cena paczki | 7 zł |
 | Pierwsze zamówienie na 12 paczek | 18 zł |
 | Zlecenie przy saldzie poniżej 2 zł | 10 zł |
@@ -81,7 +90,7 @@ Doba trwa osiem minut i zaczyna się o 7 rano. Cena bazowa zmienia się w cztero
 
 Prąd kosztuje tylko wtedy, gdy maszyna wykona obróbkę. Licznik jest wspólny dla całej linii. Nierozliczone sztuki przechodzą na następną dobę i pozostają w zapisie. Gdy automat kończy pracę po graczu, płacisz tylko za sztuki obrobione maszynowo. Pięć sztuk z myjki tylko przesuwa licznik. Po obróbce tych samych pięciu sztuk w obieraczce płacisz 1 zł. Na pełnej linii sześciu automatów koszt wynosi 60 gr na paczkę. Praca ręczna i bezczynne maszyny nie zużywają prądu.
 
-Pierwszego dnia pięć nawożonych ziemniaków odmiany Złota daje po udanej obróbce pięć paczek wartych 45 zł. Sadzenie i nawóz kosztują 3 zł, a materiały 4 zł. Przy ręcznej pracy zysk wynosi 38 zł. Po przejściu przez sześć automatów zostaje 35 zł. Oba przykłady zakładają własny zbiór, bez jednorazowych zakupów i nagród za zamówienia.
+Pierwszego dnia pięć nawożonych ziemniaków odmiany Złota daje po udanej obróbce pięć paczek wartych 45 zł. Sadzenie i nawóz kosztują 3 zł, a materiały 8 zł. Przy ręcznej pracy zysk wynosi 34 zł. Po przejściu przez sześć automatów zostaje 31 zł. Te same ziemniaki sprzedane na surowo dają 15 zł, czyli 12 zł zysku. Oba przykłady zakładają własny zbiór, bez jednorazowych zakupów i nagród za zamówienia.
 
 ## Rozwój długoterminowy
 
@@ -118,11 +127,11 @@ Smak nadaje solenie, ręczne lub maszynowe. Moda zmienia się co dobę i obejmuj
 
 ### Zarobek przy wyłączonej grze
 
-Gra mierzy tempo zarobku ze sprzedaży bez udziału gracza, po odjęciu kosztów i z pominięciem inwestycji. Po co najmniej minucie przerwy wypłaca 10% tego tempa, najwyżej za 2 godziny. Potrzebny jest działający kurier lub automat z chipsami. Wypłata następuje raz, przy uruchomieniu gry. F9 jej nie powtarza.
+Gra mierzy tempo zarobku ze sprzedaży bez udziału gracza, po odjęciu kosztów i z pominięciem inwestycji. Po co najmniej minucie przerwy wypłaca 10% tego tempa, najwyżej za 2 godziny. Potrzebny jest działający kurier, automat z chipsami albo skup nadwyżek. Wypłata następuje raz, przy uruchomieniu gry. F9 jej nie powtarza.
 
 ### Złote ziemniaki
 
-Liczba złotych ziemniaków do zdobycia to pierwiastek z przychodu farmy podzielonego przez 6000, zaokrąglony w dół. Każdy daje na stałe +10% do cen i nagród oraz 60 zł na start nowej farmy. Nowa farma zeruje urządzenia, poziomy, przepisy, zapasy i serię zamówień.
+Liczba złotych ziemniaków do zdobycia to pierwiastek z przychodu farmy podzielonego przez 6000, zaokrąglony w dół. Każdy daje na stałe +10% do cen i nagród oraz 60 zł na start nowej farmy. Nowa farma zeruje urządzenia, poziomy, przepisy, zapasy, chipsownię i serię zamówień.
 
 ## Automatyzacja
 
@@ -192,14 +201,14 @@ Ceny zakupu są jednorazowe. Czasy automatów produkcyjnych dotyczą partii do p
 | Moduły | Podwójne ostrza | 85 zł | Przyspieszają krajalnicę o 20% przy partii do 9 sztuk i o 50% od 10 sztuk. Wymagają krajalnicy. |
 | Moduły | Filtr oleju | 155 zł | Obniża koszt oleju z 2 do 1 zł za każde rozpoczęte 5 sztuk. Wymaga frytkownicy. |
 | Moduły | Młynek do przypraw | 120 zł | Przyspiesza dozownik soli o 25% i dodaje 10 punktów jakości, do 100. Wymaga dozownika soli. |
-| Moduły | Nawijarka folii | 95 zł | Co trzecia porcja folii jest darmowa. Zapas ścinków przechodzi między partiami. Wymaga pakowarki. |
+| Moduły | Nawijarka folii | 95 zł | Folia na co trzecią paczkę jest darmowa. Zapas ścinków przechodzi między partiami. Wymaga pakowarki. |
 | Pola i logistyka | Pole 3 • Południe | 320 zł | Grządki 7–9 i osobny plan. Sadzarka, kopaczka i dron pracują o 20% szybciej. Wymaga drugiej działki. |
 | Pola i logistyka | Pole 4 • Za sadem | 720 zł | Grządki 10–12 i osobny plan. Łączna premia szybkości sadzarki, kopaczki i drona rośnie do 40%. Wymaga pola 3. |
 | Pola i logistyka | Scalacz paczek | 165 zł | Dopełnia skrzynie do 20 paczek tej samej jakości. Wymaga pakowarki. Działa przy włączonym odbiorze. |
 | Pola i logistyka | Podajnik zwrotny | 150 zł | Co 0,9 s kieruje partię z regału do pasującego automatu. Taśma ma pierwszeństwo. Wymaga dowolnego automatu produkcyjnego. |
 | Pola i logistyka | Robot liniowy | 235 zł | W 3 s zastępuje jeden brakujący etap między maszynami za 3 zł od każdej rozpoczętej piątki plus materiały. Przyspiesza frytkownicę o 20%. Wymaga frytkownicy lub takiej luki w linii. |
 | Pola i logistyka | Czujniki zatorów | 245 zł | Gdy gotowa partia czeka na taśmę, blokujący ją automat przyspiesza o 35%. Wymagają dwóch sąsiednich automatów. |
-| Handel | Skup nadwyżek | 160 zł | Co 12 s sprzedaje do 10 surowych ziemniaków po 2 zł. Zostawia co najmniej 60 sztuk. |
+| Handel | Skup nadwyżek | 160 zł | Co 12 s sprzedaje do 10 surowych ziemniaków po 2–3 zł, zależnie od jakości. Po otwarciu chipsowni zostawia co najmniej 60 sztuk. |
 | Handel | Kurier ekspres | 255 zł | Skraca czas odbioru z 30 do 10 s. Wymaga stałego odbioru paczek. |
 | Handel | Złoty certyfikat | 280 zł | Dodaje 1 zł za każdą paczkę o jakości co najmniej 95. |
 | Handel | Cena gwarantowana | 105 zł | Zapewnia minimum 8 zł przy jakości od 80. Nie obejmuje przypalonych chipsów. |
@@ -220,6 +229,7 @@ Ceny zakupu są jednorazowe. Czasy automatów produkcyjnych dotyczą partii do p
 - `Ranch` w scenie Farma buduje świat, wiąże zasoby i obsługuje kamerę, sterowanie oraz HUD. `Yard` odpowiada za modele, ścieżki i animacje. Statyczne siatki są łączone według materiału. `PotatoPhysics` przypisuje każdej bulwie obiekt z Rigidbody i SphereCollider aż do krojenia. Luźne sztuki mają aktywną fizykę. W czasie przenoszenia, przy blacie i na taśmach obiekty są kinematyczne. Po krojeniu `Cargo` wyświetla porcje i paczki. Oba rodzaje modeli wracają do swoich pul.
 - `Stroke` rozpoznaje ruchy przy blacie. `Interaction` przełącza kamerę i sterowanie. `Bench` ustawia narzędzia, produkty i efekty. `Foley` odtwarza krótkie odgłosy z Resources/Foley.
 - `SaveGame` zapisuje stan w JSON z plikiem tymczasowym i kopią poprzedniej wersji. Po odtworzeniu świata pracownik ponownie wyznacza cel, a gracz wraca do widoku FPP.
+- Format 8 dodaje stan chipsowni. Zapisy z formatów 1–7 mają ją otwartą i zachowują cały postęp.
 - Format 7 dodaje poziomy rozwoju, przepisy, smak każdej partii, serię zamówień, złote ziemniaki, przychód farmy, tempo zarobku i godzinę zapisu. Przy migracji z formatu 6 sprzedane paczki zaliczają się do pierwszego zamówienia, a przychód farmy jest szacowany na 6 zł za paczkę.
 - Format 7 zapisuje też plany czterech pól, odmiany już posadzonych ziemniaków, wzrost i tryby pracy. Zachowuje także zakupy, ustawienia, kolejność obsługi grządek, stan maszyn, nierozliczone sztuki z licznika prądu, zawartość obu komór i trzech skrzyń, ręce gracza, loty bulw oraz ładunki w transporcie.
 - Przy wczytywaniu formatów 1–5 gra zachowuje dotychczasowe grządki. Dawne nasadzenia stają się Złotą. Format 1 otrzymuje identyfikatory całych bulw, nowsze zachowują zapisane numery. Zawartość starego prawego regału trafia do S1–S3. Partie z usuniętego regału B zajmują wolne skrzynie. Reszta pozostaje w zapisanej kolejce i pojawia się po zwolnieniu miejsca. Wskaźnik przy regale podaje liczbę oczekujących partii.

@@ -55,6 +55,7 @@ namespace Potato
             if(aim && aim.kind==Kind.Cellar && !f.hand.Empty && game.PreviewDeposit()>0)
                 return (aim,"Rozładuj wiadro   × "+game.PreviewDeposit());
             if(f.hand.Empty && !f.owns[3] && !f.slots[3].batch.Empty) return (yard.stations[3],f.basketRaised?"Odbierz złociste chipsy":"Pilnuj czasu smażenia");
+            if(!f.workshop && f.hand.Empty && f.cash>=rules.workshop) return (yard.gate,"Otwórz chipsownię w garażu");
             if(f.hand.Empty || f.hand.stage<=Stage.Peeled && f.hand.count<Farm.Capacity)
             {
                 var potato=yard.Closest(body.transform.position);
@@ -65,6 +66,7 @@ namespace Potato
             if(!f.hand.Empty)
             {
                 int i=(int)f.hand.stage;
+                if(!f.workshop) return (yard.sale,"Sprzedaj ziemniaki   × "+f.hand.count);
                 if(i==6) return (yard.sale,"Sprzedaj paczki w skupie");
                 if(!f.slots[i].batch.Empty || game.Reserved(i))
                 {
@@ -100,12 +102,12 @@ namespace Potato
             }
             if(game.DispatchQuote(out int ready)>0 && !f.autoCourier && !f.Active(Farm.Kiosk)) return (yard.sale,"Wyślij paczki   × "+ready);
             for(int lane=1;lane>=0;lane--)
-                if(!f.Cellar(lane).Empty && !(f.autoIntake && f.owns[lane]) && f.slots[lane].batch.Empty)
+                if(!f.Cellar(lane).Empty && (f.workshop || !f.Active(Farm.Surplus)) && !(f.autoIntake && f.owns[lane]) && f.slots[lane].batch.Empty)
                     return (yard.cellarDoors[lane],"Odbierz z magazynu   × "+game.PreviewWithdrawal(lane));
             if(stored>=0) return (yard.bins[stored],"Odbierz partię z "+Handling.BinName(stored));
             if(f.autoIntake && game.PreviewWithdrawal(0)>0 && !f.owns[0])
                 return (yard.cellarDoors[0],"Przenieś surowe do zlewu");
-            if(f.sold>0 && !f.owns[6] && !f.owns[0] && f.cash>=rules.machines[6].cost &&
+            if((f.sold>0 || !f.workshop && f.income>0) && !f.owns[6] && !f.owns[0] && f.cash>=rules.machines[6].cost &&
                 System.Array.TrueForAll(f.plots,plot=>plot.soil==Soil.Grass))
                 return (yard.shop,"Stać Cię na zraszacze");
             if(f.Active(Farm.Digger) && f.Active(Farm.Drone) && f.autoPlant && f.owns[Farm.Sprinkler] &&
@@ -187,7 +189,7 @@ namespace Potato
             {
                 int revenue=game.DispatchQuote(out int n);
                 Card(cx-216,cy+114,432,44,dark);
-                Prompt(cx-204,cy+114,408,43,n>0?"F   Wyślij z regału   •   "+n+" szt.   •   +"+Zl(revenue):
+                Prompt(cx-204,cy+114,408,43,!f.workshop?"Surowy "+Money(f.RawPrice(rules,90))+"   •   jakość od 95   "+Money(f.RawPrice(rules,100)):n>0?"F   Wyślij z regału   •   "+n+" szt.   •   +"+Zl(revenue):
                     "Wyślij też paczki odłożone na regał",16,n>0?yellow:muted,true);
             }
             // Once the player knows the basics, keep the bottom of the view clear.
@@ -254,6 +256,7 @@ namespace Potato
         void OrderBoard()
         {
             float x=width-330, y=height-106;
+            if(!f.workshop) { WorkshopGoal(x,y); return; }
             int size=Farm.OrderSize(f.order);
             Card(x,y,310,88,dark);
             Symbol(Icon.Order,x+8,y+11,64);
@@ -318,8 +321,8 @@ namespace Potato
             Text(x+110,y+114,130,39,(result>0?"+":"")+Zl(result),20,result<0?brick:Hex("3F7F24"),true,TextAnchor.MiddleRight);
             Row(x,y+162,"Wyprodukowano",f.produced+" pacz.",bark);
             Row(x,y+186,"Sprzedano",f.todaySold+" pacz.",bark);
-            Row(x,y+210,"Najlepsza paczka",f.PackPrice(rules,100,f.flavor).ToString("0.0",digits)+" zł",bark);
-            Row(x,y+234,"Łącznie sprzedano",f.sold+" pacz.",bark);
+            Row(x,y+210,f.workshop?"Najlepsza paczka":"Najlepszy ziemniak",Money(f.workshop?f.PackPrice(rules,100,f.flavor):f.RawPrice(rules,100)),bark);
+            Row(x,y+234,"Koszt paczki",f.workshop?Money(game.PacketCost):"—",bark);
             Divider(x,y+270);
 
             int slots=0,units=0;

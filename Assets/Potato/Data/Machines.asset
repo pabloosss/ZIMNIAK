@@ -165,7 +165,7 @@ MonoBehaviour:
     seconds: 1
     requires: 5
   - label: "Nawijarka folii"
-    description: "Pakowarka zbiera ścinki. Co trzecia porcja folii jest darmowa, także między partiami."
+    description: "Pakowarka zbiera ścinki. Co trzecia paczka nie zużywa folii, także między partiami."
     cost: 95
     seconds: 1
     requires: 6
@@ -197,7 +197,7 @@ MonoBehaviour:
     cost: 245
     seconds: 1
   - label: "Skup nadwyżek"
-    description: "Co 12 s sprzedaje do 10 surowych z magazynu. Zostawia 60."
+    description: "Co 12 s sprzedaje do 10 surowych z magazynu. Z otwartą chipsownią zostawia 60."
     cost: 160
     seconds: 12
   - label: "Kurier ekspres"

@@ -20,7 +20,7 @@ namespace Potato
         public float BeltTime => (owns[Drive]?.92f:1.15f)/(1+.1f*levels[Tuning]);
 
         bool EquipmentValid() =>
-            energyRemainder>=0 && GrowthValid() && energyRemainder<UnitsPerZloty && powerBill>=0 &&
+            energyRemainder>=0 && GrowthValid() && WorkshopValid() && energyRemainder<UnitsPerZloty && powerBill>=0 &&
             (!owns[SiloIII] || owns[SiloII]) && (!autoIntake || owns[Intake]) &&
             (!autoCourier || owns[Courier]) && (!autoPack || owns[5]) &&
             intakeTimer>=0 && intakeTimer<3600 && courierTimer>=0 && courierTimer<3600 &&
@@ -34,6 +34,7 @@ namespace Potato
         public string MissingRequirement(int id)
         {
             if(id<0 || id>=Farm.EquipmentCount) return "Brak pozycji";
+            if(!f.workshop && Farm.NeedsWorkshop(id)) return "Chipsownia";
             int need=rules.machines[id].requires-1;
             if(need>=0 && !f.owns[need]) return rules.machines[need].label;
             switch(id)

@@ -173,6 +173,23 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 - [x] Podgląd HUD, sklepu i menu narysowany przez kod gry poza Unity, na nowej i pełnej farmie, z kontrolą mieszczenia się tekstów. Kliknięcia zakupu, przełącznika i zakładek.
 - [ ] W Unity 6000.2.5f1: import grafik i czcionki, ostrość tekstu, kolory, wydajność OnGUI oraz **Potato Empire → Sprawdź scenę podczas gry**.
 
+## 0.1.8 • najpierw ziemniaki, potem chipsy
+
+- [x] Pierwszy etap gry: uprawa i sprzedaż surowych ziemniaków po 2 zł, a o jakości od 95 po 3 zł.
+- [x] Chipsownia za 150 zł: drewniana brama garażu z ceną, otwieranie klawiszem E lub w sklepie, animacja podnoszenia.
+- [x] Porównanie zysku z ziemniaka i paczki oraz kosztów sześciu etapów w zakładce **Produkcja**.
+- [x] Folia za 1 zł na każdą paczkę zamiast 1 zł na pięć. Koszt materiałów widoczny przy stanowisku.
+- [x] Sprzęt linii, poziomy i smaki z kłódką do czasu otwarcia chipsowni. Cele i postęp dla pierwszego etapu.
+- [x] Format zapisu 8. Starsze zapisy mają otwartą chipsownię.
+
+### Weryfikacja 0.1.8
+
+- [x] 351 testów logiki .NET, w tym pierwszy etap, otwarcie, koszty, migracja z formatu 7 i nowa farma.
+- [x] Kompilacja gry i osobno skryptów edytora poza Unity z bibliotekami 2021.3.33, z zamienionymi nazwami fizyki.
+- [x] Przejście od pierwszej grządki przez bramę do sprzedaży paczek oraz losowe sterowanie na zastępczym silniku. Podgląd bramy, HUD i sklepu.
+- [x] Symulacja tempa: chipsownia po około 4 minutach, wszystkie urządzenia po około 42 minutach.
+- [ ] W Unity 6000.2.5f1: wygląd i kolizja bramy, animacja otwierania, czytelność szyldu, tempo pierwszych 10 minut oraz **Potato Empire → Sprawdź scenę podczas gry**.
+
 ## 0.2 • mały biznes
 
 - [ ] Wymienne narzędzia, taczka prowadzona przez gracza i ręczne przesypywanie zawartości między pojemnikami.

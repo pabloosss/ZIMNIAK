@@ -46,7 +46,7 @@ static class GrowthTests
 
     static void Orders(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm();
+        var f=new Farm {workshop=true};
         var b=new Business(f,rules);
         var book=new OrderBook();
         bool same=true;
@@ -60,7 +60,7 @@ static class GrowthTests
             if(i%50==49) b.Tick(Farm.Day-1);
         }
         check(same && f.order>20 && f.day>5 && f.Valid(),"Seria zamówień zgadza się z niezależnym liczeniem paczka po paczce");
-        f=new Farm();
+        f=new Farm {workshop=true};
         check(f.BonusAt(11)==0 && f.BonusAt(12)==18 && f.BonusAt(29)==18 && f.BonusAt(30)==18+31,
             "Duża dostawa zamyka kilka zamówień naraz");
         f.levels[Farm.Orders]=2;
@@ -70,7 +70,7 @@ static class GrowthTests
 
     static void Levels(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm{cash=59};
+        var f=new Farm {workshop=true,cash=59};
         var b=new Business(f,rules);
         check(!b.Raise(-1) && !b.Raise(Farm.LevelCount) && !b.Raise(Farm.Brand) && f.cash==59,"Poziom bez pieniędzy lub poza listą");
         f.cash=60+83;
@@ -90,7 +90,7 @@ static class GrowthTests
         }
         check(f.Valid() && Reload(f).levels.SequenceEqual(rules.levels.Select(l=>l.max)),"Maksymalne poziomy przechodzą przez zapis");
 
-        f=new Farm{cash=1000};
+        f=new Farm {workshop=true,cash=1000};
         b=new Business(f,rules);
         float grow=f.GrowthFor(0), belt=f.BeltTime;
         b.Purchase(0);
@@ -98,7 +98,7 @@ static class GrowthTests
         f.levels[Farm.Compost]=f.levels[Farm.Tuning]=5;
         check(Math.Abs(f.GrowthFor(0)*1.4f-grow)<.001f && Math.Abs(f.MachineRate(0)-rate*1.5f)<.001f && f.BeltTime<belt,
             "Żyzna gleba i strojenie przyspieszają pole, automat i taśmę");
-        f=new Farm{cash=1000};
+        f=new Farm {workshop=true,cash=1000};
         b=new Business(f,rules);
         b.Purchase(0);
         f.hand=new Batch(19);
@@ -113,7 +113,7 @@ static class GrowthTests
 
     static void Flavors(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm{cash=249};
+        var f=new Farm {workshop=true,cash=249};
         var b=new Business(f,rules);
         check(!b.ChooseFlavor(1) && !b.ChooseFlavor(9) && f.flavor==0 && f.cash==249,"Przepis trzeba kupić");
         f.cash=300;
@@ -141,7 +141,7 @@ static class GrowthTests
         check(Enumerable.Range(1,4).All(i=>rules.flavors[i].price*5>rules.flavors[i].spice &&
             rules.flavors[i].price>rules.flavors[i-1].price),"Droższy przepis daje większy zysk");
 
-        f=new Farm{cash=5000,day=1};
+        f=new Farm {workshop=true,cash=5000,day=1};
         b=new Business(f,rules);
         for(int i=0;i<6;i++) b.Purchase(i);
         b.Purchase(Farm.Consolidator);
@@ -153,7 +153,7 @@ static class GrowthTests
 
     static void Away(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm{cash=100,autoRate=2,savedAt=1000};
+        var f=new Farm {workshop=true,cash=100,autoRate=2,savedAt=1000};
         check(f.CollectAway(1000+3600)==0 && f.savedAt==4600,"Bez kuriera i automatu farma nie zarabia sama");
         f.owns[Farm.Courier]=f.autoCourier=true;
         check(f.CollectAway(4600+59)==0,"Krótka przerwa nie daje wypłaty");
@@ -168,7 +168,7 @@ static class GrowthTests
         f.savedAt=1;
         check(f.CollectAway(1+100*3600)==36000,"Pełna nocna zmiana daje połowę tempa przez dziesięć godzin");
 
-        f=new Farm{cash=30000};
+        f=new Farm {workshop=true,cash=30000};
         var b=new Business(f,rules);
         for(int i=0;i<18;i++) b.Purchase(i);
         b.ToggleDock(0);
@@ -193,7 +193,7 @@ static class GrowthTests
 
     static void Stars(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm{earned=5999,stars=2};
+        var f=new Farm {workshop=true,earned=5999,stars=2};
         check(f.StarsAvailable==0,"Za wcześnie na złotego ziemniaka");
         f.earned=6000*9;
         var next=f.Successor();
@@ -204,7 +204,7 @@ static class GrowthTests
 
     static void Migration(Rules rules, Action<bool,string> check)
     {
-        var old=new Farm{version=6,cash=321,sold=40,todaySold=7,day=4};
+        var old=new Farm {workshop=true,version=6,cash=321,sold=40,todaySold=7,day=4};
         old.owns[0]=true;
         old.Bin(1)=new Batch(9,92,Stage.Packed);
         var doc=JsonSerializer.SerializeToNode(old,Options).AsObject();
@@ -227,6 +227,6 @@ static class GrowthTests
         Action<Farm>[] faults={f=>f.levels=null,f=>f.levels[2]=-1,f=>f.recipes[0]=false,f=>f.flavor=3,f=>f.flavor=-1,
             f=>f.orderDone=12,f=>f.order=-1,f=>f.stars=-1,f=>f.earned=double.NaN,f=>f.autoRate=float.NaN,
             f=>f.savedAt=-1,f=>f.hand=new Batch(2,90,Stage.Packed){flavor=7},f=>f.hand=new Batch(2,90,Stage.Fried){flavor=1}};
-        check(faults.All(fault=>{ var f=new Farm(); fault(f); return !f.Valid(); }),"Uszkodzone dane rozwoju nie przechodzą walidacji");
+        check(faults.All(fault=>{ var f=new Farm {workshop=true}; fault(f); return !f.Valid(); }),"Uszkodzone dane rozwoju nie przechodzą walidacji");
     }
 }
