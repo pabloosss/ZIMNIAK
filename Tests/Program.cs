@@ -126,9 +126,10 @@ for(int n=0;n<48000;n++)
         int job=b.WorkerTarget();
         if(job>=0)
         {
+            int crop=job<f.Area?f.CropSize(job):0;
             bool harvest=job<f.Area && f.plots[job].soil==Soil.Ripe;
             if(!b.WorkerAction(job)) throw new Exception("Worker lost target");
-            if(harvest) harvested+=4;
+            if(harvest) harvested+=crop;
         }
     }
     if(n%79==0 && f.slots[5].Ready(5))
@@ -254,6 +255,7 @@ TradeTests.Run(rules,Check);
 AgricultureTests.Run(rules,Check);
 MigrationTests.Run(rules,Check);
 LevelTests.Run(rules,Check);
+DroneTests.Run(rules,Check);
 CampaignTests.Run(rules,Check);
 FactoryTests.Run(rules,Check);
 FarmExpansionTests.Run(rules,Check);

@@ -8,7 +8,8 @@ using System.Text.Json.Nodes;
 static class MigrationTests
 {
     static readonly JsonSerializerOptions Options=new() {IncludeFields=true,IgnoreReadOnlyProperties=true};
-    static readonly string[] Newer={"land","extra","mission","dug","rawSold","fed"};
+    static readonly string[] Newer={"land","extra","mission","dug","rawSold","fed","droneCycles","droneTargets","rainCycle","guardCycle","cargoCycle",
+        "pestTimer","pestWave","brushed","contracts","contractSeed","contractsDone","peels","peelsSold","starchTimer"};
     static Farm Read(Farm old,params string[] missing)
     {
         var doc=JsonSerializer.SerializeToNode(old,Options).AsObject();
@@ -32,8 +33,8 @@ static class MigrationTests
         old.Identify(ref old.rawStock);
         old.Identify(ref old.washedStock);
         old.rack=new Batch(16,93,Stage.Packed);
-        var f=Read(old,"disabled","droneCycle","digCycle","droneTargetId","basketRaised","surplusTimer","kioskTimer");
-        check(f.Upgrade() && f.Upgrade() && f.version==Farm.SaveVersion && f.owns.Length==54 && f.disabled.Length==54 &&
+        var f=Read(old,"disabled","digCycle","basketRaised","surplusTimer","kioskTimer");
+        check(f.Upgrade() && f.Upgrade() && f.version==Farm.SaveVersion && f.owns.Length==Farm.EquipmentCount && f.disabled.Length==Farm.EquipmentCount &&
             !f.disabled.Any(x=>x) && f.owns[7] && f.owns[17] && !f.owns.Skip(18).Any(x=>x) && f.land==3 &&
             f.autoCourier && f.courierTimer==8 && f.workerToCellar && f.cash==71 && f.Stock(0).count==16 &&
             f.rawStock.items[91].id==92 && f.washedStock.items[7].id==100 && f.Valid(),
@@ -54,7 +55,7 @@ static class MigrationTests
         old.rawStock=new Batch(400,92); old.rawStock=default;
         old.sold=60;
         f=Read(old);
-        check(f.Upgrade() && f.Upgrade() && f.Valid() && f.version==9 && f.land==12 && f.Fields==4 && f.plots.Length==Farm.MaxBeds &&
+        check(f.Upgrade() && f.Upgrade() && f.Valid() && f.version==Farm.SaveVersion && f.land==12 && f.Fields==4 && f.plots.Length==Farm.MaxBeds &&
             f.plantingPlan.SequenceEqual(new[]{0,1,2,0,0,0,0,0,0,0}) && f.manualField[3] && f.manualField.Length==Farm.Rows,
             "Zapis w formacie 8 zachowuje cztery pola, plan zasiewów i tryb ręczny");
         // Every crop stays at the same place in the world although beds are numbered differently.
@@ -81,5 +82,28 @@ static class MigrationTests
         old.owns[36]=old.owns[8]=true;
         f=Read(old);
         check(f.Upgrade() && f.land==9,"Trzy pola z zapisu 0.1.8 to dziewięć grządek");
+
+        // Format 9 knew 54 catalog entries and one collecting drone caught in flight.
+        old=new Farm {version=9,workshop=true,land=9,cash=500,dug=90,rawSold=80,fed=20,sold=70,order=4,mission=31};
+        foreach(int i in new[]{0,1,2,3,4,5,Farm.Sprinkler,Farm.Rake,Farm.Boots,Farm.Triple,Farm.Thermostat,Farm.Worker,Farm.Intake,Farm.Courier,Farm.Planter,Farm.Feeder,Farm.Digger,Farm.Drone}) old.owns[i]=true;
+        old.extra[Farm.Drone]=2;
+        old.disabled[Farm.Digger]=true;
+        old.levels[Farm.Brand]=old.levels[Farm.Compost]=1;
+        old.recipes[1]=true;
+        old.plots[4]=new Plot {soil=Soil.Wet,growth=.5f};
+        var doc=JsonSerializer.SerializeToNode(old,Options).AsObject();
+        foreach(string name in Newer.SkipWhile(n => n!="droneCycles")) doc.Remove(name);
+        foreach(string name in new[]{"owns","extra","disabled"})
+        {
+            var list=doc[name].AsArray();
+            while(list.Count>54) list.RemoveAt(54);
+        }
+        foreach(var plot in doc["plots"].AsArray()) plot.AsObject().Remove("pests");
+        doc["droneTargetId"]=0; doc["droneCycle"]=0;
+        f=doc.Deserialize<Farm>(Options);
+        check(f.owns.Length==54 && f.Upgrade() && f.Upgrade() && f.Valid() && f.version==10 && f.cash==500 && f.land==9 && f.Rank(Farm.Drone)==3 &&
+            f.Collectors==1 && !f.owns[Farm.Squad] && !f.Active(Farm.Digger) && f.plots[4].growth==.5f && f.order==4 && f.recipes[1],
+            "Zapis 0.1.9 zachowuje zakupy, poziomy i uprawy, a nowe pozycje katalogu są puste");
+        check(Campaign.At(f.mission).goal==Goal.Peels,"Kampania zapisu 0.1.9 wraca do pierwszego nowego kroku");
     }
 }

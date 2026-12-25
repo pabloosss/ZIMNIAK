@@ -46,6 +46,8 @@ namespace Potato
         public bool Upgrade()
         {
             if(version==SaveVersion) return Valid();
+            if(version>=1 && version<10) WidenCatalog();
+            if(version==9) return UpgradeDrones();
             if(version==8) return UpgradeLand();
             if(version==7) return UpgradeWorkshop();
             if(version==6) return UpgradeOrders();
@@ -145,7 +147,21 @@ namespace Potato
             }
             // The first lessons are behind anyone who has already played.
             dug=rawSold=fed=1000;
+            return UpgradeDrones();
+        }
+        // Up to format 9 the catalog had 54 entries and a single collecting drone.
+        const int OldCatalog=54;
+        void WidenCatalog()
+        {
+            if(owns?.Length==OldCatalog) Array.Resize(ref owns,EquipmentCount);
+            if(disabled?.Length==OldCatalog) Array.Resize(ref disabled,EquipmentCount);
+            if(extra?.Length==OldCatalog) Array.Resize(ref extra,EquipmentCount);
+        }
+        bool UpgradeDrones()
+        {
             version=SaveVersion;
+            // New steps were added between the old ones, so find the first one still ahead.
+            mission=0;
             SkipMissions();
             return Valid();
         }

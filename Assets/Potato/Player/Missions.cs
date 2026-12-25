@@ -37,7 +37,7 @@ namespace Potato
         static int MissionKey(Mission m) => m==null?-1:m.goal==Goal.Land?LandCard:m.goal==Goal.Buy?m.id:
             m.goal==Goal.Raise?FirstLevel+m.id:m.goal==Goal.Recipe?(int)Icon.Flavor+m.id:-1;
         static int MissionPage(Mission m) => m==null?-1:m.goal==Goal.Recipe?FlavorPage:m.goal==Goal.Workshop?MachinePage:
-            m.goal==Goal.Star?FreshPage:MissionKey(m)>=0?PageFor(MissionKey(m)):-1;
+            m.goal==Goal.Star?FreshPage:m.goal==Goal.Contract?TownPage:MissionKey(m)>=0?PageFor(MissionKey(m)):-1;
         bool IsGoal(int key) => goalNow!=null && !f.Done(goalNow) && MissionKey(goalNow)==key;
         int MissionIcon(Mission m)
         {
@@ -49,6 +49,9 @@ namespace Potato
                 case Goal.Workshop: case Goal.SellPacks: return (int)Icon.Packed;
                 case Goal.Order: return (int)Icon.Order;
                 case Goal.Star: return (int)Icon.Golden;
+                case Goal.Brush: return (int)Icon.Beetle;
+                case Goal.Contract: return Farm.Fame;
+                case Goal.Peels: return (int)Icon.Peels;
                 default: return MissionKey(m);
             }
         }
@@ -65,6 +68,9 @@ namespace Potato
                 case Goal.Workshop: return "Otwórz chipsownię";
                 case Goal.SellPacks: return "Sprzedaj "+m.amount+" paczek chipsów";
                 case Goal.Order: return m.amount==1?"Zrealizuj zamówienie":"Zrealizuj "+m.amount+" zamówień";
+                case Goal.Brush: return "Strząśnij stonkę z grządki";
+                case Goal.Contract: return m.amount==1?"Wykonaj umowę z miastem":"Wykonaj "+m.amount+(m.amount<5?" umowy":" umów")+" z miastem";
+                case Goal.Peels: return "Oddaj "+m.amount+" obierek";
                 case Goal.Recipe: return "Kup przepis: "+rules.flavors[m.id].label;
                 default: return "Załóż nową farmę";
             }

@@ -208,6 +208,23 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 - [x] Symulacja tempa: chipsownia po około 21 minutach, pełna automatyka po około 110, wszystkie pola po około 5 godzinach.
 - [ ] W Unity 6000.2.5f1: tempo pierwszych 20 minut, droga Mai na wschodnie pola, wydajność przy 30 grządkach, wygląd nowej mapy oraz **Potato Empire → Sprawdź scenę podczas gry**.
 
+## 0.2.0 • eskadra i miasto
+
+- [x] Cztery rodzaje dronów: do pięciu zbieraczy naraz, deszczowy, strażnik i dostawczy, oraz stacja przyspieszająca wszystkie loty.
+- [x] Stonka na uprawach od dwóch pól. Gracz strząsa ją ręcznie, dron strażnik automatycznie.
+- [x] Umowy z miastem: trzy oferty na paczki o wybranym smaku, tablica przy alejce i zakładka w sklepie.
+- [x] Obierki z obieraczki, skup u rolnika i skrobiarnia.
+- [x] Siedem nowych ulepszeń, zakładki **Drony** i **Miasto**, nowe ikony, nowy rozdział kampanii. Razem 64 kroków.
+- [x] Format zapisu 10 z migracją formatów 1–9.
+
+### Weryfikacja 0.2.0
+
+- [x] 358 testów logiki .NET, w tym loty pięciu dronów i ich wczytanie, stonka, umowy, obierki, migracja z formatu 9 i cała kampania.
+- [x] Kompilacja gry i osobno skryptów edytora poza Unity z bibliotekami 2021.3.33, z zamienionymi nazwami fizyki.
+- [x] Przejście od pierwszej grządki do paczek i losowe sterowanie na zastępczym silniku. Podgląd nowych obiektów i zakładek.
+- [x] Symulacja tempa: chipsownia po około 21 minutach, pierwszy dron po około 118, pełny rozdział o dronach po około 135.
+- [ ] W Unity 6000.2.5f1: płynność lotu pięciu dronów, widoczność stonki, celowanie w tablicę i beczkę, wydajność przy 30 grządkach oraz **Potato Empire → Sprawdź scenę podczas gry**.
+
 ## 0.2 • mały biznes
 
 - [ ] Wymienne narzędzia, taczka prowadzona przez gracza i ręczne przesypywanie zawartości między pojemnikami.
@@ -216,8 +233,10 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 - [ ] Wasabi, własne mieszanki oraz receptury.
 - [ ] Nazwa, logo, gramatura, projekt paczki, własne ceny, opinie i marketing.
 - [ ] Zmienny popyt i podaż, koszty jednostkowe, marże, podatki i rachunki.
-- [ ] Pogoda, susza, stonka, awarie i inne wydarzenia losowe.
-- [ ] Miasteczko, mieszkańcy, bank, sklepy, hurtownia, salon pojazdów i kontrakty na dostawy.
+- [x] Stonka (0.2.0).
+- [ ] Pogoda, susza, awarie i inne wydarzenia losowe.
+- [ ] Miasteczko, mieszkańcy, bank, sklepy, hurtownia, salon pojazdów.
+- [x] Umowy na dostawy do miasta (0.2.0).
 
 ## 0.3 • manufaktura
 

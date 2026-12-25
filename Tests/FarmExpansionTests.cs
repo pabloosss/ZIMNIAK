@@ -25,6 +25,7 @@ static class FarmExpansionTests
         f=Reload(f); g=new Business(f,rules);
         check(f.Valid() && f.plots[11].growth==.5f && f.Variety(11)==2 && f.plantingPlan[3]==1,
             "Południowy wschód mapy zapamiętuje zasiew, gracza, wiadro i pracownicę");
+        f.pestTimer=0;
         g.Tick(17);
         f.levels[Farm.Compost]=6;
         check(g.Field(11) && f.loose.Count==13 &&
@@ -153,14 +154,14 @@ static class FarmExpansionTests
     static (int sales,int profit) Simulate(Rules rules,int rows)
     {
         const float dt=.0625f;
-        var f=new Farm {workshop=true,land=rows*3,cash=1000000,workerPaused=true};
+        var f=new Farm {workshop=true,land=rows*3,cash=5000000,workerPaused=true};
         var g=new Business(f,rules);
         for(int i=0;i<Farm.EquipmentCount;i++)
         {
             if(Farm.Retired(i)) continue;
             if(!g.Purchase(i)) throw new Exception("Nieudany zakup "+i);
             // The same improved line on every farm, so that only the land differs.
-            for(int n=0;n<6 && !g.Maxed(i) && (i<6 || i==Farm.Courier || i==Farm.Drone || i==Farm.Digger);n++) g.Improve(i);
+            for(int n=0;n<14 && !g.Maxed(i) && (i<6 || n<6 && ( i==Farm.Courier || i==Farm.Drone || i==Farm.Digger));n++) g.Improve(i);
         }
         g.LinkDocks();
         int cash=f.cash,excess=0,energy=0,harvested=0;

@@ -11,12 +11,12 @@ static class LevelTests
 
     public static void Run(Rules rules, Action<bool,string> check)
     {
-        var active=Enumerable.Range(0,54).Where(i=>!Farm.Retired(i)).ToArray();
-        check(active.Length==24 && active.Select(i=>rules.machines[i].label).Distinct().Count()==24 &&
-            active.Count(i=>rules.machines[i].max>=4)==22,"24 ulepszenia, w tym 22 z wieloma poziomami");
+        var active=Enumerable.Range(0,Farm.EquipmentCount).Where(i=>!Farm.Retired(i)).ToArray();
+        check(active.Length==31 && active.Select(i=>rules.machines[i].label).Distinct().Count()==31 &&
+            active.Count(i=>rules.machines[i].max>=4)==29,"31 ulepszeń, w tym 29 z wieloma poziomami");
         var f=new Farm {workshop=true,cash=1000};
         var g=new Business(f,rules);
-        check(!g.Purchase(Farm.Intake) && !g.Purchase(16) && !g.Purchase(12) && !g.Improve(Farm.Boots) && !g.Improve(-1) && !g.Improve(54) &&
+        check(!g.Purchase(Farm.Intake) && !g.Purchase(16) && !g.Purchase(12) && !g.Improve(Farm.Boots) && !g.Improve(-1) && !g.Improve(Farm.EquipmentCount) &&
             f.cash==1000,"Zablokowany lub wycofany zakup nie pobiera opłaty");
         bool paid=true;
         foreach(int i in active)
@@ -102,9 +102,9 @@ static class LevelTests
             int total=f.loose.Count+f.CellarCount+f.sold+rawSold+f.workerLoad.count;
             foreach(var slot in f.slots) total+=slot.batch.count;
             for(int i=0;i<Farm.StockCount;i++) total+=f.Stock(i).count;
-            if(total!=f.nextId-1 || !f.Valid() || peak>20) throw new Exception("Bilans jednostek w kroku "+tick);
+            if(total!=f.nextId-1 || !f.Valid() || f.loose.Count>f.LooseLimit) throw new Exception("Bilans jednostek w kroku "+tick);
         }
-        check(reloads==2 && peak>=16 && peak<=20 && dug>10 && gathered>100 && f.xp==0,
+        check(reloads==2 && peak>=16 && peak<=f.LooseLimit && dug>10 && gathered>100 && f.xp==0,
             "Kopaczka, pauza drona i wznowienie z zapisu przy wyłączonej Mai");
         check(f.day==4 && kiosk>0 && sent>5 && f.sold>100 && f.cash>spent,
             "Trzy dni bez obsługi od sadzarki do skupu, kiosku i kuriera, bilans sprawdzony co krok");

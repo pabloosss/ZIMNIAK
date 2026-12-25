@@ -179,6 +179,7 @@ namespace Potato
             gainTime-=dt;
             WatchMissions(dt);
             game.Tick(dt);
+            WatchBeetles();
             yard.Work(dt);
             if(panFocus) WatchPan(dt);
             else if(atBench) Perform(dt);
@@ -238,6 +239,13 @@ namespace Potato
                 case Kind.Bucket: sound.Bucket(f.hand.count); f.carrying=true; break;
                 case Kind.Shop: Open(Panel.Store); break;
                 case Kind.Gate: OpenWorkshop(); break;
+                case Kind.Board: UseBoard(); break;
+                case Kind.Peels:
+                    int peelings=f.peels, paid=f.cash;
+                    if(!game.SellPeels()) break;
+                    sound.Store();
+                    Notify("Rolnik zabrał "+(peelings-f.peels)+" obierek   +"+Zl(f.cash-paid));
+                    break;
                 case Kind.Land:
                     if(!game.BuyLand()) break;
                     sound.Store();
@@ -277,6 +285,9 @@ namespace Potato
                 ("Chipsownia "+Zl(rules.workshop)+"   •   brakuje "+Zl(rules.workshop-f.cash),0);
             if(t.kind==Kind.Land) return f.cash>=game.LandCost?("Kup grządkę   •   "+Zl(game.LandCost),.35f):
                 ("Nowa grządka "+Zl(game.LandCost)+"   •   brakuje "+Zl(game.LandCost-f.cash),0);
+            if(t.kind==Kind.Board) return (game.HandOffer>=0?"Oddaj paczki z wiadra klientowi":"Umowy z miastem",.15f);
+            if(t.kind==Kind.Peels) return game.PeelValue>0?("Oddaj obierki rolnikowi   "+f.peels+" szt.   +"+Zl(game.PeelValue),.25f):
+                ("Obierki   "+f.peels+" / "+Farm.PeelBag+(f.Active(Farm.Starch)?"   •   skrobiarnia pracuje":""),0);
             if(!f.carrying && t.kind!=Kind.Plot) return ("Najpierw podnieś wiadro",0);
             switch(t.kind)
             {

@@ -163,7 +163,7 @@ MonoBehaviour:
     seconds: 2.5
     max: 10
     growth: 1.6
-  - label: "Dron"
+  - label: "Dron zbieracz"
     description: "Nosi plon do magazynu. Każdy poziom: jedna sztuka więcej."
     cost: 2000
     seconds: 1.2
@@ -337,3 +337,45 @@ MonoBehaviour:
     seconds: 1
     max: 1
     growth: 2
+  - label: "Eskadra zbieraczy"
+    description: "Każdy poziom: jeszcze jeden dron zbieracz na polu."
+    cost: 3500
+    seconds: 1
+    max: 4
+    growth: 2.6
+  - label: "Dron deszczowy"
+    description: "Przyspiesza najmłodszą grządkę. Każdy poziom: +6% wzrostu."
+    cost: 3200
+    seconds: 5
+    max: 10
+    growth: 1.6
+  - label: "Dron strażnik"
+    description: "Przepędza stonkę z pól. Każdy poziom: +25% szybkości."
+    cost: 2400
+    seconds: 10
+    max: 8
+    growth: 1.6
+  - label: "Dron dostawczy"
+    description: "Wozi paczki z regału na umowy. Każdy poziom: 3 paczki więcej."
+    cost: 4500
+    seconds: 10
+    max: 10
+    growth: 1.6
+  - label: "Stacja dronów"
+    description: "Każdy poziom: wszystkie drony latają szybciej o 10%."
+    cost: 5000
+    seconds: 1
+    max: 10
+    growth: 1.7
+  - label: "Zaufanie miasta"
+    description: "Miasto płaci więcej za umowy. Każdy poziom: +10%."
+    cost: 6000
+    seconds: 1
+    max: 10
+    growth: 1.7
+  - label: "Skrobiarnia"
+    description: "Sama skupuje obierki. Każdy poziom: +2 zł za 10 obierek."
+    cost: 2200
+    seconds: 6
+    max: 10
+    growth: 1.6
