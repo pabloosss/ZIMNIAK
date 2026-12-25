@@ -258,6 +258,13 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 - [x] Symulacja tempa: pierwsze paczki po około 24 minutach, sześć silników po około 56, wszystkie grządki po około 4,5 godziny.
 - [ ] W Unity 6000.2.5f1: wyczucie rytmu korby, czytelność taśmy, płynność przy pełnej linii, wczytanie zapisu z 0.2.1 oraz **Potato Empire → Sprawdź scenę podczas gry**.
 
+## 0.4.2 • spokojne drony
+
+- [x] Drony zbieracze nie skaczą już nad magazynem. Na dużej farmie następny zbiór był gotowy przed końcem lotu, więc dron zaczynał powrót od nowa i nigdy nie dolatywał na pole.
+- [x] Przy pełnym magazynie drony czekają na pomoście, aż zwolni się 10 miejsc, zamiast latać tam i z powrotem po jedną sztukę.
+- [x] Lot ma ograniczoną prędkość.
+- [ ] Sprawdzić w Play na farmie z 30 grządkami.
+
 ## 0.4.1 • płynna gra
 
 - [x] Odbiór paczek przez kuriera i wysyłka klawiszem F pokazują najwyżej 20 paczek z każdej skrzyni. Od 0.4.0 gra tworzyła naraz model każdej paczki z regału, razem ponad 1000 obiektów, i stawała co kilkadziesiąt sekund.
