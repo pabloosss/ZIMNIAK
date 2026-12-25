@@ -226,7 +226,7 @@ Pierwszego dnia pięć nawożonych ziemniaków daje na surowo 7 zł, a jako pacz
 
 Od 0.11.0 gracz zarabia sam znacznie więcej, dlatego większość cen wzrosła od 1,8 do 3 razy. Symulacja z powolnym graczem: garaż po 5 minutach, sześć maszyn po 11, kierowca po 16, pierwsze 30 grządek po 1 godzinie i 22 minutach, wszystkie 54 po 2 godzinach i 54 minutach. Po drodze jest około 580 zakupów, a najdłuższa przerwa między nimi to około 5 minut.
 
-Druga próba prowadzi prawdziwe sterowanie (mysz, klawisz Q, drzewko) przez 45 minut gry. Garaż po 4–5 minutach, wszystkie maszyny po 13, a od czwartej minuty ani jednej sekundy bez czegoś do zrobienia. Liczby są orientacyjne, bo żadna próba nie zna ruchów prawdziwego gracza.
+Druga próba prowadzi prawdziwe sterowanie (mysz, klawisz Q, drzewko) przez 40 minut gry. Garaż po 4–5 minutach, wszystkie maszyny po 13, a od czwartej minuty ani jednej sekundy bez czegoś do zrobienia. Liczby są orientacyjne, bo żadna próba nie zna ruchów prawdziwego gracza.
 
 Pełna farma z zatrudnionymi ludźmi i najwyższymi poziomami daje bez udziału gracza 137 ziemniaków i 240 paczek na sekundę, tak jak w 0.10.0.
 

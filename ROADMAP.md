@@ -327,7 +327,7 @@ Wykonane poza Unity:
 
 - [x] 513 testów zasad gry i wczytywania starych zapisów, nowe testy w `Tests/VacuumTests.cs`.
 - [x] Kompilacja całego projektu z bibliotekami Unity 6000.2.
-- [x] Rozgrywka od zera prawdziwym sterowaniem przez 45 minut gry. Znalazła dwa błędy, oba poprawione: garażu nie dało się kupić w drzewku, a podpowiedź pomijała grządki.
+- [x] Rozgrywka od zera prawdziwym sterowaniem przez 40 minut gry. Znalazła dwa błędy, oba poprawione: garażu nie dało się kupić w drzewku, a podpowiedź pomijała grządki.
 - [x] Losowe klikanie po grze i drzewku, bez wyjątków i z poprawnym stanem po każdej próbie.
 - [x] Dwugodzinny zapis z 0.10.0 wczytuje się i gra dalej.
 - [x] Koszt klatki przy 54 grządkach i najwyższych poziomach: 1,3 ms kodu gry, bez rysowania.
