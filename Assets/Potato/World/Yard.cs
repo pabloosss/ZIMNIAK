@@ -35,6 +35,7 @@ namespace Potato
             Worktops();
             BuildCellar();
             BuildExtras();
+            BuildGate();
             m.Merge();
             BuildPaths();
             MakeWorker();

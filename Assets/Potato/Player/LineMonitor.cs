@@ -18,7 +18,8 @@ namespace Potato
                 string status;
                 float fraction=0;
                 Color color=muted;
-                if(game.Reserved(i)) status="W drodze";
+                if(!f.workshop) status="Zamknięte";
+                else if(game.Reserved(i)) status="W drodze";
                 else if(slot.batch.Empty) status=f.owns[i]?"Wolne":"Ręcznie";
                 else if(slot.belt>0)
                 {
@@ -78,6 +79,7 @@ namespace Potato
         }
         string LineAdvice()
         {
+            if(!f.workshop) return "Chipsownię otworzysz za "+Zl(rules.workshop);
             if(f.transferQueue.Length>0) return "Odblokuj skrzynię dla starych zapasów";
             if(f.Active(Farm.Digger) && f.loose.Count>=16 && !f.Active(Farm.Drone)) return "Zbierz bulwy lub uruchom drona";
             if((f.autoCourier || f.Active(Farm.Kiosk)) && f.owns[5] && !f.autoPack) return "Włącz odbiór z pakowarki";

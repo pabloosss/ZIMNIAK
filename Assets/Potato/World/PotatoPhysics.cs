@@ -59,7 +59,7 @@ namespace Potato
             view.body=tr.gameObject.AddComponent<Rigidbody>();
             view.body.mass=.18f;
             view.body.linearDamping=Handling.Drag;
-            view.body.angularDrag=1.48f;
+            view.body.angularDamping=1.48f;
             view.body.isKinematic=true;
             return view;
         }

@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2ff530729022b3175875787781536173, type: 3}
   m_Name: Progress
   m_EditorClassIdentifier:
+  workshop: 150
   levels:
   - label: "Marka"
     description: "Każdy poziom podnosi cenę wszystkich paczek o 8%."

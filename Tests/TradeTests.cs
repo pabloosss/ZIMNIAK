@@ -6,7 +6,7 @@ static class TradeTests
 {
     public static void Run(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm { cash=9000, todaySold=11, sold=11, orderDone=11, day=3 };
+        var f=new Farm {workshop=true,cash=9000, todaySold=11, sold=11, orderDone=11, day=3 };
         var b=new Business(f,rules);
         check(!b.Purchase(Farm.Express) && b.Purchase(Farm.Courier) && b.CourierInterval==30,
             "Ekspres wymaga kuriera, zwykły odbiór trwa 30 s");

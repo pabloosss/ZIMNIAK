@@ -32,7 +32,7 @@ namespace Potato
             body.gameObject.AddComponent<BoxCollider>();
             m.Box(chute,0,.07f,0,.76f,.14f,.72f,Wood);
             m.Box(chute,0,.92f,-.076f,.64f,.29f,.27f,Tin);
-            m.Sign(chute,"SKUP > "+Farm.RawReserve,0,.92f,-.218f,.094f);
+            m.Sign(chute,"SUROWE",0,.92f,-.218f,.11f);
             TradeLamp(Farm.Surplus,m.Box(chute,0,1.09f,-.076f,.58f,.056f,.23f,Leaf));
             sack=m.Group(chute,"Worek",new Vector3(0,.14f,-.155f));
             m.Round(sack,0,.241f,0,.54f,.49f,.411f,Oak);

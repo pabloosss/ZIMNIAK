@@ -8,7 +8,7 @@ public static class FieldMachineTests
     public static void Run(Rules rules, Action<bool,string> check)
     {
         float plant=rules.machines[Farm.Planter].seconds;
-        var f=new Farm {cash=30};
+        var f=new Farm {workshop=true,cash=30};
         var game=new Business(f,rules);
         f.autoPlant=f.autoFeed=true;
         f.plots[0].soil=Soil.Wet;
@@ -55,7 +55,7 @@ public static class FieldMachineTests
         check(f.cash==17 && f.plots[0].enriched && f.plots[2].soil==Soil.Planted,
             "Zwolnienie miejsca w magazynie wznawia pracę pola");
 
-        f=new Farm {cash=50, autoPlant=true, autoFeed=true};
+        f=new Farm {workshop=true,cash=50, autoPlant=true, autoFeed=true};
         f.owns[Farm.Planter]=f.owns[Farm.Feeder]=f.owns[Farm.Sprinkler]=true;
         game=new Business(f,rules);
         for(int i=0;i<80;i++)

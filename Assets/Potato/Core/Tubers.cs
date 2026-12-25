@@ -41,6 +41,7 @@ namespace Potato
         public bool Upgrade()
         {
             if(version==SaveVersion) return Valid();
+            if(version==7) return UpgradeWorkshop();
             if(version==6) return UpgradeOrders();
             if(version<1 || version>5 || owns==null || plots==null || slots==null) return false;
             int expected=version<4?9:version==4?18:EquipmentCount;
@@ -99,6 +100,12 @@ namespace Potato
             order=sold>=12?1:0;
             orderDone=order==0?sold:0;
             earned=Math.Max(0,6.0*sold);
+            return UpgradeWorkshop();
+        }
+        // Up to format 7 the garage was open from the first day.
+        bool UpgradeWorkshop()
+        {
+            workshop=true;
             version=SaveVersion;
             return Valid();
         }

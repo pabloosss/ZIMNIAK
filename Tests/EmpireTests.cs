@@ -10,7 +10,7 @@ static class EmpireTests
     {
         const int opening=5000, hz=8;
         const float dt=1f/hz;
-        var f=new Farm { cash=opening };
+        var f=new Farm {workshop=true,cash=opening };
         var game=new Business(f,rules);
         var json=new JsonSerializerOptions { IncludeFields=true, IgnoreReadOnlyProperties=true };
         int investment=rules.machines.Take(18).Sum(m=>m.cost);
@@ -76,7 +76,7 @@ static class EmpireTests
                 count+=lot.count;
                 int quality=lot.quality>=95?2:1;
                 amount+=lot.count*(rules.products[6].price+f.Demand+quality);
-                soldCosts+=4*((lot.count+4)/5);
+                soldCosts+=3*((lot.count+4)/5)+lot.count;
             }
             Require(count>0 && f.autoCourier,"Pusty lub wstrzymany odbiór");
             amount+=book.Deliver(count);
@@ -107,7 +107,7 @@ static class EmpireTests
                     int supplies=(lot.count+4)/5;
                     if(lot.stage>=Stage.Fried) expenses+=2*supplies;
                     if(lot.stage>=Stage.Salted) expenses+=supplies;
-                    if(lot.stage==Stage.Packed) { expenses+=supplies; packed+=lot.count; }
+                    if(lot.stage==Stage.Packed) { expenses+=lot.count; packed+=lot.count; }
                 }
             }
             packed=sales;

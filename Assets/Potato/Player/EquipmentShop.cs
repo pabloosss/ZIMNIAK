@@ -51,7 +51,9 @@ namespace Potato
         int Affordable(int page)
         {
             int n=0;
-            if(page==LevelPage) { for(int i=0;i<Farm.LevelCount;i++) if(f.levels[i]<rules.levels[i].max && f.cash>=game.LevelCost(i)) n++; }
+            if(!f.workshop && page==1) return f.cash>=rules.workshop?1:0;
+            if(!f.workshop && page==FlavorPage) return 0;
+            if(page==LevelPage) { for(int i=0;i<Farm.LevelCount;i++) if((f.workshop || !Farm.LevelNeedsWorkshop(i)) && f.levels[i]<rules.levels[i].max && f.cash>=game.LevelCost(i)) n++; }
             else if(page==FlavorPage) { for(int i=0;i<Farm.FlavorCount;i++) if(!f.recipes[i] && f.cash>=rules.flavors[i].cost) n++; }
             else if(page<ControlPage) for(int r=0;r<6;r++) if(CanBuy(ItemId(page,r))) n++;
             return n;
@@ -137,7 +139,7 @@ namespace Potato
             Symbol(tabIcons[shopPage],x-4,y-3,40);
             Text(x+42,y,170,36,shopTabs[shopPage],24,bark,true);
             float left=x+52+Paint.Width(shopTabs[shopPage],24,true);
-            Text(left+8,y+3,x+664-left-(owned>=0?70:8),34,shopPage==1?"Prąd: 1 zł za "+f.UnitsPerZloty+" szt. na stanowisku. Ponad 5 szt. trwa dłużej.":
+            Text(left+8,y+3,x+664-left-(owned>=0?70:8),34,!f.workshop && (shopPage==1 || shopPage==FlavorPage)?"Najpierw otwórz garaż":shopPage==1?"Prąd: 1 zł za "+f.UnitsPerZloty+" szt. na stanowisku. Ponad 5 szt. trwa dłużej.":
                 tabHints[shopPage],14,soft);
             if(owned>=0) Text(x+600,y,64,36,owned+" / 6",18,owned==6?Hex("3F7F24"):soft,true,TextAnchor.MiddleRight);
         }
@@ -151,6 +153,7 @@ namespace Potato
                 for(int r=0;r<6;r++) if(f.owns[ItemId(shopPage,r)]) owned++;
             }
             PageTitle(x,y,owned);
+            if(!f.workshop && (shopPage==1 || shopPage==FlavorPage)) { WorkshopOffer(x,y); return; }
             if(shopPage==ControlPage) { ControlItems(x,y); return; }
             if(shopPage==LevelPage) { LevelItems(x,y); return; }
             if(shopPage==FlavorPage) { FlavorItems(x,y); return; }
@@ -186,7 +189,7 @@ namespace Potato
             {
                 Text(x+12,y+188,CardWidth-24,18,need.StartsWith("Kup ")?need:"Wymaga: "+need,12.5f,brick,true,TextAnchor.MiddleCenter);
                 if(!Button(x+12,y+206,CardWidth-24,44,Zl(d.cost)+"   Pokaż",true,Hex("8A6A48"),(int)Icon.Lock)) return false;
-                shopPage=PageFor(d.requires>0?d.requires-1:i==Farm.SiloIII?Farm.SiloII:0);
+                shopPage=!f.workshop && Farm.NeedsWorkshop(i)?1:PageFor(d.requires>0?d.requires-1:i==Farm.SiloIII?Farm.SiloII:0);
                 sound.Click();
                 return true;
             }

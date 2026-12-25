@@ -59,7 +59,7 @@ namespace Potato
 
         public float AwayShare => .10f+.05f*levels[NightShift];
         public int AwayLimit => 3600*(2+levels[NightShift]);
-        public bool SellsAlone => (autoCourier && owns[Courier]) || Active(Kiosk);
+        public bool SellsAlone => (autoCourier && owns[Courier]) || Active(Kiosk) || Active(Surplus);
         // Moves the clock as well, so the same absence is never paid twice.
         public int CollectAway(long now)
         {
@@ -95,7 +95,7 @@ namespace Potato
         }
         public bool Raise(int i)
         {
-            if(i<0 || i>=Farm.LevelCount || f.levels[i]>=rules.levels[i].max || f.cash<LevelCost(i)) return false;
+            if(i<0 || i>=Farm.LevelCount || !f.workshop && Farm.LevelNeedsWorkshop(i) || f.levels[i]>=rules.levels[i].max || f.cash<LevelCost(i)) return false;
             Invest(LevelCost(i));
             f.levels[i]++;
             // Cheaper power must not leave more than a full złoty on the meter.
@@ -105,7 +105,7 @@ namespace Potato
         // Buys the recipe first, then selects it for the next batches.
         public bool ChooseFlavor(int i)
         {
-            if(i<0 || i>=Farm.FlavorCount) return false;
+            if(i<0 || i>=Farm.FlavorCount || !f.workshop) return false;
             if(!f.recipes[i])
             {
                 if(f.cash<rules.flavors[i].cost) return false;

@@ -450,6 +450,7 @@ namespace Potato
                         slot.elapsed<=Farm.Burn || f.owns[i]?Gold:"934326");
             }
             ExtrasView(delta);
+            GateView(delta);
             StockVisuals(delta);
             FryVisual(delta);
             Steam();

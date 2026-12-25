@@ -13,7 +13,7 @@ public static class AgricultureTests
 
     public static void Run(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm {cash=1000};
+        var f=new Farm {workshop=true,cash=1000};
         var game=new Business(f,rules);
         check(!game.Purchase(Farm.SeedDrill) && !game.Purchase(Farm.Composter) &&
             !game.Purchase(Farm.MultiClaw) && !game.Purchase(Farm.Radar) &&
@@ -48,7 +48,7 @@ public static class AgricultureTests
             "Lampy nocne działają z tunelem i przywracają zwykłe tempo po wyłączeniu");
 
         float dig=rules.machines[Farm.Digger].seconds, flight=rules.machines[Farm.Drone].seconds;
-        f=new Farm {cash=0};
+        f=new Farm {workshop=true,cash=0};
         game=new Business(f,rules);
         f.owns[Farm.Selector]=f.owns[Farm.Digger]=f.owns[Farm.Drone]=true;
         f.plots[0].soil=f.plots[1].soil=Soil.Ripe;
@@ -89,7 +89,7 @@ public static class AgricultureTests
         check(f.loose.Count==1 && f.loose[0].x==7 && f.hand.count==1 && f.rawStock.count==2 && f.Valid(),
             "Radar obejmuje alejkę, omijając wiadro i odległe sztuki");
 
-        f=new Farm();
+        f=new Farm {workshop=true};
         f.owns[Farm.Digger]=true;
         game=new Business(f,rules);
         for(int i=0;i<5;i++)
@@ -117,7 +117,7 @@ public static class AgricultureTests
         f.droneCycle=float.NaN;
         check(!f.Valid(),"Uszkodzony zegar drona unieważnia zapis");
 
-        f=new Farm {cash=40};
+        f=new Farm {workshop=true,cash=40};
         game=new Business(f,rules);
         f.owns[Farm.Worker]=f.owns[Farm.Digger]=true;
         f.plots[0].soil=f.plots[1].soil=Soil.Ripe;
@@ -127,7 +127,7 @@ public static class AgricultureTests
             f.loose.Count==4 && game.WorkerAction(workerBed) && f.workerLoad.count==4 && f.Valid(),
             "Kopaczka omija cel Mai, pracownica i automat zbierają dwa osobne plony");
 
-        f=new Farm {cash=5,xp=2};
+        f=new Farm {workshop=true,cash=5,xp=2};
         game=new Business(f,rules);
         f.owns[Farm.Worker]=f.owns[Farm.Thermos]=f.owns[Farm.Wheelbarrow]=f.owns[Farm.SeedStore]=true;
         f.plots[0].soil=Soil.Dug;

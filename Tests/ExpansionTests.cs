@@ -9,7 +9,7 @@ static class ExpansionTests
     {
         var options=new JsonSerializerOptions { IncludeFields=true, IgnoreReadOnlyProperties=true };
         Farm Restore(Farm f) => JsonSerializer.Deserialize<Farm>(JsonSerializer.Serialize(f,options),options);
-        var old=new Farm{version=3,owns=new bool[9],cash=71,autoPack=true,autoWash=true};
+        var old=new Farm {workshop=true,version=3,owns=new bool[9],cash=71,autoPack=true,autoWash=true};
         old.owns[0]=old.owns[5]=old.owns[7]=true;
         old.shelves[1]=new Batch(5,98,Stage.Peeled){done=3};
         old.Identify(ref old.shelves[1]);
@@ -40,7 +40,7 @@ static class ExpansionTests
 
         foreach(bool triple in new[]{false,true})
         {
-            f=new Farm{cash=500};
+            f=new Farm {workshop=true,cash=500};
             var game=new Business(f,rules);
             if(triple && !game.Purchase(Farm.Triple)) throw new Exception("Uchwyty");
             for(int j=0;j<4;j++)
@@ -76,11 +76,11 @@ static class ExpansionTests
             }
             check(moves==(triple?35:100) && f.produced==20 && f.hand.count==20 && f.hand.stage==Stage.Packed,
                 "Pełne wiadro przez wszystkie blaty i garnek, liczba ruchów przy pięciu blatach "+moves);
-            check(f.expenses==12+16+(triple?rules.machines[Farm.Triple].cost:0) && game.Sell() &&
+            check(f.expenses==12+12+20+(triple?rules.machines[Farm.Triple].cost:0) && game.Sell() &&
                 f.income==198 && f.todaySold==20 && f.Valid(),"Materiały na cztery piątki i jedna premia za 20 paczek");
         }
 
-        f=new Farm{cash=3000};
+        f=new Farm {workshop=true,cash=3000};
         var b=new Business(f,rules);
         check(!b.Purchase(-1) && !b.Purchase(Farm.EquipmentCount) && !b.Purchase(Farm.Drive) && !b.Purchase(Farm.Intake) &&
             !b.Purchase(Farm.SiloIII) && f.cash==3000,"Wymagania ulepszeń bez pobierania opłaty");

@@ -88,7 +88,7 @@ static class CellarTests
         bad.owns[Farm.SiloIII] = false;
         check(!bad.Valid(), "Odrzucenie zapasu powyżej pojemności z zapisu");
 
-        f = new Farm();
+        f = new Farm {workshop=true};
         b = new Business(f, rules);
         Store(20, 92);
         Store(5, 96);
@@ -113,7 +113,7 @@ static class CellarTests
             f.hand.stage == Stage.Peeled && b.ToCellar() == 0 && f.CellarCount == 0 && f.Valid(),
             "Obieraczka pobiera umyte bulwy, obrane pozostają w wiadrze");
 
-        f = new Farm { workerLoad=new Batch(5,100) };
+        f = new Farm {workshop=true,workerLoad=new Batch(5,100) };
         b = new Business(f, rules);
         f.Identify(ref f.workerLoad);
         for (int i = 0; i < 4; i++) Store(20, 90);

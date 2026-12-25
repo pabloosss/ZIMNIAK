@@ -12,7 +12,7 @@ static class FactoryTests
         var options=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
         void Reset(params int[] devices)
         {
-            f=new Farm{cash=5000};
+            f=new Farm {workshop=true,cash=5000};
             game=new Business(f,rules);
             foreach(int id in devices)
                 if(!game.Purchase(id)) throw new Exception("Nie można kupić "+id);
@@ -90,15 +90,15 @@ static class FactoryTests
             f.slots[5]=new Slot{batch=Lot(n,Stage.Salted)};
             game.Tick(game.SecondsLeft(5)+.01f);
         }
-        Pack(6);
+        Pack(7);
         Reload();
         game.ToggleDevice(Farm.FilmReel);
         Pack(4);
-        check(f.filmScraps==2 && f.cash==start-4 && f.powerBill==1,"Resztki folii przetrwają zapis i pauzę nawijarki");
+        check(f.filmScraps==1 && f.cash==start-10 && f.powerBill==1,"Resztki folii przetrwają zapis i pauzę nawijarki");
         game.ToggleDevice(Farm.FilmReel);
         Pack(20);
-        check(f.filmScraps==0 && f.cash==start-8 && f.powerBill==3 && f.produced==30 && f.Valid(),
-            "Dwie darmowe porcje folii w jednym pełnym cyklu, bez podwójnego liczenia produkcji");
+        check(f.filmScraps==0 && f.cash==start-25 && f.powerBill==3 && f.produced==31 && f.Valid(),
+            "Siedem darmowych folii w jednym pełnym cyklu, bez podwójnego liczenia produkcji");
 
         Reset();
         check(!game.Purchase(Farm.Consolidator) && !game.Purchase(Farm.ShelfLoader) &&
@@ -212,7 +212,7 @@ static class FactoryTests
             if(total!=20 || !f.Valid()) throw new Exception("Utrata albo podwojenie partii w ruchu");
         }
         check(f.Stock(0).stage==Stage.Packed && f.Stock(0).count==20 && f.Stock(0).quality==100 &&
-            f.produced==20 && f.cash==start-26 && f.powerBill==12,
+            f.produced==20 && f.cash==start-36 && f.powerBill==12,
             "Podajnik wznowił dwie partie i scalacz połączył 20 paczek mimo wielokrotnego wczytania");
     }
 }

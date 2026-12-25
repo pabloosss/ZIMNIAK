@@ -13,15 +13,17 @@ namespace Potato
         public readonly Recipe[] recipes;
         public readonly Level[] levels;
         public readonly Flavor[] flavors;
+        public readonly int workshop;
 
-        public Rules(Product[] p, Machine[] m, Recipe[] r, Level[] l, Flavor[] v)
+        public Rules(Product[] p, Machine[] m, Recipe[] r, Level[] l, Flavor[] v, int workshopCost)
         {
+            workshop = workshopCost;
             levels = l;
             flavors = v;
             products = p;
             machines = m;
             recipes = r;
-            if (l.Length != Farm.LevelCount || v.Length != Farm.FlavorCount ||
+            if (workshopCost <= 0 || l.Length != Farm.LevelCount || v.Length != Farm.FlavorCount ||
                 Array.Exists(l, x => x.cost <= 0 || x.growth <= 1 || x.max <= 0 || x.max > 1000) ||
                 Array.Exists(v, x => x.price < 0 || x.spice < 0))
                 throw new ArgumentException("Niekompletny katalog rozwoju");
@@ -83,7 +85,7 @@ namespace Potato
         public int Quote(Rules rules)
         {
             if (hand.Empty) return 0;
-            if (hand.stage == Stage.Raw) return rules.products[0].price * hand.count;
+            if (hand.stage == Stage.Raw) return RawValue(rules, hand);
             if (hand.stage != Stage.Packed) return 0;
             return LotPrice(rules, hand) + BonusAt(hand.count);
         }

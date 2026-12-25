@@ -32,9 +32,9 @@ namespace Potato
             {
                 var d=rules.levels[i];
                 int level=f.levels[i], cost=game.LevelCost(i), key=(int)Icon.Level+i;
-                bool full=level>=d.max, afford=!full && f.cash>=cost;
+                bool locked=!f.workshop && Farm.LevelNeedsWorkshop(i), full=level>=d.max, afford=!full && !locked && f.cash>=cost;
                 float left=CardX(x,i), top=CardY(y,i);
-                float text=Picture(left,top,key,key,d.label,tabTints[LevelPage],afford?leaf:line,false,20);
+                float text=Picture(left,top,key,key,d.label,tabTints[LevelPage],afford?leaf:line,locked,20);
                 Chip(left+14,top+14,"Poziom "+level,level>0?yellow:cream,bark);
                 if(full) Symbol(Icon.Check,left+CardWidth-45,top+11,34);
                 Bar(left+18,top+88,CardWidth-36,12,(float)level/d.max,yellow);
@@ -53,6 +53,10 @@ namespace Potato
                 {
                     Paint.Box(left+12,top+206,CardWidth-24,42,Hex("DCEBBE"),10);
                     Text(left+16,top+206,CardWidth-32,41,"Maksymalny poziom",15,Hex("3F7F24"),true,TextAnchor.MiddleCenter);
+                }
+                else if(locked)
+                {
+                    if(Button(left+12,top+206,CardWidth-24,44,"Chipsownia",true,Hex("8A6A48"),(int)Icon.Lock)) { shopPage=1; sound.Click(); return; }
                 }
                 else if(Price(left,top,cost,afford) && game.Raise(i)) Bought(key);
             }
@@ -139,8 +143,8 @@ namespace Potato
             }
             Divider(x,y+414);
             Heading((int)Icon.Moon,x,y+422,"Gdy nie grasz");
-            Paragraph(x,y+464,250,90,f.SellsAlone?"Linia zarabia "+(f.autoRate*f.AwayShare*60).ToString("0.0",digits)+
-                " zł na minutę, najwyżej przez "+f.AwayLimit/3600+" h.":"Kup stały odbiór paczek albo automat z chipsami, a farma zarobi bez Ciebie.",14,soft);
+            Paragraph(x,y+464,250,90,f.SellsAlone?"Farma zarabia "+(f.autoRate*f.AwayShare*60).ToString("0.0",digits)+
+                " zł na minutę, najwyżej przez "+f.AwayLimit/3600+" h.":"Kup skup nadwyżek, stały odbiór paczek albo automat z chipsami, a farma zarobi bez Ciebie.",14,soft);
         }
     }
 }

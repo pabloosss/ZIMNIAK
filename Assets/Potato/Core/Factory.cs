@@ -46,6 +46,7 @@ namespace Potato
     {
         static int Portions(Batch b) => (b.count+4)/5;
 
+        // Oil and seasoning go by the started five. Every packet needs its own film.
         int SupplyCost(Batch b)
         {
             int units=Portions(b);
@@ -53,7 +54,7 @@ namespace Potato
             {
                 case Stage.Sliced: return f.Active(Farm.OilFilter)?units:2*units;
                 case Stage.Fried: return units*(1+rules.flavors[f.flavor].spice);
-                case Stage.Salted: return f.Active(Farm.FilmReel)?units-(f.filmScraps+units)/3:units;
+                case Stage.Salted: return f.Active(Farm.FilmReel)?b.count-(f.filmScraps+b.count)/3:b.count;
                 default: return 0;
             }
         }
@@ -73,7 +74,7 @@ namespace Potato
             if(batch.stage==Stage.Fried && f.Active(Farm.SpiceMill))
                 batch.quality=Math.Min(100,batch.quality+10);
             if(batch.stage==Stage.Salted && f.Active(Farm.FilmReel))
-                f.filmScraps=(f.filmScraps+Portions(batch))%3;
+                f.filmScraps=(f.filmScraps+batch.count)%3;
             return price;
         }
 
