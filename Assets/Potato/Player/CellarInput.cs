@@ -90,29 +90,30 @@ namespace Potato
             int dest=(int)(f.grip.Present?f.grip.stage:f.hand.stage);
             float x=cx-245,y=cy+46;
             float amount=(float)f.CellarCount/f.CellarLimit;
-            Card(x,y,490,163,dark);
-            Stripe(x,y,5,163,amount>=1?Models.Hex("FF8050"):yellow);
-            Text(x+21,y+6,275,28,"Magazyn ziemniaków",19,cream,true);
-            Text(x+290,y+6,180,28,f.CellarCount+" / "+f.CellarLimit,19,yellow,true,TextAnchor.MiddleRight);
-            Fill(x+21,y+39,448,6,green);
-            Fill(x+21,y+39,448*amount,6,yellow);
+            Card(x,y,490,190,dark);
+            Symbol(Icon.Crate,x+10,y+8,46);
+            Text(x+64,y+7,240,30,"Magazyn ziemniaków",19,cream,true);
+            Text(x+300,y+7,174,30,f.CellarCount+" / "+f.CellarLimit,19,amount>=1?bad:yellow,true,TextAnchor.MiddleRight);
+            Bar(x+64,y+38,410,14,amount,amount>=1?bad:yellow);
             for(int i=0;i<2;i++)
             {
                 var batch=f.Cellar(i);
-                Text(x+21+i*222,y+46,218,27,(lane==i?"›  ":"")+LaneName(i)+"   "+batch.count+
-                    (batch.Empty?"":"   •   jakość "+batch.quality),14,i==lane?cream:muted,true);
+                float left=x+16+i*231;
+                Paint.Box(left,y+62,227,34,lane==i?track:new Color(0,0,0,.14f),9);
+                Symbol(Icon.Raw+i,left+5,y+64,30);
+                Text(left+40,y+62,180,33,LaneName(i)+"  "+batch.count+(batch.Empty?"":"   jakość "+batch.quality),15,i==lane?cream:muted,true);
             }
-            string prompt=Offering?put>0?"E   Odłóż "+put+" szt.   →   "+LaneName(dest):CellarBlocked():
+            string prompt=Offering?put>0?"E   Odłóż "+put+" szt.   •   "+LaneName(dest):CellarBlocked():
                 take>0?"E   Nabierz "+take+" do wiadra":f.Cellar(lane).Empty?"Wyceluj w komorę z zapasem":"Podnieś wiadro";
-            Text(x+21,y+74,455,28,prompt,17,yellow,true);
+            Prompt(x+16,y+101,458,32,prompt,18,yellow,true);
             string other=f.grip.Present?ClearToCatch?"LPM   Rzuć do komory":"LPM   Ziemniak się odbije":
                 put>0?"Q   Odłóż jedną sztukę":game.PreviewWithdrawal(lane,true)>0 && !Offering?"Q   Wyjmij jedną sztukę":"";
             if(take>0 && Offering) other+="      R   Dobierz "+take;
             if(!f.grip.Present && put>0 && put<f.hand.count) other+="      W wiadrze zostanie "+(f.hand.count-put);
-            Text(x+21,y+101,452,26,other,15,cream);
+            Prompt(x+16,y+131,458,28,other,15,cream,true);
             string info=!f.owns[Farm.Intake]?"Podajnik do maszyn kupisz w sklepie":
                 f.autoIntake?"F   Wyłącz podajnik do maszyn":"F   Włącz podajnik do maszyn";
-            Text(x+21,y+129,455,26,info,14,muted);
+            Prompt(x+16,y+158,458,26,info,14,muted,true);
         }
     }
 }

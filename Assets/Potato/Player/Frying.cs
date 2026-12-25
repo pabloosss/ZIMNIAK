@@ -71,21 +71,25 @@ namespace Potato
         void FryHud(float cx,float y)
         {
             float t=f.slots[3].elapsed;
-            Color good=Models.Hex("8BDB71");
             bool ready=t>=Farm.Perfect && t<=Farm.Burn;
             string title=t<Farm.Perfect?"Jeszcze "+(Farm.Perfect-t).ToString("0.0")+" s":
                 ready?"Złociste!   E / LPM   Wyjmij":"Przypalone   •   wyjmij z oleju";
             if(!panFocus && ready) title="Wróć do garnka i wyjmij chipsy!";
             if(f.basketRaised) title=panFocus?"Kosz podniesiony    •    E / LPM   Odbierz":"Termostat   •   chipsy czekają";
-            Card(cx-205,y,410,panFocus?100:67,dark);
-            Text(cx-190,y+4,380,32,title,19,ready?good:cream,true,TextAnchor.MiddleCenter);
-            Fill(cx-181,y+43,362,9,Models.Hex("C44832"));
-            Fill(cx-181,y+43,181,9,yellow);
-            Fill(cx,y+43,144.8f,9,good);
-            Fill(cx-183+Mathf.Clamp(t,0,10)*36.2f,y+38,4,19,cream);
+            Card(cx-226,y,452,panFocus?112:78,dark);
+            Symbol(ready?Icon.Fried:t>Farm.Burn?Icon.Warning:Icon.Sliced,cx-217,y+9,56);
+            Prompt(cx-152,y+5,366,36,title,19,ready?good:t>Farm.Burn?bad:cream,true);
+            // Raw, golden and burnt zones of a ten second scale.
+            Paint.Box(cx-152,y+44,366,20,line,10);
+            Paint.Box(cx-149,y+47,360,14,brick,7);
+            Paint.Box(cx-149,y+47,Farm.Burn*36,14,leaf,7);
+            Paint.Box(cx-149,y+47,Farm.Perfect*36,14,yellow,7);
+            float mark=cx-149+Mathf.Clamp(t,0,10)*36;
+            Paint.Box(mark-5,y+40,10,28,line,5);
+            Paint.Box(mark-2.5f,y+42.5f,5,23,cream,3);
             if(panFocus)
-                Text(cx-200,y+60,400,32,t<Farm.Perfect?"Poruszaj myszą na boki, żeby przyspieszyć":
-                    "PPM / Esc    Odejdź od garnka",15,muted,true,TextAnchor.MiddleCenter);
+                Prompt(cx-210,y+74,420,32,t<Farm.Perfect?"Poruszaj myszą na boki, żeby przyspieszyć":
+                    "PPM / Esc   Odejdź od garnka",15,muted,true);
         }
     }
 }

@@ -63,6 +63,13 @@ namespace Potato.Editor
                 Require(Resources.Load<AudioClip>("Foley/"+clip),"Brak dźwięku "+clip);
             var sign=Resources.Load<Shader>("Sign");
             Require(sign && sign.isSupported,"Brak shadera napisów na tablicach");
+            foreach(string picture in new[]{"Icons","Shop","Menu"})
+                Require(Resources.Load<Texture2D>("Ui/"+picture),"Brak grafiki interfejsu "+picture);
+            foreach(string face in new[]{"Baloo2-Regular","Baloo2-Bold"})
+            {
+                var font=Resources.Load<Font>("Ui/"+face);
+                Require(font && font.HasCharacter('ż') && font.HasCharacter('Ł'),"Brak czcionki z polskimi znakami "+face);
+            }
             var sample=new Farm {version=1,cash=37,hand=new Batch(4),workerLoad=new Batch(5)};
             Array.Resize(ref sample.plots,6);
             Array.Resize(ref sample.owns,9);

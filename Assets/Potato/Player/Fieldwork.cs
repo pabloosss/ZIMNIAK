@@ -163,33 +163,28 @@ namespace Potato
         {
             int i = workingBed>=0?workingBed:aim.index;
             var p = f.plots[i];
-            float y = cy + 56;
+            float x = cx-216, y = cy+54;
             bool available = p.soil == Soil.Dug ? f.cash >= f.SeedPrice :
                 p.soil != Soil.Wet || (!p.enriched && f.cash >= 1);
             bool shortcuts=workingBed<0;
-            Card(cx-196,y,392,shortcuts?129:99,dark);
+            int crop=f.CropSize(i);
+            Card(x,y,432,shortcuts?148:110,dark);
+            Symbol(p.soil==Soil.Grass?Farm.Digger:p.soil==Soil.Dug?Farm.SeedStore:p.soil==Soil.Planted?Farm.Sprinkler:
+                p.soil==Soil.Wet?(available?Farm.Feeder:(int)Icon.Level+Farm.Compost):(int)Icon.Raw,x+10,y+9,60);
+            Prompt(x+80,y+7,340,34,(available?"E / LPM   ":"")+FieldLabel(i),18,cream);
+            Text(x+16,y+77,404,25,"Pole "+(i/3+1)+"   •   "+f.VarietyName(i)+"   •   "+crop+
+                " szt.   •   jakość "+f.GradeFor(i,p.enriched),14,muted,true,TextAnchor.MiddleCenter);
             if(shortcuts)
             {
-                Card(cx-196,y+99,392,30,ink);
-                Text(cx-180,y+99,185,29,f.Automated(i)?"F   Wyłącz automatykę":"F   Włącz automatykę",14,yellow,true);
-                if(p.soil<=Soil.Dug) Text(cx+5,y+99,185,29,"R   Zmień odmianę",14,cream,true);
+                Paint.Box(x+12,y+105,408,2,new Color(1,.88f,.66f,.22f),1);
+                Prompt(x+16,y+108,400,33,(f.Automated(i)?"F   Wyłącz automatykę":"F   Włącz automatykę")+
+                    (p.soil<=Soil.Dug?"      R   Zmień odmianę":""),14,yellow,true);
             }
-            int crop=f.CropSize(i);
-            Text(cx-180,y+68,363,27,"Pole "+(i/3+1)+"   •   "+f.VarietyName(i)+"   •   "+crop+
-                " szt.   •   jakość "+f.GradeFor(i,p.enriched),14,muted,true);
-            if (available)
-            {
-                Fill(cx-182,y+11,73,25,yellow);
-                Text(cx-182,y+11,73,25,"E / LPM",13,ink,true,TextAnchor.MiddleCenter);
-            }
-            Text(available?cx-95:cx-176,y+6,available?284:352,34,FieldLabel(i),16,cream,true);
             if (p.soil == Soil.Planted)
             {
                 for (int j=0;j<3;j++)
                 {
-                    float left = cx-182+j*123;
-                    Fill(left,y+49,116,8,green);
-                    Fill(left,y+49,116*watering[i][j],8,new Color(.42f,.87f,.95f));
+                    Bar(x+80+j*114,y+49,106,14,watering[i][j],sky);
                 }
                 return;
             }
@@ -201,14 +196,14 @@ namespace Potato
                 case Soil.Wet:
                     hint="Do zbioru   "+Mathf.CeilToInt((1-p.growth)*f.GrowthFor(i))+" s"+
                         (available?"      Z nawozem   "+f.YieldFor(i,true)+" szt.":"");
-                    Fill(cx-196,y+96,392*p.growth,3,green);
+                    Bar(x+80,y+63,338,12,p.growth,leaf);
                     break;
                 default:
                     hint="Ruch w górę podbije ziemniaki mocniej";
-                    if (workingBed == i) Fill(cx-196,y+96,392*lift,3,yellow);
+                    if (workingBed == i) Bar(x+80,y+63,338,12,lift,yellow);
                     break;
             }
-            Text(cx-180,y+38,365,25,hint,15,muted);
+            Text(x+80,y+38,340,25,hint,15,muted,true);
         }
     }
 }

@@ -1,4 +1,5 @@
 using UnityEngine;
+using static Potato.Models;
 
 namespace Potato
 {
@@ -7,16 +8,9 @@ namespace Potato
     {
         bool starConfirm;
 
-        void ShopRow(float x,float top,string title,string stats,string text,Color stripe)
+        void Bought(int key)
         {
-            Card(x,top,714,72,ink);
-            Stripe(x,top,4,72,stripe);
-            Text(x+20,top+3,330,27,title,18,cream,true);
-            Text(x+330,top+3,196,26,stats,14,muted,true,TextAnchor.MiddleRight);
-            Text(x+20,top+31,506,34,text,14,muted);
-        }
-        void Bought()
-        {
+            Celebrate(key);
             sound.Store();
             Save(false);
         }
@@ -37,13 +31,30 @@ namespace Potato
             for(int i=0;i<Farm.LevelCount;i++)
             {
                 var d=rules.levels[i];
-                int level=f.levels[i], cost=game.LevelCost(i);
-                float top=y+i*77;
+                int level=f.levels[i], cost=game.LevelCost(i), key=(int)Icon.Level+i;
                 bool full=level>=d.max, afford=!full && f.cash>=cost;
-                ShopRow(x,top,d.label+"   "+level,full?Effect(i,level):Effect(i,level)+"   →   "+Effect(i,level+1),
-                    d.description,full?green:afford?yellow:dark);
-                if(Button(x+538,top+7,168,36,full?"Maksimum":Zl(cost),afford,afford) && game.Raise(i)) Bought();
-                Text(x+530,top+44,184,25,full?"":afford?"Kup poziom "+(level+1):"Brakuje "+Zl(cost-f.cash),13,muted,true,TextAnchor.MiddleCenter);
+                float left=CardX(x,i), top=CardY(y,i);
+                float text=Picture(left,top,key,key,d.label,tabTints[LevelPage],afford?leaf:line,false,20);
+                Chip(left+14,top+14,"Poziom "+level,level>0?yellow:cream,bark);
+                if(full) Symbol(Icon.Check,left+CardWidth-45,top+11,34);
+                Bar(left+18,top+88,CardWidth-36,12,(float)level/d.max,yellow);
+                Paragraph(left+10,text,CardWidth-20,38,d.description,13,soft,TextAnchor.UpperCenter);
+                // What the player has now and what the next level gives.
+                string now=Effect(i,level), next=Effect(i,level+1);
+                Paint.Box(left+12,top+173,CardWidth-24,28,Hex("F0D9A8"),8);
+                if(full) Text(left+16,top+173,CardWidth-32,27,now,16,bark,true,TextAnchor.MiddleCenter);
+                else
+                {
+                    Text(left+16,top+173,78,27,now,15,soft,true,TextAnchor.MiddleCenter);
+                    Symbol(Icon.Next,left+CardWidth/2-12,top+175,24);
+                    Text(left+CardWidth-94,top+173,78,27,next,16,Hex("3F7F24"),true,TextAnchor.MiddleCenter);
+                }
+                if(full)
+                {
+                    Paint.Box(left+12,top+206,CardWidth-24,42,Hex("DCEBBE"),10);
+                    Text(left+16,top+206,CardWidth-32,41,"Maksymalny poziom",15,Hex("3F7F24"),true,TextAnchor.MiddleCenter);
+                }
+                else if(Price(left,top,cost,afford) && game.Raise(i)) Bought(key);
             }
         }
         void FlavorItems(float x,float y)
@@ -51,52 +62,69 @@ namespace Potato
             for(int i=0;i<Farm.FlavorCount;i++)
             {
                 var d=rules.flavors[i];
-                float top=y+i*77;
-                bool owned=f.recipes[i], chosen=f.flavor==i, afford=owned || f.cash>=d.cost;
-                ShopRow(x,top,d.label+(i>0 && f.Trend==i?"   •   MODA DNIA +50%":""),
-                    f.PackPrice(rules,100,i).ToString("0.0",digits)+" zł za paczkę",
-                    i==0?"Klasyczne chipsy bez dodatkowych kosztów.":"+"+d.price+" zł do ceny bazowej. Przyprawy kosztują "+d.spice+" zł za każde 5 szt.",
-                    chosen?Models.Hex("ADFF99"):owned?green:afford?yellow:dark);
-                Fill(x+538,top+52,168,6,Models.Hex(d.color));
-                if(Button(x+538,top+9,168,36,chosen?"Produkujesz":owned?"Wybierz":Zl(d.cost),!chosen && afford,!owned && afford)
-                    && game.ChooseFlavor(i)) Bought();
+                int key=(int)Icon.Flavor+i;
+                bool owned=f.recipes[i], chosen=f.flavor==i, afford=!owned && f.cash>=d.cost;
+                float left=CardX(x,i), top=CardY(y,i);
+                float text=Picture(left,top,key,key,d.label,Color.Lerp(Hex(d.color),cream,.55f),chosen?yellow:afford?leaf:line,false);
+                if(i>0 && f.Trend==i) Chip(left+14,top+14,"Moda +50%",brick,Color.white);
+                if(owned) Symbol(Icon.Check,left+CardWidth-45,top+11,34);
+                Text(left+12,text-1,CardWidth-24,26,f.PackPrice(rules,100,i).ToString("0.0",digits)+" zł za paczkę",16,Hex("3F7F24"),true,TextAnchor.MiddleCenter);
+                Paragraph(left+12,text+25,CardWidth-24,44,i==0?"Klasyczne chipsy bez dodatkowych kosztów.":
+                    "+"+d.price+" zł do ceny bazowej. Przyprawy: "+d.spice+" zł za 5 szt.",13,soft,TextAnchor.UpperCenter);
+                if(chosen)
+                {
+                    Paint.Box(left+12,top+206,CardWidth-24,42,Hex("F6DC93"),10);
+                    Text(left+16,top+206,CardWidth-32,41,"Produkujesz",16,bark,true,TextAnchor.MiddleCenter);
+                }
+                else if((owned?Button(left+12,top+206,CardWidth-24,44,"Wybierz",true,true):Price(left,top,d.cost,afford)) && game.ChooseFlavor(i)) Bought(key);
             }
-            Text(x,y+392,714,28,"Smak dodaje się przy soleniu. Gotowe paczki zachowują swój smak.",15,muted);
+            float nx=CardX(x,5), ny=CardY(y,5);
+            Paint.Box(nx,ny,CardWidth,CardHeight,new Color(.7f,.5f,.25f,.16f),12);
+            Symbol(4,nx+CardWidth/2-48,ny+22,96);
+            Text(nx+10,ny+122,CardWidth-20,28,"Smak dodaje solenie",17,bark,true,TextAnchor.MiddleCenter);
+            Paragraph(nx+16,ny+152,CardWidth-32,80,"Gotowe paczki zachowują swój smak, nawet gdy zmienisz przepis.",14,soft,TextAnchor.UpperCenter);
         }
         void MarketPanel(float x,float y)
         {
-            Text(x,y,300,34,"Rynek",23,cream,true);
-            Text(x,y+40,300,26,"Dzisiaj w modzie",15,muted);
-            Text(x,y+64,300,34,rules.flavors[f.Trend].label,22,yellow,true);
-            Text(x,y+98,300,26,f.recipes[f.Trend]?"Te paczki sprzedasz o 50% drożej.":"Nie masz jeszcze tego przepisu.",14,muted);
-            Text(x,y+136,300,26,"Moda zmienia się codziennie o 7:00.",14,muted);
-            Fill(x,y+174,296,2,green);
-            Text(x,y+186,300,34,"Zamówienia",23,cream,true);
-            for(int i=0;i<4;i++)
+            Heading((int)Icon.Star,x,y,"Moda dnia");
+            Paint.Box(x,y+44,250,108,Hex("F0D9A8"),11);
+            Symbol((int)Icon.Flavor+f.Trend,x+4,y+50,96);
+            Text(x+100,y+54,144,32,rules.flavors[f.Trend].label,20,bark,true);
+            Paragraph(x+100,y+84,144,60,f.recipes[f.Trend]?"Te paczki sprzedasz o 50% drożej.":"Nie masz jeszcze tego przepisu.",14,soft);
+            Text(x,y+158,250,24,"Moda zmienia się codziennie o 7:00.",13.5f,soft);
+            Divider(x,y+194);
+            Heading((int)Icon.Order,x,y+206,"Zamówienia");
+            for(int i=0;i<5;i++)
             {
                 int n=f.order+i;
-                Text(x,y+228+i*32,190,30,"Nr "+(n+1)+"   •   "+Farm.OrderSize(n)+" paczek",16,i==0?cream:muted,i==0);
-                Text(x+176,y+228+i*32,120,30,"+"+Zl(f.OrderReward(n)),16,i==0?yellow:muted,true,TextAnchor.MiddleRight);
+                float top=y+252+i*50;
+                Paint.Box(x,top,250,44,i==0?Hex("F6DC93"):Hex("F0D9A8"),9);
+                Text(x+12,top+2,130,24,"Nr "+(n+1),16,i==0?bark:soft,true);
+                Text(x+12,top+21,130,20,Farm.OrderSize(n)+" paczek",13,soft,true);
+                Text(x+110,top,96,43,"+"+Zl(f.OrderReward(n)),18,i==0?Hex("3F7F24"):soft,true,TextAnchor.MiddleRight);
+                Symbol(Icon.Coin,x+211,top+7,30);
             }
-            Text(x,y+364,300,28,"Liczy się każda sprzedana paczka.",14,muted);
+            Bar(x,y+510,250,18,(float)f.orderDone/Farm.OrderSize(f.order),yellow);
+            Text(x,y+532,250,24,"Bieżące: "+f.orderDone+" / "+Farm.OrderSize(f.order)+" paczek",14,soft,true,TextAnchor.MiddleCenter);
         }
         void StarPanel(float x,float y)
         {
             int gain=f.StarsAvailable;
-            Text(x,y,300,34,"Złote ziemniaki",23,cream,true);
-            Text(x,y+36,300,48,f.stars.ToString(),40,yellow,true);
-            Text(x,y+84,300,26,"Ceny i nagrody   +"+10*f.stars+"%",16,muted);
-            Fill(x,y+122,296,2,green);
-            Text(x,y+134,300,30,"Nowa farma",20,cream,true);
-            Text(x,y+166,300,26,"Zaczynasz od zera, ale na stałe",14,muted);
-            Text(x,y+186,300,26,"zyskujesz +10% za każdy ziemniak.",14,muted);
+            Heading((int)Icon.Golden,x,y,"Złote ziemniaki");
+            Paint.Box(x,y+44,250,100,Hex("F6DC93"),11);
+            Symbol(Icon.Golden,x+6,y+48,92);
+            Text(x+108,y+50,136,54,f.stars.ToString(),46,bark,true);
+            Text(x+108,y+102,136,28,"Ceny i nagrody +"+10*f.stars+"%",15,soft,true);
+            Divider(x,y+158);
+            Heading((int)Icon.Farm,x,y+166,"Nowa farma");
+            Paragraph(x,y+206,250,58,"Zaczynasz od zera, ale na stałe zyskujesz +10% za każdy złoty ziemniak.",14,soft);
             double from=6000.0*gain*gain, to=6000.0*(gain+1)*(gain+1);
-            Text(x,y+224,180,28,"Czekają na Ciebie",15,muted);
-            Text(x+176,y+224,120,28,"+"+gain,20,yellow,true,TextAnchor.MiddleRight);
-            Fill(x,y+258,296,7,green);
-            Fill(x,y+258,Mathf.Max(7,296*Mathf.Clamp01((float)((f.earned-from)/(to-from)))),7,yellow);
-            Text(x,y+268,300,26,"Następny za "+Zl(System.Math.Max(0,to-f.earned))+" przychodu",14,muted);
-            if(Button(x,y+306,296,44,gain==0?"Jeszcze za wcześnie":starConfirm?"Na pewno? Kliknij ponownie":"Załóż nową farmę",gain>0,starConfirm))
+            Text(x,y+264,160,30,"Czekają na Ciebie",16,bark,true);
+            Text(x+150,y+264,100,30,"+"+gain,23,gain>0?Hex("3F7F24"):soft,true,TextAnchor.MiddleRight);
+            Bar(x,y+298,250,18,(float)((f.earned-from)/(to-from)),yellow);
+            Text(x,y+319,250,24,"Następny za "+Zl(System.Math.Max(0,to-f.earned))+" przychodu",13.5f,soft);
+            if(Button(x,y+350,250,48,gain==0?"Jeszcze za wcześnie":starConfirm?"Na pewno? Kliknij":"Załóż nową farmę",gain>0,
+                starConfirm?brick:yellow,gain>0?(int)Icon.Golden:(int)Icon.Lock))
             {
                 if(!starConfirm) starConfirm=true;
                 else
@@ -104,15 +132,15 @@ namespace Potato
                     var next=f.Successor();
                     Enter(next);
                     Save(false);
-                    Notify("Nowa farma!   Złote ziemniaki   "+f.stars+"   •   ceny +"+10*f.stars+"%");
+                    Notify("Nowa farma!   Złote ziemniaki: "+f.stars+"   •   ceny +"+10*f.stars+"%");
                     return;
                 }
                 sound.Click();
             }
-            Fill(x,y+376,296,2,green);
-            Text(x,y+388,300,30,"Gdy nie grasz",20,cream,true);
-            Text(x,y+420,300,26,f.SellsAlone?"Linia zarabia "+(f.autoRate*f.AwayShare*60).ToString("0.0",digits)+" zł na minutę,":"Kup stały odbiór paczek albo",14,muted);
-            Text(x,y+440,300,26,f.SellsAlone?"najwyżej przez "+f.AwayLimit/3600+" h.":"automat z chipsami.",14,muted);
+            Divider(x,y+414);
+            Heading((int)Icon.Moon,x,y+422,"Gdy nie grasz");
+            Paragraph(x,y+464,250,90,f.SellsAlone?"Linia zarabia "+(f.autoRate*f.AwayShare*60).ToString("0.0",digits)+
+                " zł na minutę, najwyżej przez "+f.AwayLimit/3600+" h.":"Kup stały odbiór paczek albo automat z chipsami, a farma zarobi bez Ciebie.",14,soft);
         }
     }
 }

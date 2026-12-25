@@ -159,6 +159,20 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 - [ ] Wczytanie własnego zapisu z 0.1.5, zakup poziomu i smaku, nowa farma, wypłata po ponownym uruchomieniu.
 - [ ] Trasa Mai, dźwięk, build Windows i wydajność w Profilerze.
 
+## 0.1.7 • nowy wygląd interfejsu
+
+- [x] Wspólny styl całego interfejsu: drewniane tablice, papier, czcionka Baloo 2 z polskimi znakami i 96 własnych ikon.
+- [x] Sklep jako stragan z kartami ulepszeń, zakładkami po lewej, liczbą dostępnych zakupów i paskiem odkładania na cenę.
+- [x] Nowe karty poziomów i smaków, przełączniki automatów, plan zasiewów, zamówienia i złote ziemniaki.
+- [x] Nowy HUD: cel, portfel z porą dnia, wiadro, magazyn, zamówienie, linia produkcyjna oraz podpowiedzi z rysowanymi klawiszami i myszą.
+- [x] Nowe menu pauzy. Zasady gry, ceny i format zapisu bez zmian.
+
+### Weryfikacja 0.1.7
+
+- [x] Testy logiki .NET i kompilacja skryptów gry poza Unity z bibliotekami 2021.3.33, z zamienionymi nazwami fizyki.
+- [x] Podgląd HUD, sklepu i menu narysowany przez kod gry poza Unity, na nowej i pełnej farmie, z kontrolą mieszczenia się tekstów. Kliknięcia zakupu, przełącznika i zakładek.
+- [ ] W Unity 6000.2.5f1: import grafik i czcionki, ostrość tekstu, kolory, wydajność OnGUI oraz **Potato Empire → Sprawdź scenę podczas gry**.
+
 ## 0.2 • mały biznes
 
 - [ ] Wymienne narzędzia, taczka prowadzona przez gracza i ręczne przesypywanie zawartości między pojemnikami.

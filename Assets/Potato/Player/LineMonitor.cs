@@ -7,15 +7,14 @@ namespace Potato
         void LineMonitor()
         {
             // Keep the crosshair and pan timer visible while inspecting the line.
-            float x=24, y=112;
-            Color ready=Models.Hex("ADFF99");
+            float x=20, y=102;
             bool extended=f.owns[Farm.Drone] || f.owns[Farm.Digger] || f.owns[Farm.Kiosk] || f.owns[Farm.Surplus];
-            Card(x,y,336,extended?472:392,dark);
-            Text(x+17,y+6,302,29,"LINIA PRODUKCYJNA",14,yellow,true);
+            Card(x,y,352,extended?476:396,dark);
+            Text(x+17,y+7,318,30,"Linia produkcyjna",18,yellow,true);
             for(int i=0;i<6;i++)
             {
                 var slot=f.slots[i];
-                float top=y+36+i*41;
+                float top=y+40+i*41;
                 string status;
                 float fraction=0;
                 Color color=muted;
@@ -32,14 +31,14 @@ namespace Potato
                     bool blocked=i<5?f.owns[i+1] && !f.slots[i+1].batch.Empty:
                         game.PackBlocked;
                     status=blocked?(i==5?"Regał pełny":"Czeka na odbiór"):"Gotowe";
-                    color=blocked?yellow:ready;
+                    color=blocked?yellow:good;
                     fraction=1;
                 }
                 else if(!f.owns[i])
                 {
                     fraction=Mathf.Clamp01(slot.elapsed/Farm.Perfect);
                     status=f.basketRaised?"Kosz podniesiony":slot.elapsed<Farm.Perfect?"Smażenie":slot.elapsed>Farm.Burn?"Przypalone":"Wyjmij teraz";
-                    color=slot.elapsed>Farm.Burn?Models.Hex("F98765"):fraction>=1?ready:yellow;
+                    color=slot.elapsed>Farm.Burn?bad:fraction>=1?good:yellow;
                 }
                 else
                 {
@@ -47,22 +46,35 @@ namespace Potato
                     status=Mathf.CeilToInt(game.SecondsLeft(i))+" s";
                     color=cream;
                 }
-                Text(x+17,top,160,29,rules.recipes[i].station+(slot.batch.Empty?"":"  × "+slot.batch.count),15,cream,true);
-                Text(x+165,top,153,29,status,14,color,true,TextAnchor.MiddleRight);
-                Fill(x+17,top+30,302,3,green);
-                Fill(x+17,top+30,302*fraction,3,color);
+                Symbol(slot.batch.Empty?i:(int)Icon.Raw+(int)slot.batch.stage,x+12,top+1,36);
+                Text(x+55,top,160,26,rules.recipes[i].station+(slot.batch.Empty?"":"  × "+slot.batch.count),16,cream,true);
+                Text(x+196,top,140,26,status,15,color,true,TextAnchor.MiddleRight);
+                Bar(x+55,top+26,281,9,fraction,color);
             }
             int quote=game.DispatchQuote(out int count);
-            Text(x+17,y+285,305,28,"Surowe   "+f.rawStock.count+"       Umyte   "+f.washedStock.count,15,cream,true);
-            Text(x+17,y+313,305,28,"Regał   •   "+count+" pacz.    +"+Zl(quote),15,yellow,true);
-            Text(x+17,y+348,305,29,LineAdvice(),14,muted,true);
+            Symbol(Icon.Raw,x+14,y+290,28);
+            Text(x+48,y+290,90,28,f.rawStock.count.ToString(),16,cream,true);
+            Symbol(Icon.Washed,x+98,y+290,28);
+            Text(x+132,y+290,60,28,f.washedStock.count.ToString(),16,cream,true);
+            Symbol(Icon.Packed,x+178,y+290,28);
+            Text(x+210,y+290,40,28,count.ToString(),16,cream,true);
+            Text(x+236,y+290,100,28,"+"+Zl(quote),16,yellow,true,TextAnchor.MiddleRight);
+            Paint.Box(x+14,y+326,324,2,new Color(1,.88f,.66f,.22f),1);
+            Symbol(Icon.Star,x+14,y+338,28);
+            Text(x+48,y+332,290,40,LineAdvice(),15,muted,true);
             if(!extended) return;
-            Fill(x+17,y+387,302,2,green);
-            string Status(int id,bool running) => !f.owns[id]?"brak":!f.Active(id)?"pauza":running?"praca":"czeka";
-            Text(x+17,y+395,307,27,"Kopaczka   "+Status(Farm.Digger,game.diggingBed>=0)+
-                "       Dron   "+Status(Farm.Drone,game.droneTarget!=null),14,cream,true);
-            Text(x+17,y+425,307,27,"Skup   "+Status(Farm.Surplus,f.surplusTimer>0)+
-                "       Automat   "+Status(Farm.Kiosk,f.kioskTimer>0),14,cream,true);
+            Paint.Box(x+14,y+384,324,2,new Color(1,.88f,.66f,.22f),1);
+            void Device(int id,float left,float top,string name,bool running)
+            {
+                bool owned=f.owns[id], active=f.Active(id);
+                Paint.Symbol(id,left,top,32,owned?Color.white:new Color(1,1,1,.35f));
+                Text(left+38,top-1,118,18,name,14,owned?cream:muted,true);
+                Text(left+38,top+15,118,17,!owned?"brak":!active?"pauza":running?"pracuje":"czeka",13,active && running?good:muted,true);
+            }
+            Device(Farm.Digger,x+14,y+394,"Kopaczka",game.diggingBed>=0);
+            Device(Farm.Drone,x+180,y+394,"Dron",game.droneTarget!=null);
+            Device(Farm.Surplus,x+14,y+434,"Skup nadwyżek",f.surplusTimer>0);
+            Device(Farm.Kiosk,x+180,y+434,"Automat",f.kioskTimer>0);
         }
         string LineAdvice()
         {
