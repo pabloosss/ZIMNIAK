@@ -5,13 +5,9 @@ namespace Potato
     public sealed partial class Ranch
     {
         readonly RaycastHit[] nearAim=new RaycastHit[24];
-        Stroke stroke;
-        float benchTime,exitTime,pickDelay;
+        float pickDelay;
         int collected,bucketPick;
         float gainTime,gainX,gainY;
-        Vector3 homePosition;
-        Quaternion homeRotation;
-        bool atBench => stroke!=null;
 
         void FixedUpdate()
         {
@@ -26,6 +22,7 @@ namespace Potato
             if(Physics.Raycast(ray,out RaycastHit hit,limit,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Collide))
             {
                 normal=hit.collider.GetComponent<Target>();
+                if(PrizeInSight(ray)) return yard.prize;
                 if(hit.distance>Reach && normal && normal.kind!=Kind.Potato) normal=null;
                 if(normal && (normal.kind==Kind.Potato || normal.kind==Kind.Bucket)) return normal;
                 if(normal && (normal.kind==Kind.Stock || normal.kind==Kind.Cellar))
@@ -75,8 +72,8 @@ namespace Potato
         }
         string FitError() => f.hand.done>0?"Dokończ rozpoczętą partię":
             f.hand.count>=Farm.Capacity?"Wiadro jest pełne":"W wiadrze jest inny produkt";
-        bool AimedThrow => aim && (aim.kind==Kind.Stock || aim.kind==Kind.Cellar || aim.kind==Kind.Bucket && !f.carrying);
-        bool ClearToCatch => aim.kind==Kind.Cellar?(int)f.grip.stage==aim.index && game.PreviewDeposit()>0:
+        bool AimedThrow => aim && (aim.kind==Kind.Stock || aim.kind==Kind.Cellar || aim.kind==Kind.Hopper || aim.kind==Kind.Bucket && !f.carrying);
+        bool ClearToCatch => aim.kind==Kind.Cellar?game.PreviewDeposit()>0:aim.kind==Kind.Hopper?game.PreviewPour()>0:
             aim.kind==Kind.Stock?game.CanDeposit(aim.index):game.Fits(f.grip);
         int Launch(bool toss,out Vector3 pos,out Vector3 vel)
         {
@@ -91,6 +88,7 @@ namespace Potato
             if(toss && AimedThrow)
             {
                 Vector3 target=aim.kind==Kind.Cellar?yard.CellarMouth(aim.index):
+                    aim.kind==Kind.Hopper?new Vector3(Handling.HopperX,Handling.HopperLip,Handling.LineZ):
                     aim.kind==Kind.Stock?yard.Mouth(aim.index):new Vector3(f.bucketX,Handling.BucketLip,f.bucketZ);
                 Vector3 delta=target-pos;
                 float step=Time.fixedDeltaTime;
@@ -155,6 +153,7 @@ namespace Potato
             bool key=Input.GetKeyDown(KeyCode.E), tap=Input.GetMouseButtonDown(0);
             bool pressed=Input.GetKey(KeyCode.E)||Input.GetMouseButton(0);
             bool secondary=Input.GetMouseButtonDown(1);
+            WatchCrank();
             if(!pressed) waitRelease=false;
             pickDelay-=dt;
             if(f.grip.Present || secondary || Input.GetKeyDown(KeyCode.Q) || (aim && aim.kind!=Kind.Plot)) CancelField();
@@ -185,7 +184,8 @@ namespace Potato
             if(f.grip.Present)
             {
                 progress=0;
-                if(key)
+                if(key && aim && aim.kind==Kind.Hopper) PourIn();
+                else if(key)
                 {
                     bool close=aim && aim.kind==Kind.Bucket;
                     var picked=f.grip;
@@ -205,8 +205,14 @@ namespace Potato
             if(Input.GetKeyDown(KeyCode.Q))
             {
                 if(game.Withdraw()) { yard.MoveOne(f.grip); sound.Click(); }
-                else Notify(f.hand.done>0?"Dokończ pracę przy stanowisku":"Potrzebujesz wiadra z całymi ziemniakami");
+                else Notify("Potrzebujesz wiadra z ziemniakami");
                 progress=0; waitRelease=true;
+                return;
+            }
+            if(aim && aim.kind==Kind.Station && !secondary)
+            {
+                progress=0;
+                CrankInput(dt,tap || key,pressed && !waitRelease);
                 return;
             }
             if(secondary && f.carrying) { Drop(); progress=0; waitRelease=true; return; }
@@ -232,93 +238,12 @@ namespace Potato
             if(last!=aim || !pressed || lastAction!=action.label) progress=0;
             last=aim; lastAction=action.label;
             if(waitRelease || !pressed || action.duration<=0) return;
-            if(aim.kind==Kind.Station && aim.index!=3 && !f.owns[aim.index])
-            {
-                BeginWork(aim.index);
-                waitRelease=true;
-                return;
-            }
             bool quick=aim.kind!=Kind.Sale || f.Quote(rules)>0;
             progress+=quick?1:dt/action.duration;
             if(progress>=1)
             {
                 Use(aim);
                 waitRelease=true; progress=0;
-            }
-        }
-
-        float benchFov,approach,repeatDelay;
-        void BeginWork(int i)
-        {
-            stroke=new Stroke(i);
-            noticeLeft=0; // Messages from the farm would cover the progress bar.
-            // Holding E can carry through the approach, never into another station.
-            repeatDelay=.47f;
-            homePosition=eye.transform.position;
-            homeRotation=eye.transform.rotation;
-            benchFov=eye.fieldOfView;
-            benchTime=exitTime=progress=0;
-            approach=Mathf.Clamp(Vector3.Distance(homePosition,aim.transform.position)*.105f,.24f,.37f);
-            yard.OpenBench(i);
-        }
-        void LeaveWork()
-        {
-            // Reverse the same camera path even when cancelling halfway through a zoom.
-            exitTime=Mathf.Min(.21f,Mathf.Max(.01f,.21f*benchTime/approach));
-        }
-        void EndWork()
-        {
-            stroke=null;
-            exitTime=benchTime=progress=0;
-            yard.CloseBench();
-            eye.fieldOfView=benchFov;
-            eye.transform.localPosition=Vector3.up*1.63f;
-            Look();
-            waitRelease=true;
-            aim=last=null;
-        }
-        void Perform(float dt)
-        {
-            if(Input.GetMouseButtonDown(1) && exitTime<=0) LeaveWork();
-            benchTime+=dt;
-            if(exitTime>0)
-            {
-                exitTime-=dt;
-                if(exitTime<=0) { EndWork(); return; }
-            }
-            Vector3 center=yard.BenchPosition+Vector3.up*.067f;
-            Vector3 end=center+new Vector3(0,.68f,-.53f);
-            float mix=Mathf.SmoothStep(0,1,Mathf.Min(benchTime/approach,exitTime>0?exitTime/.21f:1));
-            // Ease over the lip of the table and keep the full row visible on narrow monitors.
-            eye.transform.position=Vector3.Lerp(homePosition,end,mix)+Vector3.up*(mix*(1-mix)*.36f);
-            eye.transform.rotation=Quaternion.Slerp(homeRotation,Quaternion.LookRotation(center-end),mix);
-            float fov=Mathf.Max(52,2*Mathf.Atan(.74f/(eye.aspect*.86f))*Mathf.Rad2Deg);
-            eye.fieldOfView=Mathf.Lerp(benchFov,fov,mix);
-            yard.BenchFocus=mix;
-            if(exitTime>0)
-            {
-                yard.MoveTool(stroke,false,dt);
-                return;
-            }
-            bool held=Input.GetMouseButton(0);
-            bool tap=Input.GetMouseButtonDown(0);
-            bool key=Input.GetKeyDown(KeyCode.E);
-            if(!Input.GetKey(KeyCode.E) || key || held) repeatDelay=.47f;
-            else if((repeatDelay-=dt)<=0)
-            {
-                key=true;
-                repeatDelay=stroke.station==2?.25f:stroke.station==5?.39f:.34f;
-            }
-            float dx=Input.GetAxisRaw("Mouse X"),dy=Input.GetAxisRaw("Mouse Y");
-            bool strike=stroke.Step(dt,dx,dy,held,tap,key);
-            yard.MoveTool(stroke,strike,dt);
-            if(!strike) return;
-            if(!game.UseStation(stroke.station)) { EndWork(); return; }
-            sound.Work(stroke.station);
-            if((int)f.hand.stage!=stroke.station)
-            {
-                // Leave enough time to see the last action, including a one-potato batch.
-                exitTime=.43f+Mathf.Max(0,approach-benchTime);
             }
         }
     }

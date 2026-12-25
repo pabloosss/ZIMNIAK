@@ -9,7 +9,8 @@ static class MigrationTests
 {
     static readonly JsonSerializerOptions Options=new() {IncludeFields=true,IgnoreReadOnlyProperties=true};
     static readonly string[] Newer={"land","extra","mission","dug","rawSold","fed","droneCycles","droneTargets","rainCycle","guardCycle","cargoCycle",
-        "pestTimer","pestWave","brushed","contracts","contractSeed","contractsDone","peels","peelsSold","starchTimer"};
+        "pestTimer","pestWave","brushed","contracts","contractSeed","contractsDone","peels","peelsSold","starchTimer",
+        "hopper","hopperGrades","line","work","outCount","outGrades","outFlavor","momentum","flow","groszy","sincePrize"};
     static Farm Read(Farm old,params string[] missing)
     {
         var doc=JsonSerializer.SerializeToNode(old,Options).AsObject();
@@ -37,7 +38,7 @@ static class MigrationTests
         check(f.Upgrade() && f.Upgrade() && f.version==Farm.SaveVersion && f.owns.Length==Farm.EquipmentCount && f.disabled.Length==Farm.EquipmentCount &&
             !f.disabled.Any(x=>x) && f.owns[7] && f.owns[17] && !f.owns.Skip(18).Any(x=>x) && f.land==3 &&
             f.autoCourier && f.courierTimer==8 && f.workerToCellar && f.cash==71 && f.Stock(0).count==16 &&
-            f.rawStock.items[91].id==92 && f.washedStock.items[7].id==100 && f.Valid(),
+            f.rawStock.items[91].id==92 && f.rawStock.items[99].id==100 && f.rawStock.items[99].stage==Stage.Raw && f.washedStock.Empty && f.Valid(),
             "Migracja 0.1.3 zachowuje 100 ID, kuriera, trasę Mai, gotówkę i ładunek na A");
         f.disabled=new bool[53];
         check(!f.Valid(),"Niekompletna lista przełączników nie przechodzi walidacji");
@@ -101,9 +102,32 @@ static class MigrationTests
         foreach(var plot in doc["plots"].AsArray()) plot.AsObject().Remove("pests");
         doc["droneTargetId"]=0; doc["droneCycle"]=0;
         f=doc.Deserialize<Farm>(Options);
-        check(f.owns.Length==54 && f.Upgrade() && f.Upgrade() && f.Valid() && f.version==10 && f.cash==500 && f.land==9 && f.Rank(Farm.Drone)==3 &&
+        check(f.owns.Length==54 && f.Upgrade() && f.Upgrade() && f.Valid() && f.version==Farm.SaveVersion && f.cash==500 && f.land==9 && f.Rank(Farm.Drone)==3 &&
             f.Collectors==1 && !f.owns[Farm.Squad] && !f.Active(Farm.Digger) && f.plots[4].growth==.5f && f.order==4 && f.recipes[1],
             "Zapis 0.1.9 zachowuje zakupy, poziomy i uprawy, a nowe pozycje katalogu są puste");
         check(Campaign.At(f.mission).goal==Goal.Peels,"Kampania zapisu 0.1.9 wraca do pierwszego nowego kroku");
+
+        // Format 10: lots at six separate stations, some of them half done.
+        old=new Farm {version=10,workshop=true,land=6,cash=100,hand=new Batch(6,80,Stage.Fried){done=2},mission=20};
+        old.owns[0]=old.owns[3]=old.owns[Farm.Worker]=true;
+        old.slots=Enumerable.Range(0,6).Select(_=>new Slot()).ToArray();
+        old.slots[0].batch=new Batch(4,90,Stage.Washed); old.Identify(ref old.slots[0].batch);
+        old.slots[0].belt=.5f;
+        old.slots[3].batch=new Batch(7,90,Stage.Sliced);
+        old.rawStock=new Batch(3,90); old.Identify(ref old.rawStock);
+        old.washedStock=new Batch(2,95,Stage.Washed); old.Identify(ref old.washedStock);
+        old.bins[0]=new Batch(5,92,Stage.Peeled){done=3}; old.Identify(ref old.bins[0]);
+        old.bins[1]=new Batch(8,88,Stage.Packed){flavor=1};
+        old.grip=new Tuber {id=old.nextId++,grade=91,stage=Stage.Peeled};
+        doc=JsonSerializer.SerializeToNode(old,Options).AsObject();
+        foreach(string name in Newer.SkipWhile(n => n!="hopper")) doc.Remove(name);
+        foreach(string name in new[]{"owns","extra","disabled"}) doc[name].AsArray().RemoveAt(61);
+        f=doc.Deserialize<Farm>(Options);
+        check(f.Upgrade() && f.Upgrade() && f.Valid() && f.cash==100+4+35 && f.slots.Length==0 && f.OnLine==0 && f.hand.stage==Stage.Packed &&
+            f.hand.count==6 && f.hand.done==0 && f.rawStock.count==5 && f.rawStock.quality==92 && f.Stock(0).stage==Stage.Raw && f.Stock(0).done==0 &&
+            f.Stock(1).flavor==1 && f.grip.stage==Stage.Raw && f.owns[3] && !f.owns[Farm.Width] && f.owns.Length==Farm.EquipmentCount,
+            "Zapis 0.2 zamienia półprodukty na ziemniaki i paczki, a zawartość starych maszyn wypłaca");
+        doc["slots"].AsArray().RemoveAt(5);
+        check(!doc.Deserialize<Farm>(Options).Upgrade(),"Niekompletna stara linia nie przechodzi migracji");
     }
 }

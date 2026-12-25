@@ -1,6 +1,6 @@
 # Potato Empire • postęp
 
-Zaznaczenie oznacza implementację w kodzie. Testy uruchomieniowe mają osobną listę. Projekt jest prototypem na PC. Aktualne zasady i cennik opisuje [projekt gry](GAME_DESIGN.md#ulepszenia-w-wersji-019). Wpisy do 0.1.4 przedstawiają historię wcześniejszych wersji.
+Zaznaczenie oznacza implementację w kodzie. Testy uruchomieniowe mają osobną listę. Projekt jest prototypem na PC. Aktualne zasady i cennik opisuje [projekt gry](GAME_DESIGN.md#ulepszenia-w-wersji-030). Wpisy do 0.1.4 przedstawiają historię wcześniejszych wersji.
 
 ## 0.1 • gospodarstwo i garaż
 
@@ -239,6 +239,24 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 - [x] Shadery skompilowane kompilatorem DXC z bibliotekami URP 17.2, kod skompilowany z bibliotekami UnityEngine.
 - [x] Testy logiki, przejście początku gry i losowe akcje w silniku zastępczym, podgląd 3D poza Unity.
 - [ ] Wygląd i liczba klatek w Unity 6000.2.5f1, także na słabszej karcie graficznej.
+
+## 0.3.0 • jedna taśma
+
+- [x] Sześć osobnych stanowisk zastąpiła jedna taśma od leja do skrzyni z paczkami. Nic nie trzeba nosić między maszynami.
+- [x] Korba z rytmem, serią i premią jakości za dobre smażenie. Przytrzymanie jako spokojniejszy sposób.
+- [x] Silnik do każdej maszyny, 15 poziomów. Nowe ulepszenie Szersza taśma, termostat z pięcioma poziomami.
+- [x] Rozpęd linii z zegarem na ścianie i rekordowa bulwa do złapania.
+- [x] Nowe modele i animacje: lej, myjka ze szczotkami, bęben, nóż na kole, frytkownica z kominem, solniczka, prasa z folią.
+- [x] Plan taśmy pod Tab, podpowiedź, którą maszyną zakręcić, i przebudowana kampania. Razem 66 kroków.
+- [x] Format zapisu 11 z migracją formatów 1–10.
+
+### Weryfikacja 0.3.0
+
+- [x] 338 testów logiki .NET, w tym rytm korby, zatory, pełna skrzynia, zmiana smaku, rozliczenie materiałów, migracja z formatu 10 i cała kampania.
+- [x] Kompilacja gry poza Unity z bibliotekami 2021.3.33 i zastępczymi typami URP 17.
+- [x] Przejście od pierwszej grządki do sprzedaży paczek i losowe sterowanie na zastępczym silniku. Podgląd 3D hali i każdej maszyny.
+- [x] Symulacja tempa: pierwsze paczki po około 24 minutach, sześć silników po około 56, wszystkie grządki po około 4,5 godziny.
+- [ ] W Unity 6000.2.5f1: wyczucie rytmu korby, czytelność taśmy, płynność przy pełnej linii, wczytanie zapisu z 0.2.1 oraz **Potato Empire → Sprawdź scenę podczas gry**.
 
 ## 0.2 • mały biznes
 

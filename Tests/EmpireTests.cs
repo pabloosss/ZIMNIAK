@@ -15,7 +15,7 @@ static class EmpireTests
         var json=new JsonSerializerOptions { IncludeFields=true, IgnoreReadOnlyProperties=true };
         int[] devices=Enumerable.Range(0,18).Where(i=>!Farm.Retired(i)).ToArray();
         int investment=devices.Sum(i=>rules.machines[i].cost);
-        int expenses=investment, sales=0, income=0, soldCosts=0;
+        int expenses=investment, sales=0, income=0;
         int step=0, day=1, oldSales=0, oldIncome=0, oldExpenses=0, oldPacked=0, packed=0;
         int crops=0, delivered=0, sown=0, fertilized=0, intakes=0, pickups=0, saved=0, peak=0;
         int courierOn=-1, intakeOn=-1, stoppedSales=0;
@@ -23,7 +23,7 @@ static class EmpireTests
         bool blocked=false, resumed=false, loadedFull=false, resumedIntake=false;
         var whole=new Dictionary<int,int>();
         var seen=new HashSet<int>();
-        int cut=0, harvested=0;
+        int harvested=0;
         var book=new OrderBook();
 
         void Require(bool good,string detail)
@@ -83,7 +83,6 @@ static class EmpireTests
                 count+=lot.count;
                 int quality=lot.quality>=95?2:1;
                 amount+=lot.count*(rules.products[6].price+f.Demand+quality);
-                soldCosts+=3*((lot.count+4)/5)+lot.count;
             }
             Require(count>0 && f.autoCourier,"Pusty lub wstrzymany odbiór");
             amount+=book.Deliver(count);
@@ -95,38 +94,32 @@ static class EmpireTests
         void Audit()
         {
             seen.Clear();
-            int units=sales, goods=sales, work=sales*6;
-            expenses=investment+sown+fertilized+crops+soldCosts;
-            void Count(Batch lot)
+            int units=sales, work=sales*6, small=sales*160;
+            packed=sales;
+            void Count(int count,Stage stage)
+            {
+                units+=count;
+                work+=(int)stage*count;
+                small+=count*((stage>=Stage.Fried?40:0)+(stage>=Stage.Salted?20:0)+(stage==Stage.Packed?100:0));
+                if(stage==Stage.Packed) packed+=count;
+            }
+            void Whole(Batch lot)
             {
                 if(lot.Empty) return;
-                units+=lot.count;
-                work+=(int)lot.stage*lot.count;
-                if(lot.stage<=Stage.Peeled)
-                {
-                    foreach(var t in lot.items)
-                        Require(seen.Add(t.id) && whole.TryGetValue(t.id,out int grade) && grade==t.grade,
-                            "Podwójny, utracony lub zmieniony ziemniak");
-                }
-                else
-                {
-                    goods+=lot.count;
-                    int supplies=(lot.count+4)/5;
-                    if(lot.stage>=Stage.Fried) expenses+=2*supplies;
-                    if(lot.stage>=Stage.Salted) expenses+=supplies;
-                    if(lot.stage==Stage.Packed) { expenses+=lot.count; packed+=lot.count; }
-                }
+                Count(lot.count,lot.stage);
+                foreach(var t in lot.items)
+                    Require(seen.Add(t.id) && whole.TryGetValue(t.id,out int grade) && grade==t.grade,
+                        "Podwójny, utracony lub zmieniony ziemniak");
             }
-            packed=sales;
-            Count(f.workerLoad);
-            Count(f.rawStock);
-            Count(f.washedStock);
-            foreach(var slot in f.slots) Count(slot.batch);
-            for(int i=0;i<Farm.StockCount;i++) Count(f.Stock(i));
-            expenses+=work/10;
-            Require(f.energyRemainder==work%10 && f.Valid() && f.hand.Empty && !f.grip.Present && f.loose.Count==0 &&
-                harvested==units && harvested==f.nextId-1 && seen.Count==whole.Count && goods==cut,
-                "Nie zgadza się bilans przed krojeniem lub po nim");
+            Whole(f.workerLoad);
+            Whole(f.rawStock);
+            Count(f.hopper,Stage.Raw);
+            foreach(var row in f.line) Count(row.count,row.stage);
+            Count(f.outCount,Stage.Packed);
+            for(int i=0;i<Farm.StockCount;i++) Count(f.Stock(i).count,Stage.Packed);
+            expenses=investment+sown+fertilized+crops+work/10+small/100;
+            Require(f.energyRemainder==work%10 && f.groszy==small%100 && f.Valid() && f.hand.Empty && !f.grip.Present && f.loose.Count==0 &&
+                harvested==units && harvested==f.nextId-1,"Nie zgadza się bilans sztuk");
             Require(f.sold==sales && f.todaySold==sales-oldSales && f.produced==packed-oldPacked &&
                 f.cash==opening+income-expenses && f.income==income-oldIncome && f.expenses==expenses-oldExpenses,
                 "Niezgodna sprzedaż, produkcja lub bilans finansowy");
@@ -160,16 +153,9 @@ static class EmpireTests
             }
             if(step==intakeOn) Require(game.ToggleDevice(Farm.Intake) && f.autoIntake,"Wznowienie podajnika");
 
-            Batch slicing=f.slots[2].batch;
             // This ledger counts equal harvests. Beetles have their own tests.
             f.pestTimer=0;
             game.Tick(dt);
-            if(!slicing.Empty && slicing.stage==Stage.Peeled && f.slots[2].Ready(2))
-                foreach(var t in slicing.items)
-                {
-                    Require(whole.Remove(t.id),"Powtórne krojenie tej samej sztuki");
-                    cut++;
-                }
             if(f.day!=day)
             {
                 day=f.day;
@@ -180,14 +166,14 @@ static class EmpireTests
             if(game.plantedBed>=0) sown++;
             if(game.fedBed>=0) fertilized++;
             game.TickDocks(dt);
-            int lane=game.TickIntake(dt);
-            if(lane>=0)
+            int fedIn=game.TickIntake(dt);
+            if(fedIn>0)
             {
-                Require(f.autoIntake && lane==0,"Nieoczekiwane pobranie z magazynu");
+                Require(f.autoIntake,"Nieoczekiwane pobranie z magazynu");
                 intakes++;
                 if(intakeOn>=0 && step>=intakeOn) resumedIntake=true;
             }
-            if(!f.autoIntake) Require(f.intakeTimer==intakeTime && lane==-1,"Podajnik zadziałał podczas pauzy");
+            if(!f.autoIntake) Require(f.intakeTimer==intakeTime && fedIn==0,"Podajnik zadziałał podczas pauzy");
             int prior=income;
             int value=game.TickCourier(dt,Pickup);
             Require(value==income-prior,"Kurier zapłacił inną kwotę niż wycena");
@@ -196,13 +182,13 @@ static class EmpireTests
             if(blocked && value>0) resumed=true;
             peak=Math.Max(peak,f.CellarCount);
             if(!f.autoCourier && f.CellarCount==f.CellarLimit && game.WorkerTarget()==-1 &&
-                Enumerable.Range(0,6).All(i=>f.slots[i].Ready(i)))
+                f.outCount==Farm.Capacity && f.HopperFree==0)
             {
                 blocked=true;
                 if(!loadedFull) { Reload(); loadedFull=true; }
             }
             Audit();
-            if(step>=stop && harvested==sales && whole.Count==0) break;
+            if(step>=stop && harvested==sales) break;
         }
         check(sown>0 && fertilized>0 && crops>0 && delivered>0 && intakes>0,
             "Automatyczna uprawa i dostawy Mai do magazynu nieobranych");
@@ -210,9 +196,9 @@ static class EmpireTests
             "Dwie doby bez kuriera, pełne 400 miejsc i wznowienie odbiorów");
         check(intakeOn>0 && resumedIntake && loadedFull && saved==3,
             "Zapis podczas obu pauz i przy pełnej linii, potem ponowne podawanie");
-        check(f.day>=5 && f.workerPaused && sales==harvested && cut==harvested && whole.Count==0 &&
+        check(f.day>=5 && f.workerPaused && sales==harvested &&
             f.sold==sales && f.cash==opening+income-expenses && income>expenses,
-            "Pełny rozładunek automatycznej linii, każda bulwa pokrojona i sprzedana raz");
+            "Pełny rozładunek automatycznej linii, każda bulwa sprzedana raz");
         Console.WriteLine($"Pełna automatyzacja • {step+1} kroków, {harvested} ziemniaków, {sales} sprzedanych paczek, odbiory kuriera {pickups}, pobrania z magazynu {intakes}, {income} zł wpływów, {expenses} zł kosztów.");
     }
 }

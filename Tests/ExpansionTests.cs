@@ -25,7 +25,7 @@ static class ExpansionTests
         check(f.Upgrade() && f.Upgrade() && f.Valid() && f.version==Farm.SaveVersion && f.owns.Length==Farm.EquipmentCount && f.autoPack &&
             !f.autoWash && f.owns[7] && f.workerToCellar && !f.autoCourier && f.CellarLimit==100 && f.CellarCount==0,
             "Migracja 0.1.2 zachowuje zakupy i ustawia trasę do magazynu przy polu");
-        check(f.cash==71 && f.Stock(0).done==3 && f.Stock(0).items[4].id==5 && f.Stock(2).count==5 &&
+        check(f.cash==71 && f.Stock(0).done==0 && f.Stock(0).stage==Stage.Raw && f.Stock(0).items[4].id==5 && f.Stock(2).count==5 &&
             f.hand.items[4].id==10 && f.grip.id==11 && f.loose.Single().item.id==12 && f.nextId==13,
             "Migracja wszystkich półek, pracy w toku, dłoni i lotu bez zmiany identyfikatorów");
         var under=doc.Deserialize<Farm>(options);
@@ -38,67 +38,16 @@ static class ExpansionTests
         bad.rawStock=bad.hand;
         check(!bad.Valid(),"Zapis nie może zawierać tej samej sztuki w wiadrze i magazynie");
 
-        foreach(bool triple in new[]{false,true})
-        {
-            f=new Farm {workshop=true,land=3,cash=500};
-            var game=new Business(f,rules);
-            if(triple && !game.Purchase(Farm.Triple)) throw new Exception("Uchwyty");
-            for(int j=0;j<4;j++)
-            {
-                if(!game.Field(0)||!game.Field(0)||!game.Field(0)||!game.Field(0)) throw new Exception("Pole");
-                game.Tick(23);
-                if(!game.Field(0)) throw new Exception("Zbiór");
-                foreach(var loose in f.loose.ToArray()) if(!game.Pick(loose.item.id,true)) throw new Exception("Chwyt");
-            }
-            check(f.hand.count==20 && f.hand.quality==100 && f.Valid() && game.Deposit(2) && game.Retrieve(2),
-                "Cztery plony mieszczą się w wiadrze i jednej skrzyni");
-            int moves=0;
-            for(int i=0;i<6;i++)
-            {
-                if(i==3)
-                {
-                    if(!game.UseStation(3) || f.slots[3].batch.count!=20) throw new Exception("Garnek");
-                    game.Tick(6);
-                    if(!game.UseStation(3)) throw new Exception("Koszyk");
-                    continue;
-                }
-                while((int)f.hand.stage==i)
-                {
-                    if(!game.UseStation(i) || ++moves>100 || !f.Valid()) throw new Exception("Ruch przy blacie");
-                    if(f.hand.done==6)
-                    {
-                        if(!game.Deposit(0)) throw new Exception("Odkładanie partii");
-                        f=Restore(f);
-                        game=new Business(f,rules);
-                        if(!f.Upgrade() || !game.Retrieve(0) || f.hand.done!=6) throw new Exception("Wznowienie partii");
-                    }
-                }
-            }
-            check(moves==(triple?50:100) && f.produced==20 && f.hand.count==20 && f.hand.stage==Stage.Packed,
-                "Pełne wiadro przez wszystkie blaty i garnek, liczba ruchów przy pięciu blatach "+moves);
-            check(f.expenses==4*2+12+20+(triple?rules.machines[Farm.Triple].cost:0) && game.Sell() &&
-                f.income==158 && f.todaySold==20 && f.Valid(),"Materiały na cztery piątki i jedna premia za 20 paczek");
-        }
-
         f=new Farm {workshop=true,land=3,cash=20000};
         var b=new Business(f,rules);
-        check(!b.Purchase(-1) && !b.Purchase(Farm.EquipmentCount) && !b.Purchase(16) && !b.Purchase(Farm.Intake) &&
+        check(!b.Purchase(-1) && !b.Purchase(Farm.EquipmentCount) && !b.Purchase(16) && !b.Purchase(Farm.Squad) &&
             !b.Improve(Farm.Silo) && f.cash==20000,"Wymagania ulepszeń bez pobierania opłaty");
         check(b.Purchase(Farm.Silo) && b.Improve(Farm.Silo) && b.Improve(Farm.Silo) && !b.Purchase(Farm.Silo) &&
-            f.CellarLimit==400 && b.Purchase(Farm.Rake) && b.Purchase(Farm.Worker),"Kolejne poziomy silosu, zbierak i pracownica");
+            f.CellarLimit==400 && b.Purchase(Farm.Rake) && b.Purchase(Farm.Worker) && b.ToggleDevice(Farm.Worker),"Kolejne poziomy silosu, zbierak i pracownica");
         f.plots[0].soil=Soil.Ripe;
         check(b.WorkerAction(0) && b.WorkerTarget()==Farm.StoreJob && b.WorkerAction(Farm.StoreJob) && f.CellarCount==4 &&
-            !b.ToggleDevice(Farm.Worker) && f.workerToCellar,"Trasa do magazynu przed zakupem myjki");
-        check(b.Purchase(0) && b.Raise(Farm.Tuning) && b.Purchase(Farm.Intake) && b.TickIntake(.1f)==0 &&
-            Math.Abs(b.SecondsLeft(0)-3/1.1f)<.0001f,"Napęd zwiększa prędkość myjki o 10 procent");
-        b.Tick(2.7f);
-        check(!f.slots[0].Ready(0),"Napęd nie pomija ostatniego kroku");
-        b.Tick(.03f);
-        check(f.slots[0].Ready(0) && b.Purchase(1) && Math.Abs(f.BeltTime-1.15f/1.1f)<.0001f,"Umyta partia i szybsza taśma");
-        f.hand=new Batch(20,90,Stage.Sliced);
-        b.UseStation(3);
-        b.Tick(4);
-        check(f.slots[3].elapsed==4 && f.slots[1].batch.count==4,"Napęd nie przyspiesza ręcznego smażenia");
+            b.ToggleDevice(Farm.Worker) && !f.workerToCellar && b.ToggleDevice(Farm.Worker),"Trasa Mai do magazynu albo do leja");
+        check(b.Purchase(Farm.Intake) && b.TickIntake(.1f)==4 && f.hopper==4 && f.CellarCount==0 && b.TickIntake(5)==0,"Podajnik przenosi zapas do leja");
         f.Bin(0)=new Batch(20,100,Stage.Packed);
         check(b.Purchase(Farm.Courier) && b.TickCourier(29)==0 && b.Dispatch()==158 && f.courierTimer==0 &&
             b.TickCourier(1)==0 && f.todaySold==20 && f.Valid(),"Ręczny odbiór przed kurierem anuluje licznik i drugą zapłatę");

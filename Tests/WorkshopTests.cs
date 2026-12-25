@@ -26,7 +26,7 @@ static class WorkshopTests
             b.Raise(Farm.Compost) && b.Raise(Farm.NightShift) && !b.ChooseFlavor(0) && !b.ChooseFlavor(1),
             "Poziomy i smaki związane z paczkami czekają na chipsownię");
         f.hand=new Batch(5);
-        check(!b.UseStation(0) && f.hand.done==0,"Zlew nie działa przed otwarciem");
+        check(b.PourIn()==0 && f.hand.count==5,"Lej nie działa przed otwarciem");
 
         check(f.Quote(rules)==5,"Zwykły ziemniak kosztuje złotówkę");
         f.hand=new Batch(5,95);
@@ -46,8 +46,7 @@ static class WorkshopTests
 
         // Chips must beat raw potatoes after all costs, at every grade that is not burnt and on every day.
         b=new Business(f,rules);
-        check(b.StepCost(3,5)==2 && b.StepCost(4,5)==1 && b.StepCost(5,5)==5 && b.StepCost(5,7)==7 &&
-            b.StepCost(0,5)==0 && Math.Abs(b.PacketCost-1.6)<1e-9,"Folia kosztuje 1 zł za paczkę, a olej i sól 3 zł za piątkę");
+        check(Math.Abs(b.PacketCost-1.6)<1e-9,"Folia kosztuje 1 zł za paczkę, a olej i sól 60 groszy");
         bool better=true;
         for(f.day=1;f.day<=4;f.day++)
             for(int q=60;q<=100;q++) better&=f.PackPrice(rules,q)-b.PacketCost-.6>f.RawPrice(rules,q)*1.4;

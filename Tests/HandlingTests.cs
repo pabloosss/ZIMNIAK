@@ -16,7 +16,7 @@ static class HandlingTests
             "Przekierowanie do S2 zachowuje zawartość S1");
         f.hand=new Batch(5,90,Stage.Sliced);
         check(g.DepositDestination(0)==2 && g.Deposit(2) && f.Valid(),"Przekierowanie do ostatniej wolnej skrzyni S3");
-        f.hand=new Batch(1,100,Stage.Packed);
+        f.hand=new Batch(1,100,Stage.Packed) {flavor=1};
         check(g.DepositDestination(2)==-1 && g.DepositDestination(1)==-1 && f.hand.count==1 &&
             g.DepositDestination(3)==-1 && !g.Deposit(3),"Pełny magazyn pozostawia towar w wiadrze");
         f.hand=default;

@@ -71,7 +71,7 @@ namespace Potato
     {
         public const int Sprinkler = 6, Worker = 7;
         public const int StartCash = 5;
-        public const float Growth = 22, Day = 480, Perfect = 5, Burn = 9;
+        public const float Growth = 22, Day = 480;
         public int version = SaveVersion, cash = StartCash, day = 1, sold, todaySold, income, expenses, produced, xp;
         public float time, rest, playerX = -2.4f, playerZ = -7.8f, yaw, pitch = 16, workerX = -6, workerZ;
         public float bucketX, bucketZ;
@@ -79,7 +79,8 @@ namespace Potato
         public bool[] owns = new bool[EquipmentCount];
         public Batch hand, crate, workerLoad, rack;
         public Plot[] plots = Array.ConvertAll(new int[MaxBeds], _ => new Plot());
-        public Slot[] slots = Array.ConvertAll(new int[6], _ => new Slot());
+        // Up to format 10 each station held one lot. Read only by the migration.
+        public Slot[] slots = Array.Empty<Slot>();
         static readonly int[] Market={0,1,-1,2};
         public int Demand => Market[(day - 1) % 4];
         public int Quote(Rules rules)
@@ -101,20 +102,11 @@ namespace Potato
         }
         bool BaseValid()
         {
-            if (owns?.Length != EquipmentCount || slots?.Length != 6 || plots?.Length != MaxBeds) return false;
-            for (int i=0; i<6; i++)
-            {
-                Slot s=slots[i];
-                if(s==null || s.elapsed<0 || s.belt<0 || s.belt>=1) return false;
-                if(!s.batch.Empty && ((!owns[i] && i!=3) ||
-                    ((int)s.batch.stage!=i && !s.Ready(i)))) return false;
-                if(s.belt>0 && (i==5 || !s.Ready(i) || !owns[i+1])) return false;
-            }
+            if (owns?.Length != EquipmentCount || plots?.Length != MaxBeds) return false;
             return Map.Inside(playerX,playerZ,3) && Math.Abs(pitch)<=90 &&
                 Map.Inside(workerX,workerZ,3) && Map.Inside(bucketX,bucketZ,3) &&
                 day > 0 && time >= 0 && time < Day &&
                 Array.TrueForAll(plots, p => p != null && (int)p.soil >= 0 && (int)p.soil <= 4 && p.variety>=0 && p.variety<Varieties && p.growth>=0 && p.growth<=1) &&
-                Array.TrueForAll(slots, s => s != null && ValidBatch(s.batch)) &&
                 ValidBatch(hand) && ValidBatch(crate) && ValidBatch(workerLoad) && ValidBatch(rack);
         }
         static bool ValidBatch(Batch b) => b.flavor >= 0 && b.flavor < FlavorCount &&

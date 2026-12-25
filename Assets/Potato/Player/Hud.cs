@@ -54,7 +54,8 @@ namespace Potato
             if(f.grip.Present) return (null,"Ziemniak w dłoni");
             if(aim && aim.kind==Kind.Cellar && !f.hand.Empty && game.PreviewDeposit()>0)
                 return (aim,"Rozładuj wiadro   × "+game.PreviewDeposit());
-            if(f.hand.Empty && !f.owns[3] && !f.slots[3].batch.Empty) return (yard.stations[3],f.basketRaised?"Odbierz złociste chipsy":"Pilnuj czasu smażenia");
+            if(f.workshop && f.Prize>=0 && InGarage) return (yard.prize,"Rekordowa bulwa na taśmie!   +"+Zl(game.PrizeValue));
+            if(f.workshop && InGarage && f.hand.Empty) { var job=LineJob(); if(job.focus) return job; }
             if(f.hand.Empty && !GoalAffordable && goalNow!=null && goalNow.goal==Goal.Peels && game.PeelValue>0) return (yard.barrel,"Oddaj obierki rolnikowi");
             if(f.hand.Empty && f.mission<Campaign.Count && GoalAffordable)
                 return (goalNow.goal==Goal.Workshop?yard.gate:goalNow.goal==Goal.Land?yard.landSign:yard.shop,MissionTitle(goalNow));
@@ -76,28 +77,19 @@ namespace Potato
                 if(!f.workshop) return (yard.sale,"Sprzedaj ziemniaki   × "+f.hand.count);
                 if(i==6 && game.HandOffer>=0) return (yard.board,"Zanieś paczki na tablicę MIASTO");
                 if(i==6) return (yard.sale,"Sprzedaj paczki w skupie");
-                if(!f.slots[i].batch.Empty || game.Reserved(i))
-                {
-                    if(game.PreviewDeposit()>0) return (yard.cellarDoors[i],"Odłóż do magazynu przy polu");
-                    int bin=game.DepositDestination(0);
-                    return bin<0?(yard.stations[i],"Magazyn zajęty"):(yard.bins[bin],"Odłóż do "+Handling.BinName(bin));
-                }
-                return (yard.stations[i],(i+1)+" / 6    "+rules.recipes[i].station);
+                if(i==0 && game.PreviewPour()>0) return (yard.hopper,"Wsyp ziemniaki do leja   × "+game.PreviewPour());
+                if(i==0 && game.PreviewDeposit()>0) return (yard.cellarDoors[0],"Odłóż do magazynu przy polu");
+                if(i==0) return (yard.sale,"Lej i magazyn pełne. Sprzedaj ziemniaki.");
+                int bin=game.DepositDestination(0);
+                return bin<0?(yard.sale,"Magazyn zajęty"):(yard.bins[bin],"Odłóż do "+Handling.BinName(bin));
             }
-            for(int i=5;i>=0;i--)
+            var task=LineJob();
+            if(task.focus) return task;
+            if(f.autoPack && game.PackBlocked)
             {
-                if(!f.slots[i].Ready(i) || f.slots[i].belt>0) continue;
-                if(i<5 && f.owns[i+1]) continue;
-                if(i==5 && f.autoPack)
-                {
-                    if(!game.PackBlocked) continue;
-                    if(!f.autoCourier && game.DispatchQuote(out int queued)>0)
-                        return (yard.sale,"Wyślij paczki   × "+queued);
-                    if(f.autoCourier && f.courierTimer>0)
-                        return (null,DeviceLabel(Farm.Courier));
-                    return (yard.bins[0],"Zwolnij miejsce na regale");
-                }
-                return (yard.stations[i],"Odbierz  •  "+rules.recipes[i].station);
+                if(!f.autoCourier && game.DispatchQuote(out int queued)>0) return (yard.sale,"Wyślij paczki   × "+queued);
+                if(f.autoCourier && f.courierTimer>0) return (null,DeviceLabel(Farm.Courier));
+                return (yard.bins[0],"Zwolnij miejsce na regale");
             }
             int stored=-1;
             for(int i=0;i<Farm.StockCount;i++)
@@ -107,12 +99,9 @@ namespace Potato
                 if(stored<0 || b.stage>f.Stock(stored).stage) stored=i;
             }
             if(game.DispatchQuote(out int ready)>0 && !f.autoCourier && !f.Active(Farm.Kiosk)) return (yard.sale,"Wyślij paczki   × "+ready);
-            for(int lane=1;lane>=0;lane--)
-                if(!f.Cellar(lane).Empty && (f.workshop || !f.Active(Farm.Surplus)) && !(f.autoIntake && f.owns[lane]) && f.slots[lane].batch.Empty)
-                    return (yard.cellarDoors[lane],"Odbierz z magazynu   × "+game.PreviewWithdrawal(lane));
+            if(!f.rawStock.Empty && (f.workshop?!f.autoIntake && f.HopperFree>0:!f.Active(Farm.Surplus)) && game.PreviewWithdrawal()>0)
+                return (yard.cellarDoors[0],(f.workshop?"Nabierz ziemniaki do leja   × ":"Odbierz z magazynu   × ")+game.PreviewWithdrawal());
             if(stored>=0) return (yard.bins[stored],"Odbierz partię z "+Handling.BinName(stored));
-            if(f.autoIntake && game.PreviewWithdrawal(0)>0 && !f.owns[0])
-                return (yard.cellarDoors[0],"Przenieś surowe do zlewu");
             if(f.Active(Farm.Digger) && f.Active(Farm.Drone) && f.autoPlant && f.owns[Farm.Sprinkler] &&
                 !System.Array.Exists(f.manualField,on=>on) && f.autoIntake && f.autoPack && (f.autoCourier || f.Active(Farm.Kiosk)) &&
                 System.Array.IndexOf(f.owns,false,0,6)<0 && f.CellarCount<f.CellarLimit && game.PlanterReady)
@@ -131,12 +120,6 @@ namespace Potato
         }
         void Overlay()
         {
-            if(panFocus)
-            {
-                if(!scoop) FryHud(width/2,height-137);
-                return;
-            }
-            if(atBench) { WorkHud(); return; }
             float cx=width/2,cy=height/2;
             var guide=Guide();
             Vector3 destination=guide.focus?guide.focus.transform.position:body.transform.position;
@@ -172,6 +155,7 @@ namespace Potato
             if(f.grip.Present && AimedThrow) AimArc();
             if(aim && aim.kind==Kind.Cellar) CellarHud(cx,cy);
             else if(aim && aim.kind==Kind.Stock) StockHud(cx,cy);
+            else if(aim && aim.kind==Kind.Station) MachineHud(aim.index,cx,cy);
             else if(f.grip.Present || aim && aim.kind==Kind.Potato) GripHud(cx,cy);
             else if(aim && aim.kind==Kind.Plot) FieldHud(cx,cy);
             else if(aim && aim.kind==Kind.Bucket && bucketPick>0)
@@ -186,7 +170,6 @@ namespace Potato
                 Prompt(cx-202,y,404,51,(action.duration>0?"E / LPM   ":"")+action.label,18,action.duration>0?cream:muted,true);
                 if(progress>0) Bar(cx-206,y+47,412,12,progress,yellow);
             }
-            if(!f.owns[3] && !f.slots[3].batch.Empty) FryHud(cx,93);
             if(aim && aim.kind==Kind.Sale)
             {
                 int revenue=game.DispatchQuote(out int n);
@@ -249,7 +232,7 @@ namespace Potato
             Text(262,y+7,76,30,f.hand.count+" / "+Farm.Capacity,18,f.hand.count>=Farm.Capacity?yellow:cream,true,TextAnchor.MiddleRight);
             float step=238f/Farm.Capacity;
             for(int i=0;i<Farm.Capacity;i++)
-                Paint.Box(100+i*step,y+38,step-2.6f,9,i<f.hand.count?i<f.hand.done?good:yellow:track,3);
+                Paint.Box(100+i*step,y+38,step-2.6f,9,i<f.hand.count?yellow:track,3);
             string detail=!f.carrying?"E   Podnieś":empty?"PPM   Odłóż wiadro":
                 f.hand.done>0?"Wykonano "+f.hand.done+" / "+f.hand.count:
                 "Jakość "+f.hand.quality+(f.hand.stage<=Stage.Peeled?"      Q   Wyjmij sztukę":"");
@@ -333,7 +316,7 @@ namespace Potato
             Heading((int)Icon.Crate,x,y+278,"Zapasy");
             Text(x+150,y+278,100,38,f.CellarCount+" / "+f.CellarLimit,16,f.CellarCount>=f.CellarLimit?brick:soft,true,TextAnchor.MiddleRight);
             Row(x,y+318,"Surowe",f.rawStock.count.ToString(),bark,(int)Icon.Raw);
-            Row(x,y+344,"Umyte",f.washedStock.count.ToString(),bark,(int)Icon.Washed);
+            Row(x,y+344,"W chipsowni",f.workshop?f.OnLine+" szt.":"—",bark,Farm.Width);
             if(f.transferQueue.Length>0) Row(x,y+370,"Do przeniesienia",f.transferQueue.Length+" part.",brick,(int)Icon.Warning);
             else Row(x,y+370,"Regał   "+slots+" / 3",units+" szt.",bark,(int)Icon.Packed);
             int quote=game.DispatchQuote(out int ready);
@@ -413,7 +396,7 @@ namespace Potato
             PlayerPrefs.SetFloat(key,value);
             PlayerPrefs.Save();
             AudioListener.volume=volume;
-            if(!atBench && !panFocus) eye.fieldOfView=fieldOfView;
+            eye.fieldOfView=fieldOfView;
         }
     }
 }

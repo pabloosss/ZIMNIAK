@@ -37,7 +37,7 @@ namespace Potato
                 shownOffer[i]=-1;
             }
 
-            at=new Vector3(-6.72f,0,5.75f);
+            at=new Vector3(-6.84f,0,4.1f);
             barrel=Hit(Kind.Peels,0,at+Vector3.up*.5f,new Vector3(.86f,1,.86f));
             barrelModel=m.Group(root,"Beczka na obierki",at);
             m.Can(barrelModel,0,.42f,0,.74f,.84f,Wood);

@@ -46,8 +46,9 @@ namespace Potato
         public bool Upgrade()
         {
             if(version==SaveVersion) return Valid();
-            if(version>=1 && version<10) WidenCatalog();
-            if(version==9) return UpgradeDrones();
+            if(version>=1 && version<11) WidenCatalog();
+            if(version==10) return UpgradeLine();
+            if(version==9) return UpgradeLine();
             if(version==8) return UpgradeLand();
             if(version==7) return UpgradeWorkshop();
             if(version==6) return UpgradeOrders();
@@ -89,7 +90,7 @@ namespace Potato
                 loose=new List<Loose>();
                 grip=default;
                 Identify(ref hand); Identify(ref rack); Identify(ref crate); Identify(ref workerLoad);
-                foreach(var s in slots) Identify(ref s.batch);
+                foreach(var s in slots) if(s!=null) Identify(ref s.batch);
             }
             if(!MigrateBins()) return false;
             return UpgradeOrders();
@@ -147,18 +148,63 @@ namespace Potato
             }
             // The first lessons are behind anyone who has already played.
             dug=rawSold=fed=1000;
-            return UpgradeDrones();
+            return UpgradeLine();
         }
         // Up to format 9 the catalog had 54 entries and a single collecting drone.
-        const int OldCatalog=54;
+        // Format 10 had 61 of them.
         void WidenCatalog()
         {
-            if(owns?.Length==OldCatalog) Array.Resize(ref owns,EquipmentCount);
-            if(disabled?.Length==OldCatalog) Array.Resize(ref disabled,EquipmentCount);
-            if(extra?.Length==OldCatalog) Array.Resize(ref extra,EquipmentCount);
+            bool Old<T>(T[] list) => list?.Length==54 || list?.Length==61;
+            if(Old(owns)) Array.Resize(ref owns,EquipmentCount);
+            if(Old(disabled)) Array.Resize(ref disabled,EquipmentCount);
+            if(Old(extra)) Array.Resize(ref extra,EquipmentCount);
         }
-        bool UpgradeDrones()
+        bool SlotsValid()
         {
+            if(slots==null || slots.Length!=0 && slots.Length!=Machines) return false;
+            for(int i=0;i<slots.Length;i++)
+            {
+                var s=slots[i];
+                if(s==null || !(s.elapsed>=0) || !(s.belt>=0 && s.belt<1) || !ValidBatch(s.batch)) return false;
+                if(!s.batch.Empty && ((int)s.batch.stage!=i || !owns[i] && i!=3) && (int)s.batch.stage!=i+1) return false;
+            }
+            return true;
+        }
+        // Up to format 10 lots were carried between stations and could rest at any stage.
+        // Half-made potatoes become raw again and half-made chips become packets. What was
+        // left inside the old machines is bought back.
+        bool UpgradeLine()
+        {
+            if(!SlotsValid()) return false;
+            foreach(var s in slots)
+                if(!s.batch.Empty) cash=(int)Math.Min(MaxCash,cash+(long)s.batch.count*(s.batch.stage<=Stage.Peeled?1:5));
+            slots=Array.Empty<Slot>();
+            basketRaised=false;
+            void Settle(ref Batch b)
+            {
+                b.done=0;
+                if(b.Empty) { b=default; return; }
+                if(b.stage>Stage.Peeled) { b.stage=Stage.Packed; b.items=null; return; }
+                b.stage=Stage.Raw;
+                for(int i=0;i<(b.items?.Length??0);i++) b.items[i].stage=Stage.Raw;
+            }
+            Settle(ref hand); Settle(ref workerLoad); Settle(ref rawStock); Settle(ref washedStock);
+            for(int i=0;i<(bins?.Length??0);i++) Settle(ref bins[i]);
+            for(int i=0;i<(transferQueue?.Length??0);i++) Settle(ref transferQueue[i]);
+            grip.stage=Stage.Raw;
+            if(loose!=null) foreach(var p in loose) if(p!=null) p.item.stage=Stage.Raw;
+            if(rawStock.Empty) rawStock=washedStock;
+            else if(!washedStock.Empty)
+            {
+                if(rawStock.items==null || washedStock.items==null) return false;
+                var all=new Tuber[rawStock.items.Length+washedStock.items.Length];
+                rawStock.items.CopyTo(all,0);
+                washedStock.items.CopyTo(all,rawStock.items.Length);
+                int sum=0;
+                foreach(var t in all) sum+=t.grade;
+                rawStock=new Batch(all.Length,sum/all.Length) {items=all};
+            }
+            washedStock=default;
             version=SaveVersion;
             // New steps were added between the old ones, so find the first one still ahead.
             mission=0;
@@ -194,7 +240,6 @@ namespace Potato
                     Math.Abs(p.rx)+Math.Abs(p.ry)+Math.Abs(p.rz)<1200 &&
                     Math.Abs(p.wx)+Math.Abs(p.wy)+Math.Abs(p.wz)<200)) return false;
             }
-            foreach(var s in slots) if(!Inspect(s.batch)) return false;
             foreach(var b in bins) if(!ValidBatch(b) || !Inspect(b)) return false;
             foreach(var b in transferQueue) if(b.Empty || !ValidBatch(b) || !Inspect(b)) return false;
             return CellarValid(Inspect) && Inspect(hand) && Inspect(workerLoad);

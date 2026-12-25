@@ -47,6 +47,8 @@ namespace Potato
             if(intensity<=0 && oil.volume<=0 && oil.isPlaying) oil.Stop();
         }
         public void Store() => Play(wood,.63f,1+next*.018f);
+        // Packets landing in the crate, quieter from afar.
+        public void Packet(float near) => Play(rustle,.3f*near,1.5f+.04f*next);
         public void Water() => Play(water,.41f,1.18f);
         public void Impact(float speed)
         {

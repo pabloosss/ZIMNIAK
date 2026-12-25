@@ -13,21 +13,21 @@ MonoBehaviour:
   m_Name: Recipes
   m_EditorClassIdentifier:
   items:
-  - station: "Zlew"
-    verb: "Umyj ziemniaki"
+  - station: "Myjka"
+    verb: "Umyj"
     seconds: 1.45
-  - station: "Obieranie"
-    verb: "Obierz ziemniaki"
+  - station: "Obieraczka"
+    verb: "Obierz"
     seconds: 1.7
-  - station: "Krojenie"
-    verb: "Pokrój w plastry"
+  - station: "Krajalnica"
+    verb: "Pokrój"
     seconds: 1.35
-  - station: "Smażenie"
-    verb: "Wsyp do oleju"
+  - station: "Frytkownica"
+    verb: "Usmaż"
     seconds: 0.55
-  - station: "Solenie"
-    verb: "Posól chipsy"
+  - station: "Solniczka"
+    verb: "Posól"
     seconds: 0.95
-  - station: "Pakowanie"
-    verb: "Zapakuj chipsy"
+  - station: "Pakowarka"
+    verb: "Zapakuj"
     seconds: 1.4

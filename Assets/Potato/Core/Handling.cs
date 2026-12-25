@@ -17,6 +17,14 @@ namespace Potato
             for(int i=0;i<2;i++) if(Math.Abs(z-CellarZ(i))<.645f) return i;
             return -1;
         }
+        // The belt runs from left to right along the back of the garage.
+        public const float BeltStart=-5.75f, HopperX=-6.38f, HopperLip=1.33f, OutboxX=6.36f, LineZ=5.9f;
+        public static bool HopperCrossing(float x0,float y0,float z0,float x1,float y1,float z1)
+        {
+            if(y0<=HopperLip || y1>HopperLip) return false;
+            float t=(y0-HopperLip)/(y0-y1);
+            return Math.Abs(x0+(x1-x0)*t-HopperX)<.5f && Math.Abs(z0+(z1-z0)*t-LineZ)<.56f;
+        }
         public static int FlightSteps(float distance,float step) =>
             (int)Math.Ceiling(Math.Max(.50f,Math.Min(.84f,distance/4.4f))/step);
         public static float X(int i) => 6.55f;

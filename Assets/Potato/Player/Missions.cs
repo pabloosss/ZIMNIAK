@@ -31,8 +31,7 @@ namespace Potato
             }
             goalNow=game.Advice();
         }
-        bool GoalAffordable => goalNow!=null && goalNow.Paid && !f.Done(goalNow) && f.cash>=game.PriceOf(goalNow) &&
-            !(goalNow.goal==Goal.Buy && Busy(goalNow.id));
+        bool GoalAffordable => goalNow!=null && goalNow.Paid && !f.Done(goalNow) && f.cash>=game.PriceOf(goalNow);
 
         static int MissionKey(Mission m) => m==null?-1:m.goal==Goal.Land?LandCard:m.goal==Goal.Buy?m.id:
             m.goal==Goal.Raise?FirstLevel+m.id:m.goal==Goal.Recipe?(int)Icon.Flavor+m.id:-1;

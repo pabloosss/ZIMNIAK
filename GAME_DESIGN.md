@@ -2,7 +2,7 @@
 
 ## Obietnica dla gracza
 
-Gracz poznaje każdą pracę, zanim przekaże ją maszynie. Zaczyna od sprzedaży surowych ziemniaków. Potem otwiera chipsownię, osobiście pilnuje oleju i przenosi zawartość wiadra. W miarę rozwoju firmy obserwuje to samo przetwarzanie z boku, odbiera paczki i wybiera kolejne wąskie gardło do usunięcia. Pierwszym celem jest udana sprzedaż w ciągu kilku minut. Gracz może zautomatyzować cały cykl od sadzenia po wysyłkę i zostawić wybrane pola do pracy ręcznej. Wybiera, które czynności nadal chce wykonywać sam i kiedy bardziej opłaca się poczekać na większą dostawę.
+Gracz poznaje każdą pracę, zanim przekaże ją maszynie. Zaczyna od sprzedaży surowych ziemniaków. Potem otwiera chipsownię, sam kręci korbami sześciu maszyn i odbiera paczki z końca taśmy. W miarę rozwoju firmy obserwuje to samo przetwarzanie z boku, odbiera paczki i wybiera kolejne wąskie gardło do usunięcia. Pierwszym celem jest udana sprzedaż w ciągu kilku minut. Gracz może zautomatyzować cały cykl od sadzenia po wysyłkę i zostawić wybrane pola do pracy ręcznej. Wybiera, które czynności nadal chce wykonywać sam i kiedy bardziej opłaca się poczekać na większą dostawę.
 
 ## Świat i pierwsza partia
 
@@ -13,13 +13,13 @@ Wiadro mieści do 20 sztuk na jednakowym etapie obróbki. Może zawierać ziemni
 ### Dwa etapy gospodarstwa
 
 1. **Same ziemniaki.** Zwykły ziemniak kosztuje 1 zł, a nawożony o połowę więcej. Garaż jest zamknięty. Pierwsze pieniądze idą na kolejne grządki, zbierak, zraszacze i buty.
-2. **Chipsy.** Chipsownia kosztuje 140 zł, przy bramie albo w zakładce **Maszyny**. Paczka jest warta kilka razy więcej niż ziemniak, ale wymaga folii, oleju, soli i pracy na sześciu stanowiskach albo prądu dla maszyn.
+2. **Chipsy.** Chipsownia kosztuje 140 zł, przy bramie albo w zakładce **Maszyny**. Paczka jest warta kilka razy więcej niż ziemniak, ale wymaga folii, oleju, soli i kręcenia sześcioma korbami albo prądu dla silników.
 
 Nowa farma po zdobyciu złotych ziemniaków też zaczyna od jednej grządki.
 
 ### Kampania
 
-Panel w lewym górnym rogu zawsze pokazuje jeden następny krok: co zrobić lub kupić, dlaczego warto, ile już uzbierano i gdzie to kupić. Pod nim widać czynność do wykonania w tej chwili. Kampania ma 64 kroków w ośmiu rozdziałach: Jedna grządka (6), Małe pole (5), Pierwsze chipsy (6), Maszyny zamiast rąk (11), Pole bez rąk (9), Eskadra dronów (7), Duża farma (11), Imperium (9).
+Panel w lewym górnym rogu zawsze pokazuje jeden następny krok: co zrobić lub kupić, dlaczego warto, ile już uzbierano i gdzie to kupić. Pod nim widać czynność do wykonania w tej chwili. Kampania ma 66 kroków w ośmiu rozdziałach: Jedna grządka (6), Małe pole (5), Pierwsze chipsy (6), Maszyny zamiast rąk (11), Pole bez rąk (10), Eskadra dronów (7), Duża farma (12), Imperium (9).
 
 - Za każdy krok jest nagroda, przy zakupach 10% ceny.
 - Krok wykonany wcześniej zalicza się od razu.
@@ -54,15 +54,43 @@ Wszystkie nowe pola zaczynają od Złotej. **Żyzna gleba** dodaje jednego ziemn
 
 Łopatka reaguje na pojedyncze uderzenie. Sadzenie kończy się po puszczeniu przycisku nad bruzdą. Przy podlewaniu kolejne pasy grządki ciemnieją, a trzy wskaźniki pokazują ilość wody. Prowadzenie strumienia na boki przyspiesza pracę. Można też trzymać konewkę w miejscu. W trakcie jednej sesji grządka pamięta częściowe podlanie po odsunięciu celownika. Nawóz rozsypuje się jednym ruchem. Podczas zbiorów gracz wybiera siłę wyrzutu przez czas nacisku i ruch w górę. Lekki ruch trzyma ziemniaki blisko grządki.
 
-## Obróbka ręczna
+## Taśma
 
-Zbliżenie na blat pozwala operować myszą bez jednoczesnego obracania kamery. Szczotka ściera plamy ziemi. Obieraczka zdejmuje skórkę pionowymi ruchami. Nóż reaguje na kliknięcia i pracuje rytmicznie przy dłuższym wciśnięciu. Solniczka wymaga naprzemiennych ruchów na boki. Zgrzewarka zamyka paczkę po zwolnieniu nacisku, gdy lampka świeci na zielono. Każde naciśnięcie E zastępuje jeden ruch. Przytrzymanie uruchamia serię. Towar pojawia się na blacie rzędami po pięć. **Sprawne ręce** dodają jedną sztukę do każdego ruchu na poziom, najwyżej pięć sztuk naraz. PPM lub Esc przerywa pracę bez utraty ukończonych sztuk. W trakcie częściowej obróbki wyjęcie pojedynczej sztuki jest zablokowane do zakończenia etapu.
+Produkcja chipsów to jedna taśma w garażu: lej po lewej, sześć maszyn, skrzynia z paczkami po prawej. Gracz wsypuje surowe ziemniaki, a one jadą rzędami i zatrzymują się przed maszyną, która ich jeszcze nie obrobiła. Nic nie trzeba nosić między maszynami. Na taśmie widać każdą sztukę: brudną, umytą, obraną, plastry, chipsy i paczkę.
 
-Gdy licznik garnka dojdzie do 2 sekund, można wyjąć chipsy. Potrząsanie koszykiem przyspiesza grzanie do początku zielonego pola. Bez termostatu gracz ma cztery sekundy na idealne wyjęcie. Po odejściu od garnka wskaźnik pozostaje na ekranie w widoku FPP. Przed piątą sekundą tracą 25 punktów, od 5 do 9 sekund zachowują pełną jakość, później tracą 55 punktów. Przypalone nadal można sprzedać. Frytkownica pilnuje tego samodzielnie.
+### Korba
+
+Każda maszyna zaczyna z korbą. Jeden obrót trwa 0,8 s i przepuszcza jeden rząd. Wskaźnik biegnie po pasku, a zielone pole zajmuje od 56% do 86% obrotu.
+
+| Jak kręcisz | Efekt |
+| --- | --- |
+| Kliknięcie w zielonym polu | Obrót kończy się od razu, a seria rośnie |
+| Trzy dobre obroty z rzędu | Jeden rząd więcej na obrót, najwyżej trzy dodatkowe |
+| Kliknięcie za wcześnie | Obrót przepada, seria wraca do zera |
+| Przytrzymanie przycisku | Pełne obroty jeden po drugim, bez serii |
+| Dobry obrót frytkownicy | +5 punktów jakości dla usmażonych rzędów |
+
+**Sprawne ręce** dodają jeden rząd na obrót za poziom. Chipsów nie da się przypalić.
+
+### Silniki
+
+**Silnik** kręci maszyną zamiast gracza. Bazowe czasy na jeden rząd: myjka 0,9 s, obieraczka 1 s, krajalnica 0,75 s, frytkownica 1,3 s, solniczka 0,7 s, pakowarka 1 s. Każdy poziom dodaje 20% bazowej szybkości. **Napęd linii** przyspiesza maszyny i taśmę o 10% za poziom. **Szersza taśma** dodaje jedną sztukę w rzędzie, z dwóch do sześciu, i tyle samo razy powiększa lej (20 miejsc na sztukę w rzędzie).
+
+Najwolniejsza maszyna wyznacza tempo. Zator rośnie do tyłu, dlatego gra zawsze wskazuje maszynę najbliżej paczek, przed którą czeka pięć rzędów.
+
+### Rozpęd i rekordowa bulwa
+
+**Rozpęd** rośnie przez 45 s, dopóki paczki spadają bez przerw dłuższych niż 4 s, i przyspiesza całą linię najwyżej o 30%. Po zatrzymaniu znika w 12 s. Pokazuje go zegar na ścianie.
+
+Co 45. rząd wiezie **rekordową bulwę**. Kliknięta daje premię równą wartości czterech rzędów najlepszych paczek wybranego smaku. Nieklikniętej nic nie zabiera: rząd daje zwykłe paczki.
+
+### Skrzynia z paczkami
+
+Na końcu taśmy mieści się 20 paczek jednego smaku. Gdy skrzynia jest pełna albo leży w niej inny smak, taśma czeka. Paczki zabiera gracz wiadrem albo, po zakupie silnika pakowarki, regał.
 
 ## Magazyn
 
-Przy polu stoi magazyn na 100 nieobranych ziemniaków. Surowe i umyte mają osobne przegródki i wspólny limit. Przy wsypywaniu gra przenosi tylko tyle sztuk, ile zmieści się w pojemniku. Ze środka można nabrać do 20 sztuk lub wyjąć jedną do dłoni. Magazyn zapamiętuje każdą sztukę i jej ocenę. Widoczna jest górna warstwa, do 42 bulw na komorę. Cały zapas trafia do zapisu.
+Przy polu stoi magazyn na 100 surowych ziemniaków. Dwie komory mają wspólny zapas i limit. Przy wsypywaniu gra przenosi tylko tyle sztuk, ile zmieści się w pojemniku. Ze środka można nabrać do 20 sztuk lub wyjąć jedną do dłoni. Magazyn zapamiętuje każdą sztukę i jej ocenę. Widoczna jest górna warstwa. Cały zapas trafia do zapisu.
 
 W garażu jest **jeden regał po prawej**, z trzema skrzyniami **S1, S2 i S3**. Każda mieści do 20 sztuk. Etykiety nad skrzyniami pokazują produkt i liczbę sztuk. Pięć pasków na froncie wskazuje zapełnienie.
 
@@ -71,11 +99,11 @@ W garażu jest **jeden regał po prawej**, z trzema skrzyniami **S1, S2 i S3**. 
 | E lub LPM | Odłożenie partii lub odbiór do pustego wiadra. Z bulwą w dłoni E odkłada ją, a LPM wykonuje rzut. |
 | Q | Odłożenie jednej całej bulwy albo wyjęcie jej do wolnej dłoni. |
 | R | Dobranie zawartości wskazanej skrzyni do zgodnej partii w wiadrze, jeśli zmieści się w całości. |
-| F | Po zakupie pakowarki włączenie lub wstrzymanie odbioru paczek na cały regał. |
+| F | Po zakupie silnika pakowarki włączenie lub wstrzymanie odbioru paczek na cały regał. |
 
 Przy odkładaniu gra sprawdza wskazaną skrzynię, potem dwie pozostałe. Podświetlenie pokazuje docelowe miejsce. Gdy brakuje miejsca, gracz zachowuje ładunek. Przy rzucie liczy się otwór konkretnej skrzyni. Jeśli skrzynia jest pełna lub zawiera niezgodny produkt, ziemniak odbije się od obrzeża.
 
-Całe bulwy na tym samym etapie można łączyć. Jakość partii wynika z ocen poszczególnych sztuk. Rozpoczętą partię można w całości odłożyć do pustej skrzyni, a potem dokończyć obróbkę ręcznie lub w maszynie. Pakowarka dopełnia na regale skrzynie z paczkami tej samej jakości i smaku. Jeśli w skrzyni jest już 18 paczek, z partii pięciu przyjmie dwie. Trzy poczekają w pakowarce na kolejny przeładunek.
+Całe bulwy można łączyć. Jakość partii wynika z ocen poszczególnych sztuk. Paczki tego samego smaku trafiają do jednej skrzyni bez względu na jakość, a gra liczy średnią. Jeśli w skrzyni jest już 18 paczek, z pięciu przyjmie dwie. Trzy poczekają na końcu taśmy.
 
 W skupie **E** sprzedaje surowe ziemniaki lub gotowe paczki z wiadra. **F** wysyła wszystkie gotowe paczki z trzech skrzyń. Każda partia ma własną cenę zależną od jakości. Ręczna wysyłka, kurier, automat z chipsami i sprzedaż z wiadra zaliczają paczki do jednej serii zamówień.
 
@@ -89,22 +117,22 @@ W skupie **E** sprzedaje surowe ziemniaki lub gotowe paczki z wiadra. **F** wysy
 | Druga grządka | 10 zł |
 | Otwarcie chipsowni | 140 zł |
 | Bazowa cena paczki | 5 zł |
-| Olej / sól za każde rozpoczęte 5 sztuk | 2 zł / 1 zł |
+| Olej / sól za każdą paczkę | 0,40 zł / 0,20 zł |
 | Folia za każdą paczkę | 1 zł |
-| Prąd za każde 10 sztuk obrobionych przez maszyny | 1 zł |
+| Prąd za każde 10 sztuk obrobionych przez silnik | 1 zł |
 | Maja za zbiór z grządki | 1 zł |
 | Pierwsze zamówienie na 12 paczek | 18 zł |
 | Pomoc przy dostawie, gdy brakuje na sadzeniaki | 3 zł |
 
 Doba trwa osiem minut i zaczyna się o 7 rano. Cena paczki zmienia się w czterodniowym cyklu o 0, +1, −1 i +2 zł. Jakość od 95 dodaje 2 zł, od 80 dodaje 1 zł, od 60 nie zmienia ceny, niższa odejmuje 3 zł. Wartość surowych ziemniaków zaokrągla się w dół dla całej partii.
 
-Prąd kosztuje tylko wtedy, gdy maszyna wykona obróbkę. Licznik jest wspólny dla całej linii i przechodzi na następną dobę. Gdy maszyna kończy pracę po graczu, płacisz tylko za sztuki obrobione maszynowo.
+Prąd kosztuje tylko wtedy, gdy rząd przepuści maszyna z silnikiem. Praca korbą jest darmowa. Licznik jest wspólny dla całej linii i przechodzi na następną dobę. **Termostat** zmniejsza koszt oleju o 10% za poziom, najwyżej o połowę.
 
 Pierwszego dnia pięć nawożonych ziemniaków daje na surowo 7 zł, a jako paczki 35 zł. Sadzenie i nawóz kosztują 2 zł, a materiały na paczki 8 zł.
 
 ### Tempo
 
-Symulacja z powolnym graczem, który trzyma się kampanii: chipsownia po około 21 minutach, sześć maszyn po około 65, pełna automatyka po około 110 minutach, wszystkie pola po około 5 godzinach. Najdłuższa przerwa między zakupami to około 6 minut. Liczby są orientacyjne, bo symulacja nie zna ruchów prawdziwego gracza.
+Symulacja z powolnym graczem, który trzyma się kampanii: chipsownia po około 21 minutach, pierwsze paczki po 24, sześć silników po około 56, kurier po 68, pierwszy dron po 95, wszystkie grządki po około 4,5 godziny. Najdłuższa przerwa między zakupami to około 5 minut. Liczby są orientacyjne, bo symulacja nie zna ruchów prawdziwego gracza.
 
 ## Rozwój długoterminowy
 
@@ -120,7 +148,7 @@ Każdy poziom kosztuje więcej od poprzedniego: cena pierwszego poziomu razy wzr
 
 ### Smaki
 
-| Smak | Przepis | Dopłata do ceny paczki | Przyprawy za rozpoczętą piątkę |
+| Smak | Przepis | Dopłata do ceny paczki | Przyprawy za 5 paczek |
 | --- | ---: | ---: | ---: |
 | Solone | 0 zł | 0 zł | 0 zł |
 | Papryka | 1 200 zł | 3 zł | 1 zł |
@@ -128,7 +156,7 @@ Każdy poziom kosztuje więcej od poprzedniego: cena pierwszego poziomu razy wzr
 | Ostre chilli | 30 000 zł | 11 zł | 4 zł |
 | Trufla | 120 000 zł | 20 zł | 8 zł |
 
-Smak nadaje solenie, ręczne lub maszynowe. Moda zmienia się co dobę i obejmuje po kolei płatne smaki. Modny smak kosztuje o połowę więcej. Ceny liczą się dokładnie, a zaokrągla się wartość całej partii.
+Smak nadaje solniczka. Moda zmienia się co dobę i obejmuje po kolei płatne smaki. Modny smak kosztuje o połowę więcej. Ceny liczą się dokładnie, a zaokrągla się wartość całej partii.
 
 ### Zarobek przy wyłączonej grze
 
@@ -140,28 +168,17 @@ Liczba złotych ziemniaków do zdobycia to pierwiastek z przychodu farmy podziel
 
 ## Automatyzacja
 
-Sklep **SPRZĘT** ma dziesięć zakładek. Każda karta pokazuje poziom, jedno działanie w postaci „teraz → po zakupie” i cenę. Karta z bieżącego kroku kampanii ma znaczek **Cel**. Stanowisko trzeba opróżnić przed wymianą na maszynę. W zakładce **Sterowanie** można ustawić pola, trasę Mai, sadzarkę, dozownik nawozu, podajnik z magazynu, odbiór z pakowarki i kuriera. Przycisk **Połącz linię** włącza dostępny podajnik z magazynu przy polu i odbiór z pakowarki na regał. Zachowuje ustawienia Mai i kuriera.
+Sklep **SPRZĘT** ma dziesięć zakładek. Każda karta pokazuje poziom, jedno działanie w postaci „teraz → po zakupie” i cenę. Karta z bieżącego kroku kampanii ma znaczek **Cel**. Silnik można kupić w każdej chwili, także gdy na taśmie jedzie towar. W zakładce **Sterowanie** można ustawić pola, trasę Mai, sadzarkę, dozownik nawozu, podajnik z magazynu, odbiór z pakowarki i kuriera. Przycisk **Połącz linię** włącza dostępny podajnik z magazynu przy polu i odbiór z pakowarki na regał. Zachowuje ustawienia Mai i kuriera.
 
 ### Od grządki do garażu
 
 Sadzarka i dozownik nawozu zostawiają 2 zł na zbiór. Urządzenia omijają grządkę obsługiwaną przez gracza i sprawdzają miejsce na przewidywany plon. Dozownik najpierw nawozi podlane grządki, na których plon jest najbliżej dojrzałości. Sadzarka i kopaczka rozpoczynają kolejne poszukiwanie od następnej grządki, żeby regularnie obsługiwać także dalsze pola. Kopaczka i sadzarka omijają cel Mai. Kopaczka uwzględnia wolne miejsce w magazynie oraz limit luźnych surowych ziemniaków (20, a z eskadrą o 8 więcej na każdego dodatkowego drona) na polach automatycznych i w pasie do metra wokół ich grządek. Jeśli gracz podniesie bulwę, po którą leciał dron, dron szuka kolejnej.
 
-Maja najpierw zbiera dojrzałe plony. Potem zajmuje się podlewaniem i siewem. Dostarcza zbiory do magazynu przy polu lub do wolnej myjki. Po zakupie myjki gracz wybiera priorytet w **Sterowaniu**. Gdy pierwszy cel nie przyjmie całej partii, Maja sprawdza drugi. Przy obu zajętych czeka z ładunkiem. Każda dostawa zwiększa tempo pracy i ruchu o 4,5 punktu procentowego, maksymalnie o 60%. Co trzy dostawy Maja odpoczywa przez 12 sekund.
+Maja najpierw zbiera dojrzałe plony. Potem zajmuje się podlewaniem i siewem. Dostarcza zbiory do magazynu przy polu lub do leja. Gracz wybiera priorytet w **Sterowaniu**. Gdy pierwszy cel nie przyjmie całej partii, Maja sprawdza drugi. Przy obu zajętych czeka z ładunkiem. Każda dostawa zwiększa tempo pracy i ruchu o 4,5 punktu procentowego, maksymalnie o 60%. Co trzy dostawy Maja odpoczywa przez 12 sekund.
 
 ### Linia i wysyłka
 
-Każdy automat obsługuje jedną partię do 20 sztuk. Taśma między sąsiednimi maszynami przewozi ją w 1,15 s. Gdy odbiornik jest zajęty, towar czeka na poprzednim stanowisku. Jeśli część partii została obrobiona ręcznie, automat zaczyna od pozostałych sztuk. **Tab** pokazuje obciążenie stanowisk, zablokowane odbiory i wartość paczek na regale.
-
-Po pierwszych pięciu sztukach każda kolejna rozpoczęta piątka wydłuża pracę automatu o 20% czasu bazowego. Pełne wiadro opłaca się podać razem, gdy jest już zebrane. Małą partię warto uruchomić od razu, gdy pozostałe maszyny czekają.
-
-| Sztuki w partii | Czas względem bazowego | Myjka bez ulepszeń |
-| --- | ---: | ---: |
-| 1–5 | 100% | 3 s |
-| 6–10 | 120% | 3,60 s |
-| 11–15 | 140% | 4,20 s |
-| 16–20 | 160% | 4,80 s |
-
-Premie do szybkości automatów sumują się względem wartości bazowej. Przykładowo myjka z napędem i dyszami przy pięciu sztukach ma 100% + 25% + 50% tempa bazowego. Przetwarza partię w około 1,71 s. Przy sześciu sztukach premia z dysz spada do 20%, a czas bez premii rośnie do 3,60 s. Mycie trwa wtedy około 2,48 s.
+Zasady maszyn opisuje sekcja [Taśma](#taśma). **Podajnik do leja** co chwilę dosypuje ziemniaki z magazynu przy polu. **Tab** pokazuje plan taśmy na żywo, tempo każdej maszyny, najwolniejsze miejsce i wartość paczek na regale.
 
 Kurier rozpoczyna odliczanie po pojawieniu się pierwszych paczek na regale. Ręczna wysyłka zeruje odliczanie. Przy 41 paczkach i włączonych paletach można uzyskać 40 zł premii hurtowej za dwie pełne palety. Jeżeli automat z chipsami zdąży sprzedać jedną paczkę z dopłatą 2 zł, pozostałe 40 zostawi aktywnemu kurierowi. Po wstrzymaniu kuriera może sprzedawać dalej. Sprzedaż surowych ziemniaków nie wlicza się do zamówień.
 
@@ -194,9 +211,9 @@ Na tablicy **MIASTO** i w zakładce **Miasto** są zawsze trzy oferty. Pierwszy 
 
 ### Obierki i skrobia
 
-Każdy obrany ziemniak zostawia jedną obierkę w beczce na lewo od zlewu. Beczka mieści 500 sztuk i po zapełnieniu nie zatrzymuje pracy. Rolnik płaci 2 zł za każde 10 obierek. **Skrobiarnia** skupuje je sama co 6 s i płaci 4 zł za 10 sztuk, a każdy kolejny poziom dodaje 2 zł.
+Każdy obrany ziemniak zostawia jedną obierkę w beczce obok leja. Beczka mieści 500 sztuk i po zapełnieniu nie zatrzymuje pracy. Rolnik płaci 2 zł za każde 10 obierek. **Skrobiarnia** skupuje je sama co 6 s i płaci 4 zł za 10 sztuk, a każdy kolejny poziom dodaje 2 zł.
 
-## Ulepszenia w wersji 0.2.0
+## Ulepszenia w wersji 0.3.0
 
 | Zakładka | Zakup | Pierwszy poziom | Wzrost ceny | Poziomy | Działanie |
 | --- | --- | ---: | ---: | ---: | --- |
@@ -211,21 +228,22 @@ Każdy obrany ziemniak zostawia jedną obierkę w beczce na lewo od zlewu. Beczk
 | Pomocnicy | Dozownik nawozu | 700 zł | ×1,6 | 10 | Nawozi grządki za 1 zł. Każdy poziom: +20% szybkości. |
 | Pomocnicy | Kopaczka | 1 500 zł | ×1,6 | 10 | Wykopuje dojrzałe ziemniaki. Każdy poziom: +20% szybkości. |
 | Pomocnicy | Silos | 240 zł | ×1,9 | 8 | Każdy poziom to miejsce na 100 ziemniaków więcej. |
+| Pomocnicy | Podajnik do leja | 450 zł | – | 1 | Sam przenosi ziemniaki z magazynu przy polu do leja. |
 | Drony | Dron zbieracz | 2 000 zł | ×1,6 | 10 | Nosi plon do magazynu. Każdy poziom: jedna sztuka więcej. |
 | Drony | Eskadra zbieraczy | 3 500 zł | ×2,6 | 4 | Każdy poziom: jeszcze jeden dron zbieracz na polu. |
 | Drony | Stacja dronów | 5 000 zł | ×1,7 | 10 | Każdy poziom: wszystkie drony latają szybciej o 10%. |
 | Drony | Dron deszczowy | 3 200 zł | ×1,6 | 10 | Przyspiesza najmłodszą grządkę. Każdy poziom: +6% wzrostu. |
 | Drony | Dron strażnik | 2 400 zł | ×1,6 | 8 | Przepędza stonkę z pól. Każdy poziom: +25% szybkości. |
 | Drony | Dron dostawczy | 4 500 zł | ×1,6 | 10 | Wozi paczki z regału na umowy. Każdy poziom: 3 paczki więcej. |
-| Maszyny | Myjka | 180 zł | ×1,5 | 15 | Myje ziemniaki sama. Każdy poziom: +20% szybkości. |
-| Maszyny | Obieraczka | 230 zł | ×1,5 | 15 | Obiera umyte ziemniaki. Każdy poziom: +20% szybkości. |
-| Maszyny | Krajalnica | 290 zł | ×1,5 | 15 | Kroi ziemniaki na plastry. Każdy poziom: +20% szybkości. |
-| Maszyny | Frytkownica | 480 zł | ×1,5 | 15 | Smaży i nigdy nie przypala. Każdy poziom: +20% szybkości. |
-| Maszyny | Solniczka | 380 zł | ×1,5 | 15 | Soli chipsy wybranym smakiem. Każdy poziom: +20% szybkości. |
-| Maszyny | Pakowarka | 650 zł | ×1,5 | 15 | Pakuje chipsy i odkłada na regał. Każdy poziom: +20% szybkości. |
-| Linia | Sprawne ręce | 60 zł | ×2,4 | 4 | Każdy poziom: jedna sztuka więcej w jednym ruchu przy blacie. |
-| Linia | Termostat | 160 zł | – | 1 | Sam wyjmuje złote chipsy. Frytkownica szybsza o 20%. |
-| Linia | Podajnik do myjki | 450 zł | – | 1 | Sam przenosi ziemniaki z magazynu do myjki i obieraczki. |
+| Maszyny | Silnik myjki | 180 zł | ×1,5 | 15 | Kręci zamiast Ciebie. Każdy poziom: +20% szybkości. |
+| Maszyny | Silnik obieraczki | 230 zł | ×1,5 | 15 | Kręci zamiast Ciebie. Każdy poziom: +20% szybkości. |
+| Maszyny | Silnik krajalnicy | 290 zł | ×1,5 | 15 | Kręci zamiast Ciebie. Każdy poziom: +20% szybkości. |
+| Maszyny | Silnik frytkownicy | 480 zł | ×1,5 | 15 | Kręci zamiast Ciebie. Każdy poziom: +20% szybkości. |
+| Maszyny | Silnik solniczki | 380 zł | ×1,5 | 15 | Kręci zamiast Ciebie. Każdy poziom: +20% szybkości. |
+| Maszyny | Silnik pakowarki | 650 zł | ×1,5 | 15 | Kręci zamiast Ciebie. Każdy poziom: +20% szybkości. |
+| Linia | Szersza taśma | 150 zł | ×3,2 | 4 | Więcej sztuk obok siebie na taśmie. Każdy poziom: jedna. |
+| Linia | Sprawne ręce | 60 zł | ×2,4 | 4 | Każdy poziom: jeden rząd więcej na jeden obrót korby. |
+| Linia | Termostat | 110 zł | ×2,2 | 5 | Mniej oleju w każdej paczce. Każdy poziom: 10% mniej. |
 | Linia | Kurier | 800 zł | ×1,6 | 10 | Sprzedaje paczki z regału. Każdy poziom: 20% częściej. |
 | Linia | Napęd linii | 2 200 zł | ×1,5 | 20 | Każdy poziom: wszystkie maszyny i taśmy +10% szybkości. |
 | Linia | Oszczędny prąd | 900 zł | ×1,7 | 10 | Każdy poziom: 1 zł prądu wystarcza na 5 sztuk więcej. |
@@ -261,9 +279,10 @@ Sklep miał 54 jednorazowe zakupy. Zostały 24 urządzenia, każde z jednym dzia
 - `Farm` przechowuje stan, pozycje, partie, rozliczenia i zegary. `Business` obsługuje wspólne reguły pracy ręcznej i automatycznej. Zmiany stanu zachodzą po zakończeniu czynności.
 - `Products`, `Recipes`, `Machines` i `Progress` są katalogami ScriptableObject. Kolejność pozycji odpowiada etapom produkcji i identyfikatorom zakupów. Zmiana kolejności wymaga migracji.
 - Interfejs korzysta z IMGUI. `Paint` rysuje w skali ekranu ramki, tekst i ikony z `Resources/Ui`, a `Controls` zawiera wspólne tablice, karty, przyciski i klawisze w podpowiedziach. Ikony i tła powstają z kodu w `Tools/ui`: po zmianie uruchom `node Tools/ui/build.js`. Kolejność ikon odpowiada numerom urządzeń.
-- `Ranch` w scenie Farma buduje świat, wiąże zasoby i obsługuje kamerę, sterowanie oraz HUD. `Yard` odpowiada za modele, ścieżki i animacje. Statyczne siatki są łączone według materiału. `PotatoPhysics` przypisuje każdej bulwie obiekt z Rigidbody i SphereCollider aż do krojenia. Luźne sztuki mają aktywną fizykę. W czasie przenoszenia, przy blacie i na taśmach obiekty są kinematyczne. Po krojeniu `Cargo` wyświetla porcje i paczki. Oba rodzaje modeli wracają do swoich pul.
-- `Stroke` rozpoznaje ruchy przy blacie. `Interaction` przełącza kamerę i sterowanie. `Bench` ustawia narzędzia, produkty i efekty. `Foley` odtwarza krótkie odgłosy z Resources/Foley.
+- `Ranch` w scenie Farma buduje świat, wiąże zasoby i obsługuje kamerę, sterowanie oraz HUD. `Yard` odpowiada za modele, ścieżki i animacje. Statyczne siatki są łączone według materiału. `PotatoPhysics` przypisuje każdej bulwie obiekt z Rigidbody i SphereCollider poza taśmą. Luźne sztuki mają aktywną fizykę, w czasie przenoszenia obiekty są kinematyczne. `Cargo` wyświetla paczki. Oba rodzaje modeli wracają do swoich pul.
+- `Line` przechowuje taśmę jako listę rzędów (etap, liczba, jakość, smak, położenie) i przesuwa ją krokiem najwyżej 0,05 s. `Crank` liczy rytm korby bez silnika Unity. `Conveyor` i `LineMachines` rysują taśmę i maszyny z jednej puli modeli rzędów. `LineWork` łączy je ze sterowaniem i ekranem. `Foley` odtwarza krótkie odgłosy z Resources/Foley.
 - `SaveGame` zapisuje stan w JSON z plikiem tymczasowym i kopią poprzedniej wersji. Po odtworzeniu świata pracownik ponownie wyznacza cel, a gracz wraca do widoku FPP.
+- Format 11 zastępuje sześć stanowisk jedną taśmą i dodaje pozycję 61, Szersza taśma. Przy migracji z formatu 10 maszyny stają się silnikami na tym samym poziomie, termostat pierwszym poziomem nowego. Towar ze stanowisk jest odkupowany, 1 zł za sztukę przed krojeniem i 5 zł później. Umyte i obrane ziemniaki stają się surowe, a chipsy w wiadrze i na regale paczkami.
 - Format 10 dodaje siedem pozycji katalogu (54–60), loty pięciu zbieraczy, zegary pozostałych dronów, stonkę na grządkach, umowy i obierki. Zapis z formatu 9 zachowuje wszystko, a kampania wraca do pierwszego nowego kroku, którego jeszcze nie wykonano.
 - Format 9 dodaje liczbę grządek, poziomy urządzeń i postęp kampanii. Zapisy z formatów 1–8 zachowują pola, zapasy i sprzęt, a wycofane ulepszenia są zwracane w gotówce. Numery grządek w polu zmieniły się na środek, lewa, prawa, ale uprawy zostają na swoich miejscach.
 - `Campaign` zawiera kroki kampanii, a `Map` granice farmy wspólne dla zapisu, fizyki i świata.
@@ -276,8 +295,8 @@ Sklep miał 54 jednorazowe zakupy. Zostały 24 urządzenia, każde z jednym dzia
 
 ## Inspiracje projektowe
 
-- [Potato Please](https://store.steampowered.com/app/5266240/Potato_Please/) pokazuje przejście od pracy z pojedynczą bulwą do większej skali. U nas zaczyna się od rzutu do wiadra, a kończy wysyłką z trzech skrzyń.
-- [Supermarket Simulator, aktualizacja Restockers](https://store.steampowered.com/news/app/2670630/view/4149576298034368620) pokazuje przydatność etykiet na półkach. Nad każdą skrzynią widać etap obróbki i zajętość.
+- [Potato Please](https://store.steampowered.com/app/5266240/Potato_Please/) pokazuje przejście od pracy z pojedynczą bulwą do większej skali. U nas zaczyna się od rzutu do wiadra, a kończy taśmą, która pakuje sama.
+- [Supermarket Simulator, aktualizacja Restockers](https://store.steampowered.com/news/app/2670630/view/4149576298034368620) pokazuje przydatność etykiet na półkach. Nad każdą skrzynią widać produkt i zajętość.
 - [PlateUp!, Smart Grabber](https://wiki.plateupgame.com/appliances/SmartGrabber) pokazuje selektywny transport produktów. Na naszej linii każde połączenie ma z góry określony produkt i warunek odbioru.
 
 ## Kierunek rozwoju

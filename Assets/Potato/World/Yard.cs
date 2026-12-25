@@ -31,7 +31,8 @@ namespace Potato
             Garage();
             Field();
             Trade(cratePrefab);
-            Worktops();
+            BuildConveyor();
+            BuildMachines();
             BuildCellar();
             BuildExtras();
             BuildGate();

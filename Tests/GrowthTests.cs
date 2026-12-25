@@ -92,19 +92,20 @@ static class GrowthTests
 
         f=new Farm {workshop=true,land=3,cash=1000};
         b=new Business(f,rules);
-        float grow=f.GrowthFor(0), belt=f.BeltTime;
+        float grow=f.GrowthFor(0), belt=f.BeltSpeed;
         b.Purchase(0);
         float rate=f.MachineRate(0);
         f.levels[Farm.Compost]=f.levels[Farm.Tuning]=5;
         f.owns[Farm.Sprinkler]=true;
         f.extra[Farm.Sprinkler]=8;
-        check(Math.Abs(f.GrowthFor(0)*1.4f-grow)<.001f && f.YieldFor(0,false)==9 && Math.Abs(f.MachineRate(0)-rate*1.5f)<.001f && f.BeltTime<belt,
+        check(Math.Abs(f.GrowthFor(0)*1.4f-grow)<.001f && f.YieldFor(0,false)==9 && Math.Abs(f.MachineRate(0)-rate*1.5f)<.001f && Math.Abs(f.BeltSpeed-belt*1.5f)<.001f,
             "Gleba daje więcej sztuk, zraszacze skracają wzrost, a napęd przyspiesza maszyny i taśmę");
         f=new Farm {workshop=true,land=3,cash=3000};
         b=new Business(f,rules);
         b.Purchase(0);
+        f.owns[Farm.Width]=true; f.extra[Farm.Width]=3;
         f.hand=new Batch(19);
-        b.UseStation(0);
+        b.PourIn();
         b.Tick(20);
         check(f.powerBill==1 && f.energyRemainder==9 && b.Raise(Farm.Grid) && f.UnitsPerZloty==15 && f.Valid(),
             "Oszczędny prąd zachowuje poprawny licznik");
@@ -121,11 +122,13 @@ static class GrowthTests
         f.cash=1250;
         check(b.ChooseFlavor(1) && f.cash==50 && b.ChooseFlavor(0) && b.ChooseFlavor(1) && f.cash==50 && f.Valid(),
             "Za przepis płaci się raz, a smak zmienia się dowolnie");
-        f.hand=new Batch(6,90,Stage.Fried);
-        while(f.hand.stage==Stage.Fried) b.UseStation(4);
-        check(f.hand.flavor==1 && f.cash==50-2-2,"Doprawienie nadaje smak i dolicza przyprawy za rozpoczętą piątkę");
+        f.owns[4]=f.owns[5]=true;
+        f.line.Add(new Row {stage=Stage.Fried,count=2,quality=90,at=Farm.Gate(3)});
+        for(int i=0;i<200 && f.Queue(4)>0;i++) b.Tick(.05f);
+        check(f.line[0].flavor==1 && f.cash==50 && f.groszy==80,"Doprawienie nadaje smak i dolicza 40 groszy przypraw za sztukę");
         b.ChooseFlavor(0);
-        while(f.hand.stage==Stage.Salted) b.UseStation(5);
+        b.Tick(10);
+        b.TakePacks();
         f=Reload(f);
         b=new Business(f,rules);
         check(f.hand.flavor==1 && f.hand.stage==Stage.Packed && f.Valid(),"Gotowa partia zachowuje smak po zmianie przepisu i wczytaniu");
@@ -148,7 +151,7 @@ static class GrowthTests
         for(int i=0;i<6;i++) b.Purchase(i);
         b.ToggleDock(0);
         f.Bin(0)=new Batch(5,90,Stage.Packed);
-        f.slots[5].batch=new Batch(5,90,Stage.Packed){flavor=2};
+        f.outCount=5; f.outGrades=450; f.outFlavor=2;
         check(b.TickDocks(1)!=0 && f.Stock(0).count==5 && f.Stock(0).flavor==0,"Pakowarka nie miesza smaków w jednej skrzyni");
     }
 
@@ -228,7 +231,10 @@ static class GrowthTests
         Action<Farm>[] faults={f=>f.levels=null,f=>f.levels[2]=-1,f=>f.recipes[0]=false,f=>f.flavor=3,f=>f.flavor=-1,
             f=>f.orderDone=12,f=>f.order=-1,f=>f.stars=-1,f=>f.earned=double.NaN,f=>f.autoRate=float.NaN,
             f=>f.savedAt=-1,f=>f.land=0,f=>f.land=31,f=>f.mission=-1,f=>f.mission=Campaign.Count+1,f=>f.extra=null,
-            f=>f.extra[0]=1,f=>f.owns[Farm.Boots]=(f.extra[Farm.Boots]=-1)<0,f=>f.owns[16]=true,f=>f.plots[3].soil=Soil.Wet,f=>f.hand=new Batch(2,90,Stage.Packed){flavor=7},f=>f.hand=new Batch(2,90,Stage.Fried){flavor=1}};
+            f=>f.extra[0]=1,f=>f.owns[Farm.Boots]=(f.extra[Farm.Boots]=-1)<0,f=>f.owns[16]=true,f=>f.plots[3].soil=Soil.Wet,f=>f.hand=new Batch(2,90,Stage.Packed){flavor=7},f=>f.hand=new Batch(2,90,Stage.Fried){flavor=1},
+            f=>f.hopper=5,f=>f.outCount=21,f=>f.momentum=float.NaN,f=>f.work=null,f=>f.groszy=100,f=>f.line=null,
+            f=>f.line.Add(new Row {count=1,quality=90,at=3}),f=>f.line.Add(new Row {count=9,quality=90}),
+            f=>{ f.line.Add(new Row {count=1,quality=90,at=.5f}); f.line.Add(new Row {count=1,quality=90,at=.4f}); }};
         check(faults.All(fault=>{ var f=new Farm {workshop=true,land=3}; fault(f); return !f.Valid(); }),"Uszkodzone dane rozwoju nie przechodzą walidacji");
     }
 }

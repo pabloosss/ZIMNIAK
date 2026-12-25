@@ -30,7 +30,7 @@ namespace Potato
                 m.Box(tongs,s*.076f,0,.524f,.026f,.036f,.129f,Dark);
                 m.Box(tongs,s*.061f,0,.58f,.047f,.041f,.029f,Gold);
             }
-            thermostat=m.Group(root,"Termostat",new Vector3(1,.79f,5.29f));
+            thermostat=m.Group(root,"Termostat",new Vector3(MachineX(3)+.42f,1.78f,BeltZ-.42f));
             m.Round(thermostat,0,0,0,.29f,.29f,.082f,Dark);
             m.Round(thermostat,0,0,-.038f,.241f,.241f,.048f,Milk);
             m.Box(thermostat,0,.085f,-.062f,.068f,.026f,.011f,Leaf);
@@ -43,8 +43,8 @@ namespace Potato
         {
             SetVisible(boots,f.Active(Farm.Boots));
             SetVisible(tongs,f.Rank(Farm.Rake)>1 && !f.grip.Present && aim && aim.kind==Kind.Potato);
-            SetVisible(thermostat,f.Active(Farm.Thermostat) || f.basketRaised);
-            needle.localRotation=Quaternion.Euler(0,0,90*(1-Mathf.Clamp01(f.slots[3].elapsed/Farm.Perfect)));
+            SetVisible(thermostat,f.workshop && f.owns[Farm.Thermostat]);
+            needle.localRotation=Quaternion.Euler(0,0,70-140*f.Rank(Farm.Thermostat)/5f+(machines[3].run>0?4*Mathf.Sin(Time.time*9):0));
         }
     }
 }

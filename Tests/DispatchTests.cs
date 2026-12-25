@@ -13,10 +13,10 @@ static class DispatchTests
         f.hand = new Batch(2,90,Stage.Packed);
         f.grip = new Tuber { id=f.nextId++, grade=94 };
         f.owns[5] = true;
-        f.slots[5].batch = new Batch(2,95,Stage.Packed);
+        f.outCount = 2; f.outGrades = 190;
         string before = Save(f);
         check(b.DispatchQuote(out int count)==0 && count==0 && b.Dispatch()==0 && before==Save(f),
-            "Wysyłka omija wiadro, dłoń, i pakowarkę");
+            "Wysyłka omija wiadro, dłoń i skrzynię na końcu taśmy");
 
         f.Bin(0) = new Batch(4,95,Stage.Packed);
         f.Bin(1) = new Batch(3,80,Stage.Packed);
@@ -28,7 +28,7 @@ static class DispatchTests
         check(b.Dispatch()==quote && f.income==12+quote && f.cash==22+quote && f.sold==28 &&
             f.todaySold==12 && f.Stock(0).Empty && f.Stock(1).Empty && f.Stock(2).Empty && f.Valid(),
             "Jednorazowy odbiór wszystkich gotowych partii z S1, S2 i S3");
-        check(b.Dispatch()==0 && f.hand.count==2 && f.grip.id==1 && f.slots[5].batch.count==2 && f.cash==22+quote,
+        check(b.Dispatch()==0 && f.hand.count==2 && f.grip.id==1 && f.outCount==2 && f.cash==22+quote,
             "Powtórne naciśnięcie nie sprzedaje ponownie i nie rusza innych zapasów");
         f.carrying = true;
         check(b.Sell() && f.todaySold==14 && f.income==12+quote+2*5,

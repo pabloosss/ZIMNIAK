@@ -77,7 +77,7 @@ namespace Potato
             Text(x+14,y+50,130,34,f.peels+" szt.",24,bark,true);
             Text(x+104,y+50,134,34,"warte "+Zl(game.PeelValue),15,Hex("3F7F24"),true,TextAnchor.MiddleRight);
             Bar(x+14,y+96,222,18,(float)f.peels/Farm.PeelLimit,yellow);
-            Paragraph(x,y+136,250,64,"Każdy obrany ziemniak zostawia jedną obierkę. Beczka stoi w garażu, na lewo od zlewu.",14,soft);
+            Paragraph(x,y+136,250,64,"Każdy obrany ziemniak zostawia jedną obierkę. Beczka stoi w garażu, obok leja.",14,soft);
             if(Button(x,y+204,250,42,"Oddaj rolnikowi",game.PeelValue>0,true,(int)Icon.Coin) && game.SellPeels()) { sound.Store(); Save(false); }
             if(f.owns[Farm.Starch]) FleetRow(Farm.Starch,x,y+256,f.peels>=Farm.PeelBag?"Płaci "+f.StarchPrice+" zł za 10 szt.":"Czeka na obierki");
             Divider(x,y+344);

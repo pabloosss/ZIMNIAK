@@ -29,6 +29,7 @@ namespace Potato.Editor
             Require(Array.FindAll(actors,t=>t.kind==Kind.Board).Length==1 && Array.FindAll(actors,t=>t.kind==Kind.Peels).Length==1,"Brak tablicy miasta lub beczki na obierki");
             Require(Array.FindAll(actors,t=>t.kind==Kind.Stock).Length==Farm.StockCount,"Brak skrzyń magazynu");
             Require(Array.FindAll(actors,t=>t.kind==Kind.Cellar).Length==2,"Brak komór magazynu przy polu");
+            Require(Array.FindAll(actors,t=>t.kind==Kind.Hopper || t.kind==Kind.Outbox || t.kind==Kind.Prize).Length==3,"Brak leja, skrzyni na paczki lub rekordowej bulwy");
             Physics.SyncTransforms();
             foreach(var t in actors)
             {
@@ -53,7 +54,7 @@ namespace Potato.Editor
                 Require(first.collider && first.collider.GetComponent<Target>()==t,"Nie można wskazać "+t.name);
             }
             var path=new NavMeshPath();
-            Require(NavMesh.CalculatePath(new Vector3(-2.4f,0,-5.09f),new Vector3(-5.6f,0,3.54f),NavMesh.AllAreas,path)
+            Require(NavMesh.CalculatePath(new Vector3(-2.4f,0,-5.09f),new Vector3(-5.95f,0,4.35f),NavMesh.AllAreas,path)
                 && path.status==NavMeshPathStatus.PathComplete,"Brak drogi z pola do garażu");
             Require(NavMesh.CalculatePath(new Vector3(-2.4f,0,-5.09f),new Vector3(-6.55f,0,Handling.CellarZ(0)),
                 NavMesh.AllAreas,path) && path.status==NavMeshPathStatus.PathComplete,"Brak drogi do magazynu przy polu");
@@ -77,11 +78,17 @@ namespace Potato.Editor
             Array.Resize(ref sample.owns,9);
             sample.owns[0]=true;
             sample.rack=new Batch(5,90,Stage.Packed);
+            sample.slots=Array.ConvertAll(new int[6],_=>new Slot());
             sample.slots[0].batch=new Batch(5);
             Require(sample.Upgrade(),"Błąd migracji poprzedniego zapisu");
             sample.owns[5]=true;
             sample.autoPack=true;
-            sample.hand.done=2;
+            sample.workshop=true;
+            sample.hopper=4;
+            sample.hopperGrades=360;
+            sample.line.Add(new Row {count=2,quality=90,stage=Stage.Fried,at=Farm.Gate(4),prize=true});
+            sample.outCount=3;
+            sample.outGrades=270;
             sample.rawStock=new Batch(100){items=new Tuber[100]};
             for(int j=0;j<100;j++)
                 sample.rawStock.items[j]=new Tuber {id=sample.nextId++,grade=90};
@@ -89,9 +96,10 @@ namespace Potato.Editor
             sample.loose.Add(new Loose {item=new Tuber {id=sample.nextId++,grade=100},y=1.1f,vz=3});
             var restored=JsonUtility.FromJson<Farm>(JsonUtility.ToJson(sample));
             Require(restored.Valid() && restored.version==Farm.SaveVersion && restored.autoPack &&
-                restored.CellarCount==100 && restored.CellarLimit==100 && restored.Stock(0).stage==Stage.Packed && restored.Stock(0).count==5 && restored.cash==37 && restored.hand.count==4 && restored.hand.done==2 &&
+                restored.CellarCount==100 && restored.CellarLimit==100 && restored.Stock(0).stage==Stage.Packed && restored.Stock(0).count==5 && restored.cash==sample.cash && restored.hand.count==4 &&
                 restored.grip.id==sample.grip.id && restored.loose.Count==1 && restored.loose[0].vz==3 &&
-                restored.slots[0].batch.count==5 && restored.workerLoad.count==5,"Uszkodzony zapis");
+                restored.hopper==4 && restored.line.Count==1 && restored.line[0].stage==Stage.Fried && restored.line[0].prize &&
+                restored.Outbox.count==3 && restored.workerLoad.count==5,"Uszkodzony zapis");
             var old=new Farm {version=4,owns=new bool[18],shelves=new Batch[4]};
             Array.Resize(ref old.plots,6);
             old.owns[0]=true;

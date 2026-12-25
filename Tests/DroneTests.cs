@@ -132,9 +132,11 @@ static class DroneTests
     {
         var f=Open();
         var g=new Business(f,rules);
-        f.hand=new Batch(12,90,Stage.Washed);
-        for(int i=0;i<12;i++) g.UseStation(1);
-        check(f.hand.stage==Stage.Peeled && f.peels==12 && g.PeelValue==2,"Każdy obrany ziemniak zostawia obierkę");
+        f.owns[0]=f.owns[1]=true;
+        f.hand=new Batch(12);
+        g.PourIn();
+        g.Tick(20);
+        check(f.Queue(2)>0 && f.peels==12 && g.PeelValue==2,"Każdy obrany ziemniak zostawia obierkę");
         int cash=f.cash;
         check(g.SellPeels() && !g.SellPeels() && f.cash==cash+2 && f.peels==2 && f.peelsSold==10 && f.Valid(),"Rolnik bierze pełne dziesiątki obierek");
         f.owns[Farm.Starch]=true; f.extra[Farm.Starch]=1; f.peels=35;
@@ -142,8 +144,8 @@ static class DroneTests
         check(g.TickTrade(rules.machines[Farm.Starch].seconds)==18 && f.cash==cash+18 && f.peels==5 && g.StarchSales==1,
             "Skrobiarnia na poziomie 2 płaci 6 zł za każdą dziesiątkę");
         f.peels=Farm.PeelLimit;
-        f.hand=new Batch(1,90,Stage.Washed);
-        g.UseStation(1);
-        check(f.peels==Farm.PeelLimit && f.Valid(),"Pełna beczka nie blokuje obierania");
+        f.hopper=1; f.hopperGrades=90; f.line.Clear();
+        g.Tick(20);
+        check(f.Queue(2)==1 && f.peels==Farm.PeelLimit && f.Valid(),"Pełna beczka nie blokuje obierania");
     }
 }

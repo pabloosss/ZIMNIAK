@@ -18,9 +18,9 @@ namespace Potato
                 if(game.ToggleDock(0))
                 {
                     sound.Click();
-                    Notify(f.autoPack?"Włączono odbiór paczek":"Wstrzymano odbiór paczek");
+                    Notify(f.autoPack?"Paczki same trafiają na regał":"Paczki zostają w skrzyni przy taśmie");
                 }
-                else Notify("Najpierw kup pakowarkę");
+                else Notify("Najpierw kup silnik pakowarki");
                 return;
             }
             bool one=Input.GetKeyDown(KeyCode.Q), take=Input.GetKeyDown(KeyCode.R);
@@ -111,8 +111,8 @@ namespace Potato
             for(int n=0;n<Farm.Capacity;n++) Paint.Box(x+76+n*step,y+43,step-3,11,n<b.count?yellow:track,3);
             Prompt(x+16,y+68,448,34,prompt,18,yellow,true);
             Prompt(x+16,y+101,448,30,next,14,cream,true);
-            string detail=f.owns[5]?"F   "+(f.autoPack?"Wstrzymaj":"Włącz")+" odbiór paczek z pakowarki":
-                "Automatyczny odbiór paczek po zakupie pakowarki";
+            string detail=f.owns[5]?"F   "+(f.autoPack?"Wstrzymaj":"Włącz")+" odkładanie paczek na regał":
+                "Po zakupie silnika pakowarki paczki same trafią na regał";
             Prompt(x+16,below,448,28,detail,14,muted,true);
             if(waiting>0)
                 Text(x+16,below+28,448,25,"Partie ze starej farmy: "+waiting+". Zwolnij skrzynię.",14,yellow,true,TextAnchor.MiddleCenter);
