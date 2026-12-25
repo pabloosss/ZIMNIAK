@@ -105,7 +105,7 @@ namespace Potato
         void TitleGui()
         {
             // The left side is darker, so the buttons read well over any view.
-            for(int i=1;i<=32;i++) Paint.Box(0,0,i*20,height,new Color(.1f,.05f,.02f,.036f),0);
+            Paint.Shade(0,0,680,height,new Color(.1f,.05f,.02f));
             Paint.Box(0,0,width,height,new Color(.06f,.03f,.01f,cut),0);
             if(panel==Panel.Farms) { Farms(); return; }
             if(panel==Panel.Credits) { Credits(); return; }

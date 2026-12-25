@@ -20,6 +20,7 @@ namespace Potato
         static readonly Texture2D[] art=new Texture2D[5];
         static readonly GUIContent content=new GUIContent();
         static GUIStyle regular,bold,hand;
+        static Texture2D shade;
         public static float Scale=1;
         public static bool Repaint => Event.current.type==EventType.Repaint;
 
@@ -39,6 +40,21 @@ namespace Potato
             if(w<=0 || h<=0 || !Repaint) return;
             GUI.DrawTexture(Pixels(x,y,w,h),Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0,color,
                 border*Scale,Mathf.Min(radius,Mathf.Min(w,h)*.5f)*Scale);
+        }
+        // A smooth shadow that fades out towards the right edge.
+        public static void Shade(float x,float y,float w,float h,Color color)
+        {
+            if(!Repaint) return;
+            if(!shade)
+            {
+                shade=new Texture2D(256,1,TextureFormat.RGBA32,false) {wrapMode=TextureWrapMode.Clamp,hideFlags=HideFlags.HideAndDontSave};
+                for(int i=0;i<256;i++) shade.SetPixel(i,0,new Color(1,1,1,1-Mathf.Pow(.3f,1-i/255f)));
+                shade.Apply(false,true);
+            }
+            var before=GUI.color;
+            GUI.color=color;
+            GUI.DrawTexture(Pixels(x,y,w,h),shade);
+            GUI.color=before;
         }
         public static void Picture(Art name,float x,float y,float w,float h)
         {
