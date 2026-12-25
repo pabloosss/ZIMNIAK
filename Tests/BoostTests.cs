@@ -49,7 +49,7 @@ static class BoostTests
         double price=f.PackPrice(rules,90);
         f.cash=Farm.MaxCash;
         check(g.BuyLand() && Enumerable.Range(36,6).All(i=>f.plots[i].golden && f.CropSize(i)==2*f.YieldFor(false)) && f.Valid(),"Siódme pole leży na złotej ziemi i daje dwa razy więcej");
-        check(Math.Abs(f.PackPrice(rules,90)/price-1.6/1.5)<1e-9,"Każde pole podnosi wszystkie ceny");
+        check(Math.Abs(f.PackPrice(rules,90)/price-1)<1e-9,"Zakup pola nie podnosi ceny paczki");
         f.plots[36]=new Plot {soil=Soil.Dug};
         f.owns[Farm.Worker]=true;
         g.Field(36,true);

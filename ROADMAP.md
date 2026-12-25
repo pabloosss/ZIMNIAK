@@ -2,6 +2,12 @@
 
 Zaznaczenie oznacza implementację w kodzie. Testy uruchomieniowe mają osobną listę. Projekt jest prototypem na PC. Aktualne zasady i cennik opisuje [projekt gry](GAME_DESIGN.md#ulepszenia-w-wersji-0140). Wpisy do 0.1.4 przedstawiają historię wcześniejszych wersji.
 
+## Po 0.14.0 • ręczna produkcja
+
+- [x] Pole zwiększa plon bez premii do cen. Droższe silniki, premia za ręczne smażenie i idealną paczkę.
+- [x] Masa i rozmiar luźnych bulw, odbicia, wycena w HUD, prowadzenie pod lewym Alt.
+- [ ] Ponowny pomiar tempa, testy .NET i Unity, w tym załadunek, zapis i odczyt.
+
 ## 0.1 • gospodarstwo i garaż
 
 - [x] Kamera FPP, widoczne dłonie, WASD, bieg, działania myszą i E.

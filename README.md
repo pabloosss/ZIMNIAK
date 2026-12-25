@@ -1,5 +1,9 @@
 # Potato Empire 0.14.0
 
+## Balans po 0.14.0
+
+Smażenie korbą bez silnika i pomocnika dodaje do 5 punktów jakości. Paczka o jakości 100 otrzymuje dodatkową złotówkę przed mnożnikami. Na dole ekranu widać jakość i wycenę partii bez chwilowego szału zakupów. Po samouczku przytrzymaj lewy Alt, aby zobaczyć cel i kierunek. Licznik dostępnych zakupów znajdziesz pod Tab.
+
 Jednoosobowy symulator farmy i produkcji chipsów na PC. Zaczynasz z **5 zł** i jednym **wielkim polem**, na którym leży kilkaset ziemniaków. Najpierw nosisz je w rękach, potem w wiadrze, potem na taczce, a na końcu zbierasz całe rzędy odkurzaczem. Dokupujesz następne wielkie pola, a za **190 zł** otwierasz garaż dziadka z pierwszą maszyną. Pięć następnych kupujesz po kolei i z każdą sprzedajesz droższy towar, od umytych ziemniaków po paczki chipsów. Z czasem prowadzisz dwanaście wielkich pól, zatrudniasz ośmioro ludzi i kierowcę i automatyzujesz wszystko od sadzenia po wysyłkę. Po drodze szukasz dwunastu pamiątek po dziadku Stefanie, bo tylko one otwierają jego piwnicę.
 
 **Nie wiesz, co dalej?** Panel w lewym górnym rogu pokazuje następny krok kampanii i jego cenę, a czerwona chorągiewka w drzewku ulepszeń (**Q**) wskazuje, co kupić. Żółta strzałka na farmie prowadzi na miejsce. Obok zawsze wisi drugi, większy cel: następne pole. W każdej chwili możesz też zbierać z pola i łapać okazje.
@@ -51,7 +55,7 @@ Cała gra to dwa przyciski myszy i jeden klawisz: **LPM zbiera i uprawia, PPM wr
 | Plasterki | Krajalnica | 400 zł | 3,50 zł | – |
 | Chipsy bez soli | Frytkownica | 600 zł | 4,40 zł | 0,40 zł |
 | Solone chipsy | Solniczka | 800 zł | 5 zł | 0,60 zł |
-| Paczki chipsów | Pakowarka | 1 200 zł | 7 zł | 1,60 zł |
+| Paczki chipsów | Pakowarka | 1 200 zł | 7–8 zł | 1,60 zł |
 
 Przy obróbce silnikami dochodzi prąd, najwyżej 60 gr na paczkę. Surowe ziemniaki możesz sprzedawać zawsze.
 
@@ -113,12 +117,12 @@ Cała produkcja jedzie po jednej taśmie, od lewej do prawej. Niczego nie przeno
 
 | Silnik | Cena |
 | --- | ---: |
-| Myjka | 80 zł |
-| Obieraczka | 150 zł |
-| Krajalnica | 220 zł |
-| Frytkownica | 350 zł |
-| Solniczka | 450 zł |
-| Pakowarka | 700 zł |
+| Myjka | 120 zł |
+| Obieraczka | 300 zł |
+| Krajalnica | 550 zł |
+| Frytkownica | 1050 zł |
+| Solniczka | 1600 zł |
+| Pakowarka | 2800 zł |
 
 **Rozpęd.** Gdy paczki spadają bez przerwy, cała linia przyspiesza, najwyżej o 30%. Pokazuje to zegar na ścianie.
 
@@ -134,7 +138,7 @@ Pole kupujesz w całości. Naciśnij **E** przy tabliczce z plusem na drodze alb
 
 **Za starym płotem.** Po szóstym polu płot na końcu farmy znika i odsłania sześć następnych. To **złote pola**: zawsze rodzą złote ziemniaki, dwa razy więcej niż zwykłe.
 
-**Każde pole podnosi ceny.** Cały towar drożeje o 10% z każdym kolejnym polem.
+Zakup pola zwiększa dostępny plon. Ceny skupu zależą od jakości i pozostałych premii.
 
 **Więcej z tych samych pól.** Każde z tych ulepszeń działa inaczej:
 

@@ -135,8 +135,10 @@ namespace Potato
             float cx=width/2, cy=height/2;
             if(Input.GetKey(KeyCode.Tab)) { PlanOverlay(); MoneySide(); OrderCard(); PopupsHud(); return; }
             var guide=Guide();
-            GoalCard(guide.title);
-            if(guide.focus && (Component)aim!=guide.focus) Pointer(guide.focus.transform.position,yellow,-1);
+            bool guided=f.earned<=120 && f.stars==0 || Input.GetKey(KeyCode.LeftAlt);
+            if(guided) GoalCard(guide.title);
+            else Outlined(16,12,310,32,"Alt  Cel      Q  Ulepszenia      Tab  Plan",15,cream,TextAnchor.MiddleLeft);
+            if(guided && guide.focus && (Component)aim!=guide.focus) Pointer(guide.focus.transform.position,yellow,-1);
             ChanceHud(cx);
             MoneySide();
             if(game.CanRing) Bubble(yard.bell.transform.position+Vector3.up*1.5f,Farm.Bell);
@@ -224,7 +226,7 @@ namespace Potato
             }
             y+=62;
             if(f.ZealStep>0) y=Streak(right,y);
-            int ready=ReadyUpgrades();
+            int ready=Input.GetKey(KeyCode.Tab)?ReadyUpgrades():0;
             if(ready>0)
             {
                 // Upgrades are one key away wherever the player stands.
@@ -286,13 +288,18 @@ namespace Potato
         void TankPill(float cx)
         {
             if(f.hand.Empty) return;
-            const float w=208;
+            const float w=420;
             bool full=f.hand.count>=f.PailLimit;
-            float x=cx-w/2+14, y=height-(f.earned>120 || f.stars>0?66:112)-(full?5*Mathf.Abs(Mathf.Sin(Time.time*6)):0);
+            float x=cx-w/2+14, y=height-(f.earned>120 || f.stars>0?66:112);
             float disc=62+(popRest>0?popRest*14:0);
             Pill(x,y,w,48);
             Token(f.hand.stage==Stage.Packed?(int)Icon.Flavor+f.hand.flavor:(int)Icon.Raw+(int)f.hand.stage,x-disc/2,y+24-disc/2,disc,full?bad:Hex("F6E3B4"));
-            Outlined(x+38,y+1,w-50,30,f.hand.count+" / "+f.PailLimit,21,full?bad:yellow,TextAnchor.MiddleCenter);
+            string product=rules.products[(int)f.hand.stage].label;
+            string carried=product+"  "+f.hand.count+"/"+f.PailLimit;
+            string detail="Jakość "+f.hand.quality+"%   ·   "+Zl(f.Quote(rules));
+            float font=Mathf.Min(17,182f*17/Mathf.Max(1,Paint.Width(carried,17,true)));
+            Outlined(x+40,y+1,184,30,carried,font,cream,TextAnchor.MiddleLeft);
+            Outlined(x+226,y+1,w-237,30,detail,14,good,TextAnchor.MiddleRight);
             Bar(x+40,y+32,w-56,9,(float)f.hand.count/f.PailLimit,full?bad:yellow);
         }
         // Shown together with the plan: the next order and its prize.

@@ -1,5 +1,9 @@
 # Potato Empire • projekt gry
 
+## Balans po 0.14.0
+
+Smażenie korbą bez silnika i pomocnika dodaje do 5 punktów jakości. Paczka o jakości 100 otrzymuje dodatkową złotówkę przed mnożnikami. Na dole ekranu widać jakość i wycenę partii bez chwilowego szału zakupów. Po samouczku przytrzymaj lewy Alt, aby zobaczyć cel i kierunek. Licznik dostępnych zakupów znajdziesz pod Tab.
+
 ## Obietnica dla gracza
 
 Gracz ma zawsze coś do zrobienia, a każda czynność od razu daje widoczny i słyszalny skutek. Poznaje każdą pracę, zanim przekaże ją maszynie. Zaczyna od sprzedaży surowych ziemniaków. Potem otwiera garaż i odkupuje maszyny jedną po drugiej: najpierw sprzedaje umyte ziemniaki, później obrane, plasterki, chipsy, a na końcu paczki. Każdą nową maszyną najpierw sam kręci. W miarę rozwoju firmy obserwuje to samo przetwarzanie z boku, odbiera paczki i wybiera kolejne wąskie gardło do usunięcia. Pierwszym celem jest udana sprzedaż w ciągu kilku minut. Gracz może zautomatyzować cały cykl od sadzenia po wysyłkę, a mimo to jego własna praca zawsze się opłaca: podnosi ceny i łapie okazje.
@@ -67,7 +71,7 @@ Na starcie skup kupuje tylko surowe ziemniaki. Garaż otwiera się razem z myjk�
 | Krajalnica | 400 zł | Plasterki | 2,80 / 3,50 zł | – |
 | Frytkownica | 600 zł | Chipsy bez soli | 3,50 / 4,40 zł | Olej 0,40 zł za sztukę |
 | Solniczka | 800 zł | Solone chipsy | 4 / 5 zł | Sól 0,20 zł za sztukę, potem smaki |
-| Pakowarka | 1 200 zł | Paczki chipsów | 5 / 7 zł | Folia 1 zł za paczkę, zamówienia, umowy z miastem |
+| Pakowarka | 1 200 zł | Paczki chipsów | 5 / 8 zł | Folia 1 zł za paczkę, zamówienia, umowy z miastem |
 
 Rząd mija puste miejsca bez zatrzymania i trafia do skrzyni na towary. Umyte, obrane i pokrojone ziemniaki leżą w skrzyni, w zbiorniku i na aucie kierowcy tak samo jak paczki. Zamówienia i miasto przyjmują tylko paczki.
 
@@ -129,7 +133,7 @@ Do 0.11.0 gracz wybierał na każdym polu odmianę ziemniaka i tryb pracy. Prawi
 | Plon | 40 sztuk o jakości 90 | 50 sztuk o jakości 100 |
 | Czas od podlania | 130 s | 130 s |
 
-**Każde pole podnosi ceny całego towaru o 10%** (`Growth.FieldFactor`). Dzięki temu nowe pole pomaga także wtedy, gdy w danej chwili hamuje linia, a nie zbiory.
+Zakup pola zwiększa dostępny plon. Ceny skupu zależą od jakości i pozostałych premii.
 
 **Złota ziemia.** Pola od siódmego do dwunastego zawsze rodzą złote ziemniaki (`Fields.GoldenSoil`), czyli dwa razy więcej. Mają złote ramy, żółte kwiaty i złote bulwy, a tabliczka i cel nazywają je „Złote pole”.
 
@@ -240,11 +244,11 @@ W skupie **PPM** sprzedaje to, co gracz niesie, a **E** wszystko ze skrzyni na t
 | Maja za zbiór z jednej części pola | 1 zł |
 | Pierwsze zamówienie na 12 paczek | 18 zł |
 
-Doba trwa osiem minut i zaczyna się o 7 rano. Ceny nie zależą od dnia. Jakość od 95 dodaje 2 zł, od 80 dodaje 1 zł, od 60 nie zmienia ceny, niższa odejmuje 3 zł. Wartość surowych ziemniaków zaokrągla się w dół dla całej partii.
+Doba trwa osiem minut i zaczyna się o 7 rano. Ceny nie zależą od dnia. Jakość 100 dodaje 3 zł, od 95 do 99 dodaje 2 zł, od 80 dodaje 1 zł, od 60 nie zmienia ceny, niższa odejmuje 3 zł. Wartość surowych ziemniaków zaokrągla się w dół dla całej partii.
 
 Prąd kosztuje tylko wtedy, gdy rząd przepuści maszyna z silnikiem. Praca korbą jest darmowa. Licznik jest wspólny dla całej linii i przechodzi na następną dobę.
 
-Pięć nawożonych ziemniaków daje na surowo 7 zł, a jako paczki 35 zł. Sadzenie i nawóz kosztują 2 zł, a materiały na paczki 8 zł.
+Pięć nawożonych ziemniaków daje na surowo 7 zł, a jako paczki 35 zł przy jakości 95 albo 40 zł przy jakości 100. Sadzenie i nawóz kosztują 2 zł, a materiały na paczki 8 zł.
 
 ### Tempo
 
@@ -288,7 +292,7 @@ Każdy poziom kosztuje więcej od poprzedniego: cena pierwszego poziomu razy wzr
 | Ostre chilli | 2 100 000 zł | +2 zł | +2 zł |
 | Trufla | 6 700 000 zł | +3 zł | +4 zł |
 
-Przepis kupuje się raz i działa od razu na wszystkie paczki. Solniczka używa znanych smaków po kolei, więc skrzynia zapełnia się torebkami w różnych kolorach. Z kompletem paczka jest droższa o 7 zł, zanim podniosą ją Marka i pola. Do 0.11.0 gracz wybierał smak i śledził modę dnia, a najdroższy smak i tak był zawsze najlepszy.
+Przepis kupuje się raz i działa od razu na wszystkie paczki. Solniczka używa znanych smaków po kolei, więc skrzynia zapełnia się torebkami w różnych kolorach. Z kompletem paczka jest droższa o 7 zł, zanim podniosą ją Marka. Do 0.11.0 gracz wybierał smak i śledził modę dnia, a najdroższy smak i tak był zawsze najlepszy.
 
 ### Zarobek przy wyłączonej grze
 
@@ -419,7 +423,7 @@ Każdy obrany ziemniak zostawia jedną obierkę w beczce obok leja. Beczka mieś
 
 | Gałąź | Zakup | Pierwszy poziom | Wzrost ceny | Poziomy | Działanie |
 | --- | --- | ---: | ---: | ---: | --- |
-| Pole | Nowe wielkie pole | 450 zł | ×5,2, od siódmego pola ×1,8 | 12 | Całe pole naraz, od razu pełne. Każde podnosi ceny o 10%, a od siódmego rodzi złote ziemniaki. |
+| Pole | Nowe wielkie pole | 450 zł | ×5,2, od siódmego pola ×1,8 | 12 | Całe pole naraz, od razu pełne. Od siódmego rodzi złote ziemniaki. |
 | Pole | Żyzna gleba | 140 zł | ×5 | 10 | Każdy poziom: dziesięć ziemniaków więcej z każdej części pola. |
 | Pole | Zraszacze | 110 zł | ×2,6 | 17 | Podlewają same. Każdy poziom: wzrost szybszy o 5%, od ósmego o 15%. |
 | Pole | Podwójny plon | 15 000 zł | ×3,8 | 9 | Każdy poziom: 5% szans, że część pola urodzi dwa razy więcej. |
@@ -439,12 +443,12 @@ Każdy obrany ziemniak zostawia jedną obierkę w beczce obok leja. Beczka mieś
 | Ludzie | Bartek, pomocnik | 5 900 zł | ×2,6 | 10 | Nosi to, czego nie nosi maszyna. Każdy poziom: +20% szybkości. |
 | Ludzie | Kasia, operatorka | 60 000 zł | ×2,6 | 10 | Przyspiesza maszynę, na którą czeka taśma. Każdy poziom: +20% szybkości. |
 | Ludzie | Hania, sprzedawczyni | 200 000 zł | ×2,6 | 10 | Sprzedaje towar ze skrzyni. Każdy poziom: +20% szybkości. |
-| Maszyny | Silnik myjki | 80 zł | – | 1 | Kręci sam. Jeden zakup, bez poziomów. |
-| Maszyny | Silnik obieraczki | 150 zł | – | 1 | Kręci sam. Jeden zakup, bez poziomów. |
-| Maszyny | Silnik krajalnicy | 220 zł | – | 1 | Kręci sam. Jeden zakup, bez poziomów. |
-| Maszyny | Silnik frytkownicy | 350 zł | – | 1 | Kręci sam. Jeden zakup, bez poziomów. |
-| Maszyny | Silnik solniczki | 450 zł | – | 1 | Kręci sam. Jeden zakup, bez poziomów. |
-| Maszyny | Silnik pakowarki | 700 zł | – | 1 | Kręci sam. Jeden zakup, bez poziomów. |
+| Maszyny | Silnik myjki | 120 zł | – | 1 | Kręci sam. Jeden zakup, bez poziomów. |
+| Maszyny | Silnik obieraczki | 300 zł | – | 1 | Kręci sam. Jeden zakup, bez poziomów. |
+| Maszyny | Silnik krajalnicy | 550 zł | – | 1 | Kręci sam. Jeden zakup, bez poziomów. |
+| Maszyny | Silnik frytkownicy | 1050 zł | – | 1 | Kręci sam. Jeden zakup, bez poziomów. |
+| Maszyny | Silnik solniczki | 1600 zł | – | 1 | Kręci sam. Jeden zakup, bez poziomów. |
+| Maszyny | Silnik pakowarki | 2800 zł | – | 1 | Kręci sam. Jeden zakup, bez poziomów. |
 | Maszyny | Cieńsze plasterki | 10 000 zł | ×4,13 | 9 | Każdy poziom: 10% więcej plasterków, chipsów i paczek z tych samych ziemniaków. |
 | Maszyny | Linia | 130 zł | ×1,85 | 18 | Każdy poziom: o 40% więcej ziemniaków w rzędzie i o 5 punktów szybsza taśma. |
 | Maszyny | Sprawne ręce | 110 zł | ×4,83 | 4 | Każdy poziom: jeden rząd więcej na jeden obrót korby. |

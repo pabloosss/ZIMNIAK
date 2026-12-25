@@ -31,6 +31,13 @@ static class LineTests
         void Run(float seconds,float dt=.05f) { for(float t=0;t<seconds;t+=dt) g.Tick(dt); }
 
         Reset();
+        f.line.Add(new Row {stage=Stage.Sliced,count=1,quality=97,at=Farm.Gate(3)});
+        check(g.Turn(3,1)==1,"Ręczne smażenie partii");
+        g.Tick(.05f);
+        check(f.line.Count==1 && f.line[0].stage==Stage.Fried && f.line[0].quality==100,
+            "Ręczne smażenie zachowuje partię i ogranicza jakość do 100");
+        check(f.PackPrice(rules,100)>f.PackPrice(rules,99),"Premia za idealną paczkę");
+        Reset();
         for(int i=0;i<2;i++) Fill(20);
         f.hand=new Batch(7,80);
         f.Identify(ref f.hand);
