@@ -9,34 +9,19 @@ namespace Potato
         void Landscape()
         {
             Random.InitState(385);
-            var lamp=m.Group(root,"Słońce",Vector3.zero);
-            sun=lamp.gameObject.AddComponent<Light>();
-            sun.type=LightType.Directional;
-            sun.shadows=LightShadows.Soft;
-            sun.shadowStrength=.72f;
-            RenderSettings.sun=sun;
-            RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.fog=true;
-            RenderSettings.fogMode=FogMode.Linear;
-            RenderSettings.fogStartDistance=28;
-            RenderSettings.fogEndDistance=96;
+            BuildAtmosphere();
             const float midX=(Map.West+Map.East)*.5f, midZ=(Map.South+Map.North)*.5f,
                 width=Map.East-Map.West, depth=Map.North-Map.South;
-            m.Box(set,midX,-.19f,midZ,220,.32f,220,"7FA046");
             Wall(midX,-.15f,midZ,width+6,.3f,depth+6);
             // The yard with the western fields, then the land south and east of the shop.
             Ground(new Vector3(-1,-.12f,-10.7f),new Vector3(16,.24f,31.4f),0);
             Ground(new Vector3(10.9f,-.12f,-17.45f),new Vector3(8.2f,.24f,17.9f),0);
-            m.Ground(root,3,-10,60,64,1280,GroundColor);
-            for(int j=0;j<90;j++)
-            {
-                float x=Random.Range(-8f,8f), z=Random.Range(-1f,3f);
-                m.Round(set,x,.003f,z,.13f,.012f,.065f,j%2==0?"BD9053":"E6C387");
-            }
+            FarmGround();
+            Countryside();
             Fence();
-            Tufts();
+            Meadow();
             Orchard();
-            Pond(25,-15);
+            Pond();
             Road();
             Windmill(-16,15);
             Farmhouse(24,13);
@@ -44,7 +29,139 @@ namespace Potato
             Scarecrow(new Vector3(14.6f,0,-9.2f));
             // Lamps along the middle lane show the way to the far fields.
             for(int j=0;j<3;j++) LaneLamp(4.5f,-9.1f-j*7.7f);
-            Horizon();
+            Woods();
+            Yardware();
+            BuildAmbience();
+        }
+
+        // The painted sheet under the farm and the pebbles on its paths.
+        void FarmGround()
+        {
+            const float x=3, z=-10, w=60, d=64;
+            var sheet=new Sculpt();
+            for(int j=0;j<2;j++) for(int i=0;i<2;i++)
+                sheet.Add(new Vector3((i-.5f)*w,0,(j-.5f)*d),Vector3.up,Color.white,new Vector2(i,j));
+            sheet.Quad(0,1,2,3);
+            m.Piece(root,m.Own(sheet.Build("Ziemia")),m.Land("Ziemia",1280,x,z,w,d,GroundColor),new Vector3(x,.004f,z),0,1,false);
+            var dice=new System.Random(3);
+            var stones=new Sculpt();
+            for(int j=0;j<1500;j++)
+            {
+                float px=Between(dice,Map.West,Map.East), pz=Between(dice,Map.South,4);
+                float path=PathDepth(px,pz);
+                if(path<-.25f || path>.55f && j%4!=0 || OnField(px,pz)) continue;
+                float size=Between(dice,.018f,.05f);
+                var grey=Tone(j%3==0?"B5A68C":j%3==1?"8E8474":"C9BC9F");
+                stones.Lump(new Vector3(px,size*.12f,pz),new Vector3(size*1.3f,size*.7f,size),4,6,Fade(grey,.65f),grey,.12f,j);
+            }
+            m.Piece(root,m.Own(stones.Build("Kamyki")),m.MeshPaint,Vector3.zero,0,1,false);
+        }
+        static float Between(System.Random dice,float low,float high) => low+(high-low)*(float)dice.NextDouble();
+        static bool OnField(float x,float z)
+        {
+            for(int i=0;i<Farm.MaxBeds;i++)
+                if(Mathf.Abs(x-FieldLayout.X(i))<1.2f && Mathf.Abs(z-FieldLayout.Z(i))<.94f) return true;
+            return false;
+        }
+
+        // How far a point lies outside the flat land of the farm.
+        static float Beyond(float x,float z)
+        {
+            float dx=Mathf.Max(0,Mathf.Abs(x-3)-34), dz=Mathf.Max(0,Mathf.Abs(z+10)-36);
+            return Mathf.Sqrt(dx*dx+dz*dz);
+        }
+        static float Relief(float x,float z)
+        {
+            float away=Beyond(x,z);
+            float rise=Ramp(0,70,away)*6.5f*Noise(x*.021f+40,z*.021f+40)+Ramp(35,210,away)*34*Noise(x*.0085f+90,z*.0085f+17);
+            // The road runs through a flat valley.
+            return -.05f+rise*Ramp(5,42,Mathf.Abs(z+34));
+        }
+        static readonly Color[] crops=System.Array.ConvertAll(
+            new[]{"8FAE4B","C9B45A","6E963F","A9B95A","D8C173","5E8A3E","9C8A55","B4C267"},Hex);
+        static readonly Color balk=Hex("55793A");
+        // Strips of fields as far as the eye can see, with dark balks between them.
+        static Color CountryColor(float x,float z)
+        {
+            float away=Beyond(x,z);
+            var near=Color.Lerp(meadow,grassB,.35f*Noise(x*.09f,z*.09f)*Ramp(2,14,away));
+            float a=.35f+.9f*Mathf.Floor(Noise(x*.007f+3,z*.007f+8)*3)/3;
+            float along=x*Mathf.Cos(a)+z*Mathf.Sin(a), over=z*Mathf.Cos(a)-x*Mathf.Sin(a);
+            float strip=over/15+Noise(along*.02f,over*.02f)*.5f, block=along/58;
+            int i=Mathf.FloorToInt(strip), j=Mathf.FloorToInt(block);
+            var crop=crops[(int)(Hash(i+300,j+200)*7.99f)];
+            crop=Color.Lerp(crop,meadow,.28f+.2f*Noise(x*.12f,z*.12f));
+            float edge=Mathf.Min(Mathf.Min(strip-i,1-strip+i)*15,Mathf.Min(block-j,1-block+j)*58);
+            crop=Color.Lerp(balk,crop,Ramp(.3f,1.5f,edge));
+            return Color.Lerp(near,crop,Ramp(7,24,away));
+        }
+        void Countryside()
+        {
+            const float x=3, z=-10, w=660;
+            const int around=120, rings=46;
+            var s=new Sculpt();
+            for(int j=0;j<=rings;j++) for(int i=0;i<=around;i++)
+            {
+                float a=(i%around)*2*Mathf.PI/around, r=325*Mathf.Pow((float)j/rings,1.55f);
+                float px=x+Mathf.Cos(a)*r, pz=z+Mathf.Sin(a)*r;
+                s.Add(new Vector3(px,Relief(px,pz),pz),
+                    new Vector3(Relief(px-2,pz)-Relief(px+2,pz),4,Relief(px,pz-2)-Relief(px,pz+2)).normalized,
+                    Color.white,new Vector2((px-x)/w+.5f,(pz-z)/w+.5f));
+            }
+            for(int j=0;j<rings;j++) for(int i=0;i<around;i++)
+            {
+                int o=j*(around+1)+i;
+                s.Quad(o,o+1,o+around+1,o+around+2);
+            }
+            m.Piece(root,m.Own(s.Build("Okolica")),m.Land("Okolica",900,x,z,w,w,CountryColor),Vector3.zero,0,1,false);
+
+            // Woods gather in patches on the hills and along the balks.
+            var dice=new System.Random(21);
+            var forest=new Sculpt();
+            Color pineLow=Tone("274E3D"), pineHigh=Tone("5C8A57"), leafLow=Tone("3B6231"), leafHigh=Tone("8DAE4C");
+            for(int j=0;j<5200;j++)
+            {
+                float a=Between(dice,0,2*Mathf.PI), r=Mathf.Sqrt(Between(dice,.03f,.8f))*300;
+                float px=x+Mathf.Cos(a)*r, pz=z+Mathf.Sin(a)*r;
+                if(Beyond(px,pz)<16 || Mathf.Abs(pz+34)<12) continue;
+                float thick=Noise(px*.018f+11,pz*.018f+5);
+                if(thick<.60f && dice.Next(26)!=0) continue;
+                bool needles=Noise(px*.03f+50,pz*.03f)>.5f;
+                float light=Between(dice,.85f,1.12f);
+                Models.FarTree(forest,new Vector3(px,Relief(px,pz)-.3f,pz),Between(dice,4.5f,8.5f)*(needles?1.15f:1),needles,
+                    Fade(needles?pineLow:leafLow,light),Fade(needles?pineHigh:leafHigh,light));
+            }
+            // A village with a church tower on the skyline.
+            for(int j=0;j<9;j++)
+            {
+                float px=-92+j*8.5f+Between(dice,-2,2), pz=96+Between(dice,-9,9);
+                Cottage(forest,new Vector3(px,Relief(px,pz)-.2f,pz),Between(dice,0,3),Between(dice,.9f,1.2f));
+            }
+            var spire=new Vector3(-60,Relief(-60,104)-.3f,104);
+            forest.Tube(spire,spire+Vector3.up*13,2.1f,1.9f,4,Tone("D9CFBB"),Tone("F2EADB"));
+            forest.Tube(spire+Vector3.up*13,spire+Vector3.up*21,2.5f,.05f,4,Tone("7A3B33"),Tone("A85A4B"));
+            m.Piece(root,m.Own(forest.Build("Lasy")),m.MeshPaint,Vector3.zero,0,1,false);
+        }
+        static void Cottage(Sculpt s,Vector3 at,float turn,float size)
+        {
+            var along=new Vector3(Mathf.Cos(turn),0,Mathf.Sin(turn))*(4*size);
+            var side=new Vector3(-along.z,0,along.x)*.7f;
+            var up=Vector3.up*(3*size);
+            Color wall=Tone("EDE3CE"), roof=Tone("A5513F");
+            void Sheet(Vector3 a,Vector3 b,Vector3 c,Vector3 d,Vector3 normal,Color color)
+            {
+                normal=normal.normalized;
+                s.Quad(s.Add(a,normal,Fade(color,.85f)),s.Add(b,normal,Fade(color,.85f)),s.Add(c,normal,color),s.Add(d,normal,color));
+            }
+            for(int k=-1;k<=1;k+=2)
+            {
+                Sheet(at-along+side*k,at+along+side*k,at-along+side*k+up,at+along+side*k+up,side*k,wall);
+                Sheet(at-side+along*k,at+side+along*k,at-side+along*k+up,at+side+along*k+up,along*k,wall);
+                var eave=at+side*(k*1.2f)+up*.92f;
+                Sheet(eave-along*1.1f,eave+along*1.1f,at-along*1.1f+up*1.9f,at+along*1.1f+up*1.9f,side*k+up*.8f,roof);
+                int a=s.Add(at+along*k-side+up,along*k,wall), b=s.Add(at+along*k+side+up,along*k,wall), c=s.Add(at+along*k+up*1.85f,along*k,wall);
+                s.Face(a,b,c);
+            }
         }
 
         void Fence()
@@ -71,46 +188,79 @@ namespace Potato
             Run(P(Map.West,Map.South),P(Map.West,Map.North));
             Run(P(Map.East,Map.South),P(Map.East,Map.North));
         }
-        // Grass keeps clear of every bed and of the paths between them.
-        void Tufts()
+        // Where grass may grow: away from paths, beds, buildings and the pond.
+        static bool Grassy(float x,float z)
         {
-            for(int j=0;j<420;j++)
-            {
-                float x=Random.Range(Map.West+.2f,Map.East-.2f), z=Random.Range(Map.South+.2f,Map.North-.2f);
-                if(PathDepth(x,z)>-.25f || z>2.5f && Mathf.Abs(x)<8) continue;
-                bool onField=false;
-                for(int i=0;i<Farm.MaxBeds && !onField;i++)
-                    onField=Mathf.Abs(x-FieldLayout.X(i))<1.35f && Mathf.Abs(z-FieldLayout.Z(i))<1.1f;
-                if(onField) continue;
-                m.Box(set,x,.105f,z,.042f,.22f,.04f,Leaf,18);
-                m.Box(set,x+.04f,.084f,z,.042f,.18f,.04f,"678933",-29);
-                if(j%3==0) m.Round(set,x-.03f,.23f,z,.11f,.07f,.11f,j%2==0?Milk:Gold);
-            }
+            if(PathDepth(x,z)>-.1f || OnField(x,z)) return false;
+            if(x>-7.9f && x<7.9f && z>2.2f && z<8.3f) return false;
+            if(x<-6.7f && x>-9.6f && z>-8.5f && z<1.2f || x>6.4f && x<10.4f && z>-3.4f && z<7.2f) return false;
+            return !Near(x,z,PondAt.x,PondAt.z,8.4f) && Mathf.Abs(z+34)>3.3f &&
+                !(Mathf.Abs(x-24)<4.2f && Mathf.Abs(z-13)<3.3f) && !Near(x,z,-16,15,2.9f);
         }
-        void Tree(float x,float z,float s,string crown)
+        void Meadow()
         {
-            m.Can(set,x,1.3f*s,z,.45f*s,2.6f*s,Wood);
-            m.Round(set,x,3.8f*s,z,3.8f*s,4.5f*s,3.6f*s,crown);
-            m.Round(set,x+.7f*s,4.5f*s,z-.3f,2.7f*s,2.8f*s,2.5f*s,Leaf);
-        }
-        void Horizon()
-        {
-            for(int j=0;j<96;j++)
+            var dice=new System.Random(77);
+            const float cell=9;
+            Color[] petals={Tone("FFF6E6"),Tone("F4C63C"),Tone("D94A3A"),Tone("6D86D6"),Tone("E7A6C4")};
+            Color eye=Tone("E9A72E"), straw=Tone("C2C465");
+            for(float cz=-41;cz<21;cz+=cell) for(float cx=-26;cx<32;cx+=cell)
             {
-                float a=j*2.4f, r=Random.Range(24f,52f), s=Random.Range(.75f,1.6f);
-                float x=3+Mathf.Cos(a)*r, z=-10+Mathf.Sin(a)*r;
-                if(j%3==0)
+                var s=new Sculpt();
+                int tries=(int)(cell*cell*11);
+                for(int j=0;j<tries;j++)
                 {
-                    float far=1.7f+Random.Range(0f,.5f);
-                    m.Round(set,3+Mathf.Cos(a)*52*far,0,-10+Mathf.Sin(a)*52*far,34,Random.Range(8f,25f),32,j%2==0?"658D65":"608377");
-                    float cx=3+Mathf.Cos(a)*r*1.9f, cz=-10+Mathf.Sin(a)*r*1.9f, cy=Random.Range(21f,29f);
-                    m.Soft(set,cx,cy,cz,13,3.4f,6,"FFFDF4");
-                    m.Soft(set,cx+4.1f,cy+1.1f,cz+.7f,7,4.1f,5,"FFFDF4");
-                    m.Soft(set,cx-3.8f,cy+.6f,cz-.4f,6,3.1f,4.6f,"F6F8F4");
+                    float x=cx+Between(dice,0,cell), z=cz+Between(dice,0,cell);
+                    bool inside=Map.Inside(x,z,-.12f);
+                    // Farther from the fence the clumps get fewer and wider.
+                    float off=Mathf.Max(Mathf.Max(Map.West-x,x-Map.East),Mathf.Max(Map.South-z,z-Map.North));
+                    if(!inside && dice.NextDouble()<.35f+Mathf.Clamp01(off/22)*.4f) continue;
+                    if(!Grassy(x,z)) continue;
+                    var ground=Tone(GroundColor(x,z));
+                    var tip=Color.Lerp(Color.Lerp(ground,Tone("A7C653"),.6f),straw,inside?.08f:.32f*Noise(x*.3f,z*.3f));
+                    float tall=inside?Between(dice,.07f,.15f):Between(dice,.16f,.36f)*(1+.6f*Noise(x*.21f+7,z*.21f));
+                    Models.Tuft(s,dice,x,z,inside?5:6,tall,inside?.0115f:.017f+.0006f*off,ground,tip);
+                    float patch=Noise(x*.33f+31,z*.33f+12);
+                    if(dice.NextDouble()<(inside?.02f:.11f)*(patch>.52f?1:.12f))
+                    {
+                        int kind=(int)(Noise(x*.17f+70,z*.17f+3)*2.6f+Between(dice,0,2.4f));
+                        Models.Blossom(s,new Vector3(x,0,z),inside?Between(dice,.13f,.2f):Between(dice,.3f,.52f),
+                            kind==1?.032f:.046f,kind==0?9:kind==2?4:6,petals[Mathf.Min(4,kind)],eye,
+                            new Vector3(Between(dice,-.4f,.4f),1,Between(dice,-.6f,.1f)),.9f);
+                    }
                 }
+                if(s.Count>0) m.Piece(root,m.Own(s.Build("Łąka")),m.GrassPaint,Vector3.zero,0,1,false);
+            }
+            // Beds that are not bought yet stay overgrown.
+            var wild=new Sculpt();
+            Color low=Tone(grassA), high=Tone("A7C653");
+            for(int j=0;j<150;j++)
+                Models.Tuft(wild,dice,Between(dice,-1.25f,1.25f),Between(dice,-1,1),5,Between(dice,.09f,.2f),.0125f,low,high);
+            var mesh=m.Own(wild.Build("Dzika grządka"));
+            for(int i=0;i<overgrown.Length;i++)
+                overgrown[i]=m.Piece(root,mesh,m.GrassPaint,new Vector3(FieldLayout.X(i),0,FieldLayout.Z(i)),i%2*180,1,false);
+        }
+        readonly Transform[] overgrown=new Transform[Farm.MaxBeds];
+
+        void Woods()
+        {
+            var dice=new System.Random(12);
+            for(int j=0;j<150;j++)
+            {
+                float a=j*2.4f, r=Between(dice,23,58), s=Between(dice,.85f,1.5f);
+                float x=3+Mathf.Cos(a)*r, z=-10+Mathf.Sin(a)*r;
                 // Leave the farm, the road, the pond and the buildings in the open.
-                if(Map.Inside(x,z,3.4f) || Mathf.Abs(z+34)<4.6f || Near(x,z,25,-15,9.5f) || Near(x,z,24,13,8) || Near(x,z,-16,15,6)) continue;
-                Tree(x,z,s,j%2==0?"39794C":"578C37");
+                if(Map.Inside(x,z,3.6f) || Mathf.Abs(z+34)<5.4f || Near(x,z,PondAt.x,PondAt.z,11) || Near(x,z,24,13,8.5f) || Near(x,z,-16,15,7) ||
+                    x<Map.West && x>Map.West-9 && z<4 && z>-26) continue;
+                var kind=Noise(x*.06f+4,z*.06f+9)>.56f?Models.Wild.Spruce:j%4==0?Models.Wild.Birch:Models.Wild.Oak;
+                m.Tree(root,kind,j%3+(r>36?3:0),x,z,kind==Models.Wild.Spruce?s*1.2f:s,j*47);
+            }
+            // Bushes along the outer side of the fence.
+            for(int j=0;j<34;j++)
+            {
+                bool east=j%2==0;
+                float x=(east?Map.East+1.3f:Map.West-1.3f)+Between(dice,-.3f,.5f), z=Between(dice,-27,7);
+                if(east && Near(x,z,PondAt.x,PondAt.z,9.4f)) continue;
+                m.Bush(root,j%3,x,z,Between(dice,.75f,1.35f),j*71);
             }
         }
         static bool Near(float x,float z,float px,float pz,float r) => (x-px)*(x-px)+(z-pz)*(z-pz)<r*r;
@@ -118,14 +268,7 @@ namespace Potato
         void Orchard()
         {
             for(int j=0;j<14;j++)
-            {
-                float x=Map.West-3.4f-(j%2)*3.1f, z=1-(j/2)*4.1f;
-                m.Can(set,x,.89f,z,.22f,1.78f,Wood);
-                m.Round(set,x,2.1f,z,2.78f,2.41f,2.71f,"629449");
-                m.Round(set,x+.27f,2.75f,z+.14f,2.33f,1.92f,2.42f,Leaf);
-                for(int n=-1;n<=1;n++)
-                    m.Round(set,x+1.21f,1.92f+.24f*n,z+.63f*n,.2f,.21f,.2f,n==0?Gold:Red);
-            }
+                m.Tree(root,Models.Wild.Apple,j%3,Map.West-3.4f-(j%2)*3.1f,1-(j/2)*4.1f,1.12f+.12f*(j%3),j*83);
             for(int j=0;j<5;j++)
             {
                 float x=-5+(j<3?j:j-2.5f)*1.41f, y=j<3?.69f:1.88f, z=Map.South-1.87f;
@@ -135,34 +278,103 @@ namespace Potato
                     m.Can(set,x,y,z+s*.36f,1.405f,.064f,Pine).localEulerAngles=Vector3.right*90;
             }
         }
-        void Pond(float x,float z)
+        static float Bank(float a) => 6.5f*(1+.09f*Mathf.Sin(2*a+1)+.05f*Mathf.Sin(3*a+.4f)+.02f*Mathf.Sin(7*a));
+        void Pond()
         {
-            m.Can(set,x,-.005f,z,14.6f,.05f,"C6A06B");
-            m.Can(set,x+.2f,.012f,z,13.2f,.05f,"4F9FB4");
-            m.Can(set,x-.9f,.03f,z+.7f,8.6f,.05f,"6DBBCB");
-            for(int j=0;j<16;j++)
+            waterPaint=m.Special("Water","4F9FB4");
+            const int around=72;
+            Vector3 At(float a,float k,float y) => new Vector3(Mathf.Cos(a)*Bank(a)*k,y,Mathf.Sin(a)*Bank(a)*k);
+            var water=new Sculpt();
+            int middle=water.Add(new Vector3(0,.035f,0),Vector3.up,new Color(0,0,0,0));
+            for(int j=1;j<=6;j++) for(int i=0;i<=around;i++)
             {
-                float a=j*.41f+2.1f, px=x+Mathf.Cos(a)*6.7f, pz=z+Mathf.Sin(a)*6.7f;
-                for(int n=-1;n<=1;n++)
+                float k=j/6f;
+                water.Add(At(i*2*Mathf.PI/around,k*1.015f,.035f),Vector3.up,new Color(k*k,k*k,k*k,0));
+            }
+            for(int i=0;i<around;i++)
+            {
+                water.Face(middle,1+i,2+i);
+                for(int j=0;j<5;j++)
                 {
-                    m.Box(set,px+n*.16f,.6f,pz+n*.1f,.05f,1.2f+n*.2f,.05f,"5E8A3B",n*7);
-                    if(n!=0) m.Can(set,px+n*.24f,1.16f+n*.1f,pz+n*.1f,.12f,.3f,"7A4E2C");
+                    int o=1+j*(around+1)+i;
+                    water.Quad(o,o+1,o+around+1,o+around+2);
                 }
             }
-            for(int j=0;j<5;j++) m.Can(set,x-2.6f+j*1.3f,.065f,z-2+(j%2)*3.4f,.62f,.02f,"5C9A45");
-            // The ducks rest facing the farm.
-            for(int j=0;j<3;j++)
+            m.Piece(root,m.Own(water.Build("Woda")),waterPaint,PondAt,0,1,false);
+            // A low sandy bank that rises from the water and falls back to the grass.
+            var bank=new Sculpt();
+            float[] reach={.97f,1.03f,1.09f,1.17f,1.27f}, level={.01f,.075f,.1f,.06f,-.01f};
+            Color wet=Tone("8A7350"), sand=Tone("C2A673"), turf=Tone("86A447");
+            Color[] tones={wet,sand,sand,Color.Lerp(sand,turf,.6f),turf};
+            for(int i=0;i<=around;i++) for(int j=0;j<5;j++)
             {
-                float dx=x-3+j*1.1f, dz=z+.9f-j*.7f;
-                m.Soft(set,dx,.17f,dz,.62f,.3f,.36f,j==0?"F6F8F4":"D9C39A");
-                m.Soft(set,dx-.27f,.4f,dz,.24f,.25f,.22f,j==0?"F6F8F4":"3E7A4C");
-                m.Box(set,dx-.42f,.38f,dz,.13f,.05f,.1f,"E89A33");
+                float a=i*2*Mathf.PI/around;
+                var out_=new Vector3(Mathf.Cos(a),0,Mathf.Sin(a));
+                var p=At(a,reach[j],level[j]);
+                bank.Add(p,(Vector3.up+out_*(j<2?-.35f:j>2?.2f:0)).normalized,Fade(tones[j],1),new Vector2(p.x,p.z));
+            }
+            for(int i=0;i<around;i++) for(int j=0;j<4;j++)
+            {
+                int o=i*5+j;
+                bank.Quad(o,o+1,o+5,o+6);
+            }
+            var dice=new System.Random(6);
+            for(int j=0;j<54;j++)
+            {
+                float a=Between(dice,0,6.283f), size=Between(dice,.1f,.34f)*(j%5==0?1.5f:1);
+                var grey=Tone(j%3==0?"8C8F90":j%3==1?"A39C8C":"76797C");
+                bank.Lump(At(a,Between(dice,.99f,1.1f),.05f),new Vector3(size*1.2f,size*.62f,size),7,10,Fade(grey,.6f),Fade(grey,1.08f),.1f,j);
+            }
+            m.Piece(root,m.Own(bank.Build("Brzeg")),m.MeshPaint,PondAt);
+            var plants=new Sculpt();
+            Color stem=Tone("4C7434"), blade=Tone("93B053"), head=Tone("6B4426");
+            for(int j=0;j<17;j++)
+            {
+                float a=j*.37f+1.6f+Between(dice,-.1f,.1f);
+                var foot=At(a,Between(dice,.95f,1.04f),0);
+                Models.Tuft(plants,dice,foot.x,foot.z,20,1.05f,.022f,stem,blade);
+                for(int n=0;n<4;n++)
+                {
+                    var p=foot+new Vector3(Between(dice,-.28f,.28f),0,Between(dice,-.28f,.28f));
+                    float h=Between(dice,1,1.5f);
+                    plants.Tube(p,p+Vector3.up*h,.012f,.008f,5,stem,Fade(blade,1,.5f));
+                    plants.Tube(p+Vector3.up*h,p+Vector3.up*(h+.24f),.034f,.03f,7,Fade(head,.9f,.5f),Fade(head,1.2f,.55f));
+                }
+            }
+            for(int j=0;j<13;j++)
+            {
+                float a=j*.55f+3.4f, k=Between(dice,.5f,.86f), size=Between(dice,.2f,.36f);
+                var p=At(a,k,.05f);
+                var green=Fade(Tone("5B9146"),Between(dice,.85f,1.15f));
+                int c=plants.Add(p,Vector3.up,Fade(green,.8f)), first=plants.Count;
+                // A round leaf with a notch.
+                for(int n=0;n<=12;n++)
+                {
+                    float b=a+.25f+n*(2*Mathf.PI-.5f)/12;
+                    plants.Add(p+new Vector3(Mathf.Cos(b)*size,.004f,Mathf.Sin(b)*size),Vector3.up,green);
+                }
+                for(int n=0;n<12;n++) plants.Face(c,first+n,first+n+1);
+                if(j%3==0) for(int ring=0;ring<2;ring++)
+                    Models.Blossom(plants,p+Vector3.up*(.03f+ring*.03f),0,.15f-.04f*ring,8,Tone(j%2==0?"FBE3EC":"FFF8EC"),Tone("F2AE38"),Vector3.up,0,false);
+            }
+            m.Piece(root,m.Own(plants.Build("Szuwary")),m.LeafPaint,PondAt);
+            // A small jetty on the side of the farm.
+            for(int j=0;j<9;j++) m.Box(set,PondAt.x-7.7f+j*.3f,.32f,PondAt.z+.4f,.27f,.05f,1.25f,Wood);
+            for(int s=-1;s<=1;s+=2)
+            {
+                m.Box(set,PondAt.x-6.5f,.25f,PondAt.z+.4f+s*.5f,2.7f,.09f,.09f,Wood);
+                for(int j=0;j<2;j++) m.Can(set,PondAt.x-6.9f+j*1.55f,.24f,PondAt.z+.4f+s*.6f,.12f,.9f,"805236");
             }
         }
         void Road()
         {
-            m.Box(set,3,-.012f,-34,110,.03f,5.2f,"6E6A63");
-            for(int j=-14;j<=14;j++) m.Box(set,3+j*3.6f,.007f,-34,1.7f,.012f,.15f,Milk);
+            m.Box(set,3,-.006f,-34,640,.04f,5,"6E6A63");
+            for(int e=-1;e<=1;e+=2)
+            {
+                m.Box(set,3,-.012f,-34+e*2.75f,640,.03f,.7f,"C6A06B");
+                m.Box(set,3,.012f,-34+e*2.25f,300,.012f,.09f,Milk);
+            }
+            for(int j=-24;j<=24;j++) m.Box(set,3+j*3.6f,.012f,-34,1.7f,.012f,.14f,Milk);
             for(int j=-3;j<=3;j++)
             {
                 float x=3+j*11;
@@ -177,29 +389,69 @@ namespace Potato
         }
         void Windmill(float x,float z)
         {
-            m.Can(set,x,3,z,3.7f,6,Milk);
-            m.Round(set,x,6.1f,z,4.4f,3,4.4f,Red);
-            blades=m.Group(root,"Wiatrak",new Vector3(x,5.6f,z-2.1f));
-            m.Round(blades,0,0,-.16f,.6f,.6f,.6f,Gold);
+            var tower=new Sculpt();
+            var foot=new Vector3(x,0,z);
+            tower.Tube(foot,foot+Vector3.up*.9f,2.25f,2.12f,28,Tone("7F786C"),Tone("A79E8E"));
+            tower.Tube(foot+Vector3.up*.9f,foot+Vector3.up*6.2f,2.02f,1.45f,28,Tone("E2D6BF"),Tone("FAF2E2"));
+            tower.Tube(foot+Vector3.up*6.1f,foot+Vector3.up*6.4f,1.72f,1.72f,28,Tone("5C4230"),Tone("7A5638"));
+            tower.Tube(foot+Vector3.up*6.4f,foot+Vector3.up*7.3f,1.72f,1.1f,28,Tone("8A3A30"),Tone("A5483B"));
+            tower.Tube(foot+Vector3.up*7.3f,foot+Vector3.up*7.95f,1.1f,.05f,28,Tone("A5483B"),Tone("BC5A4A"));
+            m.Piece(root,m.Own(tower.Build("Wieża")),m.MeshPaint,Vector3.zero);
+            m.Can(set,x,.88f,z,4.26f,.06f,"9B9284");
+            m.Can(set,x,6.12f,z,3.4f,.05f,"5A4135");
+            m.Box(set,x,1.05f,z-2.06f,1.15f,2.1f,.5f,"5A4135");
+            m.Box(set,x,1.03f,z-2.29f,.92f,1.94f,.1f,Pine);
+            m.Round(set,x+.33f,1.02f,z-2.36f,.07f,.07f,.07f,Gold);
+            foreach(float y in new[]{3.1f,4.75f})
+            {
+                float front=z-Mathf.Lerp(2.02f,1.45f,(y-.9f)/5.3f);
+                m.Box(set,x+.55f,y,front+.06f,.62f,.78f,.16f,Wood);
+                m.Box(set,x+.55f,y,front+.01f,.48f,.64f,.12f,Window);
+                m.Box(set,x+.55f,y,front-.05f,.05f,.64f,.05f,Milk);
+            }
+            m.Can(set,x,5.6f,z-1.75f,.3f,.9f,Dark).localEulerAngles=Vector3.right*90;
+            blades=m.Group(root,"Wiatrak",new Vector3(x,5.6f,z-2.25f));
+            m.Round(blades,0,0,-.05f,.5f,.5f,.5f,Gold);
             for(int i=0;i<4;i++)
             {
                 var arm=m.Group(blades,"Skrzydło",Vector3.zero);
                 arm.localEulerAngles=Vector3.forward*i*90;
-                m.Box(arm,0,1.9f,0,.13f,3.8f,.14f,Dark);
-                m.Box(arm,.29f,2.7f,0,.5f,2.2f,.09f,Milk);
+                m.Box(arm,0,2,0,.13f,4,.13f,Wood);
+                m.Box(arm,.42f,2.6f,.03f,.7f,2.6f,.02f,"EFE2C6");
+                for(int j=0;j<8;j++) m.Box(arm,.36f,1.32f+j*.366f,0,.86f,.045f,.05f,Wood);
+                m.Box(arm,.79f,2.6f,0,.05f,2.65f,.06f,Wood);
+            }
+        }
+        // Overlapping rows of tiles. The slope descends along the local X axis of the plane.
+        void Tiles(Transform slope,float length,float width,float top,int rows,int columns,int down,string color)
+        {
+            float step=length/rows, piece=width/columns;
+            for(int j=0;j<rows;j++) for(int i=0;i<columns;i++)
+            {
+                float shift=(j%2)*.5f*piece, z=-width*.5f+(i+.5f)*piece+shift*.6f-.15f*piece;
+                m.Box(slope,down*(-length*.5f+(j+.5f)*step),top+.012f,z,step*1.3f,.034f,piece*.965f,color,-down*2.2f);
             }
         }
         void Farmhouse(float x,float z)
         {
             m.Box(set,x,1.7f,z,7.4f,3.4f,5.4f,"EFE2C6");
-            m.Box(set,x,.2f,z,7.6f,.4f,5.6f,"8D8577");
+            m.Box(set,x,.22f,z,7.62f,.5f,5.62f,"9B9284");
+            for(int s=-1;s<=1;s+=2) for(int e=-1;e<=1;e+=2)
+                m.Box(set,x+s*3.68f,1.9f,z+e*2.68f,.2f,3,.2f,Wood);
             for(int s=-1;s<=1;s+=2)
             {
-                m.Box(set,x+s*2.05f,4.25f,z,4.75f,.2f,6.2f,"8C4133",-s*27);
+                var slope=m.Group(set,"Połać",new Vector3(x+s*2.05f,4.25f,z));
+                slope.localRotation=Quaternion.Euler(0,0,-s*27);
+                m.Box(slope,0,0,0,4.75f,.16f,6.2f,"5A4135");
+                Tiles(slope,4.75f,6.2f,.09f,11,15,s,"A85A40");
                 // The window side looks at the yard.
-                m.Box(set,x-3.72f,1.9f,z+s*1.6f,.08f,1.25f,1.15f,"70ACBA");
-                m.Box(set,x-3.77f,1.9f,z+s*1.6f,.08f,1.3f,.08f,Milk);
-                m.Box(set,x-3.77f,1.9f,z+s*1.6f,.08f,.08f,1.2f,Milk);
+                float w=z+s*1.6f;
+                m.Box(set,x-3.7f,1.9f,w,.1f,1.42f,1.3f,Milk);
+                m.Box(set,x-3.73f,1.9f,w,.1f,1.22f,1.1f,Window);
+                m.Box(set,x-3.78f,1.9f,w,.05f,1.24f,.06f,Milk);
+                m.Box(set,x-3.78f,1.9f,w,.05f,.06f,1.12f,Milk);
+                for(int e=-1;e<=1;e+=2) m.Box(set,x-3.75f,1.9f,w+e*.9f,.07f,1.4f,.48f,Pine);
+                FlowerBox(new Vector3(x-3.95f,1.12f,w),1.3f,(int)(s*2+7));
             }
             for(int j=0;j<9;j++)
             {
@@ -208,32 +460,141 @@ namespace Potato
                 for(int e=-1;e<=1;e+=2)
                     m.Box(set,x+s*(j+.5f)*.41f,3.3f+peak*.5f,z+e*2.62f,.42f,peak,.14f,"EFE2C6");
             }
-            m.Box(set,x-3.74f,1.15f,z,.1f,2.1f,1.05f,Pine);
-            m.Box(set,x+1.5f,5.3f,z+1.2f,.7f,1.8f,.7f,"974548");
+            m.Box(set,x-3.72f,1.2f,z,.14f,2.3f,1.25f,Milk);
+            m.Box(set,x-3.78f,1.15f,z,.1f,2.1f,1.02f,Pine);
+            m.Round(set,x-3.86f,1.1f,z+.36f,.08f,.08f,.08f,Gold);
+            m.Box(set,x-4.15f,.12f,z,.9f,.24f,1.7f,"9B9284");
+            m.Box(set,x+1.5f,5.3f,z+1.2f,.7f,1.9f,.7f,"974548");
+            m.Box(set,x+1.5f,6.22f,z+1.2f,.84f,.14f,.84f,"9B9284");
+        }
+        void FlowerBox(Vector3 at,float length,int seed)
+        {
+            m.Box(set,at.x,at.y,at.z,.24f,.2f,length,Wood);
+            var dice=new System.Random(seed);
+            var s=new Sculpt();
+            Color low=Tone("4B7B35"), high=Tone("90B04C");
+            Color[] petals={Tone("E2503F"),Tone("F7C948"),Tone("F3B5CB")};
+            for(int j=0;j<26;j++)
+            {
+                float z=Between(dice,-.46f,.46f)*length;
+                Models.Tuft(s,dice,Between(dice,-.07f,.07f),z,4,.2f,.018f,low,high);
+                if(j%2==0) Models.Blossom(s,new Vector3(Between(dice,-.12f,.09f),.06f,z),Between(dice,.08f,.2f),.055f,6,petals[j/2%3],Tone("8A5A22"),new Vector3(-.8f,.8f,Between(dice,-.4f,.4f)),.4f);
+            }
+            m.Piece(root,m.Own(s.Build("Kwiaty w skrzynce")),m.LeafPaint,at+Vector3.up*.09f);
+        }
+        void Barrel(float x,float z,float size,string hoop)
+        {
+            var s=new Sculpt();
+            Color low=Tone("6E4A30"), high=Tone("A8794E");
+            for(int j=0;j<14;j++)
+            {
+                float a=j*2*Mathf.PI/14, b=(j+.94f)*2*Mathf.PI/14;
+                var stave=Fade(Color.Lerp(low,high,Hash(j,(int)(x*10))),1);
+                for(int k=0;k<4;k++)
+                {
+                    float y0=k*.25f, y1=y0+.25f, r0=.34f+.075f*Mathf.Sin(y0*Mathf.PI), r1=.34f+.075f*Mathf.Sin(y1*Mathf.PI);
+                    Vector3 V(float t,float r,float y) => new Vector3(Mathf.Cos(t)*r,y,Mathf.Sin(t)*r)*size;
+                    var n=V((a+b)*.5f,1,0).normalized;
+                    s.Quad(s.Add(V(a,r0,y0),n,stave,new Vector2(y0,a*.4f)),s.Add(V(b,r0,y0),n,stave,new Vector2(y0,b*.4f)),
+                        s.Add(V(a,r1,y1),n,stave,new Vector2(y1,a*.4f)),s.Add(V(b,r1,y1),n,stave,new Vector2(y1,b*.4f)));
+                }
+            }
+            m.Piece(root,m.Own(s.Build("Beczka")),m.MeshPaint,new Vector3(x,0,z));
+            m.Can(set,x,size*.93f,z,.66f*size,.05f,"5A4135");
+            foreach(float y in new[]{.14f,.4f,.62f,.86f})
+                m.Can(set,x,y*size,z,2*size*(.352f+.075f*Mathf.Sin(y*Mathf.PI)),.045f,hoop);
+        }
+        void Hay(float x,float z,float turn,float y=0)
+        {
+            var t=m.Group(set,"Kostka słomy",new Vector3(x,y,z));
+            t.localRotation=Quaternion.Euler(0,turn,0);
+            m.Box(t,0,.23f,0,.95f,.46f,.5f,"DAA03A");
+            for(int s=-1;s<=1;s+=2) m.Box(t,s*.25f,.23f,0,.03f,.475f,.515f,"805236");
+        }
+        // Things that make the yard look lived in. All of them stand clear of the walkways.
+        void Yardware()
+        {
+            Barrel(-8.35f,3.2f,.95f,Tin);
+            Barrel(-8.95f,3.9f,.8f,Tin);
+            Hay(-8.6f,5.4f,8);
+            Hay(-8.5f,6.45f,-6);
+            Hay(-8.6f,5.9f,87,.46f);
+            Hay(14.7f,7.1f,4); Hay(13.6f,7.2f,-9); Hay(14.2f,7.15f,2,.46f);
+            Barrel(10.9f,7.2f,.9f,Dark);
+            Wall(-8.6f,.6f,4.9f,1.3f,1.2f,4.6f);
+            Wall(14.1f,.5f,7.15f,2.2f,1,.8f);
+            // A weather vane on the ridge of the garage.
+            m.Can(set,0,6.1f,5.2f,.05f,1.3f,Dark);
+            m.Box(set,0,6.35f,5.2f,.9f,.035f,.035f,Dark);
+            m.Box(set,0,6.35f,5.2f,.035f,.035f,.9f,Dark);
+            m.Soft(set,0,6.83f,5.2f,.5f,.27f,.1f,Gold);
+            m.Soft(set,.22f,7,5.2f,.17f,.19f,.09f,Gold);
+            m.Box(set,-.27f,6.98f,5.2f,.2f,.2f,.04f,Gold,35);
+            m.Box(set,.34f,6.99f,5.2f,.09f,.035f,.03f,Red);
+            // Lanterns on both sides of the garage opening.
+            for(int s=-1;s<=1;s+=2)
+            {
+                m.Box(set,s*7.26f,2.72f,2.72f,.06f,.06f,.32f,Dark);
+                m.Can(set,s*7.26f,2.62f,2.58f,.24f,.05f,Dark);
+                m.Can(set,s*7.26f,2.48f,2.58f,.15f,.24f,Lamp);
+                m.Can(set,s*7.26f,2.34f,2.58f,.2f,.04f,Dark);
+                NightLamp(s*7.1f,2.45f,2.3f,7);
+            }
         }
         void Tractor(Vector3 at)
         {
             var t=m.Group(set,"Traktor",at);
             t.localRotation=Quaternion.Euler(0,-152,0);
-            m.Box(t,0,.95f,.75f,.86f,.62f,1.5f,Red);
-            m.Box(t,0,1.29f,.75f,.74f,.08f,1.42f,"962F25");
-            m.Box(t,0,.95f,1.52f,.7f,.5f,.06f,Dark);
-            m.Box(t,0,.82f,-.45f,1.1f,.5f,1.1f,Red);
-            m.Box(t,0,1.2f,-.62f,.6f,.12f,.52f,Dark);
-            m.Box(t,0,1.52f,-.88f,.6f,.56f,.1f,Dark);
-            m.Can(t,.3f,1.75f,1.05f,.09f,.9f,Dark);
+            // Bonnet, grille and cab floor.
+            m.Box(t,0,.92f,.78f,.72f,.56f,1.5f,Red);
+            m.Can(t,0,1.17f,.78f,.7f,1.48f,Red).localEulerAngles=Vector3.right*90;
+            m.Box(t,0,.98f,1.53f,.6f,.62f,.06f,Dark);
+            for(int j=-3;j<=3;j++) m.Box(t,j*.075f,.98f,1.57f,.02f,.56f,.03f,Tin);
+            for(int s=-1;s<=1;s+=2) for(int j=0;j<4;j++) m.Box(t,s*.365f,.95f,.5f+j*.16f,.02f,.3f,.06f,Dark);
+            m.Box(t,0,.72f,-.35f,.8f,.3f,1.5f,Dark);
+            m.Box(t,0,1.02f,.0f,.7f,.5f,.16f,Red);
+            var wheel=m.Can(t,0,1.42f,-.14f,.42f,.035f,Dark);
+            wheel.localEulerAngles=Vector3.right*-28;
+            m.Limb(t,new Vector3(0,1.2f,0),new Vector3(0,1.42f,-.14f),.045f,Tin);
+            m.Soft(t,0,1.14f,-.66f,.56f,.16f,.5f,"805236");
+            m.Soft(t,0,1.42f,-.9f,.54f,.5f,.14f,"805236");
+            m.Can(t,.24f,1.75f,1.05f,.08f,.95f,Tin);
+            m.Can(t,.24f,1.6f,1.05f,.14f,.4f,Dark);
             for(int s=-1;s<=1;s+=2)
             {
-                m.Box(t,s*.24f,1.08f,1.56f,.16f,.16f,.05f,"FFFFBA");
-                for(int e=0;e<2;e++) m.Box(t,s*.58f,1.95f,-.95f+e*.95f,.06f,1.5f,.06f,Dark);
-                var rear=m.Can(t,s*.78f,.72f,-.5f,1.44f,.4f,Dark);
-                rear.localEulerAngles=Vector3.forward*90;
-                m.Can(t,s*.99f,.72f,-.5f,.72f,.04f,Gold).localEulerAngles=Vector3.forward*90;
-                m.Can(t,s*.6f,.42f,1.2f,.84f,.27f,Dark).localEulerAngles=Vector3.forward*90;
-                m.Can(t,s*.75f,.42f,1.2f,.42f,.04f,Gold).localEulerAngles=Vector3.forward*90;
+                m.Can(t,s*.3f,1.2f,1.56f,.19f,.1f,Tin).localEulerAngles=Vector3.right*90;
+                m.Can(t,s*.3f,1.2f,1.6f,.15f,.06f,Lamp).localEulerAngles=Vector3.right*90;
+                for(int e=0;e<2;e++) m.Limb(t,new Vector3(s*.56f,1.3f,-1f+e*.95f),new Vector3(s*.52f,2.72f,-.95f+e*.85f),.055f,Dark);
+                // Bent mudguards over the rear wheels.
+                for(int j=0;j<7;j++)
+                {
+                    float a=(28+j*21)*Mathf.Deg2Rad;
+                    var plate=m.Box(t,s*.78f,.72f+Mathf.Sin(a)*.82f,-.5f+Mathf.Cos(a)*.82f,.46f,.035f,.33f,Red);
+                    plate.localEulerAngles=Vector3.right*(90-a*Mathf.Rad2Deg);
+                }
+                Wheel(t,new Vector3(s*.78f,.72f,-.5f),1.44f,.4f,s);
+                Wheel(t,new Vector3(s*.6f,.42f,1.2f),.84f,.27f,s);
             }
-            m.Box(t,0,2.73f,-.47f,1.4f,.09f,1.3f,Red);
+            m.Box(t,0,2.75f,-.52f,1.3f,.08f,1.35f,Red);
+            m.Box(t,0,2.8f,-.52f,1.1f,.05f,1.1f,Milk);
             Wall(at.x,1,at.z,2.5f,2,3);
+        }
+        void Wheel(Transform t,Vector3 at,float size,float width,int side)
+        {
+            var hub=m.Group(t,"Koło",at);
+            hub.localEulerAngles=Vector3.forward*90;
+            m.Can(hub,0,0,0,size*.94f,width,Dark);
+            // Tread blocks give the tyre a grip.
+            for(int j=0;j<20;j++)
+            {
+                float a=j*Mathf.PI/10;
+                for(int e=-1;e<=1;e+=2)
+                    m.Box(hub,Mathf.Cos(a+e*.08f)*size*.47f,e*width*.24f,Mathf.Sin(a+e*.08f)*size*.47f,size*.07f,width*.44f,size*.07f,Dark)
+                        .localRotation=Quaternion.Euler(0,-a*Mathf.Rad2Deg,0)*Quaternion.Euler(e*22,0,0);
+            }
+            m.Can(hub,0,-side*width*.46f,0,size*.56f,.09f,Gold);
+            m.Can(hub,0,-side*width*.52f,0,size*.2f,.09f,Dark);
+            for(int j=0;j<6;j++) m.Can(hub,Mathf.Cos(j*1.047f)*size*.19f,-side*width*.56f,Mathf.Sin(j*1.047f)*size*.19f,.045f,.05f,Tin);
         }
         void Scarecrow(Vector3 at)
         {
@@ -258,7 +619,8 @@ namespace Potato
             m.Can(set,x,.08f,z,.28f,.16f,Dark);
             m.Box(set,x-.24f,2.46f,z,.56f,.07f,.07f,Dark);
             m.Can(set,x-.46f,2.33f,z,.34f,.09f,Pine);
-            m.Round(set,x-.46f,2.22f,z,.2f,.2f,.2f,"FFFFBA");
+            m.Round(set,x-.46f,2.24f,z,.2f,.2f,.2f,Lamp);
+            NightLamp(x-.46f,2.05f,z,8.5f);
         }
     }
 }

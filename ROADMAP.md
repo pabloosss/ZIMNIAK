@@ -225,6 +225,21 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 - [x] Symulacja tempa: chipsownia po około 21 minutach, pierwszy dron po około 118, pełny rozdział o dronach po około 135.
 - [ ] W Unity 6000.2.5f1: płynność lotu pięciu dronów, widoczność stonki, celowanie w tablicę i beczkę, wydajność przy 30 grządkach oraz **Potato Empire → Sprawdź scenę podczas gry**.
 
+## 0.2.1 • nowa grafika świata
+
+- [x] Własne shadery: powierzchnie z fakturą, światło przechodzące przez liście, kołysanie na wietrze i cienie chmur; niebo ze słońcem, chmurami, gwiazdami i księżycem; woda w stawie.
+- [x] Zaokrąglone krawędzie wszystkich brył, faktury drewna, metalu i ziemi, lekko różne odcienie desek i dachówek.
+- [x] Dęby, brzozy, świerki, jabłonie i krzewy z pojedynczych liści, trawa, kwiaty, wzgórza z polami, lasy i wieś na horyzoncie.
+- [x] Nowe krzaki i kwiaty ziemniaka, redliny, dłonie, Maja, traktor, wiatrak, dom, staw z pomostem i dachy z dachówek.
+- [x] Dym z komina, motyle, ptaki, kaczki, spadające liście i świetliki. Latarnie i okna świecą po zmroku.
+- [x] Poświata, korekcja kolorów, winieta i zacienienie zagłębień (SSAO).
+
+### Weryfikacja 0.2.1
+
+- [x] Shadery skompilowane kompilatorem DXC z bibliotekami URP 17.2, kod skompilowany z bibliotekami UnityEngine.
+- [x] Testy logiki, przejście początku gry i losowe akcje w silniku zastępczym, podgląd 3D poza Unity.
+- [ ] Wygląd i liczba klatek w Unity 6000.2.5f1, także na słabszej karcie graficznej.
+
 ## 0.2 • mały biznes
 
 - [ ] Wymienne narzędzia, taczka prowadzona przez gracza i ręczne przesypywanie zawartości między pojemnikami.
