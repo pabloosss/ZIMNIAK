@@ -96,7 +96,7 @@ Check(b.FromCellar()==4 && b.FromCellar()==0 && b.Sell(),"Odbiór tylko raz");
 f.hand=default;
 f.cash=0;
 f.plots[1].soil=Soil.Ripe;
-Check(b.WorkerTarget()==-1 && b.Field(1) && b.Pick(f.loose[0].item.id,true) && b.Sell(),"Samodzielny zbiór bez gotówki");
+Check(b.WorkerTarget()==1 && b.Field(1) && b.Pick(f.loose[0].item.id,true) && b.Sell(),"Samodzielny zbiór bez gotówki");
 f.carrying=false;
 Check(!b.Sell() && b.PourIn()==0,"Obowiązkowe wiadro");
 

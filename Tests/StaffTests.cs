@@ -13,7 +13,7 @@ static class StaffTests
     static (Farm,Business) With(Rules rules,Post post,int land=3)
     {
         var f=new Farm {workshop=true,steps=6,land=land,cash=1000};
-        f.owns[Farm.FirstHire+Hire(post)]=true;
+        f.owns[Farm.HireId(Hire(post))]=true;
         return (f,new Business(f,rules));
     }
 
@@ -21,6 +21,7 @@ static class StaffTests
     {
         Posts(rules,check);
         Field(rules,check);
+        Maja(rules,check);
         Store(rules,check);
         Belt(rules,check);
         Stall(rules,check);
@@ -35,14 +36,14 @@ static class StaffTests
         var f=new Farm {workshop=true,steps=6,cash=100000};
         var g=new Business(f,rules);
         check(!g.Assign(0,Post.Field) && f.PeopleAt(Post.Store)==0,"Niezatrudnionej osoby nie da się przydzielić");
-        for(int i=0;i<Farm.Hires;i++) if(!g.Purchase(Farm.FirstHire+i)) throw new Exception("Zatrudnienie "+i);
-        check(Enum.GetValues<Post>().All(p=>f.PeopleAt(p)==1) && f.Valid(),"Każda nowa osoba zaczyna od swojej ulubionej pracy");
+        for(int i=0;i<Farm.Hires;i++) if(!g.Purchase(Farm.HireId(i))) throw new Exception("Zatrudnienie "+i);
+        check(f.PeopleAt(Post.Field)==4 && new[]{Post.Belt,Post.Store,Post.Stall}.All(p=>f.PeopleAt(p)==1) && f.Valid(),"Każda nowa osoba zaczyna od swojej ulubionej pracy");
         float best=f.StaffPace(0);
-        check(g.Assign(0,Post.Field) && !g.Assign(0,Post.Field) && f.PeopleAt(Post.Field)==2 && Math.Abs(best/f.StaffPace(0)-1.5f)<.001f,
+        check(g.Assign(0,Post.Field) && !g.Assign(0,Post.Field) && f.PeopleAt(Post.Field)==5 && Math.Abs(best/f.StaffPace(0)-1.5f)<.001f,
             "Zmiana stanowiska działa od razu, a ulubiona praca idzie o połowę szybciej");
         float before=f.StaffPace(1);
-        check(g.Improve(Farm.FirstHire+1) && f.StaffPace(1)>before,"Szkolenie przyspiesza pracownika");
-        check(g.ToggleDevice(Farm.FirstHire+1) && !f.Working(1) && f.PeopleAt(Post.Field)==1 && Restore(f).Valid(),"Przerwa wstrzymuje jedną osobę i zapisuje się");
+        check(g.Improve(Farm.Olek) && f.StaffPace(1)>before,"Szkolenie przyspiesza pracownika");
+        check(g.ToggleDevice(Farm.Olek) && !f.Working(1) && f.PeopleAt(Post.Field)==4 && Restore(f).Valid(),"Przerwa wstrzymuje jedną osobę i zapisuje się");
         f.posts[2]=9;
         check(!f.Valid(),"Nieznane stanowisko w zapisie nie przechodzi kontroli");
     }
@@ -50,8 +51,8 @@ static class StaffTests
     {
         var (f,g)=With(rules,Post.Field);
         Work(g,60);
-        check(f.plots.Take(3).All(p=>p.soil==Soil.Wet) && f.wagesToday==f.tasksDone[Hire(Post.Field)] && f.wagesToday>=6,
-            "Ogrodnik sam sadzi i podlewa wszystkie grządki, a za każdą pracę dostaje 1 zł");
+        check(f.plots.Take(3).All(p=>p.soil==Soil.Wet && p.enriched) && f.wagesToday==f.tasksDone[Hire(Post.Field)] && f.wagesToday==9,
+            "Rolnik sam sadzi, podlewa i nawozi wszystkie grządki, a za każdą pracę dostaje 1 zł");
         foreach(var p in f.plots.Take(3)) p.soil=Soil.Ripe;
         int crop=Enumerable.Range(0,3).Sum(f.CropSize);
         // The player is standing at the first bed.
@@ -66,7 +67,53 @@ static class StaffTests
         f.manualField[0]=false;
         f.cash=0;
         Work(g,60);
-        check(f.plots.Take(3).All(p=>p.soil==Soil.Ripe) && f.cash==0,"Bez pieniędzy na wypłatę nikt nie pracuje i nie ma długów");
+        check(f.plots.Take(3).All(p=>p.soil!=Soil.Ripe) && f.cash==0 && f.Valid(),"Przy pustej kasie rolnik dalej zbiera plon, a farma nie ma długów");
+        f.cash=100;
+        FillStore(f);
+        foreach(var p in f.plots.Take(3)) { p.Clear(); p.soil=Soil.Ripe; }
+        int sold=f.rawSold;
+        for(int i=0;i<2000 && f.plots.Take(3).Any(p=>p.soil==Soil.Ripe);i++) g.TickStaff(.05f,-1);
+        check(f.rawSold>=sold+12 && f.CellarCount==f.CellarLimit && f.cash>100 && f.Valid(),"Przy pełnym magazynie plon idzie prosto do skupu");
+    }
+    // The complaint was: Maja stops and does nothing.
+    static void Maja(Rules rules, Action<bool,string> check)
+    {
+        var f=new Farm {workshop=true,steps=6,land=3,cash=100};
+        f.owns[Farm.Worker]=true;
+        var g=new Business(f,rules);
+        for(int i=0;i<4;i++) g.WorkerAction(g.WorkerTarget());
+        check(f.plots[0].soil==Soil.Wet && f.plots[0].enriched && f.plots[1].soil==Soil.Grass && g.WorkerTarget()==1,"Maja kopie, sadzi, podlewa i nawozi jedną grządkę do końca, a potem idzie do następnej");
+        f.plots[2].soil=Soil.Wet; f.plots[2].pests=Farm.Swarm;
+        g.WorkerAction(1);
+        f.plots[0].soil=Soil.Ripe;
+        check(g.WorkerTarget()==1,"Maja nie zawraca w pół drogi, gdy dojrzeje inna grządka");
+        for(int i=0;i<3;i++) g.WorkerAction(g.WorkerTarget());
+        check(g.WorkerTarget()==0 && g.WorkerAction(0) && f.workerLoad.count>=4,"Dojrzały plon jest ważniejszy od reszty pracy");
+        g.WorkerAction(g.WorkerTarget());
+        check(g.WorkerTarget()==2 && g.WorkerAction(2) && f.plots[2].pests==0,"Maja strząsa stonkę");
+
+        // A long day with a full store, an empty till and other people around: there is always a next step.
+        f=new Farm {workshop=true,steps=6,land=12,cash=0};
+        foreach(int id in new[]{Farm.Worker,Farm.Olek,Farm.Franek,Farm.Zosia,Farm.Bartek}) f.owns[id]=true;
+        g=new Business(f,rules);
+        FillStore(f);
+        foreach(var p in f.plots.Take(12)) p.soil=Soil.Ripe;
+        int still=0, longest=0, clash=0;
+        for(int i=0;i<36000;i++)
+        {
+            f.pestTimer=0;
+            g.Tick(.05f);
+            g.TickStaff(.05f,-1);
+            if(i%60==0) g.WorkerAction(g.WorkerTarget());
+            int bed=g.WorkerTarget();
+            if(bed>=0 && bed<f.Area && Enumerable.Range(0,Farm.Hires).Any(h=>g.staffAt[h]==Post.Field && g.staffJob[h]==bed)) clash++;
+            // Somebody has to be at work whenever a bed waits.
+            bool waits=f.plots.Take(12).Any(p=>p.soil==Soil.Ripe || p.soil==Soil.Planted);
+            still=waits && bed<0 && g.staffJob.All(j=>j<0)?still+1:0;
+            longest=Math.Max(longest,still);
+            if(!f.Valid()) throw new Exception("Załoga na polu "+i);
+        }
+        check(longest==0 && clash==0 && f.xp>20 && f.cash>200 && f.rawSold>1000,"Pół godziny z pełnym magazynem i pustą kasą: nikt nie staje i nikt nie wchodzi sobie w drogę");
     }
     static void Store(Rules rules, Action<bool,string> check)
     {
@@ -79,13 +126,33 @@ static class StaffTests
         f.outCount=12; f.outGrades=12*95; f.outFlavor=0;
         Work(g,40);
         check(f.outCount==0 && f.GoodsStored==12 && f.Valid(),"Magazynier odnosi paczki z taśmy na regał");
+
+        // The hopper feeds itself and the packer puts the goods away. Bartek still earns his wage.
+        (f,g)=With(rules,Post.Store);
+        int bartek=Hire(Post.Store);
+        f.owns[Farm.Intake]=f.autoIntake=true; f.owns[5]=f.autoPack=true;
+        f.peels=45;
+        FillStore(f);
+        g.TickStaff(.05f,-1);
+        check(g.staffJob[bartek]==Business.SellBags,"Z podajnikiem do leja Bartek oddaje obierki");
+        Work(g,60);
+        check(f.peels==5 && f.rawStock.count<=f.CellarLimit*4/5+Business.StaffLoad && f.rawSold>=10 && f.Valid(),"Potem sprzedaje nadwyżkę ziemniaków z pełnego magazynu");
+        check(g.Helping(bartek) && g.staffAt[bartek]==Post.Field && f.plots.Take(3).Any(p=>p.soil!=Soil.Grass),"Gdy nie ma co nosić, pomaga na polu");
+        f.peels=30;
+        Work(g,20);
+        check(f.peels==0 && f.Valid(),"Na swoje stanowisko wraca sam, gdy pojawi się praca");
+        f.manualField[0]=true;
+        f.loose.Add(new Loose {item=new Tuber {id=f.nextId++,grade=90},x=5,y=.24f,z=-1});
+        int stock=f.rawStock.count;
+        Work(g,30);
+        check(f.loose.Count==0 && f.rawStock.count==stock+1 && f.Valid(),"Bez drona zbiera też rozsypane ziemniaki");
     }
     static void Belt(Rules rules, Action<bool,string> check)
     {
         int Steps(bool helper)
         {
             var (f,g)=With(rules,Post.Belt);
-            f.owns[Farm.FirstHire+Hire(Post.Belt)]=helper;
+            f.owns[Farm.HireId(Hire(Post.Belt))]=helper;
             for(int i=0;i<Farm.Machines;i++) f.owns[i]=true;
             f.hopper=40; f.hopperGrades=40*90;
             int steps=0;
@@ -174,6 +241,15 @@ static class StaffTests
         var f=doc.Deserialize<Farm>(Options);
         check(f.owns.Length==65 && f.Upgrade() && f.Upgrade() && f.Valid() && f.version==Farm.SaveVersion && f.cash==321 && f.hand.count==20 && f.land==9 &&
             f.owns[Farm.Driver] && f.owns.Length==Farm.EquipmentCount && !f.owns[Farm.Pail] && f.PailLimit==20,"Zapis 0.4 zachowuje farmę, a nowe pozycje są puste");
+        // Format 17 knew four people.
+        old=new Farm {version=17,workshop=true,steps=6,cash=50,land=9,posts=new[]{0,1,2,3},shifts=new float[4],tasksDone=new[]{7,8,9,1}};
+        old.owns[Farm.Bartek]=old.owns[Farm.Worker]=true;
+        doc=JsonSerializer.SerializeToNode(old,Options).AsObject();
+        doc["rest"]=4.5f;
+        foreach(string name in new[]{"owns","extra","disabled"}) while(doc[name].AsArray().Count>72) doc[name].AsArray().RemoveAt(72);
+        var next=doc.Deserialize<Farm>(Options);
+        check(next.Upgrade() && next.Valid() && next.owns[Farm.Bartek] && next.posts.SequenceEqual(new[]{0,1,2,3,0,0,0}) && next.tasksDone[1]==8 && next.cash==50 && Restore(next).Valid(),
+            "Zapis 0.7.2 zachowuje ludzi i ich stanowiska, a trzej nowi rolnicy czekają na zatrudnienie");
         check(Restore(f).Valid(),"Przeniesiony zapis przechodzi kontrolę po ponownym wczytaniu");
     }
 }

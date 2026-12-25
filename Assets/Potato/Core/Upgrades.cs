@@ -6,7 +6,7 @@ namespace Potato
     {
         // IDs are append-only. The first nine belong to the original catalog.
         public const int Planter=9, Feeder=10, Silo=11, Rake=13,
-            Triple=14, Intake=15, Courier=17, EquipmentCount=72;
+            Triple=14, Intake=15, Courier=17, EquipmentCount=75;
         public const int FirstModule=18;
         // Purchases withdrawn in 0.1.9 and their last prices, refunded once on migration.
         // Fields are now sold bed by bed, so their entries only mark the ID as taken.

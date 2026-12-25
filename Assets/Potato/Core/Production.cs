@@ -77,20 +77,19 @@ namespace Potato
                     break;
                 case Soil.Planted: p.soil = Soil.Wet; break;
                 case Soil.Wet:
-                    if (employee || p.enriched || f.cash < Farm.FeedPrice) return false;
+                    if (p.enriched || f.cash < Farm.FeedPrice) return false;
                     Pay(Farm.FeedPrice);
                     f.fed++;
                     p.enriched = true;
                     break;
                 case Soil.Ripe:
                     Batch crop = new Batch(f.CropSize(i), f.GradeFor(i,p.enriched));
-                    if(employee && (!f.workerLoad.Empty || f.cash<WorkerPay)) return false;
+                    if(employee && !f.workerLoad.Empty) return false;
                     f.Identify(ref crop);
                     Harvested(crop.count);
                     if (employee)
                     {
-                        Pay(WorkerPay);
-                        f.wagesToday += WorkerPay;
+                        PayWage(WorkerPay);
                         f.workerLoad = crop;
                         carriedFrom = i;
                     }
@@ -123,7 +122,6 @@ namespace Potato
             TickPests(dt);
             TickContracts(dt);
             TickDrones(dt);
-            f.rest = Math.Max(0, f.rest - dt);
             for (int i = 0; i < f.Area; i++)
             {
                 var p = f.plots[i];
@@ -144,29 +142,23 @@ namespace Potato
             bool room=f.workshop && f.HopperFree>=count;
             if(room && !f.workerToCellar) return Farm.WashJob;
             if(CanStoreCrop(count)) return Farm.StoreJob;
-            return room?Farm.WashJob:-1;
+            return room?Farm.WashJob:Farm.SellJob;
         }
+        // Maja looks after the beds from the spade to the harvest. She keeps the bed she has chosen
+        // until it needs nothing more, so she never turns back halfway.
+        int workerBed=-1;
         public int WorkerTarget()
         {
-            if (!f.owns[Farm.Worker] || f.workerPaused || f.rest > 0) return -1;
+            if (!f.owns[Farm.Worker] || f.workerPaused) return workerBed=-1;
             if (!f.workerLoad.Empty) return UnloadTarget(f.workerLoad.count,carriedFrom);
-            if (f.cash < WorkerPay) return -1;
-            for (int i = 0; i < f.Area; i++)
-                if (f.Automated(i) && f.plots[i].soil==Soil.Ripe && UnloadTarget(f.CropSize(i),i)>=0) return i;
-            for (int i = 0; i < f.Area; i++)
-            {
-                if(!f.Automated(i) || UnloadTarget(f.YieldFor(i,false),i)<0) continue;
-                Soil soil = f.plots[i].soil;
-                if ((soil == Soil.Planted && !f.owns[Farm.Sprinkler]) ||
-                    (f.cash >= WorkerPay+Farm.SeedPrice && (soil == Soil.Dug || soil == Soil.Grass))) return i;
-            }
-            return -1;
+            return workerBed=NextBed(workerBed,-1,-1);
         }
         public bool WorkerAction(int target)
         {
             if (target < 0 || target != WorkerTarget()) return false;
-            if (target < f.Area) return Field(target, true);
-            if (target>=Farm.BasketJob)
+            if (target < f.Area) return f.plots[target].pests>0 && f.plots[target].soil==Soil.Wet?Brush(target):Field(target, true);
+            if (target==Farm.SellJob) SellCrop(ref f.workerLoad);
+            else if (target>=Farm.BasketJob)
             {
                 Load(target-Farm.BasketJob,f.workerLoad.count,GradesOf(f.workerLoad));
                 f.workerLoad=default;
@@ -177,7 +169,7 @@ namespace Potato
             }
             else ToHopper(ref f.workerLoad,f.workerLoad.count);
             f.xp++;
-            if (f.xp % 3 == 0) f.rest = f.BreakSeconds;
+            workerBed=-1;   // On the way back she may as well pick the most urgent bed.
             return true;
         }
     }

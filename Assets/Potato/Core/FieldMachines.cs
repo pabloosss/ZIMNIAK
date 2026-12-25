@@ -26,6 +26,7 @@ namespace Potato
         public void TickFieldMachines(float dt, int workingBed)
         {
             plantedBed = fedBed = -1;
+            playerBed = workingBed;
             if (!(dt > 0) || float.IsInfinity(dt)) return;
 
             // Fertilize the crop closest to harvest first, without racing a manual gesture.
@@ -46,11 +47,11 @@ namespace Potato
             // Check the budget again after the feeder's payment. Finish dug beds before
             // opening a new row and leave watering to the player, worker or sprinklers.
             if (!f.autoPlant || !f.owns[Farm.Planter] || !PlanterReady) return;
-            int bed = -1, workerBed = WorkerTarget();
+            int bed = -1, maja = WorkerTarget();
             for (int n = 0; n < f.Area; n++)
             {
                 int i=(n+f.nextPlant)%f.Area;
-                if (!f.Automated(i) || i == workingBed || i == workerBed || BedTaken(i) || !CanStoreCrop(f.YieldFor(i,false))) continue;
+                if (!f.Automated(i) || i == workingBed || i == maja || BedTaken(i) || !CanStoreCrop(f.YieldFor(i,false))) continue;
                 Soil soil = f.plots[i].soil;
                 if (soil == Soil.Dug) { bed = i; break; }
                 if (bed < 0 && soil == Soil.Grass) bed = i;

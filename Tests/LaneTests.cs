@@ -72,7 +72,7 @@ static class LaneTests
         check(b.WorkerTarget()==7 && b.WorkerAction(7) && b.WorkerTarget()==Farm.BasketJob+2 && b.WorkerAction(Farm.BasketJob+2) &&
             f.baskets[2]==4 && f.workerLoad.Empty && f.xp==1 && f.Valid(),"Maja wsypuje plon do kosza przy polu");
         f.workerPaused=true;
-        b.Purchase(Farm.FirstHire+1);
+        b.Purchase(Farm.Olek);
         f.plots[4].soil=Soil.Ripe;
         for(int i=0;i<2000 && f.plots[4].soil==Soil.Ripe;i++) b.TickStaff(.05f,-1);
         check(f.baskets[1]==4 && b.reaped.Count==1 && b.reaped.Dequeue()==4 && f.Valid(),"Olek też korzysta z kosza");

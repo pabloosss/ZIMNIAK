@@ -4,23 +4,26 @@ namespace Potato
 {
     public enum Post { Field, Belt, Store, Stall }
 
-    // Four people for hire. The player decides where each of them works. Everyone is best
-    // at one job, but can do any of them.
+    // People for hire. The player decides where each of them works. Everyone is best at one
+    // job, but can do any of them. Whoever has nothing to do at their post helps in the field.
     public sealed partial class Farm
     {
-        public const int FirstHire=65, Hires=4;
-        static readonly Post[] talents={Post.Store,Post.Field,Post.Belt,Post.Stall};
-        public int[] posts={(int)Post.Store,(int)Post.Field,(int)Post.Belt,(int)Post.Stall};
+        public const int Bartek=65, Olek=66, Kasia=67, Hania=68, Franek=72, Zosia=73, Staszek=74, Hires=7;
+        static readonly int[] hireIds={Bartek,Olek,Kasia,Hania,Franek,Zosia,Staszek};
+        static readonly Post[] talents={Post.Store,Post.Field,Post.Belt,Post.Stall,Post.Field,Post.Field,Post.Field};
+        public int[] posts=Array.ConvertAll(talents,p => (int)p);
         public float[] shifts=new float[Hires];   // The part of the current task that is already done.
         public int[] tasksDone=new int[Hires];
         public int wagesToday;
 
-        public static bool IsHire(int id) => id>=FirstHire && id<FirstHire+Hires;
+        public static int HireId(int hire) => hireIds[hire];
+        public static bool IsHire(int id) => Array.IndexOf(hireIds,id)>=0;
         public static Post Talent(int hire) => talents[hire];
         public Post PostOf(int hire) => (Post)posts[hire];
-        public bool Working(int hire) => Active(FirstHire+hire);
+        public bool Working(int hire) => Active(hireIds[hire]);
         // A fifth of the base speed for each training, half as much again at the favourite job.
-        public float StaffPace(int hire) => LevelRate(FirstHire+hire)*(PostOf(hire)==Talent(hire)?1.5f:1);
+        public float StaffPace(int hire) => StaffPace(hire,PostOf(hire));
+        public float StaffPace(int hire,Post post) => LevelRate(hireIds[hire])*(post==Talent(hire)?1.5f:1);
         public int PeopleAt(Post post)
         {
             int n=0;
@@ -28,6 +31,16 @@ namespace Potato
             return n;
         }
 
+        // Up to format 17 only four people could be hired.
+        void WidenStaff()
+        {
+            int n=posts?.Length??0;
+            if(n==0 || n>=Hires || shifts?.Length!=n || tasksDone?.Length!=n) return;
+            Array.Resize(ref posts,Hires);
+            Array.Resize(ref shifts,Hires);
+            Array.Resize(ref tasksDone,Hires);
+            for(int i=n;i<Hires;i++) posts[i]=(int)talents[i];
+        }
         bool StaffValid()
         {
             if(posts?.Length!=Hires || shifts?.Length!=Hires || tasksDone?.Length!=Hires || wagesToday<0) return false;
@@ -42,17 +55,24 @@ namespace Potato
         public const int StaffPay=1, StaffLoad=10;
         // Seconds for one task at each post, the walk included.
         static readonly float[] taskTime={8,10,7,10};
-        const float HelpingHand=.6f;
-        // What everybody is doing right now: a bed, a machine, or 0 and 1 for the two store jobs. -1 means nothing to do.
-        public readonly int[] staffJob={-1,-1,-1,-1};
+        const float HelpingHand=.6f, Patience=3;
+        // The jobs of the store keeper. The first two end when machines take them over, the rest never does.
+        public const int FillHopper=0, FillShelf=1, SellBags=2, SellSpare=3, PickLoose=4;
+        // What everybody is doing right now: a bed, a machine or a store job. -1 means nothing to do.
+        public readonly int[] staffJob=Array.ConvertAll(new int[Farm.Hires],i => -1);
+        // The post where a person really works at the moment, the field when their own has no work.
+        public readonly Post[] staffAt=new Post[Farm.Hires];
+        readonly float[] idle=new float[Farm.Hires];
+        public bool Helping(int hire) => staffAt[hire]!=f.PostOf(hire);
         internal readonly bool[] staffDone=new bool[Farm.Hires];
         readonly float[] help=new float[Farm.Machines];
 
         public bool Assign(int hire,Post post)
         {
-            if(hire<0 || hire>=Farm.Hires || post<Post.Field || post>Post.Stall || !f.owns[Farm.FirstHire+hire] || f.PostOf(hire)==post) return false;
+            if(hire<0 || hire>=Farm.Hires || post<Post.Field || post>Post.Stall || !f.owns[Farm.HireId(hire)] || f.PostOf(hire)==post) return false;
             f.posts[hire]=(int)post;
-            f.shifts[hire]=0;
+            staffAt[hire]=post;
+            f.shifts[hire]=idle[hire]=0;
             staffJob[hire]=-1;
             return true;
         }
@@ -61,7 +81,7 @@ namespace Potato
         bool BedTaken(int bed,int except=-1)
         {
             for(int i=0;i<Farm.Hires;i++)
-                if(i!=except && staffJob[i]==bed && f.Working(i) && f.PostOf(i)==Post.Field) return true;
+                if(i!=except && staffJob[i]==bed && f.Working(i) && staffAt[i]==Post.Field) return true;
             return false;
         }
 
@@ -72,13 +92,23 @@ namespace Potato
             if(!(dt>0) || float.IsInfinity(dt)) return;
             for(int i=0;i<Farm.Hires;i++)
             {
-                if(!f.Working(i) || f.cash<StaffPay) { staffJob[i]=-1; continue; }
-                Post post=f.PostOf(i);
-                int job=post==Post.Field?FieldJob(i,workingBed):post==Post.Belt?BeltJob(i):post==Post.Store?StoreJob(i):StallJob();
+                Post own=f.PostOf(i);
+                if(!f.Working(i)) { staffJob[i]=-1; staffAt[i]=own; idle[i]=0; continue; }
+                // A helper finishes the bed in hand and then looks whether their own post has work again.
+                if(staffAt[i]!=own && staffJob[i]<0) staffAt[i]=own;
+                int job=JobAt(staffAt[i],i,workingBed);
+                if(job>=0 || staffAt[i]!=own) { if(!Helping(i)) idle[i]=0; }
+                else if(own!=Post.Field && (idle[i]+=dt)>=Patience)
+                {
+                    staffJob[i]=-1;
+                    job=FieldJob(i,workingBed);
+                    if(job>=0) staffAt[i]=Post.Field;
+                }
+                Post post=staffAt[i];
                 if(job!=staffJob[i] && post==Post.Field) f.shifts[i]=0;
                 staffJob[i]=job;
                 if(job<0) continue;
-                float pace=f.StaffPace(i);
+                float pace=f.StaffPace(i,post);
                 if(post==Post.Belt) help[job]+=HelpingHand*pace;
                 f.shifts[i]+=Math.Min(1,dt*pace/taskTime[(int)post]);
                 if(f.shifts[i]<1) continue;
@@ -87,13 +117,23 @@ namespace Potato
                 if(!done) continue;
                 staffDone[i]=true;
                 f.tasksDone[i]=(int)Math.Min(Farm.MaxCash,(long)f.tasksDone[i]+1);
-                f.wagesToday+=StaffPay;
-                Pay(StaffPay);
+                PayWage(StaffPay);
                 // At the belt this is the moment to look for a slower machine.
                 staffJob[i]=-1;
             }
         }
 
+        // Nobody goes home because the till is empty. An unpaid harvest is what fills it again.
+        void PayWage(int wage)
+        {
+            wage=Math.Max(0,Math.Min(wage,f.cash));   // The belt may have run up a small debt.
+            f.wagesToday+=wage;
+            Pay(wage);
+        }
+        int JobAt(Post post,int hire,int workingBed) =>
+            post==Post.Field?FieldJob(hire,workingBed):post==Post.Belt?BeltJob(hire):post==Post.Store?StoreJob():StallJob();
+
+        // Everything a bed may need, the most urgent first: harvest, beetles, water, a new plant, fertilizer.
         bool BedNeedsWork(int i,out int rank)
         {
             rank=0;
@@ -101,32 +141,56 @@ namespace Potato
             if(!f.Automated(i)) return false;
             switch(p.soil)
             {
-                case Soil.Ripe: rank=3; return CanStoreCrop(f.CropSize(i)) || f.OnLane(i) && f.BasketRoom(i/3)>=f.CropSize(i);
-                case Soil.Planted: rank=2; return !f.owns[Farm.Sprinkler];
-                case Soil.Wet: rank=2; return p.pests>0 && !f.Active(Farm.Guard);
-                default: rank=1; return f.cash>=HarvestReserve+Farm.SeedPrice+StaffPay && CanStoreCrop(f.YieldFor(i,false));
+                case Soil.Ripe: rank=5; return true;
+                case Soil.Planted: rank=3; return !f.owns[Farm.Sprinkler];
+                case Soil.Wet:
+                    if(p.pests>0 && !f.Active(Farm.Guard)) { rank=4; return true; }
+                    rank=1;
+                    return !p.enriched && p.growth<.8f && !f.owns[Farm.Feeder] && f.cash>=HarvestReserve+Farm.FeedPrice+StaffPay;
+                default: rank=2; return f.cash>=Farm.SeedPrice+StaffPay;
             }
         }
         int FieldJob(int hire,int workingBed)
         {
-            int now=staffJob[hire], maja=WorkerTarget(), best=-1, high=0;
-            bool Free(int i) => i!=workingBed && i!=maja && i!=diggingBed && !BedTaken(i,hire);
+            playerBed=workingBed;
+            return NextBed(staffJob[hire],hire,WorkerTarget());
+        }
+        // Stays with a bed as long as it needs anything. Otherwise takes the most urgent one that nobody is working on.
+        int NextBed(int now,int hire,int maja)
+        {
+            int best=-1, high=0;
+            bool Free(int i) => i!=playerBed && i!=maja && i!=diggingBed && !BedTaken(i,hire);
             if(now>=0 && now<f.Area && Free(now) && BedNeedsWork(now,out _)) return now;
             for(int i=0;i<f.Area;i++)
                 if(Free(i) && BedNeedsWork(i,out int rank) && rank>high) { best=i; high=rank; }
             return best;
         }
+        int playerBed=-1;
         bool WorkBed(int i)
         {
             var p=f.plots[i];
-            if(p.soil==Soil.Wet) return Brush(i);
+            if(p.soil==Soil.Wet) return p.pests>0?Brush(i):Field(i);
             if(p.soil!=Soil.Ripe) return (p.soil!=Soil.Grass || Field(i)) && Field(i);
             var crop=new Batch(f.CropSize(i),f.GradeFor(i,p.enriched));
             f.Identify(ref crop);
             Harvested(crop.count);
-            if(!LoadCrop(i,crop)) Move(ref crop,ref f.rawStock,false);
+            if(!LoadCrop(i,crop))
+            {
+                if(CanStoreCrop(crop.count)) Move(ref crop,ref f.rawStock,false);
+                else SellCrop(ref crop);
+            }
             p.Clear();
             return true;
+        }
+
+        // With the store full the harvest goes straight to the buying station, so the beds never stand idle.
+        void SellCrop(ref Batch crop)
+        {
+            int money=f.RawValue(rules,crop);
+            f.CountRaw(crop.count);
+            crop=default;
+            RecordSale(money,0);
+            unattended+=money;
         }
 
         // Goes where the line is waiting: a jam first, then a machine without a motor, then the slowest motor.
@@ -134,7 +198,7 @@ namespace Potato
         {
             bool Taken(int machine)
             {
-                for(int i=0;i<hire;i++) if(staffJob[i]==machine && f.Working(i) && f.PostOf(i)==Post.Belt) return true;
+                for(int i=0;i<hire;i++) if(staffJob[i]==machine && f.Working(i) && staffAt[i]==Post.Belt) return true;
                 return false;
             }
             if(!f.workshop) return -1;
@@ -151,26 +215,47 @@ namespace Potato
             return best;
         }
 
-        // 0 carries potatoes to the hopper, 1 carries packets to the shelf.
-        int StoreJob(int hire)
+        // Whatever has to be carried and has no machine yet. The hopper comes first, because the belt waits for it.
+        int StoreJob()
         {
-            if(!f.workshop) return -1;
-            bool packs=!f.autoPack && ShelfLot()>=0;
-            bool crop=!f.rawStock.Empty && Intact(f.rawStock) && f.HopperFree>=Math.Min(StaffLoad,f.rawStock.count);
-            if(staffJob[hire]==0 && crop) return 0;
-            if(packs && (f.DepotCount>=StaffLoad || !crop)) return 1;
-            return crop?0:-1;
+            bool crop=f.workshop && !f.autoIntake && !f.rawStock.Empty && Intact(f.rawStock) && f.HopperFree>=Math.Min(StaffLoad,f.rawStock.count);
+            bool goods=f.workshop && !f.autoPack && ShelfLot()>=0;
+            if(goods && f.DepotCount>=StaffLoad && (!crop || f.hopper>=StaffLoad)) return FillShelf;
+            if(crop) return FillHopper;
+            if(goods) return FillShelf;
+            if(f.peels>=2*Farm.PeelBag && !f.Active(Farm.Starch)) return SellBags;
+            if(SpareCrop>=StaffLoad) return SellSpare;
+            return !f.Active(Farm.Drone) && LooseLot()!=null?PickLoose:-1;
         }
+        // The last fifth of the store stays free for the next harvest.
+        int SpareCrop => Intact(f.rawStock) && !f.Active(Farm.Surplus)?f.rawStock.count-Math.Max(f.RawKept,f.CellarLimit*4/5):0;
+        internal Loose LooseLot() => f.CellarCount<f.CellarLimit?f.loose.Find(p => Collectible(p,playerBed)):null;
         bool Haul(int job)
         {
-            if(job==0)
+            switch(job)
             {
-                int count=Math.Min(StaffLoad,Math.Min(f.rawStock.count,f.HopperFree));
-                if(count<=0) return false;
-                ToHopper(ref f.rawStock,count);
-                return true;
+                case FillHopper:
+                    int count=Math.Min(StaffLoad,Math.Min(f.rawStock.count,f.HopperFree));
+                    if(count<=0) return false;
+                    ToHopper(ref f.rawStock,count);
+                    return true;
+                case FillShelf: return ToShelf(StaffLoad)>=0;
+                case SellBags: return SellPeels();
+                case SellSpare:
+                    Batch crop=default;
+                    if(SpareCrop<StaffLoad) return false;
+                    Pour(ref f.rawStock,ref crop,StaffLoad);
+                    SellCrop(ref crop);
+                    return true;
+                default:
+                    int found=0;
+                    for(Loose p;found<StaffLoad && (p=LooseLot())!=null;found++)
+                    {
+                        f.loose.Remove(p);
+                        Append(ref f.rawStock,p.item);
+                    }
+                    return found>0;
             }
-            return ToShelf(StaffLoad)>=0;
         }
 
         int StallBin()

@@ -108,6 +108,6 @@ static class DriverTests
         foreach(string name in new[]{"owns","extra","disabled"}) while(doc[name].AsArray().Count>62) doc[name].AsArray().RemoveAt(62);
         var now=doc.Deserialize<Farm>(Options);
         check(now.owns.Length==62 && now.Upgrade() && now.Upgrade() && now.Valid() && now.version==Farm.SaveVersion && now.cash==70 && now.hopper==3 &&
-            now.owns[Farm.Width] && !now.owns[Farm.Driver] && Campaign.At(now.mission).id==Farm.Pail,"Zapis 0.3.0 zachowuje farmę, a kampania wskazuje nowe wiadro");
+            now.owns[Farm.Width] && !now.owns[Farm.Driver] && Campaign.At(now.mission).id==Farm.Worker,"Zapis 0.3.0 zachowuje farmę, a kampania wskazuje pierwszą rolniczkę");
     }
 }

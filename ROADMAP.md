@@ -1,6 +1,6 @@
 # Potato Empire • postęp
 
-Zaznaczenie oznacza implementację w kodzie. Testy uruchomieniowe mają osobną listę. Projekt jest prototypem na PC. Aktualne zasady i cennik opisuje [projekt gry](GAME_DESIGN.md#ulepszenia-w-wersji-070). Wpisy do 0.1.4 przedstawiają historię wcześniejszych wersji.
+Zaznaczenie oznacza implementację w kodzie. Testy uruchomieniowe mają osobną listę. Projekt jest prototypem na PC. Aktualne zasady i cennik opisuje [projekt gry](GAME_DESIGN.md#ulepszenia-w-wersji-080). Wpisy do 0.1.4 przedstawiają historię wcześniejszych wersji.
 
 ## 0.1 • gospodarstwo i garaż
 
@@ -308,6 +308,22 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 - [ ] W Unity sprawdzić czcionkę listu, ujęcia kamery na ekranie tytułowym i czas wczytywania farmy.
 - [ ] W wersji Windows sprawdzić zmianę rozdzielczości, pełny ekran i trzy poziomy grafiki.
 - [ ] Przed wydaniem na Steam ustalić nazwę firmy i produktu w ustawieniach projektu, a zapisy przenieść do nowego folderu.
+
+## 0.8.0 • załoga na polu
+
+- [x] Maja dba o grządki od kopania do zbioru: sadzi, podlewa, nawozi, strząsa stonkę i zbiera. Kończy zaczętą grządkę i nie zawraca.
+- [x] Koniec postojów: bez przerw po dostawach, przy pełnym magazynie plon idzie do skupu, przy pustej kasie zbiór trwa dalej, a po zgubieniu drogi postać idzie prosto do celu.
+- [x] Maja od drugiego rozdziału za 60 zł, Olek od trzeciego za 150 zł. Nowi rolnicy: Franek, Zosia i Staszek.
+- [x] Bartek ma pracę także po zakupie podajnika do leja: obierki, nadwyżka ziemniaków, rozsypane sztuki. Kto nie ma nic do roboty, pomaga na polu.
+- [x] Okno pracowników na dziewięć osób, z bieżącą czynnością każdej z nich. Kampania ma 88 kroków.
+- [x] Format zapisu 18 z migracją i testem zapisu 0.7.2.
+
+### Weryfikacja 0.8.0
+
+- [x] Testy logiki .NET: kolejność prac Mai, pół godziny z pełnym magazynem i pustą kasą bez postoju, praca Bartka z podajnikiem i pakowarką, pomoc na polu, migracja.
+- [x] Kompilacja skryptów gry poza Unity. W silniku zastępczym: cztery minuty pracy Mai ze sprawną i z niedziałającą nawigacją (najdłuższy postój 2,5 s), zapisy, ekran tytułowy, losowe klikanie.
+- [x] Symulacja tempa: sześć silników po 37 minutach, wszystkie grządki po 2 godzinach i 28 minutach, najdłuższa przerwa między zakupami 3 minuty.
+- [ ] W Unity sprawdzić chodzenie całej załogi między grządkami i przy słupach taśmy z pola.
 
 ## 0.7.2 • duży magazyn towarów
 

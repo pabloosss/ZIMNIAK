@@ -4,7 +4,7 @@ namespace Potato
 {
     public sealed partial class Farm
     {
-        public const int MaxBeds=30, Rows=MaxBeds/3, WashJob=MaxBeds, StoreJob=MaxBeds+1, BasketJob=MaxBeds+2;
+        public const int MaxBeds=30, Rows=MaxBeds/3, WashJob=MaxBeds, StoreJob=MaxBeds+1, BasketJob=MaxBeds+2, SellJob=BasketJob+Rows;
         public const int Varieties=3;
         public int[] plantingPlan=new int[Rows];
         public bool[] manualField=new bool[Rows];
