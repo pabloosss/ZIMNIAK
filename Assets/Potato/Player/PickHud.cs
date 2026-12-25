@@ -11,8 +11,9 @@ namespace Potato
             if(holding)
             {
                 bool near=aim && aim.kind==Kind.Bucket;
-                first=aim && aim.kind==Kind.Hopper?game.PreviewPour()>0?"E    Włóż do leja":"Lej jest pełny":f.carrying||near?game.Fits(f.grip)?"E    Włóż do wiadra":FitError():"Wyceluj w wiadro";
-                second=(near || aim && aim.kind==Kind.Hopper) && !ClearToCatch?"Ziemniak odbije się od brzegu":
+                first=aim && aim.kind==Kind.Hopper?game.PreviewPour()>0?"E    Włóż do leja":"Lej jest pełny":
+                    aim && aim.kind==Kind.Basket?game.PreviewLoad(aim.index)>0?"E    Włóż do kosza":"Kosz jest pełny":f.carrying||near?game.Fits(f.grip)?"E    Włóż do wiadra":FitError():"Wyceluj w wiadro";
+                second=(near || aim && (aim.kind==Kind.Hopper || aim.kind==Kind.Basket)) && !ClearToCatch?"Ziemniak odbije się od brzegu":
                     "LPM    Rzuć            PPM    Upuść";
             }
             else

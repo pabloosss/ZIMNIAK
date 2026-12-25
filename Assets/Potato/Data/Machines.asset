@@ -433,3 +433,9 @@ MonoBehaviour:
     seconds: 1
     max: 8
     growth: 1.9
+  - label: "Taśma z pola"
+    description: "Wozi plon prosto do magazynu."
+    cost: 240
+    seconds: 1
+    max: 8
+    growth: 1.6

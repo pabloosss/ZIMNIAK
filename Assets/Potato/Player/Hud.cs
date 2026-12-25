@@ -38,9 +38,13 @@ namespace Potato
                 Paint.Box(0,0,width,height,new Color(.1f,.05f,.02f,paused?.66f:.5f),0);
                 if(panel==Panel.Store) Store();
                 else if(panel==Panel.Options) Options();
+                else if(panel==Panel.Chronicle) ChronicleWindow();
+                else if(panel==Panel.Found) Found();
+                else if(panel==Panel.Ending) Ending();
                 else PauseMenu();
             }
             if(paused && panel!=Panel.Pause && panel!=Panel.Options) PauseSign();
+            if(panel==Panel.Play && !atTitle) MedalCard();
             if(noticeLeft>0) Toast();
             if(pending!=null) Waiting();
         }
@@ -48,7 +52,7 @@ namespace Potato
         {
             // Over the open shop there is room only on the bottom plank.
             bool play=panel==Panel.Play;
-            float w=play?380:300, x=width/2-w/2, y=play?height/2-150:panel==Panel.Store?Mathf.Max(2,height/2-378):6;
+            float w=play?380:300, x=width/2-w/2, y=play?height/2-150:panel==Panel.Store || panel==Panel.Chronicle?Mathf.Max(2,height/2-378):6;
             Card(x,y,w,play?92:38,play?dark:brick);
             if(!play) { Prompt(x+10,y,w-20,37,"Pauza   •   P   Wznów grę",16,cream,true); return; }
             Symbol(Icon.Pause,x+18,y+18,56);
@@ -64,8 +68,8 @@ namespace Potato
         }
         void Toast()
         {
-            // Slides in from above. In the shop it sits on the bottom plank, away from the buttons.
-            bool store=panel==Panel.Store;
+            // Slides in from above. In a large window it sits on the bottom plank, away from the buttons.
+            bool store=panel==Panel.Store || panel==Panel.Chronicle;
             float wide=Mathf.Clamp(PromptWidth(Pieces(notice),17)+56,300,760), slide=Mathf.Clamp01(noticeLeft*5);
             float top=store?height-43:20-62*(1-slide);
             // The plan under Tab fills the top of the view.
@@ -205,7 +209,7 @@ namespace Potato
             // Once the player knows the basics, keep the bottom of the view clear.
             if(f.sold>=24 || f.stars>0) return;
             Card(cx-262,height-56,524,40,dark);
-            Prompt(cx-250,height-56,500,39,"WASD   Ruch   Shift   Bieg   E / LPM   Praca   Tab   Plan   K   Pracownicy   P   Pauza   Esc   Menu",14,cream,true);
+            Prompt(cx-250,height-56,500,39,"WASD   Ruch   Shift   Bieg   E / LPM   Praca   Tab   Plan   K   Pracownicy   J   Kronika   P   Pauza   Esc   Menu",14,cream,true);
         }
         // A bouncing price tag that points at the goal. Side is -1 or 1 when the goal is off screen.
         static void Marker(float x,float y,string label,int side)
@@ -377,7 +381,8 @@ namespace Potato
             PauseButton(x+188,y,180,56,paused?"Wznów":"Pauza");
             if(Button(x,y+66,180,50,"Zapisz (F5)",canSave,false,(int)Icon.Save)) Save(true);
             if(Button(x+188,y+66,180,50,"Wczytaj (F9)",SaveGame.Exists(SaveGame.Slot),false,(int)Icon.Clock)) { Load(); return; }
-            if(Button(x,y+126,368,50,"Ustawienia",true,sprout,(int)Icon.Gear)) { sound.Click(); Open(Panel.Options); return; }
+            if(Button(x,y+126,180,50,"Ustawienia",true,sprout,(int)Icon.Gear)) { sound.Click(); Open(Panel.Options); return; }
+            if(Button(x+188,y+126,180,50,"Kronika (J)",true,sprout,(int)Icon.Book)) { sound.Click(); Open(Panel.Chronicle); return; }
             if(Button(x,y+186,368,50,"Zapisz i wróć do menu głównego",true,sprout,(int)Icon.Order))
             {
                 // A farm that cannot be saved stays on, so nothing is lost by a wrong click.

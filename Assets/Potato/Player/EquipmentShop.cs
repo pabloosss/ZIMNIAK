@@ -22,7 +22,7 @@ namespace Potato
         };
         static readonly int[][] catalog={
             new int[0],
-            new[]{LandCard,FirstLevel+Farm.Compost,Farm.Sprinkler,Farm.Greenhouse,Farm.Pail,Farm.Rake,Farm.Boots,Farm.Silo,Farm.Planter,Farm.Feeder,Farm.Digger},
+            new[]{LandCard,FirstLevel+Farm.Compost,Farm.Sprinkler,Farm.Greenhouse,Farm.Pail,Farm.Rake,Farm.Boots,Farm.Silo,Farm.Lane,Farm.Planter,Farm.Feeder,Farm.Digger},
             new[]{Farm.Worker,Farm.FirstHire,Farm.FirstHire+1,Farm.FirstHire+2,Farm.FirstHire+3},
             new[]{0,1,2,3,4,5,Farm.Width,Farm.Triple,Farm.Rack,Farm.Intake,FirstLevel+Farm.Tuning,Farm.Thermostat,FirstLevel+Farm.Grid},
             new[]{Farm.Driver,Farm.Truck,Farm.Courier,Farm.Surplus,Farm.Kiosk,Farm.Pallet,FirstLevel+Farm.Brand,FirstLevel+Farm.Orders,Farm.Premium},
@@ -66,7 +66,7 @@ namespace Potato
         string TitleOf(int key) => key==LandCard?"Nowa grządka":key>=FirstLevel?rules.levels[key-FirstLevel].label:rules.machines[key].label;
         string AboutOf(int key) => key==LandCard?"Kolejne miejsce na ziemniaki.":
             key>=FirstLevel?rules.levels[key-FirstLevel].description:rules.machines[key].description;
-        string NeedOf(int key) => key==LandCard?"":key<FirstLevel?f.owns[key]?"":game.MissingRequirement(key):
+        string NeedOf(int key) => key==LandCard?"":key<FirstLevel?f.owns[key] && key!=Farm.Lane?"":game.MissingRequirement(key):
             f.steps<Farm.LevelStep(key-FirstLevel)?f.workshop?rules.recipes[Farm.LevelStep(key-FirstLevel)-1].station:"Przetwórnia":"";
         bool CanBuy(int key) => RankOf(key)<MaxOf(key) && f.cash>=CostOf(key) && NeedOf(key)=="";
         bool BuyCard(int key) => key==LandCard?game.BuyLand():key>=FirstLevel?game.Raise(key-FirstLevel):
@@ -94,6 +94,7 @@ namespace Potato
                 case Farm.Boots: return "+"+10*level+"%";
                 case Farm.Pail: return Farm.Capacity+10*level+" szt.";
                 case Farm.Silo: return 100*(1+level)+" szt.";
+                case Farm.Lane: return level==0?"brak":Farm.LaneFields(level)+(Farm.LaneFields(level)<5?" pola":" pól");
                 case Farm.Rack: return 150*(1+level)+" szt.";
                 case Farm.Triple: return 1+level+(level==0?" rząd":level<4?" rzędy":" rzędów");
                 case Farm.Width: return 2+level+" szt.";
@@ -266,7 +267,7 @@ namespace Potato
             Sheet(x,y,CellWidth,CellHeight,sheet,wanted?yellow:buy?leaf:line,wanted||buy?4:2.6f);
             Tile(key,x+8,y+8,54,PageFor(key),blocked);
             Text(x+6,y+62,58,17,level==0?"nowe":full?"maks.":(key==LandCard?"masz ":"poz. ")+level,12,level==0?Hex("3F7F24"):soft,true,TextAnchor.MiddleCenter);
-            bool runs=level>0 && (key==Farm.Planter || key==Farm.Feeder || key==Farm.Digger);
+            bool runs=level>0 && (key==Farm.Planter || key==Farm.Feeder || key==Farm.Digger || key==Farm.Lane);
             Text(x+74,y+6,wanted || runs?174:242,24,TitleOf(key),17,bark,true);
             if(runs && Toggle(x+CellWidth-68,y+7,key==Farm.Planter?f.autoPlant:key==Farm.Feeder?f.autoFeed:f.Active(key)) && game.ToggleDevice(key)) { sound.Click(); Save(false); }
             if(wanted && !runs) Chip(x+CellWidth-10,y+8,"Cel",brick,Color.white,true,(int)Icon.Goal);
@@ -274,7 +275,7 @@ namespace Potato
             if(blocked)
             {
                 if(!Button(x+74,y+48,240,29,"Najpierw: "+need,true,Hex("8A6A48"),(int)Icon.Lock)) return false;
-                shopPage=need==rules.machines[Farm.Drone].label?DronePage:need==rules.machines[Farm.Driver].label?SalePage:MachinePage;
+                shopPage=need.StartsWith("Pole ")?FieldPage:need==rules.machines[Farm.Drone].label?DronePage:need==rules.machines[Farm.Driver].label?SalePage:MachinePage;
                 sound.Click();
                 return true;
             }
@@ -439,7 +440,7 @@ namespace Potato
             {
                 case Farm.Planter: return !f.autoPlant?"Pauza":game.PlanterReady?"Włączona":"Brak środków lub miejsca";
                 case Farm.Feeder: return !f.autoFeed?"Pauza":game.FeederReady?"Włączony":"Brak środków lub miejsca";
-                case Farm.Worker: return f.workerToCellar || !f.workshop?"Nosi plon do magazynu":"Nosi plon do leja";
+                case Farm.Worker: return !f.workerToCellar && f.workshop?"Nosi plon do leja":f.Active(Farm.Lane)?"Wsypuje plon do kosza":"Nosi plon do magazynu";
                 case Farm.Intake: return f.autoIntake?"Włączony":"Pauza";
                 case 5: return f.autoPack?"Towar idzie na regał":"Towar czeka w skrzyni";
                 case Farm.Courier: return !f.autoCourier?"Pauza":f.courierTimer==0?"Czeka na towar":

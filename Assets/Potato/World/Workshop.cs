@@ -312,7 +312,7 @@ namespace Potato
             if(!f.owns[Farm.Worker]) return;
             if(!worker.gameObject.activeSelf) worker.gameObject.SetActive(true);
             int next=game.WorkerTarget();
-            Vector3 dest=next==Farm.StoreJob?new Vector3(-6.55f,0,Handling.CellarZ(0)):next==Farm.WashJob?new Vector3(-5.95f,0,4.35f):next<0?worker.position:
+            Vector3 dest=next==Farm.StoreJob?new Vector3(-6.55f,0,Handling.CellarZ(0)):next==Farm.WashJob?new Vector3(-5.95f,0,4.35f):next>=Farm.BasketJob?BasketSide(next-Farm.BasketJob):next<0?worker.position:
                 beds[next].transform.position+Vector3.back*1.44f;
             dest.y=0;
             float speed=(1+Mathf.Min(.6f,f.xp*.045f))*f.WorkerPace;
@@ -340,7 +340,7 @@ namespace Potato
             }
             else if(next>=0)
             {
-                var point=next==Farm.StoreJob?CellarMouth(0):next==Farm.WashJob?hopper.transform.position:beds[next].transform.position;
+                var point=next==Farm.StoreJob?CellarMouth(0):next==Farm.WashJob?hopper.transform.position:next>=Farm.BasketJob?BasketMouth(next-Farm.BasketJob):beds[next].transform.position;
                 point.y=worker.position.y;
                 worker.LookAt(point);
                 task+=delta*speed;
@@ -350,6 +350,7 @@ namespace Potato
                     if(game.WorkerAction(next) && next>=Farm.MaxBeds)
                     {
                         if(next==Farm.StoreJob) PourEffect(load,load.count);
+                        else if(next>=Farm.BasketJob) PourIntoBasket(workerPail.position,next-Farm.BasketJob,load.count);
                         else PourIntoHopper(workerPail.position,load.count);
                     }
                     task=0;
@@ -365,7 +366,9 @@ namespace Potato
         public void Refresh(Camera cam,float delta)
         {
             AnimateDirt(delta);
-            if(f.workshop || !lineShown) { lineShown=true; MachinesView(delta); LineView(delta); PourView(delta); }
+            if(f.workshop || !lineShown) { lineShown=true; MachinesView(delta); LineView(delta); }
+            LaneMotion(delta);
+            HeirloomView(delta);
             DayCycle(cam);
             AmbienceView();
             blades.Rotate(0,0,delta*16);

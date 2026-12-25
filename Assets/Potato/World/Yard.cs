@@ -40,6 +40,8 @@ namespace Potato
             BuildGate();
             BuildLandSign();
             BuildVan();
+            BuildLane();
+            BuildHeirlooms();
             m.Merge();
             BuildPaths();
             MakeWorker();

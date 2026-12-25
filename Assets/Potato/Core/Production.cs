@@ -23,7 +23,8 @@ namespace Potato
             Invest(cost);
             f.owns[i] = true;
             f.disabled[i]=false;
-            if(i==Farm.Worker) f.workerToCellar=!f.workshop || f.autoIntake;
+            if(i==Farm.Worker) f.workerToCellar=!f.workshop || f.autoIntake || f.owns[Farm.Lane];
+            if(i==Farm.Lane) f.workerToCellar=true;
             if(i==Farm.Planter) f.autoPlant=true;
             if(i==Farm.Feeder) f.autoFeed=true;
             if(i==Farm.Intake) f.autoIntake=true;
@@ -85,12 +86,13 @@ namespace Potato
                     Batch crop = new Batch(f.CropSize(i), f.GradeFor(i,p.enriched));
                     if(employee && (!f.workerLoad.Empty || f.cash<WorkerPay)) return false;
                     f.Identify(ref crop);
-                    Grown+=crop.count;
+                    Harvested(crop.count);
                     if (employee)
                     {
                         Pay(WorkerPay);
                         f.wagesToday += WorkerPay;
                         f.workerLoad = crop;
+                        carriedFrom = i;
                     }
                     else Unearth(crop,i);
                     p.Clear();
@@ -130,12 +132,15 @@ namespace Potato
                 p.growth = Math.Min(1, p.growth + dt / f.GrowthFor(i));
                 if (p.growth >= 1) p.soil = Soil.Ripe;
             }
+            TickLane(dt);
             TickLine(dt);
             Watch(dt);
         }
 
-        int UnloadTarget(int count)
+        // The basket by the field is always closer than the store.
+        int UnloadTarget(int count,int bed)
         {
+            if(f.workerToCellar && f.OnLane(bed) && f.BasketRoom(bed/3)>=count) return Farm.BasketJob+bed/3;
             bool room=f.workshop && f.HopperFree>=count;
             if(room && !f.workerToCellar) return Farm.WashJob;
             if(CanStoreCrop(count)) return Farm.StoreJob;
@@ -144,13 +149,13 @@ namespace Potato
         public int WorkerTarget()
         {
             if (!f.owns[Farm.Worker] || f.workerPaused || f.rest > 0) return -1;
-            if (!f.workerLoad.Empty) return UnloadTarget(f.workerLoad.count);
-            if (f.cash < WorkerPay || UnloadTarget(3)<0) return -1;
+            if (!f.workerLoad.Empty) return UnloadTarget(f.workerLoad.count,carriedFrom);
+            if (f.cash < WorkerPay) return -1;
             for (int i = 0; i < f.Area; i++)
-                if (f.Automated(i) && f.plots[i].soil==Soil.Ripe && UnloadTarget(f.CropSize(i))>=0) return i;
+                if (f.Automated(i) && f.plots[i].soil==Soil.Ripe && UnloadTarget(f.CropSize(i),i)>=0) return i;
             for (int i = 0; i < f.Area; i++)
             {
-                if(!f.Automated(i) || UnloadTarget(f.YieldFor(i,false))<0) continue;
+                if(!f.Automated(i) || UnloadTarget(f.YieldFor(i,false),i)<0) continue;
                 Soil soil = f.plots[i].soil;
                 if ((soil == Soil.Planted && !f.owns[Farm.Sprinkler]) ||
                     (f.cash >= WorkerPay+Farm.SeedPrice && (soil == Soil.Dug || soil == Soil.Grass))) return i;
@@ -161,7 +166,12 @@ namespace Potato
         {
             if (target < 0 || target != WorkerTarget()) return false;
             if (target < f.Area) return Field(target, true);
-            if (target==Farm.StoreJob)
+            if (target>=Farm.BasketJob)
+            {
+                Load(target-Farm.BasketJob,f.workerLoad.count,GradesOf(f.workerLoad));
+                f.workerLoad=default;
+            }
+            else if (target==Farm.StoreJob)
             {
                 if(!StoreCrop()) return false;
             }

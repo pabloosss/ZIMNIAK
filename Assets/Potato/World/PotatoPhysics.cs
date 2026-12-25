@@ -204,6 +204,7 @@ namespace Potato
                 Vector3 a=v.body.position;
                 if(CatchCellar(p,v,ref a)) continue;
                 if(CatchHopper(p,v,ref a)) continue;
+                if(CatchBasket(p,v,ref a)) continue;
                 if(CatchStock(p,v,ref a)) continue;
                 if(!f.carrying && Business.ThroughRim(p.x-f.bucketX,p.y-Handling.BucketLip,p.z-f.bucketZ,
                     a.x-f.bucketX,a.y-Handling.BucketLip,a.z-f.bucketZ))

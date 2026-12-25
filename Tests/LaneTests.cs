@@ -1,0 +1,121 @@
+using Potato;
+using System;
+using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+// The belt above the lane: baskets by the fields, parcels on their way and the store at the end.
+static class LaneTests
+{
+    static readonly JsonSerializerOptions Options=new() { IncludeFields=true, IgnoreReadOnlyProperties=true };
+    static Farm Restore(Farm f) => JsonSerializer.Deserialize<Farm>(JsonSerializer.Serialize(f,Options),Options);
+
+    public static void Run(Rules rules,Action<bool,string> check)
+    {
+        var f=new Farm {land=9,cash=100000,workshop=true,steps=6};
+        var b=new Business(f,rules);
+        f.hand=new Batch(12,90);
+        check(b.LoadBasket(0)==0 && f.hand.count==12 && f.Linked==0 && b.Purchase(Farm.Lane) && f.Linked==3,"Pierwszy zakup taśmy podłącza trzy pola");
+        check(!b.Improve(Farm.Lane) && b.MissingRequirement(Farm.Lane)=="Pole 4" && b.LoadBasket(3)==0,"Następny poziom czeka na następne pole");
+
+        check(b.LoadBasket(2)==12 && f.hand.Empty && f.baskets[2]==12 && b.LoadBasket(2)==0 && f.Valid(),"Całe wiadro trafia do kosza przy polu");
+        b.Tick(.02f);
+        check(f.parcels.Count==1 && f.parcels[0].count==Farm.Portion && f.baskets[2]==8 && f.InTransit==12,"Kosz wysyła porcję po porcji");
+        float seconds=0;
+        bool valid=true, saved=true;
+        while(f.CellarCount<12 && seconds<60) { b.Tick(.02f); seconds+=.02f; valid&=f.Valid() && f.InTransit+f.CellarCount==12; }
+        float walk=LaneLayout.Length(2)/Farm.LaneSpeed;
+        check(valid && f.CellarCount==12 && f.rawStock.quality==90 && f.InTransit==0 && seconds>walk && seconds<walk+1.5f,"Plon dojeżdża do magazynu bez strat i bez zmiany jakości");
+
+        // Mixed grades survive the trip as a sum, so the average cannot drift.
+        f.hand=new Batch(7,81); b.LoadBasket(0);
+        f.hand=new Batch(6,100); b.LoadBasket(0);
+        int grades=f.basketGrades[0], before=f.rawStock.items.Sum(t=>t.grade);
+        for(int i=0;i<1500;i++) { b.Tick(.02f); if(i%50==0) saved&=Restore(f).Valid(); }
+        check(saved && f.InTransit==0 && f.rawStock.items.Sum(t=>t.grade)-before==grades && f.rawStock.items.Select(t=>t.id).Distinct().Count()==25,"Różna jakość przechodzi przez taśmę co do punktu");
+
+        // A full store stops the whole belt and nothing falls off.
+        f.hand=new Batch(20,90); b.LoadBasket(1);
+        var filler=new Batch(f.CellarLimit-3,90);
+        f.rawStock=default;
+        f.Identify(ref filler);
+        f.rawStock=filler;
+        for(int i=0;i<2000;i++) b.Tick(.02f);
+        int waiting=f.InTransit;
+        check(waiting==20 && f.parcels.Count>0 && f.CellarCount==f.CellarLimit-3 && f.Valid(),"Pełny magazyn zatrzymuje taśmę");
+        f.rawStock=default;
+        for(int i=0;i<2000;i++) b.Tick(.02f);
+        check(f.InTransit==0 && f.CellarCount==20 && f.Valid(),"Taśma rusza, gdy zwolni się miejsce");
+
+        // Several fields at once keep their distance on the shared part.
+        f=new Farm {land=30,cash=1000000,workshop=true,steps=6};
+        b=new Business(f,rules);
+        b.Purchase(Farm.Lane);
+        while(b.Improve(Farm.Lane)) {}
+        check(f.Linked==10 && b.Maxed(Farm.Lane),"Osiem poziomów podłącza wszystkie pola");
+        b.Improve(Farm.Silo); b.Purchase(Farm.Silo); while(b.Improve(Farm.Silo)) {}
+        bool apart=true;
+        for(int i=0;i<Farm.Rows;i++) { f.hand=new Batch(20,90); b.LoadBasket(i); f.hand=new Batch(20,90); b.LoadBasket(i); }
+        for(int i=0;i<4000;i++)
+        {
+            b.Tick(.02f);
+            var at=f.parcels.Select(p=>p.left).OrderBy(n=>n).ToArray();
+            for(int n=1;n<at.Length;n++) apart&=at[n]-at[n-1]>Farm.LaneGap-.06f || at[n-1]==0;
+        }
+        check(apart && f.CellarCount==400 && f.InTransit==0 && f.Valid(),"Porcje z dziesięciu pól nie wpadają na siebie");
+
+        // Maja, the gardener and the drones use the closest basket.
+        f=new Farm {land=9,cash=100000,workshop=true,steps=6};
+        b=new Business(f,rules);
+        b.Purchase(Farm.Lane); b.Purchase(Farm.Worker);
+        f.plots[7].soil=Soil.Ripe;
+        check(b.WorkerTarget()==7 && b.WorkerAction(7) && b.WorkerTarget()==Farm.BasketJob+2 && b.WorkerAction(Farm.BasketJob+2) &&
+            f.baskets[2]==4 && f.workerLoad.Empty && f.xp==1 && f.Valid(),"Maja wsypuje plon do kosza przy polu");
+        f.workerPaused=true;
+        b.Purchase(Farm.FirstHire+1);
+        f.plots[4].soil=Soil.Ripe;
+        for(int i=0;i<2000 && f.plots[4].soil==Soil.Ripe;i++) b.TickStaff(.05f,-1);
+        check(f.baskets[1]==4 && b.reaped.Count==1 && b.reaped.Dequeue()==4 && f.Valid(),"Olek też korzysta z kosza");
+        b.Purchase(Farm.Drone);
+        int Flights(bool lane)
+        {
+            var g=new Farm {land=9,cash=100000,workshop=true,steps=6,workerPaused=true};
+            var c=new Business(g,rules);
+            if(lane) c.Purchase(Farm.Lane);
+            c.Purchase(Farm.Drone);
+            g.plots[6].soil=Soil.Ripe;
+            c.Field(6);
+            foreach(var p in g.loose) { p.vx=p.vy=p.vz=0; p.y=.2f; }
+            int ticks=0;
+            while(g.loose.Count>0 && ticks<2000) { c.TickAgriculture(.05f,-1); ticks++; }
+            check(g.Valid() && (lane?g.baskets[2]:g.CellarCount)==4,lane?"Dron zrzuca plon do kosza":"Bez taśmy dron leci do magazynu");
+            return ticks;
+        }
+        check(Flights(true)<Flights(false)*.75f,"Z koszem przy polu dron zbiera szybciej");
+
+        // A pause keeps everything in place. The switch sits in the shop like the others.
+        f.hand=new Batch(8,90); b.LoadBasket(0);
+        b.Tick(.02f);
+        int left=f.InTransit;
+        b.ToggleDevice(Farm.Lane);
+        for(int i=0;i<500;i++) b.Tick(.02f);
+        check(f.InTransit==left && f.CellarCount==0 && !f.OnLane(0) && f.Valid() && Restore(f).Valid(),"Wyłączona taśma stoi razem z ładunkiem");
+
+        // A thrown potato counts only when it drops through the rim of a basket that is already linked.
+        float x=LaneLayout.BasketX(1), z=LaneLayout.BasketZ(1), lip=LaneLayout.BasketLip;
+        check(Handling.BasketCrossing(3,x-.2f,lip+.2f,z,x,lip-.1f,z)==1 && Handling.BasketCrossing(1,x-.2f,lip+.2f,z,x,lip-.1f,z)==-1 &&
+            Handling.BasketCrossing(3,x,lip-.2f,z,x,lip+.1f,z)==-1 && Handling.BasketCrossing(3,x+.9f,lip+.2f,z,x+.9f,lip-.1f,z)==-1,"Rzut do kosza liczy się przez jego brzeg");
+
+        // A save from 0.6.0 had a shorter catalog and no baskets.
+        var node=JsonNode.Parse(JsonSerializer.Serialize(new Farm {land=9,cash=500,workshop=true,steps=4,mission=33,goodsSold=60},Options)).AsObject();
+        node["version"]=14;
+        foreach(string list in new[]{"owns","extra","disabled"}) while(node[list].AsArray().Count>70) node[list].AsArray().RemoveAt(70);
+        foreach(string added in new[]{"baskets","basketGrades","parcels"}) node.Remove(added);
+        var old=node.Deserialize<Farm>(Options);
+        check(!old.Valid() && old.Upgrade() && old.version==Farm.SaveVersion && old.steps==4 && old.owns.Length==Farm.EquipmentCount && old.Linked==0 && old.Valid(),
+            "Zapis z wersji 0.6.0 otwiera się z tymi samymi maszynami");
+        // Broken loads are refused.
+        f.basketGrades[0]=-1;
+        check(!f.Valid(),"Uszkodzony kosz nie przechodzi kontroli");
+    }
+}

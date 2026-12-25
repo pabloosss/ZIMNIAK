@@ -158,7 +158,7 @@ static class FarmExpansionTests
             for(int n=0;n<14 && !g.Maxed(i) && (i<6 || n<6 && ( i==Farm.Courier || i==Farm.Drone || i==Farm.Digger));n++) g.Improve(i);
         }
         g.LinkDocks();
-        int cash=f.cash,excess=0,energy=0,harvested=0;
+        int cash=f.cash,excess=0,energy=0,harvested=0,renumbered=0;
         int[] yields=new int[Farm.MaxBeds];
         for(int i=0;i<rows;i++) g.PlanCrop(i,0);
         for(int step=0;step<2*Farm.Day/dt;step++)
@@ -167,6 +167,7 @@ static class FarmExpansionTests
             foreach(var p in f.loose) {p.y=.26f; p.vx=p.vy=p.vz=0;}
             int day=f.day, bill=f.powerBill;
             g.Tick(dt);
+            renumbered+=g.laneArrived;
             if(day!=f.day) energy+=bill;
             g.TickFieldMachines(dt,-1);
             g.TickAgriculture(dt,-1);
@@ -178,8 +179,8 @@ static class FarmExpansionTests
             excess+=raw-f.rawStock.count;
             if((step%64)==0 && !f.Valid()) throw new Exception("Błąd stanu pola w kroku "+step);
         }
-        int count=f.CellarCount+f.loose.Count+f.OnLine+f.bins.Sum(b=>b.count)+f.sold+excess;
-        if(!f.Valid() || f.nextId-1!=count || yields.Take(f.Area).Any(n=>n==0) || yields.Skip(f.Area).Any(n=>n>0))
+        int count=f.CellarCount+f.loose.Count+f.OnLine+f.InTransit+f.bins.Sum(b=>b.count)+f.sold+excess;
+        if(!f.Valid() || f.nextId-1-renumbered!=count || yields.Take(f.Area).Any(n=>n==0) || yields.Skip(f.Area).Any(n=>n>0))
             throw new Exception("Bilans plonów lub grządki bez obsługi");
         Console.WriteLine($"Pola {f.Area} • zebrano {harvested}, sprzedano {f.sold} paczek, {excess} surowych, prąd {energy+f.powerBill} zł, wynik {f.cash-cash} zł.");
         return (f.sold,f.cash-cash);

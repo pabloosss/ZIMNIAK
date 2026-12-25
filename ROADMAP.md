@@ -1,6 +1,6 @@
 # Potato Empire • postęp
 
-Zaznaczenie oznacza implementację w kodzie. Testy uruchomieniowe mają osobną listę. Projekt jest prototypem na PC. Aktualne zasady i cennik opisuje [projekt gry](GAME_DESIGN.md#ulepszenia-w-wersji-050). Wpisy do 0.1.4 przedstawiają historię wcześniejszych wersji.
+Zaznaczenie oznacza implementację w kodzie. Testy uruchomieniowe mają osobną listę. Projekt jest prototypem na PC. Aktualne zasady i cennik opisuje [projekt gry](GAME_DESIGN.md#ulepszenia-w-wersji-070). Wpisy do 0.1.4 przedstawiają historię wcześniejszych wersji.
 
 ## 0.1 • gospodarstwo i garaż
 
@@ -309,11 +309,28 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 - [ ] W wersji Windows sprawdzić zmianę rozdzielczości, pełny ekran i trzy poziomy grafiki.
 - [ ] Przed wydaniem na Steam ustalić nazwę firmy i produktu w ustawieniach projektu, a zapisy przenieść do nowego folderu.
 
-## 0.7.0 • tajemnica dziadka (w przygotowaniu)
+## 0.7.0 • tajemnica dziadka
 
-- [ ] Taśma zbierająca plony wprost z pól do magazynu.
-- [ ] Dwanaście pamiątek ukrytych na farmie i zamknięta piwnica, która kończy historię.
-- [ ] Osiągnięcia i statystyki farmy.
+- [x] Taśma z pola: kosz i podnośnik przy każdym polu, taśma nad drogą, przejazd prosto do magazynu. Osiem poziomów na dziesięć pól.
+- [x] Z koszy korzystają gracz, Maja, Olek i drony. Pełny magazyn zatrzymuje taśmę bez strat.
+- [x] Dwanaście pamiątek dziadka: osiem ukrytych na farmie i cztery za wyzwania, każda z wpisem i premią 2% do cen.
+- [x] Piwnica dziadka z półkami na pamiątki. Komplet otwiera ją, pokazuje drugi list i podsumowanie gry, a farma działa dalej.
+- [x] Kronika pod klawiszem J: pamiątki z zagadkami, 24 osiągnięcia i statystyki wszystkich farm z zapisu.
+- [x] Plan pod Tabem pokazuje taśmę z pola. Trzy nowe kroki kampanii, razem 83.
+- [x] Nowe ujęcie na ekranie tytułowym, wzdłuż taśmy z ziemniakami.
+- [x] Format zapisu 15 z migracją i testem zapisu 0.6.0.
+
+### Weryfikacja 0.7.0
+
+- [x] Testy logiki .NET: bilans i jakość na taśmie, odstępy porcji z dziesięciu pól, postój przy pełnym magazynie, trafienie do kosza, pamiątki, piwnica, osiągnięcia, sumy statystyk po nowej farmie, migracja i odrzucanie uszkodzonych zapisów.
+- [x] Kompilacja skryptów gry poza Unity. Przejście gry w silniku zastępczym, dziewięć serii losowego klikania i test zapisów bez błędów.
+- [x] W silniku zastępczym: do każdej z ośmiu ukrytych pamiątek da się dojść i wycelować, na początku gry i na pełnej farmie.
+- [x] Symulacja tempa: taśma z pola po 50 minutach, wszystkie grządki po 2 godzinach i 53 minutach, najdłuższa przerwa między zakupami 4,8 minuty.
+- [ ] W Unity sprawdzić rzuty do kosza, ruch taśmy i podnośników, przejście pod taśmą oraz drogę Mai do koszy.
+- [ ] W Unity zmierzyć płynność z dziesięcioma podłączonymi polami i 30 grządkami.
+- [ ] W Unity odszukać pamiątki bez podpowiedzi i ocenić, czy zagadki wystarczają.
+- [ ] Podpiąć osiągnięcia i zapis w chmurze pod Steamworks, gdy będzie numer aplikacji.
+- [ ] Muzyka w tle z osobną głośnością i wersja angielska.
 
 ## 0.4.1 • płynna gra
 

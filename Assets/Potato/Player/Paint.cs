@@ -8,7 +8,7 @@ namespace Potato
         Level=Potato.Farm.EquipmentCount, Flavor=Level+Potato.Farm.LevelCount,
         Coin=Flavor+Potato.Farm.FlavorCount, Sun, Moon, Bucket, Raw, Washed, Peeled, Sliced, Fried, Salted, Packed, Golden,
         Lock, Check, Goal, Crate, Clock, LeftClick, RightClick, Gear, Star, Switch, Warning,
-        Shop, Chart, Cross, Next, Rise, Order, Save, Farm, Beetle, Peels, Pause, Count
+        Shop, Chart, Cross, Next, Rise, Order, Save, Farm, Beetle, Peels, Pause, Key, Book, Medal, Unknown, Keepsake, Count=Keepsake+12
     }
     enum Art { Icons, Shop, Menu, Logo, Letter }
 
@@ -16,7 +16,7 @@ namespace Potato
     // They are scaled here instead of through GUI.matrix, so text stays sharp at every resolution.
     static class Paint
     {
-        const int Columns=10, Rows=12;
+        const int Columns=10, Rows=14;
         static readonly Texture2D[] art=new Texture2D[5];
         static readonly GUIContent content=new GUIContent();
         static GUIStyle regular,bold,hand;

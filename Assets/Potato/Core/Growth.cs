@@ -20,7 +20,7 @@ namespace Potato
         public long savedAt;            // Unix time in seconds.
 
         public int UnitsPerZloty => 10+5*levels[Grid];
-        public double PriceFactor => (1+.08*levels[Brand])*(1+.1*stars);
+        public double PriceFactor => (1+.08*levels[Brand])*(1+.1*stars)*Heritage;
         // One paid recipe is in fashion each day. Selling it brings half as much again.
         public int Trend => 1+day*3%(FlavorCount-1);
 
@@ -54,7 +54,8 @@ namespace Potato
         public Farm Successor()
         {
             int total=stars+StarsAvailable;
-            return new Farm {stars=total,cash=StartCash+50*total,played=played};
+            // Memories stay with the family, whatever happens to the farm.
+            return new Farm {stars=total,cash=StartCash+50*total,played=played,past=Totals(),feats=feats,keepsakes=keepsakes,vault=vault};
         }
 
         public float AwayShare => .10f+.05f*levels[NightShift];

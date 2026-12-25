@@ -40,6 +40,11 @@ namespace Potato
         }
         public readonly Flow grown=new Flow(), packed=new Flow(), shipped=new Flow(), earning=new Flow();
         public long Grown { get; private set; }
+        void Harvested(int count)
+        {
+            Grown+=count;
+            f.harvested=(int)Math.Min(Farm.MaxCash,(long)f.harvested+count);
+        }
         float flowClock=-1, chokeClock;
         Choke lately;
         public Choke Weakest { get; private set; }

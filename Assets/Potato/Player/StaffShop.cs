@@ -144,7 +144,7 @@ namespace Potato
             if(!f.workshop) Text(x,y+24,284,30,"Do magazynu przy polu",15,soft,true);
             else
                 for(int i=0;i<2;i++)
-                    if(Choice(x+i*144,y+26,140,i==0?"Magazyn":"Lej",f.workerToCellar==(i==0)) && game.ToggleDevice(Farm.Worker)) { sound.Click(); Save(false); }
+                    if(Choice(x+i*144,y+26,140,i>0?"Lej":f.Active(Farm.Lane)?"Kosz":"Magazyn",f.workerToCellar==(i==0)) && game.ToggleDevice(Farm.Worker)) { sound.Click(); Save(false); }
             Text(x,y+66,284,24,"Dostawy: "+f.xp+"   zawsze pracuje na polu",13,soft,true);
             Training(Farm.Worker,at,Effect(Farm.Worker,f.Rank(Farm.Worker)),Effect(Farm.Worker,f.Rank(Farm.Worker)+1));
         }

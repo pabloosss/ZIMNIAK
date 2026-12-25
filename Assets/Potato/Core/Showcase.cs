@@ -18,6 +18,8 @@ namespace Potato
                 f.owns[i]=true;
                 f.extra[i]=System.Math.Min(rules.machines[i].max-1,3);
             }
+            f.extra[Lane]=rules.machines[Lane].max-1;
+            for(int i=0;i<Rows;i++) { f.baskets[i]=8+i*5%17; f.basketGrades[i]=95*f.baskets[i]; }
             f.levels[Compost]=3;
             f.levels[Brand]=4;
             for(int i=0;i<f.land;i++)

@@ -212,4 +212,6 @@ FarmExpansionTests.Run(rules,Check);
 GrowthTests.Run(rules,Check);
 WorkshopTests.Run(rules,Check);
 StaffTests.Run(rules,Check);
+LaneTests.Run(rules,Check);
+ChronicleTests.Run(rules,Check);
 StationTests.Run(rules,Check);

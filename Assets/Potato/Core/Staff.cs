@@ -101,7 +101,7 @@ namespace Potato
             if(!f.Automated(i)) return false;
             switch(p.soil)
             {
-                case Soil.Ripe: rank=3; return CanStoreCrop(f.CropSize(i));
+                case Soil.Ripe: rank=3; return CanStoreCrop(f.CropSize(i)) || f.OnLane(i) && f.BasketRoom(i/3)>=f.CropSize(i);
                 case Soil.Planted: rank=2; return !f.owns[Farm.Sprinkler];
                 case Soil.Wet: rank=2; return p.pests>0 && !f.Active(Farm.Guard);
                 default: rank=1; return f.cash>=HarvestReserve+Farm.SeedPrice+StaffPay && CanStoreCrop(f.YieldFor(i,false));
@@ -123,8 +123,8 @@ namespace Potato
             if(p.soil!=Soil.Ripe) return (p.soil!=Soil.Grass || Field(i)) && Field(i);
             var crop=new Batch(f.CropSize(i),f.GradeFor(i,p.enriched));
             f.Identify(ref crop);
-            Grown+=crop.count;
-            Move(ref crop,ref f.rawStock,false);
+            Harvested(crop.count);
+            if(!LoadCrop(i,crop)) Move(ref crop,ref f.rawStock,false);
             p.Clear();
             return true;
         }

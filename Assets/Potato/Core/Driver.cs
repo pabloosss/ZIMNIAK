@@ -90,6 +90,7 @@ namespace Potato
         {
             if(!f.owns[Farm.Driver] || !f.TruckHome || f.TruckCount==0) return false;
             f.truckTrip=.0001f;
+            f.trips++;
             f.truckWait=0;
             return true;
         }
