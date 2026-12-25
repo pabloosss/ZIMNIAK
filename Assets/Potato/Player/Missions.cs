@@ -52,7 +52,6 @@ namespace Potato
                 case Goal.Station: return m.amount-1;
                 case Goal.Order: return (int)Icon.Order;
                 case Goal.Star: return (int)Icon.Golden;
-                case Goal.Brush: return (int)Icon.Beetle;
                 case Goal.Contract: return Farm.Fame;
                 case Goal.Peels: return (int)Icon.Peels;
                 default: return MissionKey(m);
@@ -73,7 +72,6 @@ namespace Potato
                 case Goal.Goods: return "Sprzedaj "+m.amount+" umytych ziemniaków";
                 case Goal.SellPacks: return "Sprzedaj "+m.amount+" paczek chipsów";
                 case Goal.Order: return m.amount==1?"Zrealizuj zamówienie":"Zrealizuj "+m.amount+" zamówień";
-                case Goal.Brush: return "Strząśnij stonkę z grządki";
                 case Goal.Contract: return m.amount==1?"Wykonaj umowę z miastem":"Wykonaj "+m.amount+(m.amount<5?" umowy":" umów")+" z miastem";
                 case Goal.Peels: return "Oddaj "+m.amount+" obierek";
                 case Goal.Recipe: return "Kup przepis: "+rules.flavors[m.id].label;

@@ -95,11 +95,6 @@ namespace Potato
                     && (f.hand.Empty || (potato.transform.position-body.transform.position).sqrMagnitude<9))
                     return (potato,"Zbierz ziemniaki   "+f.hand.count+" / "+f.PailLimit);
             }
-            if(f.hand.Empty && !f.owns[Farm.Guard])
-            {
-                int eaten=System.Array.FindIndex(f.plots,q => q.pests>0 && q.soil==Soil.Wet);
-                if(eaten>=0) return (yard.beds[eaten],"Strząśnij stonkę z grządki");
-            }
             if(!f.hand.Empty)
             {
                 int i=(int)f.hand.stage;
@@ -184,6 +179,7 @@ namespace Potato
             if(f.grip.Present && AimedThrow) AimArc();
             if(aim && aim.kind==Kind.Cellar) CellarHud(cx,cy);
             else if(aim && aim.kind==Kind.Stock) StockHud(cx,cy);
+            else if(aim && aim.kind==Kind.Outbox && f.workshop) DepotHud(action,cx,cy);
             else if(aim && aim.kind==Kind.Station && aim.index<f.steps) MachineHud(aim.index,cx,cy);
             else if(f.grip.Present || aim && aim.kind==Kind.Potato) GripHud(cx,cy);
             else if(aim && aim.kind==Kind.Plot) FieldHud(cx,cy);

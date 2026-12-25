@@ -110,7 +110,8 @@ namespace Potato
                 for(int j=0;j<3;j++) m.Box(cartonPacks[i],(j-1)*.17f,.2f,0,.15f,.13f,.3f,j==1?Gold:Red);
                 m.Weld(cartonPacks[i]);
             }
-            dockRail=m.Group(root,"Odbiór paczek",mouths[0]+Vector3.up*.06f);
+            dockRail=m.Group(root,"Odbiór paczek",mouths[0]+new Vector3(0,.06f,.17f));
+            dockRail.localScale=new Vector3(1,1,.42f);
             dockRail.localRotation=Quaternion.Euler(8,0,0);
             m.Box(dockRail,0,-.13f,.92f,.51f,.058f,.95f,Dark);
             for(int j=0;j<6;j++) m.Box(dockRail,0,-.08f,.53f+j*.157f,.48f,.043f,.078f,Tin);
@@ -188,7 +189,7 @@ namespace Potato
             flashBin=incomingIndex=index;
             packDelivery=moved;
             countAfterDelivery=f.Stock(index).count;
-            TransferEffect(moved,true,new Vector3(Handling.OutboxX,.7f,BeltZ),incomingPacks);
+            TransferEffect(moved,true,new Vector3(Handling.X(0),1.4f,5.3f),incomingPacks);
         }
         public void MoveOne(Tuber item)
         {

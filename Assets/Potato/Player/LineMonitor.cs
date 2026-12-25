@@ -48,7 +48,7 @@ namespace Potato
             Text(x+4,belt+34,64,20,f.hopper+" / "+f.HopperLimit,12.5f,f.hopper==0?bad:muted,true,TextAnchor.MiddleCenter);
             Symbol(Icon.Raw+(int)f.Made,x+w-54,y+32,44);
             Text(x+w-66,belt+16,62,20,"Towar",12.5f,cream,true,TextAnchor.MiddleCenter);
-            Text(x+w-66,belt+34,62,20,f.outCount+" / "+Farm.Capacity,12.5f,f.outCount==Farm.Capacity?bad:muted,true,TextAnchor.MiddleCenter);
+            Text(x+w-66,belt+34,62,20,f.DepotCount+" / "+f.DepotLimit,12.5f,f.DepotCount>=f.DepotLimit?bad:muted,true,TextAnchor.MiddleCenter);
 
             Symbol(Icon.Rise,x+14,y+152,28);
             Text(x+48,y+151,60,30,"Rozpęd",15,cream,true);
@@ -65,7 +65,7 @@ namespace Potato
             if(f.OutBlocked) return f.autoPack?"Regał pełny. Wyślij towar.":f.DriverTakes(Farm.Goods.Products)?"Kierowca zabierze towar po powrocie":"Zabierz towar, bo taśma stoi";
             int jam=game.Bottleneck();
             if(jam>=0) return f.owns[jam]?"Najwolniejszy: "+rules.machines[jam].label.ToLower():"Zakręć: "+rules.recipes[jam].station.ToLower();
-            if(f.OnLine==f.outCount) return f.rawStock.Empty?"Brakuje ziemniaków":"Wsyp ziemniaki do leja";
+            if(f.OnLine==f.DepotCount) return f.rawStock.Empty?"Brakuje ziemniaków":"Wsyp ziemniaki do leja";
             if(f.GoodsCollected && f.owns[5] && !f.autoPack) return "Włącz odkładanie na regał";
             if(f.CellarCount>=f.CellarLimit) return "Magazyn pełny. Linia jest za wolna na te pola.";
             if(f.owns[Farm.Intake] && !f.autoIntake) return "Podajnik do leja jest wyłączony";

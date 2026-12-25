@@ -75,7 +75,7 @@ static class FlowTests
             void Lot(Batch lot) => Count(lot.count,lot.quality,lot.stage);
             Lot(f.workerLoad);
             Lot(f.rawStock);
-            Lot(f.Outbox);
+            for(int i=0;i<f.DepotKinds;i++) Lot(f.DepotLot(i));
             for(int i=0;i<Farm.StockCount;i++) Lot(f.Stock(i));
             if(f.hopper>0) Count(f.hopper,f.hopperGrades/f.hopper,Stage.Raw);
             foreach(var row in f.line) Count(row.count,row.quality,row.stage);
@@ -120,7 +120,7 @@ static class FlowTests
             if(waitingForRestart && moved==0) { restarts++; waitingForRestart=false; }
             if(!savedBelt && f.line.Count>5) { Reload(); savedBelt=true; }
 
-            bool blocked=Enumerable.Range(0,3).All(i=>f.Stock(i).count==f.RackLimit) && f.outCount==Farm.Capacity &&
+            bool blocked=Enumerable.Range(0,3).All(i=>f.Stock(i).count==f.RackLimit) && f.DepotCount==f.DepotLimit &&
                 f.HopperFree<perCrop && f.CellarLimit-f.CellarCount<perCrop && b.WorkerTarget()==-1;
             if(blocked && !drain)
             {

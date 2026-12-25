@@ -115,7 +115,7 @@ static class EmpireTests
             Whole(f.rawStock);
             Count(f.hopper,Stage.Raw);
             foreach(var row in f.line) Count(row.count,row.stage);
-            Count(f.outCount,Stage.Packed);
+            Count(f.DepotCount,Stage.Packed);
             for(int i=0;i<Farm.StockCount;i++) Count(f.Stock(i).count,Stage.Packed);
             expenses=investment+sown+fertilized+crops+work/10+small/100;
             Require(f.energyRemainder==work%10 && f.groszy==small%100 && f.Valid() && f.hand.Empty && !f.grip.Present && f.loose.Count==0 &&
@@ -125,9 +125,9 @@ static class EmpireTests
                 "Niezgodna sprzedaż, produkcja lub bilans finansowy");
         }
 
-        // Stop dispatch for two days, then let the line drain. Pause intake in the
+        // Stop dispatch for three days, then let the line drain. Pause intake in the
         // middle of its cooldown while the courier continues to collect packages.
-        int daySteps=(int)(Farm.Day*hz), stop=4*daySteps;
+        int daySteps=(int)(Farm.Day*hz), stop=5*daySteps;
         for(step=0;step<stop+2*daySteps;step++)
         {
             if(step>=stop && f.workerLoad.Empty) f.workerPaused=true;
@@ -137,7 +137,7 @@ static class EmpireTests
             }
             if(courierOn<0 && f.courierTimer>=5)
             {
-                courierOn=step+2*daySteps;
+                courierOn=step+3*daySteps;
                 courierTime=f.courierTimer;
                 stoppedSales=f.sold;
                 Require(game.ToggleDevice(Farm.Courier) && !f.autoCourier,"Wstrzymanie kuriera");
@@ -182,7 +182,7 @@ static class EmpireTests
             if(blocked && value>0) resumed=true;
             peak=Math.Max(peak,f.CellarCount);
             if(!f.autoCourier && f.CellarCount==f.CellarLimit && game.WorkerTarget()==-1 &&
-                f.outCount==Farm.Capacity && f.HopperFree==0)
+                f.DepotCount==f.DepotLimit && f.HopperFree==0)
             {
                 blocked=true;
                 if(!loadedFull) { Reload(); loadedFull=true; }
@@ -193,7 +193,7 @@ static class EmpireTests
         check(sown>0 && fertilized>0 && crops>0 && delivered>0 && intakes>0,
             "Automatyczna uprawa i dostawy Mai do magazynu nieobranych");
         check(courierOn>0 && peak==400 && blocked && resumed && pickups>1,
-            "Dwie doby bez kuriera, pełne 400 miejsc i wznowienie odbiorów");
+            "Trzy doby bez kuriera, pełne 400 miejsc i wznowienie odbiorów");
         check(intakeOn>0 && resumedIntake && loadedFull && saved==3,
             "Zapis podczas obu pauz i przy pełnej linii, potem ponowne podawanie");
         check(f.day>=5 && f.workerPaused && sales==harvested &&

@@ -439,3 +439,9 @@ MonoBehaviour:
     seconds: 1
     max: 8
     growth: 1.6
+  - label: "Magazyn towarów"
+    description: "Więcej miejsca na końcu taśmy."
+    cost: 60
+    seconds: 1
+    max: 9
+    growth: 1.75

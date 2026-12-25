@@ -54,9 +54,9 @@ static class StationTests
         int riding=f.line.Where(r => r.at>Farm.Gate(1)).Sum(r => r.count), before=f.OnLine;
         check(riding>4 && b.BuildStation() && f.Valid() && f.Queue(1)<=f.line.Count,"Obieraczkę można dostawić przy pełnej taśmie");
         Crank(400);
-        check(f.OutBlocked && f.outStage==1 && f.outCount==riding && f.OnLine==before && f.Valid(),"Obrane ziemniaki czekają, aż ze skrzyni znikną umyte");
+        check(f.outStage==1 && f.outCount==riding && f.DepotKinds==2 && f.OnLine==before && f.Valid(),"Obrane ziemniaki trafiają do magazynu obok umytych");
         int washed=b.TakePacks();
-        check(washed==riding && washed<20 && f.hand.stage==Stage.Washed && b.PreviewPacks()==0 && b.Sell(),"Umyte odbiera się osobno");
+        check(washed==riding && washed<20 && f.hand.stage==Stage.Washed && b.PreviewPacks()==0 && f.outStage==2 && b.Sell(),"Umyte odbiera się osobno");
         Crank(2500);
         check(f.outStage==2 && f.line.Count==0 && f.outCount==before-washed && f.peels==f.outCount && f.Valid(),"Reszta partii schodzi z taśmy obrana");
 

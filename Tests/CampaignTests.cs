@@ -62,11 +62,6 @@ static class CampaignTests
                     case Goal.Recipe: ok=b.ChooseFlavor(m.id); break;
                     case Goal.Star: f.stars=1; break;
                     case Goal.Peels: f.peels=30; ok=b.SellPeels(); break;
-                    case Goal.Brush:
-                        ok=f.PestsAround;
-                        f.plots[0]=new Plot {soil=Soil.Wet,pests=Farm.Swarm};
-                        ok&=b.Brush(0);
-                        break;
                     case Goal.Contract:
                         b.TickContracts(.1f);
                         f.bins[0]=new Batch(20,90,Stage.Packed) {flavor=f.contracts[0].flavor};

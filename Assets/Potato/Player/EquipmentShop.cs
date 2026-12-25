@@ -24,7 +24,7 @@ namespace Potato
             new int[0],
             new[]{LandCard,FirstLevel+Farm.Compost,Farm.Sprinkler,Farm.Greenhouse,Farm.Pail,Farm.Rake,Farm.Boots,Farm.Silo,Farm.Lane,Farm.Planter,Farm.Feeder,Farm.Digger},
             new[]{Farm.Worker,Farm.FirstHire,Farm.FirstHire+1,Farm.FirstHire+2,Farm.FirstHire+3},
-            new[]{0,1,2,3,4,5,Farm.Width,Farm.Triple,Farm.Rack,Farm.Intake,FirstLevel+Farm.Tuning,Farm.Thermostat,FirstLevel+Farm.Grid},
+            new[]{0,1,2,3,4,5,Farm.Width,Farm.Triple,Farm.Depot,Farm.Rack,Farm.Intake,FirstLevel+Farm.Tuning,Farm.Thermostat,FirstLevel+Farm.Grid},
             new[]{Farm.Driver,Farm.Truck,Farm.Courier,Farm.Surplus,Farm.Kiosk,Farm.Pallet,FirstLevel+Farm.Brand,FirstLevel+Farm.Orders,Farm.Premium},
             new[]{Farm.Drone,Farm.Squad,Farm.Guard,Farm.Rain,Farm.Cargo,Farm.Station},
             new int[0],
@@ -95,6 +95,7 @@ namespace Potato
                 case Farm.Pail: return Farm.Capacity+10*level+" szt.";
                 case Farm.Silo: return 100*(1+level)+" szt.";
                 case Farm.Lane: return level==0?"brak":Farm.LaneFields(level)+(Farm.LaneFields(level)<5?" pola":" pól");
+                case Farm.Depot: return Farm.DepotSize*(1+level)+" szt.";
                 case Farm.Rack: return 150*(1+level)+" szt.";
                 case Farm.Triple: return 1+level+(level==0?" rząd":level<4?" rzędy":" rzędów");
                 case Farm.Width: return 2+level+" szt.";
@@ -442,7 +443,7 @@ namespace Potato
                 case Farm.Feeder: return !f.autoFeed?"Pauza":game.FeederReady?"Włączony":"Brak środków lub miejsca";
                 case Farm.Worker: return !f.workerToCellar && f.workshop?"Nosi plon do leja":f.Active(Farm.Lane)?"Wsypuje plon do kosza":"Nosi plon do magazynu";
                 case Farm.Intake: return f.autoIntake?"Włączony":"Pauza";
-                case 5: return f.autoPack?"Towar idzie na regał":"Towar czeka w skrzyni";
+                case 5: return f.autoPack?"Towar idzie na regał":"Towar czeka przy taśmie";
                 case Farm.Courier: return !f.autoCourier?"Pauza":f.courierTimer==0?"Czeka na towar":
                     "Odbiór za "+Mathf.CeilToInt(game.CourierInterval-f.courierTimer)+" s";
                 case Farm.Driver: return DriverState();
