@@ -21,7 +21,7 @@ namespace Potato
         Target aim,last;
         float progress,saveClock,noticeLeft;
         string notice="",lastAction="";
-        enum Panel { Play, Store, Pause, Options, Title, Farms, Credits, Intro }
+        enum Panel { Play, Store, Pause, Options, Title, Farms, Credits, Intro, Chronicle, Found, Ending }
         Panel panel;
         // Only the pause button stops the farm. The shop and the menu do not.
         bool waitRelease, canSave, saveOk, paused;
@@ -91,6 +91,8 @@ namespace Potato
             goalClock=goalPop=0;
             aim=last=null;
             progress=saveClock=noticeLeft=0;
+            medals.Clear();
+            medalTime=endingIn=0;
             canSave=true;
             paused=false;
             Open(Panel.Play);
@@ -189,6 +191,7 @@ namespace Potato
                 return;
             }
             WatchCash(Time.unscaledDeltaTime);
+            if(panel==Panel.Ending) EndingTick(Time.unscaledDeltaTime);
             if(panel==Panel.Store && Input.GetKeyDown(KeyCode.E)) { Open(Panel.Play); return; }
             if(escape)
             {
@@ -197,6 +200,8 @@ namespace Potato
             }
             if(Input.GetKeyDown(KeyCode.P)) { Pause(!paused); return; }
             if(Input.GetKeyDown(KeyCode.K)) { StaffWindow(); return; }
+            if(Input.GetKeyDown(KeyCode.J)) { Open(panel==Panel.Chronicle?Panel.Play:Panel.Chronicle); return; }
+            if(panel==Panel.Found && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Space))) { Open(Panel.Play); return; }
             bool playing=panel==Panel.Play;
             if(playing && Input.GetKeyDown(KeyCode.F9)) { Load(); return; }
             if(playing && Input.GetKeyDown(KeyCode.F5)) Save(true);
@@ -205,6 +210,7 @@ namespace Potato
             float dt=Mathf.Min(.1f,Time.deltaTime);
             gainTime-=dt;
             WatchMissions(dt);
+            WatchChronicle(dt);
             game.Tick(dt);
             WatchBeetles();
             yard.Work(dt);
@@ -288,6 +294,9 @@ namespace Potato
                     Notify((f.order>orders?"Zamówienie zrealizowane!":"Sprzedano")+"   +"+Zl(f.cash-money));
                     break;
                 case Kind.Hopper: PourIn(); break;
+                case Kind.Basket: FillBasket(i); break;
+                case Kind.Keepsake: PickUp(i); break;
+                case Kind.Vault: UseVault(); break;
                 case Kind.Outbox: TakePacks(); break;
                 case Kind.Prize:
                     int bonus=game.CatchPrize();
@@ -324,6 +333,9 @@ namespace Potato
             if(t.kind==Kind.Prize) return ("Rekordowa bulwa!   +"+Zl(game.PrizeValue),.01f);
             if(t.kind==Kind.Hopper || t.kind==Kind.Outbox) return LineEnd(t.kind);
             if(t.kind==Kind.Truck) return TruckLabel();
+            if(t.kind==Kind.Basket) return BasketLabel(i);
+            if(t.kind==Kind.Keepsake) return ("Podnieś: "+Keepsakes.At(i).name.ToLower(),.01f);
+            if(t.kind==Kind.Vault) return (game.CanOpenVault?"Otwórz piwnicę dziadka":f.vault?"Przeczytaj list z piwnicy":"Piwnica dziadka   •   pamiątki "+f.KeepsakeCount+" z "+Keepsakes.Count,.1f);
             if(!f.carrying && t.kind!=Kind.Plot) return ("Najpierw podnieś wiadro",0);
             switch(t.kind)
             {

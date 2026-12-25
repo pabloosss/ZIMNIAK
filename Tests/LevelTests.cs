@@ -12,9 +12,9 @@ static class LevelTests
     public static void Run(Rules rules, Action<bool,string> check)
     {
         var active=Enumerable.Range(0,Farm.EquipmentCount).Where(i=>!Farm.Retired(i)).ToArray();
-        check(active.Length==40 && active.Select(i=>rules.machines[i].label).Distinct().Count()==40 &&
-            active.Count(i=>rules.machines[i].max>=4)==39,"40 ulepszeń, w tym 39 z wieloma poziomami");
-        var f=new Farm {workshop=true,steps=6,cash=1000};
+        check(active.Length==41 && active.Select(i=>rules.machines[i].label).Distinct().Count()==41 &&
+            active.Count(i=>rules.machines[i].max>=4)==40,"41 ulepszeń, w tym 40 z wieloma poziomami");
+        var f=new Farm {workshop=true,steps=6,cash=1000,land=Farm.MaxBeds};
         var g=new Business(f,rules);
         check(!g.Purchase(Farm.Squad) && !g.Purchase(16) && !g.Purchase(12) && !g.Improve(Farm.Boots) && !g.Improve(-1) && !g.Improve(Farm.EquipmentCount) &&
             f.cash==1000,"Zablokowany lub wycofany zakup nie pobiera opłaty");
@@ -57,7 +57,7 @@ static class LevelTests
         check(g.LinkDocks() && f.autoPack && !f.autoWash && f.autoIntake && !f.autoCourier &&
             !g.LinkDocks() && f.cash==spent,"Skrót połączeń włącza transport bez wznawiania kuriera");
         g.ToggleDevice(Farm.Courier);
-        int rawSold=0, dug=0, gathered=0, sent=0, kiosk=0, peak=0, reloads=0;
+        int rawSold=0, renumbered=0, dug=0, gathered=0, sent=0, kiosk=0, peak=0, reloads=0;
         int ticksPerDay=(int)(Farm.Day/dt);
         for(int tick=0;tick<ticksPerDay*3;tick++)
         {
@@ -75,6 +75,8 @@ static class LevelTests
             // PhysX motion is tested separately in Unity.
             foreach(var p in f.loose) { p.vx=p.vy=p.vz=0; p.y=.24f; }
             g.Tick(dt);
+            // Potatoes get new numbers when they fall from the belt into the store.
+            renumbered+=g.laneArrived;
             g.TickFieldMachines(dt,-1);
             g.TickAgriculture(dt,-1);
             if(g.dugBed>=0) dug++;
@@ -90,9 +92,9 @@ static class LevelTests
             int driven=f.rawSold;
             g.TickDriver(dt);
             rawSold+=f.rawSold-driven;
-            int total=f.TruckCount+f.loose.Count+f.CellarCount+f.sold+rawSold+f.workerLoad.count+f.OnLine;
+            int total=f.TruckCount+f.loose.Count+f.CellarCount+f.sold+rawSold+f.workerLoad.count+f.OnLine+f.InTransit;
             for(int i=0;i<Farm.StockCount;i++) total+=f.Stock(i).count;
-            if(total!=f.nextId-1 || !f.Valid() || f.loose.Count>f.LooseLimit) throw new Exception("Bilans jednostek w kroku "+tick);
+            if(total+renumbered!=f.nextId-1 || !f.Valid() || f.loose.Count>f.LooseLimit) throw new Exception("Bilans jednostek w kroku "+tick);
         }
         check(reloads==2 && peak>=16 && peak<=f.LooseLimit && dug>10 && gathered>100 && f.xp==0,
             "Kopaczka, pauza drona i wznowienie z zapisu przy wyłączonej Mai");

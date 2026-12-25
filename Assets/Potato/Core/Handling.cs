@@ -25,6 +25,16 @@ namespace Potato
             float t=(y0-HopperLip)/(y0-y1);
             return Math.Abs(x0+(x1-x0)*t-HopperX)<.5f && Math.Abs(z0+(z1-z0)*t-LineZ)<.56f;
         }
+        // The basket by the field into which a thrown potato has just fallen, or -1.
+        public static int BasketCrossing(int linked,float x0,float y0,float z0,float x1,float y1,float z1)
+        {
+            const float lip=LaneLayout.BasketLip;
+            if(y0<=lip || y1>lip) return -1;
+            float t=(y0-lip)/(y0-y1), x=x0+(x1-x0)*t, z=z0+(z1-z0)*t;
+            for(int i=0;i<linked;i++)
+                if(Math.Abs(x-LaneLayout.BasketX(i))<.38f && Math.Abs(z-LaneLayout.BasketZ(i))<.38f) return i;
+            return -1;
+        }
         public static int FlightSteps(float distance,float step) =>
             (int)Math.Ceiling(Math.Max(.50f,Math.Min(.84f,distance/4.4f))/step);
         public static float X(int i) => 6.55f;

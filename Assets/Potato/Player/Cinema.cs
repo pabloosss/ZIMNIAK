@@ -15,7 +15,7 @@ namespace Potato
         // The farm from a few sides. The belt is worth showing only when the garage is open.
         static readonly Shot[] views=
         {
-            new Shot(17,new Vector3(3.3f,2.3f,-17.6f),new Vector3(3.2f,1.95f,-9.4f),new Vector3(.4f,1.5f,4),new Vector3(-1.4f,1.6f,5)),
+            new Shot(17,new Vector3(.9f,3.9f,-19.4f),new Vector3(1.3f,3.6f,-11.4f),new Vector3(.9f,1.9f,-3),new Vector3(-1.1f,1.7f,3)),
             new Shot(15,new Vector3(1.9f,1.15f,-13.6f),new Vector3(-.2f,1.35f,-13.9f),new Vector3(-5.4f,.35f,-9.6f),new Vector3(-7.6f,.5f,-9.2f)),
             new Shot(16,new Vector3(-6.2f,1.95f,2.5f),new Vector3(2.3f,1.85f,2.7f),new Vector3(-3.6f,1.05f,6),new Vector3(-.9f,1.1f,6)),
             new Shot(18,new Vector3(15.5f,6.6f,-25),new Vector3(11,8.4f,-27),new Vector3(-4,0,-6),new Vector3(-6,0,-3))

@@ -47,10 +47,12 @@ namespace Potato
         const float FlowHeight=122;
         void FarmFlow(float x,float y,float w)
         {
-            int n=f.workshop?5:3;
+            bool lane=f.owns[Farm.Lane];
+            int n=(f.workshop?5:3)+(lane?1:0);
             const float gap=24;
             float each=(w-gap*(n-1))/n;
             int weak=game.Weakest==Choke.None?-1:game.Weakest==Choke.Field?0:!f.workshop || game.Weakest==Choke.Hopper?1:game.Weakest==Choke.Belt?2:3;
+            if(lane && weak>0) weak++;
             bool narrow=each<130;
             int busy=0;
             for(int i=0;i<f.Area;i++) if(f.plots[i].soil==Soil.Wet || f.plots[i].soil==Soil.Ripe) busy++;
@@ -73,6 +75,7 @@ namespace Potato
             int sellers=f.PeopleAt(Post.Stall)+(f.Active(Farm.Driver)?1:0);
             Stage(LandCard,"Pole",PerMinute(game.grown.PerMinute),"rośnie "+busy+" z "+f.Area,(float)busy/f.Area,
                 f.PeopleAt(Post.Field)+(f.owns[Farm.Worker] && !f.workerPaused?1:0));
+            if(lane) Stage(Farm.Lane,"Taśma",f.InTransit+" szt.","pola "+Mathf.Min(f.Linked,f.Fields)+" z "+f.Fields,(float)f.InTransit/(Farm.BasketLimit*Mathf.Max(1,f.Linked)),0);
             Stage((int)Icon.Crate,"Magazyn",f.CellarCount+" / "+f.CellarLimit,f.workshop?"w leju "+f.hopper+" / "+f.HopperLimit:"ziemniaki do sprzedania",
                 (float)f.CellarCount/f.CellarLimit,f.PeopleAt(Post.Store));
             if(f.workshop)
@@ -80,7 +83,7 @@ namespace Potato
                 float speed=game.LineThroughput;
                 int motors=0;
                 for(int i=0;i<Farm.Machines;i++) if(f.owns[i]) motors++;
-                Stage(Farm.Width,"Taśma",PerMinute(game.packed.PerMinute),speed>0?"może "+PerMinute(speed*60):"silniki "+motors+" z "+f.steps,
+                Stage(Farm.Width,lane?"Maszyny":"Taśma",PerMinute(game.packed.PerMinute),speed>0?"może "+PerMinute(speed*60):"silniki "+motors+" z "+f.steps,
                     speed>0?(float)game.packed.PerMinute/(speed*60):(float)motors/f.steps,f.PeopleAt(Post.Belt));
                 Stage(Farm.Rack,"Regał",f.GoodsStored+" / "+3*f.RackLimit,"z taśmy "+f.outCount+" / "+Farm.Capacity,(float)f.GoodsStored/(3*f.RackLimit),0);
             }

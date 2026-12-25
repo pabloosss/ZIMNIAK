@@ -49,8 +49,8 @@ namespace Potato
         public bool Upgrade()
         {
             if(version==SaveVersion) return Valid();
-            if(version>=1 && version<13) WidenCatalog();
-            if(version>=11 && version<=13) return UpgradeCampaign();
+            if(version>=1 && version<15) WidenCatalog();
+            if(version>=11 && version<=14) return UpgradeCampaign();
             if(version==10) return UpgradeLine();
             if(version==9) return UpgradeLine();
             if(version==8) return UpgradeLand();
@@ -155,10 +155,10 @@ namespace Potato
             return UpgradeLine();
         }
         // Up to format 9 the catalog had 54 entries and a single collecting drone.
-        // Format 10 had 61 of them, format 11 had 62 and format 12 had 65.
+        // Format 10 had 61 of them, format 11 had 62, format 12 had 65 and formats 13 and 14 had 70.
         void WidenCatalog()
         {
-            bool Old<T>(T[] list) => list?.Length==54 || list?.Length==61 || list?.Length==62 || list?.Length==65;
+            bool Old<T>(T[] list) => list?.Length==54 || list?.Length==61 || list?.Length==62 || list?.Length==65 || list?.Length==70;
             if(Old(owns)) Array.Resize(ref owns,EquipmentCount);
             if(Old(disabled)) Array.Resize(ref disabled,EquipmentCount);
             if(Old(extra)) Array.Resize(ref extra,EquipmentCount);
@@ -214,9 +214,10 @@ namespace Potato
         bool UpgradeCampaign()
         {
             // Up to format 13 the garage came with all six machines.
-            steps=workshop?Machines:0;
+            if(version<14) steps=workshop?Machines:0;
             SettleLots();
             version=SaveVersion;
+            StartChronicle();
             // New steps were added between the old ones, so find the first one still ahead.
             mission=0;
             SkipMissions();

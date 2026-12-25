@@ -1,5 +1,5 @@
 // Every icon is drawn in a 96 × 96 box. Order here is the order in the sheet, so only append.
-// The first 70 match equipment ids, the next 6 levels, the next 5 flavours, then Icon in Paint.cs.
+// The first 71 match equipment ids, the next 6 levels, the next 5 flavours, then Icon in Paint.cs.
 const O='#3a2216', W=3.6;
 const st=`stroke="${O}" stroke-width="${W}" stroke-linejoin="round" stroke-linecap="round"`;
 const p=(d,f)=>`<path d="${d}" fill="${f}" ${st}/>`;
@@ -199,6 +199,8 @@ const equipment=[
  person('#b84b7a','#f2be98','#8a3b24',chef(),at(76,74,.8,0,coin()),1),
  // 69 bigger pail
  at(44,56,1.5,0,bucket())+at(30,38,.6,-10,potato())+at(48,34,.66,14,potato())+at(60,42,.55,-20,potato())+at(80,20,.8,0,plus(0,0)),
+ // 70 belt from the field
+ l('M20 36V88M76 36V88',O,9)+l('M20 36V88M76 36V88',steelD,4)+r(4,28,88,14,7,dark)+[14,32,50,68,83].map(x=>c(x,35,3.6,steel)).join('')+at(24,17,.62,-12,potato())+at(50,15,.62,8,potato('#eebd76','#cf9348'))+at(76,17,.62,-6,potato())+p('M30 60H66L60 88H36Z',wood)+l('M33 70H63M35 79H61',woodD,3)+at(41,57,.42,-10,potato())+at(56,57,.42,14,potato('#eebd76','#cf9348')),
 ];
 // salt grains under the shaker
 equipment[4]+=[[22,64],[14,74],[28,78],[18,86],[34,88],[30,66]].map(([x,y])=>`<rect x="${x-3}" y="${y-3}" width="6" height="6" rx="1.5" fill="#fff" stroke="${O}" stroke-width="1.8"/>`).join('');
@@ -260,6 +262,23 @@ const single=[
  at(48,46,1.45,0,beetle()),                                                                         // Beetle
  p('M20 34H76L70 88H26Z',wood)+l('M22 50H74M24 70H72',dark,5)+l('M30 34C22 12 44 10 40 26C40 8 62 8 56 28C60 14 78 18 66 34',O,13)+l('M30 34C22 12 44 10 40 26C40 8 62 8 56 28C60 14 78 18 66 34',pot,7), // Peels
  r(18,14,24,68,7,cream)+r(54,14,24,68,7,cream),                                                     // Pause
+ at(48,48,1,-38,arc('M22 0H-30M-22 0V14M-10 0V11',gold,8)+c(26,0,17,gold)+c(26,0,7,'#6d4a22')+hi('M17-8C20-12 25-13 29-12',3)),       // Key
+ p('M12 20C24 12 38 12 48 20C58 12 72 12 84 20V80C72 72 58 72 48 80C38 72 24 72 12 80Z',cream)+l('M48 20V80')+l('M20 32C28 28 34 28 41 31M20 44C28 40 34 40 41 43M20 56C28 52 34 52 41 55M55 31C62 28 68 28 76 32M55 43C62 40 68 40 76 44',woodD,3.4)+p('M64 14V38L70 33L76 38V15Z',red), // Book
+ p('M28 8H44L52 34L38 40Z',red)+p('M68 8H52L44 34L58 40Z','#b53526')+c(48,60,28,goldD)+c(48,58,26,gold)+at(48,58,.78,0,star(cream)),        // Medal
+ r(14,14,68,68,12,'#8a6a4c')+r(22,22,52,52,7,'#6d5139')+txt(48,66,50,'?'),                              // Unknown
+ // The twelve keepsakes, in the order of Core/Keepsakes.cs.
+ p('M12 60C10 30 34 18 54 24C74 28 84 42 82 58C62 52 34 54 12 60Z','#7a6c60')+p('M10 60C30 52 58 52 74 62C60 76 24 78 10 60Z','#51473f')+l('M48 24C46 34 45 44 45 54M30 30C30 42 28 50 26 56M66 30C64 40 63 48 62 54','#5c5148',3)+dot(50,23,4,'#51473f')+hi('M26 36C30 30 36 28 42 27'),
+ at(48,48,1.15,45,p('M-8-14H8V14H-8Z',steel)+p('M-12-14C-22-22-18-38-7-40V-28H7V-40C18-38 22-22 12-14Z',steel)+p('M-12 14C-22 22-18 38-7 40V28H7V40C18 38 22 22 12 14Z',steel)+hi('M-3-8V8')),
+ l('M52 24C70 10 88 22 84 40C82 50 74 54 78 66',O,9)+l('M52 24C70 10 88 22 84 40C82 50 74 54 78 66',gold,4)+r(40,14,12,12,4,goldD)+c(44,56,31,goldD)+c(44,54,29,gold)+c(44,54,21,cream)+l('M44 40V54L54 60',O,4.4)+dot(44,54,3.4,red),
+ at(48,48,1,-14,r(-40,-18,80,36,9,red)+r(-34,-9,68,18,4,cream)+[-28,-18,-8,2,12,22].map(x=>r(x,-6,6.5,12,1.5,dark)).join('')+hi('M-32-14H24',3.4)),
+ r(28,8,40,14,5,red)+p('M26 22H70C80 30 80 78 72 86H24C16 78 16 30 26 22Z','#cfe9e6')+p('M20 52H76C78 68 76 80 72 86H24C20 80 18 68 20 52Z','#c9a050')+[[30,62],[42,68],[54,61],[66,69],[36,78],[50,78],[63,79]].map(([x,y])=>dot(x,y,4,'#8a5532')).join('')+r(32,32,32,14,3,cream)+hi('M26 34C24 40 24 44 24 48'),
+ arc('M28 84C2 60 14 14 48 14S94 60 68 84','#8d7c70',15)+[[22,66],[20,44],[33,26],[63,26],[76,44],[74,66]].map(([x,y])=>dot(x,y,3.4,O)).join(''),
+ at(48,48,1,-5,r(-34,-38,68,76,5,wood)+r(-26,-30,52,60,2,'#ecd9ae')+e(-11,-8,8,9,'#e8b48a')+e(12,-10,8,9,'#e8b48a')+p('M-22 28C-22 8-2 4 0 14V28Z','#5a4135')+p('M24 28C24 6 4 4 0 14V28Z','#c26a5a')+p('M-20-11C-20-22-2-22-2-11Z','#51473f')+p('M4-9C2-24 24-24 20-6L17-12Z','#8a5532')),
+ l('M30 14L48 46L66 14M48 46V88',O,17)+l('M30 14L48 46L66 14M48 46V88',wood,10)+l('M30 16C32 40 40 62 56 60C68 58 66 34 66 16',O,8)+l('M30 16C32 40 40 62 56 60C68 58 66 34 66 16',red,3.6)+at(52,60,.7,8,r(-12,-7,24,14,3,'#5a4135')),
+ p('M16 20C24 14 34 24 48 20S72 14 80 20V76C72 82 62 72 48 76S24 82 16 76Z','#efd9a6')+[[24,28],[43,30],[62,27],[24,52],[43,54],[62,51]].map(([x,y])=>r(x,y,13,16,2,'#a9744a')).join('')+l('M20 47C36 44 60 48 76 46',leafD,3.4)+at(70,70,.45,0,p('M-16-16L16 16M16-16L-16 16',red)+l('M-14-14L14 14M14-14L-14 14',red,8)),
+ l('M26 26C6 22 10 54 34 50M70 26C90 22 86 54 62 50',O,11)+l('M26 26C6 22 10 54 34 50M70 26C90 22 86 54 62 50',goldD,5)+p('M24 14H72C74 44 64 58 48 60C32 58 22 44 24 14Z',gold)+r(43,58,10,14,2,goldD)+r(28,70,40,14,4,wood)+at(48,34,.6,-10,potato())+hi('M30 20C30 34 33 42 38 48'),
+ r(10,24,76,52,5,cream)+l('M12 27L48 54L84 27')+l('M12 74L38 48M84 74L58 48',O,3)+c(48,56,12,red)+l('M43 56L47 60L54 52','#ffd9d0',3.4),
+ p('M18 14H74C78 14 80 16 80 20V82C80 86 78 88 74 88H18Z','#b04a4c')+p('M24 20H72V82H24Z',cream)+r(14,14,12,74,3,'#8c3638')+at(50,40,.62,0,slice())+l('M34 62H64M34 72H56',woodD,4),
 ];
 module.exports=[...equipment,...levels,...flavors,...single];
-if(equipment.length!==70||levels.length!==6||flavors.length!==5) throw Error('Zła liczba ikon '+equipment.length);
+if(equipment.length!==71||levels.length!==6||flavors.length!==5) throw Error('Zła liczba ikon '+equipment.length);

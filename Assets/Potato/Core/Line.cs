@@ -236,6 +236,7 @@ namespace Potato
             row.prize=false;
             f.line[i]=row;
             int money=PrizeValue;
+            f.records++;
             Earn(money);
             return money;
         }

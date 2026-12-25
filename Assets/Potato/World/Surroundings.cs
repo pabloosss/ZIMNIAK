@@ -28,7 +28,7 @@ namespace Potato
             Tractor(new Vector3(12.9f,0,4.9f));
             Scarecrow(new Vector3(14.6f,0,-9.2f));
             // Lamps along the middle lane show the way to the far fields.
-            for(int j=0;j<3;j++) LaneLamp(4.5f,-9.1f-j*7.7f);
+            for(int j=0;j<3;j++) LaneLamp(4.5f,-7.4f-j*9.6f);
             Woods();
             Yardware();
             BuildAmbience();
@@ -198,6 +198,7 @@ namespace Potato
             if(PathDepth(x,z)>-.1f || OnField(x,z)) return false;
             if(x>-7.9f && x<7.9f && z>2.2f && z<8.3f) return false;
             if(x<-6.7f && x>-9.6f && z>-8.5f && z<1.2f || x>6.4f && x<10.4f && z>-3.4f && z<7.2f) return false;
+            if(x>11 && x<15.2f && z>-8.4f && z<-3.4f) return false;
             return !Near(x,z,PondAt.x,PondAt.z,8.4f) && Mathf.Abs(z+34)>3.3f &&
                 !(Mathf.Abs(x-24)<4.2f && Mathf.Abs(z-13)<3.3f) && !Near(x,z,-16,15,2.9f);
         }
@@ -529,7 +530,8 @@ namespace Potato
             Hay(14.7f,7.1f,4); Hay(13.6f,7.2f,-9); Hay(14.2f,7.15f,2,.46f);
             Barrel(10.9f,7.2f,.9f,Dark);
             Wall(-8.6f,.6f,4.9f,1.3f,1.2f,4.6f);
-            Wall(14.1f,.5f,7.15f,2.2f,1,.8f);
+            Wall(14.1f,.23f,7.15f,2.2f,.46f,.8f);
+            Wall(14.2f,.69f,7.15f,1,.46f,.6f);
             // A weather vane on the ridge of the garage.
             m.Can(set,0,6.1f,5.2f,.05f,1.3f,Dark);
             m.Box(set,0,6.35f,5.2f,.9f,.035f,.035f,Dark);

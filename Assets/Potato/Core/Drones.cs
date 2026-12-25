@@ -41,7 +41,8 @@ namespace Potato
     {
         // What each collector is flying to, and what it has just picked up.
         internal readonly Loose[] droneTarget=new Loose[Farm.MaxCollectors];
-        internal readonly int[] gathered=new int[Farm.MaxLoad*Farm.MaxCollectors], gatheredBy=new int[Farm.MaxLoad*Farm.MaxCollectors];
+        internal readonly int[] gathered=new int[Farm.MaxLoad*Farm.MaxCollectors], gatheredBy=new int[Farm.MaxLoad*Farm.MaxCollectors],
+            gatheredTo=new int[Farm.MaxLoad*Farm.MaxCollectors];
         internal int gatheredCount;
         const int RoomToResume=10;
         bool storeFull;
@@ -82,13 +83,17 @@ namespace Potato
                 f.droneTargets[drone]=target;
                 f.droneCycles[drone]=0;
             }
-            if(target==0 || !Cycle(ref f.droneCycles[drone],dt*f.DroneRate,Farm.Drone)) return;
+            if(target==0) return;
+            // A basket by the field is much closer than the store.
+            int basket=BasketNear(goal);
+            if(!Cycle(ref f.droneCycles[drone],dt*f.DroneRate*(basket>=0?ShortFlight:1),Farm.Drone)) return;
             f.droneTargets[drone]=0;
             f.droneCycles[drone]=0;
-            if(!CatchInCellar(target)) return;
-            Carry(target,drone);
+            bool Drop(int id) => basket>=0?CatchInBasket(basket,id):CatchInCellar(id);
+            if(!Drop(target)) return;
+            Carry(target,drone,basket);
 
-            // Revalidate each neighbour and available space. CatchInCellar removes the
+            // Revalidate each neighbour and available space. Drop removes the
             // current item from the loose list, so visit it in reverse.
             int load=1;
             for(int i=f.loose.Count-1;i>=0 && load<f.DroneLoad;i--)
@@ -96,14 +101,15 @@ namespace Potato
                 var p=f.loose[i];
                 float dx=p.x-goal.x, dz=p.z-goal.z;
                 if(dx*dx+dz*dz>1.5f*1.5f || !Collectible(p,workingBed) || Claimed(p,drone)) continue;
-                if(!CatchInCellar(p.item.id)) break;
-                Carry(p.item.id,drone);
+                if(!Drop(p.item.id)) break;
+                Carry(p.item.id,drone,basket);
                 load++;
             }
         }
-        void Carry(int id,int drone)
+        void Carry(int id,int drone,int basket)
         {
             gathered[gatheredCount]=id;
+            gatheredTo[gatheredCount]=basket;
             gatheredBy[gatheredCount++]=drone;
         }
 

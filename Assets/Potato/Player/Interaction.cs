@@ -72,8 +72,8 @@ namespace Potato
         }
         string FitError() =>
             f.hand.count>=f.PailLimit?"Wiadro jest pełne":"W wiadrze jest inny produkt";
-        bool AimedThrow => aim && (aim.kind==Kind.Stock || aim.kind==Kind.Cellar || aim.kind==Kind.Hopper || aim.kind==Kind.Bucket && !f.carrying);
-        bool ClearToCatch => aim.kind==Kind.Cellar?game.PreviewDeposit()>0:aim.kind==Kind.Hopper?game.PreviewPour()>0:
+        bool AimedThrow => aim && (aim.kind==Kind.Stock || aim.kind==Kind.Cellar || aim.kind==Kind.Hopper || aim.kind==Kind.Basket || aim.kind==Kind.Bucket && !f.carrying);
+        bool ClearToCatch => aim.kind==Kind.Cellar?game.PreviewDeposit()>0:aim.kind==Kind.Hopper?game.PreviewPour()>0:aim.kind==Kind.Basket?game.PreviewLoad(aim.index)>0:
             aim.kind==Kind.Stock?game.CanDeposit(aim.index):game.Fits(f.grip);
         int Launch(bool toss,out Vector3 pos,out Vector3 vel)
         {
@@ -88,6 +88,7 @@ namespace Potato
             if(toss && AimedThrow)
             {
                 Vector3 target=aim.kind==Kind.Cellar?yard.CellarMouth(aim.index):
+                    aim.kind==Kind.Basket?yard.BasketMouth(aim.index):
                     aim.kind==Kind.Hopper?new Vector3(Handling.HopperX,Handling.HopperLip,Handling.LineZ):
                     aim.kind==Kind.Stock?yard.Mouth(aim.index):new Vector3(f.bucketX,Handling.BucketLip,f.bucketZ);
                 Vector3 delta=target-pos;
@@ -185,6 +186,7 @@ namespace Potato
             {
                 progress=0;
                 if(key && aim && aim.kind==Kind.Hopper) PourIn();
+                else if(key && aim && aim.kind==Kind.Basket) FillBasket(aim.index);
                 else if(key)
                 {
                     bool close=aim && aim.kind==Kind.Bucket;

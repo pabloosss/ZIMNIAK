@@ -30,7 +30,7 @@ Nowa farma po zdobyciu złotych ziemniaków też zaczyna od jednej grządki.
 
 ### Kampania
 
-Panel w lewym górnym rogu zawsze pokazuje jeden następny krok: co zrobić lub kupić, dlaczego warto, ile już uzbierano i gdzie to kupić. Pod nim widać czynność do wykonania w tej chwili. Kampania ma 80 kroków w ośmiu rozdziałach: Jedna grządka (6), Małe pole (6), Od ziemniaka do chipsa (12), Maszyny zamiast rąk (15), Pole bez rąk (11), Eskadra dronów (8), Duża farma (13), Imperium (9).
+Panel w lewym górnym rogu zawsze pokazuje jeden następny krok: co zrobić lub kupić, dlaczego warto, ile już uzbierano i gdzie to kupić. Pod nim widać czynność do wykonania w tej chwili. Kampania ma 83 kroki w ośmiu rozdziałach: Jedna grządka (6), Małe pole (6), Od ziemniaka do chipsa (12), Maszyny zamiast rąk (16), Pole bez rąk (11), Eskadra dronów (9), Duża farma (14), Imperium (9).
 
 - Za każdy krok jest nagroda, przy zakupach 10% ceny.
 - Krok wykonany wcześniej zalicza się od razu.
@@ -42,7 +42,19 @@ Panel w lewym górnym rogu zawsze pokazuje jeden następny krok: co zrobić lub 
 
 Gra zaczyna się ekranem tytułowym. W tle kamera ogląda ostatnio zapisaną farmę, a przed pierwszą grą dużą, pracującą farmę pokazową (`Farm.Showcase`), której nikt nie zapisuje. Są trzy miejsca na farmy. **Kontynuuj** otwiera najnowszą, **Nowa gra** zajmuje pierwsze wolne miejsce i nigdy nie nadpisuje istniejącej. Usunięcie farmy wymaga potwierdzenia.
 
-Nowa farma zaczyna się listem od dziadka Stefana: zostawił jedną grządkę, wiadro i pięć złotych, a maszyny z garażu musiał kiedyś sprzedać. To tłumaczy, dlaczego gracz odkupuje je po kolei. Po liście trzy krótkie ujęcia pokazują pole, skup i garaż. Esc pomija wstęp.
+Nowa farma zaczyna się listem od dziadka Stefana: zostawił jedną grządkę, wiadro i pięć złotych, a maszyny z garażu musiał kiedyś sprzedać. To tłumaczy, dlaczego gracz odkupuje je po kolei. Dopisek na końcu listu mówi o dwunastu pamiątkach i piwnicy. Po liście trzy krótkie ujęcia pokazują pole, skup i garaż. Esc pomija wstęp.
+
+### Pamiątki i piwnica dziadka
+
+To druga nić gry obok kampanii. Nagradza rozglądanie się po farmie i daje historii koniec.
+
+- Osiem pamiątek jest ukrytych (kaszkiet, klucz trzynastka, zegarek, harmonijka, słoik nasion, podkowa, zdjęcie z babcią, proca). Zagadka w kronice mówi, gdzie szukać. Z bliska widać drobne błyski.
+- Cztery trzeba zapracować: 12 grządek, 3 rekordowe bulwy, 10 umów z miastem i 1000 sprzedanych paczek, liczone ze wszystkich farm w zapisie.
+- Każda podnosi ceny towaru o 2% i ma krótki wpis dziadka. Zdobyte stoją na półkach nad drzwiami piwnicy.
+- Komplet otwiera piwnicę. Gracz czyta drugi list, widzi podsumowanie farmy i dostaje pomnik ziemniaka oraz +20% do cen. Gra toczy się dalej.
+- Nowa farma ze złotym ziemniakiem zachowuje pamiątki, piwnicę, osiągnięcia i sumy statystyk.
+
+**Osiągnięcia** (24) nie dają premii, żeby nikt nie musiał ich robić. Karta z medalem pokazuje się tylko w grze, przy otwartym oknie czeka. Są gotowe do podpięcia pod osiągnięcia Steam: mają stałą kolejność i zapis bitowy.
 
 ## Pole i narzędzia
 
@@ -105,6 +117,19 @@ Co 45. rząd wiezie **rekordową bulwę**. Kliknięta daje premię równą warto
 
 Na końcu taśmy mieści się 20 sztuk jednego towaru i smaku. Gdy skrzynia jest pełna albo leży w niej inny smak, taśma czeka. Paczki zabiera gracz wiadrem albo, po zakupie silnika pakowarki, regał.
 
+## Taśma z pola
+
+Druga taśma w grze wiezie plon z pól do magazynu. Biegnie na słupach nad drogą między polami, na wysokości 2,6 m, więc nikt jej nie obchodzi. Przy każdym podłączonym polu stoi kosz na 60 sztuk z otwartym podnośnikiem.
+
+| Zasada | Wartość |
+| --- | --- |
+| Podłączone pola | 3 na pierwszym poziomie, potem po jednym, do 10 |
+| Porcja | 4 ziemniaki, odstęp co najmniej 0,6 m |
+| Szybkość | 2,4 m/s, około 6 s z najbliższego i 15 s z najdalszego pola |
+| Pełny magazyn | Cała taśma staje, ładunek czeka |
+
+Do kosza wsypują gracz (E albo rzut), Maja, Olek i drony. Dron z koszem przy polu robi krótszy kurs, więc zbiera o połowę szybciej. Ziemniaki na taśmie są liczone jako sztuki z sumą jakości, a w magazynie dostają nowe numery. Następny poziom czeka, aż gracz kupi grządkę na kolejnym polu, żeby nie dało się zapłacić za nic.
+
 ## Magazyn
 
 Przy polu stoi magazyn na 100 surowych ziemniaków. Dwie komory mają wspólny zapas i limit. Przy wsypywaniu gra przenosi tylko tyle sztuk, ile zmieści się w pojemniku. Ze środka można nabrać pełne wiadro lub wyjąć jedną do dłoni. Magazyn zapamiętuje każdą sztukę i jej ocenę. Widoczna jest górna warstwa. Cały zapas trafia do zapisu.
@@ -149,7 +174,7 @@ Pierwszego dnia pięć nawożonych ziemniaków daje na surowo 7 zł, a jako pacz
 
 ### Tempo
 
-Symulacja z powolnym graczem, który trzyma się kampanii: garaż z myjką po około 18 minutach, obieraczka po 19, krajalnica po 22, frytkownica po 30, solniczka po 35, pakowarka po 39, kierowca po 54, pierwszy dron i Bartek po 60, kurier po 85, Olek po 89, Kasia po 107, Hania po 121, wszystkie grządki po około 2 godzinach i 50 minutach. Najdłuższa przerwa między zakupami to około 4 minut. Liczby są orientacyjne, bo symulacja nie zna ruchów prawdziwego gracza.
+Symulacja z powolnym graczem, który trzyma się kampanii: garaż z myjką po około 18 minutach, obieraczka po 19, krajalnica po 22, frytkownica po 30, solniczka po 35, pakowarka po 39, taśma z pola po 50, kierowca po 57, pierwszy dron, Bartek i Maja po 61–64, kurier po 89, Olek po 92, Kasia po 108, Hania po 121, wszystkie grządki po około 2 godzinach i 50 minutach. Najdłuższa przerwa między zakupami to około 5 minut. Liczby są orientacyjne, bo symulacja nie zna ruchów prawdziwego gracza.
 
 ## Rozwój długoterminowy
 
@@ -161,7 +186,7 @@ Zamówienie numer n (od zera) wymaga 12 + 6n paczek i daje 18 + 12n + n² zł. O
 
 ### Ulepszenia z poziomami
 
-Każdy poziom kosztuje więcej od poprzedniego: cena pierwszego poziomu razy wzrost za każdy kupiony. Pełna lista jest w [tabeli ulepszeń](#ulepszenia-w-wersji-040).
+Każdy poziom kosztuje więcej od poprzedniego: cena pierwszego poziomu razy wzrost za każdy kupiony. Pełna lista jest w [tabeli ulepszeń](#ulepszenia-w-wersji-070).
 
 ### Smaki
 
@@ -181,7 +206,7 @@ Gra mierzy tempo zarobku ze sprzedaży bez udziału gracza, po odjęciu kosztów
 
 ### Złote ziemniaki
 
-Liczba złotych ziemniaków do zdobycia to pierwiastek z przychodu farmy podzielonego przez 15 000, zaokrąglony w dół. Każdy daje na stałe +10% do cen i nagród oraz 50 zł na start nowej farmy. Nowa farma zeruje urządzenia, poziomy, przepisy, zapasy, maszyny przy taśmie i serię zamówień.
+Liczba złotych ziemniaków do zdobycia to pierwiastek z przychodu farmy podzielonego przez 15 000, zaokrąglony w dół. Każdy daje na stałe +10% do cen i nagród oraz 50 zł na start nowej farmy. Nowa farma zeruje urządzenia, poziomy, przepisy, zapasy, maszyny przy taśmie i serię zamówień. Pamiątki, piwnica i kronika zostają.
 
 ## Automatyzacja
 
@@ -206,7 +231,7 @@ Gra mierzy w krokach po 5 s, ile ziemniaków wykopano, ile paczek spadło z taś
 | Lej | Jest pusty, choć w magazynie leżą ziemniaki |
 | Pole | Lej i magazyn są puste |
 
-Plan pokazuje pięć miejsc z tempem, zapełnieniem i liczbą osób, taśmę na żywo, rozpęd, stan każdego pracownika i urządzenia oraz trzy zakupy na klawiszach 1, 2 i 3.
+Plan pokazuje pięć miejsc, a z taśmą z pola sześć, z tempem, zapełnieniem i liczbą osób, taśmę na żywo, rozpęd, stan każdego pracownika i urządzenia oraz trzy zakupy na klawiszach 1, 2 i 3.
 
 ### Pracownicy
 
@@ -214,7 +239,7 @@ Okno otwiera klawisz **K** albo zakładka sklepu. Maja zawsze pracuje na polu, k
 
 | Praca | Czas zadania | Co robi |
 | --- | ---: | --- |
-| Pole | 8 s | Najpierw zbiera dojrzałe grządki prosto do magazynu, potem podlewa i strząsa stonkę, na końcu kopie i sadzi. Zostawia 2 zł na zbiór |
+| Pole | 8 s | Najpierw zbiera dojrzałe grządki prosto do kosza albo magazynu, potem podlewa i strząsa stonkę, na końcu kopie i sadzi. Zostawia 2 zł na zbiór |
 | Taśma | 10 s | Pomaga maszynie z zatorem, potem maszynie bez silnika, potem najwolniejszej. Bez silnika przepuszcza rzędy jak korba, z silnikiem dodaje 0,6 podstawowej szybkości |
 | Magazyn | 7 s | Dosypuje do leja po 10 ziemniaków. Gdy pakowarka nie odkłada paczek sama, nosi je na regał po 10 |
 | Stoisko | 10 s | Sprzedaje po 10 paczek z regału po zwykłej cenie, a bez paczek nadmiar ziemniaków ponad 60 |
@@ -225,7 +250,7 @@ Podane czasy dotyczą pierwszego poziomu. Każdy poziom szkolenia dodaje 20% szy
 
 Sadzarka i dozownik nawozu zostawiają 2 zł na zbiór. Urządzenia omijają grządkę obsługiwaną przez gracza i sprawdzają miejsce na przewidywany plon. Dozownik najpierw nawozi podlane grządki, na których plon jest najbliżej dojrzałości. Sadzarka i kopaczka rozpoczynają kolejne poszukiwanie od następnej grządki, żeby regularnie obsługiwać także dalsze pola. Kopaczka i sadzarka omijają cel Mai. Kopaczka uwzględnia wolne miejsce w magazynie oraz limit luźnych surowych ziemniaków (20, a z eskadrą o 8 więcej na każdego dodatkowego drona) na polach automatycznych i w pasie do metra wokół ich grządek. Jeśli gracz podniesie bulwę, po którą leciał dron, dron szuka kolejnej.
 
-Maja najpierw zbiera dojrzałe plony. Potem zajmuje się podlewaniem i siewem. Dostarcza zbiory do magazynu przy polu lub do leja. Gracz wybiera priorytet w oknie pracowników. Gdy pierwszy cel nie przyjmie całej partii, Maja sprawdza drugi. Przy obu zajętych czeka z ładunkiem. Każda dostawa zwiększa tempo pracy i ruchu o 4,5 punktu procentowego, maksymalnie o 60%. Co trzy dostawy Maja odpoczywa przez 12 sekund.
+Maja najpierw zbiera dojrzałe plony. Potem zajmuje się podlewaniem i siewem. Dostarcza zbiory do kosza przy polu, a bez taśmy z pola do magazynu lub do leja. Gracz wybiera priorytet w oknie pracowników. Gdy pierwszy cel nie przyjmie całej partii, Maja sprawdza drugi. Przy obu zajętych czeka z ładunkiem. Każda dostawa zwiększa tempo pracy i ruchu o 4,5 punktu procentowego, maksymalnie o 60%. Co trzy dostawy Maja odpoczywa przez 12 sekund.
 
 ### Linia i wysyłka
 
@@ -253,7 +278,7 @@ Wszystkie drony startują z pomostu **DRONY** przy magazynie. Każdy ma własny 
 
 | Dron | Co robi |
 | --- | --- |
-| Zbieracz | Zabiera do magazynu ziemniaki rozsypane obok grządek i w całym obejściu. Omija pola w trybie ręcznym (z metrowym pasem wokół), grządkę, przy której pracuje gracz, i wnętrze garażu. Poziom to liczba sztuk w jednym locie. **Eskadra zbieraczy** dodaje kolejne drony, najwyżej pięć naraz. Dwa drony nigdy nie lecą po tę samą sztukę. |
+| Zbieracz | Zabiera do najbliższego kosza albo magazynu ziemniaki rozsypane obok grządek i w całym obejściu. Omija pola w trybie ręcznym (z metrowym pasem wokół), grządkę, przy której pracuje gracz, i wnętrze garażu. Poziom to liczba sztuk w jednym locie. **Eskadra zbieraczy** dodaje kolejne drony, najwyżej pięć naraz. Dwa drony nigdy nie lecą po tę samą sztukę. |
 | Deszczowy | Leci nad najmłodszą rosnącą grządkę i przyspiesza ją o 6% pełnego wzrostu na poziom. |
 | Strażnik | Przepędza stonkę. Bez pracy patroluje pola. |
 | Dostawczy | Co 10 s zabiera z regału 3 paczki na poziom i wiezie je klientowi, który zamówił ten smak. |
@@ -278,7 +303,7 @@ Na tablicy **MIASTO** i w zakładce **Miasto** są zawsze trzy oferty. Pierwszy 
 
 Każdy obrany ziemniak zostawia jedną obierkę w beczce obok leja. Beczka mieści 500 sztuk i po zapełnieniu nie zatrzymuje pracy. Rolnik płaci 2 zł za każde 10 obierek. **Skrobiarnia** skupuje je sama co 6 s i płaci 4 zł za 10 sztuk, a każdy kolejny poziom dodaje 2 zł.
 
-## Ulepszenia w wersji 0.6.0
+## Ulepszenia w wersji 0.7.0
 
 | Zakładka | Zakup | Pierwszy poziom | Wzrost ceny | Poziomy | Działanie |
 | --- | --- | ---: | ---: | ---: | --- |
@@ -298,6 +323,7 @@ Każdy obrany ziemniak zostawia jedną obierkę w beczce obok leja. Beczka mieś
 | Pole | Dozownik nawozu | 700 zł | ×1,6 | 10 | Nawozi grządki za 1 zł. Każdy poziom: +20% szybkości. |
 | Pole | Kopaczka | 1 500 zł | ×1,6 | 10 | Wykopuje dojrzałe ziemniaki. Każdy poziom: +20% szybkości. |
 | Pole | Silos | 240 zł | ×1,9 | 8 | Każdy poziom to miejsce na 100 ziemniaków więcej. |
+| Pole | Taśma z pola | 240 zł | ×1,6 | 8 | Wozi plon prosto do magazynu. Pierwszy poziom: trzy pola, każdy następny: jedno więcej. |
 | Przetwórnia | Podajnik do leja | 450 zł | – | 1 | Sam przenosi ziemniaki z magazynu przy polu do leja. |
 | Drony | Dron zbieracz | 420 zł | ×1,85 | 10 | Zbiera rozsypane ziemniaki. Każdy poziom: jedna sztuka więcej. |
 | Drony | Eskadra zbieraczy | 1 500 zł | ×2,6 | 4 | Każdy poziom: jeszcze jeden dron zbieracz na polu. |
@@ -358,6 +384,8 @@ Sklep miał 54 jednorazowe zakupy. Zostały 24 urządzenia, każde z jednym dzia
 - `SaveGame` zapisuje stan w JSON z plikiem tymczasowym i kopią poprzedniej wersji. Po odtworzeniu świata pracownik ponownie wyznacza cel, a gracz wraca do widoku FPP.
 - `SaveGame` ma trzy miejsca: `farma-v1.json`, `farma-v1-2.json` i `farma-v1-3.json`. Pierwsze zachowuje dawną nazwę, więc zapis sprzed 0.6.0 jest po prostu Farmą 1. Folder zależy od nazwy firmy i produktu w ustawieniach projektu, dlatego ich zmiana wymaga przeniesienia zapisów.
 - `TitleScreen`, `Intro` i `Options` to osobne ekrany gracza, a `Cinema` prowadzi kamerę. W tym czasie postać stoi, a gra nie zapisuje stanu.
+- `Lane` liczy kosze i porcje na taśmie z pola, a `LaneView` ją rysuje. `Keepsakes` i `Chronicle` zawierają pamiątki, osiągnięcia i statystyki, `Heirlooms` kryjówki i piwnicę, a okno kroniki jest w `Player/Chronicle`.
+- Format 15 dodaje pozycję 70 (Taśma z pola), kosze, porcje na taśmie, pamiątki, piwnicę, osiągnięcia i statystyki. Zapis z formatu 14 zachowuje wszystko, a licznik zebranych ziemniaków zaczyna od znanej sprzedaży.
 - Format 14 dodaje liczbę kupionych maszyn (`steps`), rodzaj towaru w skrzyni na końcu taśmy, licznik sprzedanego towaru i czas gry. Otwarta chipsownia ze starszych zapisów ma od razu sześć maszyn, a towar na taśmie i regale zostaje. Umyte i obrane ziemniaki z formatów 11–13 stają się towarem bez osobnych bulw.
 - Format 13 dodaje pozycje 65–69 (Bartek, Olek, Kasia, Hania, Większe wiadro), stanowiska, postęp i liczbę zadań pracowników oraz dzienne płace. Zapis z formatu 12 zachowuje wszystko, a kampania wraca do pierwszego nowego kroku. Sklep nie chowa przy tym niczego, co gracz już odblokował.
 - Format 12 dodaje pozycje 62–64 (Kierowca, Szybsze auto, Większy regał), ładunek i położenie auta oraz większe skrzynie na paczki. Zapis z formatu 11 zachowuje wszystko, a kampania wraca do pierwszego nowego kroku, którego jeszcze nie wykonano.

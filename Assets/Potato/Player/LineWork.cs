@@ -64,6 +64,22 @@ namespace Potato
             yard.PourIntoHopper(from,count);
             sound.Bucket(count);
         }
+        void FillBasket(int field)
+        {
+            bool held=f.grip.Present;
+            var from=held?yard.GripPosition:yard.PailMouth;
+            int count=game.LoadBasket(field);
+            if(count==0) { Notify(f.BasketRoom(field)==0?"Kosz jest pełny":"Do kosza wsypujesz surowe ziemniaki"); return; }
+            yard.PourIntoBasket(from,field,count);
+            sound.Bucket(count);
+        }
+        (string label,float duration) BasketLabel(int field)
+        {
+            int put=game.PreviewLoad(field);
+            if(put>0) return ("Wsyp do kosza   × "+put+"   •   taśma zawiezie je do magazynu",.01f);
+            return (f.BasketRoom(field)==0?"Kosz jest pełny   •   "+Farm.BasketLimit+" szt.":
+                "Kosz pola "+(field+1)+"   "+f.baskets[field]+" / "+Farm.BasketLimit+"   •   przynieś ziemniaki",0);
+        }
         void TakePacks()
         {
             int count=game.TakePacks();

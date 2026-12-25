@@ -438,29 +438,7 @@ namespace Potato
         public void PourIntoHopper(Vector3 from,int count)
         {
             hopperKnock=1;
-            pourFrom=from;
-            pourCount=Mathf.Min(count,pouring.Length);
-            pourTime=.42f;
-        }
-        readonly Transform[] pouring=new Transform[10];
-        Vector3 pourFrom;
-        int pourCount;
-        float pourTime;
-        void PourView(float dt)
-        {
-            if(pourTime<=0) return;
-            pourTime-=dt;
-            for(int i=0;i<pouring.Length;i++)
-            {
-                if(!pouring[i]) pouring[i]=m.Soft(root,0,0,0,.19f,.145f,.155f,i%2==0?"B66B32":"C4803A");
-                float t=Mathf.Clamp01((.42f-pourTime)/.26f-i*.055f);
-                bool shown=pourTime>0 && i<pourCount && t<1;
-                if(pouring[i].gameObject.activeSelf!=shown) pouring[i].gameObject.SetActive(shown);
-                if(!shown) continue;
-                var to=new Vector3(Handling.HopperX+.12f*Mathf.Cos(i*2.4f),1.12f,BeltZ+.14f*Mathf.Sin(i*2.4f));
-                pouring[i].position=Vector3.Lerp(pourFrom,to,t)+Vector3.up*(.38f*Mathf.Sin(Mathf.PI*t));
-                pouring[i].rotation=Quaternion.Euler(t*300,i*50,0);
-            }
+            Toss(from,new Vector3(Handling.HopperX,1.2f,BeltZ),count);
         }
         // Goods fly between the crate and the bucket.
         public void CollectPacks()

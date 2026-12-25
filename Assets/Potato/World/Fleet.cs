@@ -11,7 +11,7 @@ namespace Potato
             public Transform body, tool;
             public readonly Transform[] fans=new Transform[4];
             public MeshRenderer led;
-            public Vector3 home, leave;
+            public Vector3 home, leave, goal;
             public float trip, span;
         }
         const int RainPad=Farm.MaxCollectors, GuardPad=RainPad+1, CargoPad=RainPad+2, Pads=RainPad+3;
@@ -165,8 +165,10 @@ namespace Potato
                 for(int n=0,mine=0;n<game.gatheredCount;n++)
                 {
                     if(game.gatheredBy[n]!=i) continue;
+                    int basket=game.gatheredTo[n];
                     if(!bodies.TryGetValue(game.gathered[n],out var v) || !v.free) continue;
                     v.start=v.body.position;
+                    if(basket>=0) PourIntoBasket(v.start,basket,1);
                     Park(v);
                     v.flight=v.duration=flight+mine++*.016f;
                     v.arc=1.04f;
@@ -177,13 +179,14 @@ namespace Potato
                     gap.y=0;
                     if(mine>1 || d.trip>0 || gap.sqrMagnitude>1.7f) continue;
                     d.leave=d.body.position;
-                    d.trip=d.span=Mathf.Max(flight,Vector3.Distance(d.leave,CellarMouth(0))/20);
+                    d.goal=basket>=0?BasketMouth(basket):CellarMouth(0);
+                    d.trip=d.span=Mathf.Max(basket>=0?flight*.6f:flight,Vector3.Distance(d.leave,d.goal)/20);
                 }
             if(d.trip>0)
             {
                 d.trip=Mathf.Max(0,d.trip-dt);
                 float t=1-d.trip/d.span;
-                d.body.position=Vector3.Lerp(d.leave,CellarMouth(0)+Vector3.up*(.5f+.28f*i),Mathf.SmoothStep(0,1,t))+
+                d.body.position=Vector3.Lerp(d.leave,d.goal+Vector3.up*(.5f+.28f*i),Mathf.SmoothStep(0,1,t))+
                     Vector3.up*(1.04f*Mathf.Sin(t*Mathf.PI));
                 return;
             }

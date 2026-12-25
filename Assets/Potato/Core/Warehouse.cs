@@ -4,8 +4,8 @@ namespace Potato
 {
     public sealed partial class Farm
     {
-        public const string GameVersion="0.6.0";
-        public const int StockCount=3, SaveVersion=14;
+        public const string GameVersion="0.7.0";
+        public const int StockCount=3, SaveVersion=15;
         // Crates on the shelf start with room for 50 pieces of goods. Raw potatoes are bulky, so 20 fill a crate.
         public const int Rack=64;
         public int RackLimit => 50*(1+Rank(Rack));

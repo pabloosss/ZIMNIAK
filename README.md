@@ -1,22 +1,24 @@
-# Potato Empire 0.6.0
+# Potato Empire 0.7.0
 
-Jednoosobowy symulator farmy i produkcji chipsów na PC. Zaczynasz z **5 zł**, jedną grządką i wiadrem na **20 ziemniaków**. Sprzedajesz ziemniaki po złotówce, dokupujesz grządki, a za **80 zł** otwierasz garaż dziadka z pierwszą maszyną. Pięć następnych kupujesz po kolei i z każdą sprzedajesz droższy towar, od umytych ziemniaków po paczki chipsów. Z czasem prowadzisz dziesięć pól, zatrudniasz pięcioro pracowników i kierowcę, i automatyzujesz wszystko od sadzenia po wysyłkę.
+Jednoosobowy symulator farmy i produkcji chipsów na PC. Zaczynasz z **5 zł**, jedną grządką i wiadrem na **20 ziemniaków**. Sprzedajesz ziemniaki po złotówce, dokupujesz grządki, a za **80 zł** otwierasz garaż dziadka z pierwszą maszyną. Pięć następnych kupujesz po kolei i z każdą sprzedajesz droższy towar, od umytych ziemniaków po paczki chipsów. Z czasem prowadzisz dziesięć pól, zatrudniasz pięcioro pracowników i kierowcę, i automatyzujesz wszystko od sadzenia po wysyłkę. Po drodze szukasz dwunastu pamiątek po dziadku Stefanie, bo tylko one otwierają jego piwnicę.
 
 **Nie wiesz, co dalej?** Panel w lewym górnym rogu pokazuje następny krok kampanii, jego cenę i miejsce zakupu.
 
 ## Instrukcja gry
 
-[Uruchomienie](#uruchomienie-na-pc) · [Pierwsza sprzedaż](#pierwsza-partia) · [Sterowanie](#sterowanie) · [Taśma w przetwórni](#taśma-w-przetwórni) · [Pola](#rozbudowa-gospodarstwa) · [Magazyn](#magazyn-przy-polu) · [Regał i wysyłka](#regał-i-wysyłka) · [Sklep](#ulepszenia-i-automatyzacja) · [Pracownicy](#pracownicy) · [Plan pod Tabem](#plan-farmy-pod-tabem) · [Rozwój](#rozwój-smaki-i-złote-ziemniaki) · [Pomoc](#gdy-produkcja-stoi) · [Zapis](#zapis)
+[Uruchomienie](#uruchomienie-na-pc) · [Pierwsza sprzedaż](#pierwsza-partia) · [Sterowanie](#sterowanie) · [Taśma w przetwórni](#taśma-w-przetwórni) · [Pola](#rozbudowa-gospodarstwa) · [Taśma z pola](#taśma-z-pola) · [Magazyn](#magazyn-przy-polu) · [Regał i wysyłka](#regał-i-wysyłka) · [Sklep](#ulepszenia-i-automatyzacja) · [Pracownicy](#pracownicy) · [Plan pod Tabem](#plan-farmy-pod-tabem) · [Rozwój](#rozwój-smaki-i-złote-ziemniaki) · [Pamiątki i kronika](#pamiątki-piwnica-i-kronika) · [Pomoc](#gdy-produkcja-stoi) · [Zapis](#zapis)
 
 **Droga ziemniaka**
 
 Na początku: grządka → wiadro → **SKUP**
 
-Po otwarciu garażu: grządka → wiadro → lej → taśma z tyloma maszynami, ile masz → skrzynia z towarem → **SKUP**
+Po otwarciu garażu: grządka → wiadro → lej → maszyny, które już masz → skrzynia z towarem → **SKUP**
+
+Z taśmą z pola: grządka → kosz przy polu → taśma nad drogą → magazyn → podajnik → lej → maszyny → regał → kierowca
 
 Pierwszą partię zanieś prosto z pola do skupu. Jeśli chcesz najpierw zebrać więcej plonów, w magazynie na lewo od grządek masz **100 miejsc** na nieobrane ziemniaki.
 
-[Sprawdź ceny i efekty wszystkich ulepszeń](GAME_DESIGN.md#ulepszenia-w-wersji-060)
+[Sprawdź ceny i efekty wszystkich ulepszeń](GAME_DESIGN.md#ulepszenia-w-wersji-070)
 
 ## Uruchomienie na PC
 
@@ -61,6 +63,9 @@ Wyceluj w przedmiot, żeby zobaczyć dostępne czynności. Przy magazynie i skrz
 | Gdzie | Klawisz | Działanie |
 | --- | --- | --- |
 | Na farmie | K | Okno pracowników |
+| Na farmie | J | Kronika: pamiątki, osiągnięcia i statystyki |
+| Przy koszu obok pola | E | Wsyp ziemniaki na taśmę z pola. Możesz je też wrzucić |
+| Przy pamiątce | E | Podnieś ją i przeczytaj, skąd się wzięła |
 | Na farmie | Tab, a z nim 1, 2 lub 3 | Plan farmy i szybki zakup z planu |
 | Na farmie | WASD, mysz, lewy Shift | Chodź, rozglądaj się i biegaj |
 | Przy grządce, sklepie lub skupie | LPM lub E | Wykonaj czynność z podpowiedzi |
@@ -136,6 +141,16 @@ Grządki kupujesz pojedynczo. Podejdź do tabliczki **NOWA GRZĄDKA** i naciśni
 
 **Lampki na tablicy** odpowiadają trzem grządkom. Niebieska oznacza, że trzeba podlać ziemię, zielona oznacza wzrost, a złota zapowiada zbiory.
 
+## Taśma z pola
+
+**Taśma z pola** to koniec biegania z wiadrem do magazynu. Kupisz ją w zakładce **Pole** za 240 zł, w połowie czwartego rozdziału. Przy każdym podłączonym polu staje kosz. Wsyp do niego ziemniaki, a podnośnik wciągnie je na taśmę nad drogą i zawiezie prosto do magazynu.
+
+- Pierwszy zakup podłącza trzy pola, każdy następny poziom kolejne. Osiem poziomów wystarcza na wszystkie dziesięć.
+- Kosz mieści **60 ziemniaków**. Na tabliczce widać, ile w nim jest.
+- Z kosza korzystają też Maja, Olek i drony. Mają bliżej, więc zbierają szybciej.
+- Gdy magazyn jest pełny, taśma staje i czeka. Lampka nad zakrętem świeci wtedy na czerwono. Nic nie spada.
+- Jakość ziemniaków się nie zmienia. Taśmę zatrzymasz przełącznikiem w sklepie.
+
 ## Magazyn przy polu
 
 Magazyn mieści **100 surowych ziemniaków**. Każdy poziom **Silosu** dodaje 100 miejsc. Przy odkładaniu klawiszem E i przy rzucie możesz użyć dowolnej z dwóch komór, obie mają wspólny zapas.
@@ -165,7 +180,7 @@ Po prawej stronie garażu stoi regał ze skrzyniami **S1, S2 i S3**. Każda mie�
 
 Przy odkładaniu klawiszem E lub Q gra poszuka miejsca na tym samym regale. Jeśli go zabraknie, zachowasz cały ładunek. Przy rzucie musisz trafić do konkretnej skrzyni. Zielony tor oznacza zgodny produkt i wolne miejsce, pomarańczowy ostrzega przed odbiciem.
 
-Maja dostarcza plony do magazynu przy polu lub prosto do leja. W oknie **Pracownicy** (klawisz **K**) wybierzesz, dokąd ma iść w pierwszej kolejności. Gdy zabraknie miejsca, sprawdzi też drugi cel.
+Maja dostarcza plony do kosza przy polu, a bez taśmy z pola do magazynu lub prosto do leja. W oknie **Pracownicy** (klawisz **K**) wybierzesz, dokąd ma iść w pierwszej kolejności. Gdy zabraknie miejsca, sprawdzi też drugi cel.
 
 W **SKUPIE** naciśnij **E**, żeby sprzedać surowe ziemniaki lub gotowe paczki z wiadra. **F** wysyła wszystkie gotowe paczki ze skrzyń S1–S3. Wycenę widać przed sprzedażą. Każda sprzedana paczka zalicza się do bieżącego **zamówienia**. Pierwsze to 12 paczek za 18 zł. Doba w grze trwa osiem minut.
 
@@ -178,7 +193,7 @@ Każde ulepszenie to jedno pole: nazwa, jedno krótkie zdanie, zmiana „teraz �
 | Zakładka | Do czego służy |
 | --- | --- |
 | Polecane | Trzy najlepsze zakupy i skrót tego, jak działa farma |
-| Pole | Grządki, żyzna gleba, zraszacze, wiadro, zbierak, buty, silos, sadzarka, dozownik, kopaczka, szklarnia. Obok plan zasiewów |
+| Pole | Grządki, żyzna gleba, zraszacze, wiadro, zbierak, buty, silos, taśma z pola, sadzarka, dozownik, kopaczka, szklarnia. Obok plan zasiewów |
 | Pracownicy | Zatrudnianie, szkolenia, przydział pracy i przerwy |
 | Przetwórnia | Sześć maszyn, silniki w kolejności taśmy, szerokość, regał, podajnik, napęd, termostat, prąd |
 | Sprzedaż | Kierowca, kurier, skup, automat, palety, marka, zamówienia, certyfikat |
@@ -208,7 +223,7 @@ Bartek, Olek, Kasia i Hania mogą robić każdą z czterech prac. Swoją ulubion
 
 ### Plan farmy pod Tabem
 
-Przytrzymaj **Tab**, żeby zobaczyć całą drogę ziemniaka: pole, magazyn, taśmę, regał i sprzedaż. Przy każdym miejscu widać tempo z ostatniej minuty albo zapas, zapełnienie i liczbę osób. Miejsce, które hamuje resztę, jest czerwone. Niżej jest taśma na żywo, lista wszystkich pracujących i trzy polecane zakupy. Kupisz je bez wchodzenia do sklepu: trzymaj **Tab** i naciśnij **1**, **2** albo **3**.
+Przytrzymaj **Tab**, żeby zobaczyć całą drogę ziemniaka: pole, taśmę z pola, magazyn, maszyny, regał i sprzedaż. Przy każdym miejscu widać tempo z ostatniej minuty albo zapas, zapełnienie i liczbę osób. Miejsce, które hamuje resztę, jest czerwone. Niżej jest taśma na żywo, lista wszystkich pracujących i trzy polecane zakupy. Kupisz je bez wchodzenia do sklepu: trzymaj **Tab** i naciśnij **1**, **2** albo **3**.
 
 ### Kto sprzedaje za Ciebie
 
@@ -248,7 +263,15 @@ Wszystkich możesz mieć naraz. Każdego włączysz i zatrzymasz osobno w zakła
 
 **Gdy nie grasz.** Z kierowcą, kurierem lub automatem z chipsami farma zarabia też po wyłączeniu gry. Na początku to 10% zwykłego tempa przez najwyżej 2 godziny.
 
-**Nowa farma.** Od 15 000 zł przychodu możesz zacząć od nowa ze złotym ziemniakiem. Każdy podnosi ceny i nagrody o 10% na stałe i dodaje 50 zł na start. Grządki, maszyny, poziomy, smaki i gotówka przepadają, dlatego gra prosi o potwierdzenie.
+**Nowa farma.** Od 15 000 zł przychodu możesz zacząć od nowa ze złotym ziemniakiem. Każdy podnosi ceny i nagrody o 10% na stałe i dodaje 50 zł na start. Grządki, maszyny, poziomy, smaki i gotówka przepadają, dlatego gra prosi o potwierdzenie. Pamiątki, otwarta piwnica, osiągnięcia i statystyki zostają.
+
+## Pamiątki, piwnica i kronika
+
+Dziadek zostawił po sobie **dwanaście pamiątek**. Osiem leży ukrytych na farmie i czasem błyśnie. Cztery dostaniesz za pracę: przekopane grządki, rekordowe bulwy, umowy z miastem i sprzedane paczki. Każda podnosi ceny towaru o 2% na stałe.
+
+**Kronika** pod klawiszem **J** ma trzy zakładki. **Pamiątki** podpowiadają zagadką, gdzie szukać tych, których jeszcze nie masz. **Osiągnięcia** to 24 cele na pamiątkę, bez premii. **Statystyki** sumują wszystkie Twoje farmy z tego zapisu.
+
+**Piwnica dziadka** stoi na wschód od garażu. Znalezione pamiątki trafiają na półki nad jej drzwiami. Komplet otwiera drzwi, kończy historię i podnosi ceny o kolejne 20%. Potem możesz grać dalej bez końca.
 
 ## Gdy produkcja stoi
 
@@ -257,6 +280,7 @@ Wszystkich możesz mieć naraz. Każdego włączysz i zatrzymasz osobno w zakła
 | Nie mogę zebrać kolejnego ziemniaka | Sprawdź, czy niesiesz wiadro, masz w nim miejsce i zbierasz ten sam produkt. |
 | Magazyn nie przyjmuje towaru | Sprawdź limit miejsc. Magazyn przyjmuje tylko surowe ziemniaki. Paczki zanieś na regał w garażu |
 | Sadzarka lub dozownik stoi | Sprawdź tryb pola, przełączniki w zakładce **Pole**, miejsce na plon i gotówkę. Po opłaceniu sadzeniaków lub nawozu musi Ci zostać co najmniej 2 zł |
+| Taśma z pola stoi z ziemniakami | Magazyn jest pełny. Kup podajnik do leja, poziom silosu albo sprzedaj nadmiar |
 | Maja czeka z plonem | Zrób miejsce na całą partię w magazynie lub w leju. Po trzech dostawach Maja robi też krótką przerwę |
 | Taśma stoi, a skrzynia na końcu jest pełna | Zabierz paczki wiadrem albo włącz odkładanie na regał klawiszem F przy regale. Pełny regał opróżnisz klawiszem F w skupie, a **Większy regał** zmieści więcej. Taśma czeka też wtedy, gdy zmienisz smak, a w skrzyni leżą paczki poprzedniego |
 | Maszyna nie kręci się mimo klikania | Nic przed nią nie czeka albo zator jest dalej. Podpowiedź pod wskaźnikiem poda właściwą maszynę |
@@ -268,7 +292,7 @@ Masz **trzy miejsca na farmy**. Na ekranie tytułowym **Kontynuuj** otwiera osta
 
 **F5** zapisuje grę, a **F9** wczytuje ostatni zapis tej samej farmy. Po wczytaniu stracisz niezapisane zmiany.
 
-Format 14 wczytuje zapisy ze wszystkich wcześniejszych wersji. Dotychczasowy zapis to Farma 1, z kompletem sześciu maszyn, jeśli chipsownia była otwarta. Kupione maszyny stają się silnikami na tym samym poziomie. Towar ze starych stanowisk gra odkupuje, umyte i obrane ziemniaki wracają do surowych, a chipsy w wiadrze i na regale zmieniają się w paczki. Zachowujesz pola, zapasy i sprzęt, a za ulepszenia wycofane w 0.1.9 gra zwraca pełną cenę. W zapisach sprzed 0.1.8 chipsownia jest już otwarta. Przy przejściu z wersji 0.1–0.1.5 dotychczasowa sprzedaż zalicza się do pierwszego zamówienia. Po usunięciu magazynu B gra przenosi jego partie do wolnych skrzyń. Gdy wszystkie są zajęte, towar czeka w zapisanej kolejce. Wystarczy zwolnić miejsce. Za cztery usunięte urządzenia z poprzedniej wersji gra zwraca jednorazowo ich dotychczasowe ceny, łącznie do 422 zł.
+Format 15 wczytuje zapisy ze wszystkich wcześniejszych wersji. Zapis z 0.6.0 zachowuje wszystko i zaczyna kronikę od znanych liczb. Zapis sprzed 0.6.0 to Farma 1, z kompletem sześciu maszyn, jeśli chipsownia była otwarta. Kupione maszyny stają się silnikami na tym samym poziomie. Towar ze starych stanowisk gra odkupuje, umyte i obrane ziemniaki wracają do surowych, a chipsy w wiadrze i na regale zmieniają się w paczki. Zachowujesz pola, zapasy i sprzęt, a za ulepszenia wycofane w 0.1.9 gra zwraca pełną cenę. W zapisach sprzed 0.1.8 chipsownia jest już otwarta. Przy przejściu z wersji 0.1–0.1.5 dotychczasowa sprzedaż zalicza się do pierwszego zamówienia. Po usunięciu magazynu B gra przenosi jego partie do wolnych skrzyń. Gdy wszystkie są zajęte, towar czeka w zapisanej kolejce. Wystarczy zwolnić miejsce. Za cztery usunięte urządzenia z poprzedniej wersji gra zwraca jednorazowo ich dotychczasowe ceny, łącznie do 422 zł.
 
 Zapisy to `farma-v1.json`, `farma-v1-2.json` i `farma-v1-3.json` w katalogu Unity `Application.persistentDataPath`. Gra trzyma poprzednią kopię każdego z nich z rozszerzeniem `.bak`. Autozapis działa co 45 sekund gry, po zakupie i przy zamykaniu. Pliki zapisują się w tle, żeby gra się nie zatrzymywała.
 
@@ -276,4 +300,4 @@ Zapisy to `farma-v1.json`, `farma-v1-2.json` i `farma-v1-3.json` w katalogu Unit
 
 - W katalogu głównym uruchom `dotnet run --project Tests/Logic.csproj` z .NET 8. Testy korzystają z tych samych definicji co scena. SDK .NET 8 potrzebne jest tylko do tych testów.
 - W Unity po starcie Play wybierz **Potato Empire → Sprawdź scenę podczas gry**. Test sprawdza URP, kamerę, trafianie w cele, trasę NavMesh, siedem odgłosów i serializację Unity. W osobnej scenie fizycznej wykonuje 40 rzutów do kopii skrzyń i komór magazynu bez ingerencji w stan farmy.
-- [Projekt gry](GAME_DESIGN.md) · [Wyniki symulacji i testy ręczne](ROADMAP.md#weryfikacja-060) · [Zasady rozwoju](AGENTS.md)
+- [Projekt gry](GAME_DESIGN.md) · [Wyniki symulacji i testy ręczne](ROADMAP.md#weryfikacja-070) · [Zasady rozwoju](AGENTS.md)
