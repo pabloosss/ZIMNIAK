@@ -8,6 +8,8 @@ namespace Potato
         public const int Patches=6, Rows=12, MaxBeds=Rows*Patches, WashJob=MaxBeds, StoreJob=MaxBeds+1, BasketJob=MaxBeds+2, SellJob=BasketJob+Rows;
         // The part of the farm that grandpa had fenced: six fields.
         public const int OldLand=6;
+        // Behind the fence lies golden soil: every patch there gives twice as much.
+        public static bool GoldenSoil(int bed) => bed>=OldLand*Patches;
         // What one patch gives without any upgrades, and how long it grows.
         public const int BaseYield=40, BaseGrade=90;
         public const float BaseGrowth=130;
@@ -34,13 +36,13 @@ namespace Potato
         // The land behind the old fence is large, so its prices rise more slowly.
         internal int PriceOfLand(int owned) =>
             (int)Math.Min(Farm.MaxCash,Math.Round(rules.land*Math.Pow(rules.landGrowth,Math.Min(owned,Farm.OldLand)-1)*Math.Pow(FarLandGrowth,Math.Max(0,owned-Farm.OldLand))));
-        const double FarLandGrowth=1.9;
+        public const double FarLandGrowth=1.8;
         public bool BuyLand()
         {
             if(f.land>=Farm.MaxBeds || f.cash<LandCost) return false;
             Invest(LandCost);
             // A new field comes with a crop that waits to be picked.
-            for(int i=f.land;i<f.land+Farm.Patches;i++) f.plots[i]=new Plot {soil=Soil.Ripe,growth=1};
+            for(int i=f.land;i<f.land+Farm.Patches;i++) f.plots[i]=new Plot {soil=Soil.Ripe,growth=1,golden=Farm.GoldenSoil(i)};
             f.land+=Farm.Patches;
             return true;
         }

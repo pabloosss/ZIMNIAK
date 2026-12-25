@@ -38,12 +38,12 @@ namespace Potato
         int MaxOf(int key) => key==LandCard?Farm.Rows:IsFlavor(key)?1:key>=FirstLevel?rules.levels[key-FirstLevel].max:rules.machines[key].max;
         int CostOf(int key) => key==LandCard?game.LandCost:IsFlavor(key)?rules.flavors[key-FirstFlavor].cost:
             key>=FirstLevel?game.LevelCost(key-FirstLevel):IsStation(key)?game.StationCost:game.PriceOf(key);
-        string TitleOf(int key) => key==LandCard?"Nowe wielkie pole":IsFlavor(key)?rules.flavors[key-FirstFlavor].label:
+        string TitleOf(int key) => key==LandCard?f.Fields<Farm.OldLand?"Nowe wielkie pole":"Pole na złotej ziemi":IsFlavor(key)?rules.flavors[key-FirstFlavor].label:
             key>=FirstLevel?rules.levels[key-FirstLevel].label:IsStation(key)?rules.recipes[key].station:key==Farm.Pail?GearName(Mathf.Min(f.Rank(key)+1,MaxOf(key))):rules.machines[key].label;
         // What the player will carry potatoes with at a level.
         static string GearName(int level) => level<=1?"Wiadro":level==Farm.BarrowGear?"Taczka":level<Farm.VacuumGear?"Większa taczka":level==Farm.VacuumGear?"Odkurzacz":"Większy zbiornik";
         static int GearIcon(int level) => (int)(level<=0?Icon.Hands:level<Farm.BarrowGear?Icon.Pail:level<Farm.VacuumGear?Icon.Cart:Icon.Bucket);
-        string AboutOf(int key) => key==LandCard?"Całe pole naraz, od razu pełne ziemniaków.":
+        string AboutOf(int key) => key==LandCard?f.Fields<Farm.OldLand?"Pełne ziemniaków. Każde pole podnosi też wszystkie ceny.":"Złota ziemia: dwa razy więcej ziemniaków i wyższe ceny.":
             IsFlavor(key)?"Nowy smak. Każda paczka jest droższa.":
             key>=FirstLevel?rules.levels[key-FirstLevel].description:IsStation(key)?rules.recipes[key].description:rules.machines[key].description;
         string NeedOf(int key) => key==LandCard?"":IsFlavor(key)?f.steps<Farm.SaltStep?rules.recipes[Farm.SaltStep-1].station:"":
@@ -64,7 +64,7 @@ namespace Potato
                 switch(key-FirstLevel)
                 {
                     case Farm.Brand: return "+"+8*level+"%";
-                    case Farm.Tuning: return "+"+10*level+"%";
+                    case Farm.Tuning: return Farm.RowAt(level)+" szt.";
                     case Farm.Compost: return "+"+10*level+" szt.";
                     case Farm.Orders: return "+"+15*level+"%";
                     default: return 10+5*level+"%, "+(2+level)+" h";
@@ -76,9 +76,8 @@ namespace Potato
                 case Farm.Pail: return Farm.TankAt(level)+" szt.";
                 case Farm.Silo: return Farm.CellarStep*(1+level)+" szt.";
                 case Farm.Lane: return level==0?"brak":Farm.LaneFields(level)+(Farm.LaneFields(level)<5?" pola":" pól");
-                case Farm.Depot: return Farm.DepotSize*(1+level)+" szt.";
+                case Farm.Depot: return Farm.DepotAt(level)+" szt.";
                 case Farm.Triple: return 1+level+(level==0?" rząd":level<4?" rzędy":" rzędów");
-                case Farm.Width: return 2+level+" szt.";
                 case Farm.Golden: return Farm.GoldenStep*level+"%";
                 case Farm.Slices: return 100+10*level+" szt.";
             }
@@ -98,7 +97,7 @@ namespace Potato
                     int flying=Mathf.Min(Farm.MaxCollectors,1+level/2);
                     return flying+" × "+(2+2*level)+" szt.";
                 case Farm.Guard: return Farm.GuardShare(level)+"%";
-                case Farm.Driver: return 10+10*level+" szt., "+Seconds(rules.machines[Farm.Driver].seconds/(1+.15f*(level-1)));
+                case Farm.Driver: return Farm.TruckAt(level)+" szt., "+Seconds(rules.machines[Farm.Driver].seconds/(1+.15f*(level-1)));
                 case Farm.Surplus: return 10*level+" szt.";
                 default: return "działa";
             }
@@ -123,7 +122,7 @@ namespace Potato
                 switch(key-FirstLevel)
                 {
                     case Farm.Brand: return "do ceny całego towaru";
-                    case Farm.Tuning: return "do szybkości wszystkich silników";
+                    case Farm.Tuning: return "w każdym rzędzie na taśmie";
                     case Farm.Compost: return "z każdego kawałka pola";
                     case Farm.Orders: return "do nagród za zamówienia";
                     default: return "zarobku, gdy nie grasz, i jak długo";
@@ -138,7 +137,6 @@ namespace Potato
                 case Farm.Silo: case Farm.Depot: return "mieści skrzynia";
                 case Farm.Lane: return "obsługuje taśma";
                 case Farm.Triple: return "na jeden obrót korby";
-                case Farm.Width: return "w każdym rzędzie na taśmie";
                 case Farm.Sprinkler: return "do szybkości wzrostu";
                 case Farm.Courier: return "zabiera całą skrzynię towarów";
                 case Farm.Cargo: return "na jeden lot";
@@ -147,7 +145,7 @@ namespace Potato
                 case Farm.Driver: return "na jeden kurs";
                 case Farm.Surplus: return "ziemniaków na raz";
                 case Farm.Intake: return "wjeżdża do leja";
-                case Farm.Golden: return "miejsc na polu daje podwójny plon";
+                case Farm.Golden: return "miejsc na zwykłych polach daje podwójny plon";
                 case Farm.Hives: return "jedno pole od razu dojrzewa";
                 case Farm.Bell: return "całe pole pracuje dwa razy szybciej";
                 case Farm.Slices: return "towaru ze 100 ziemniaków";

@@ -15,7 +15,7 @@ namespace Potato
 
     public sealed partial class Farm
     {
-        public const int Machines=6, Width=61, MaxRow=6;
+        public const int Machines=6, MaxRow=6;
         public const float Gap=.32f, Length=11.5f, FirstGate=1.2f, Pitch=1.84f;
         // Rows that wait for the next machine pile up, so a whole hopper fits between two machines.
         public const float Tight=.076f;
@@ -33,15 +33,20 @@ namespace Potato
         public float momentum, flow;                      // Speed gained by an unbroken stream of packets.
         public int groszy, sincePrize;                    // Hundredths of a złoty not yet paid for materials.
 
-        public int RowSize => 2+Rank(Width);
+        // The whole line grows with one upgrade: every level lets two fifths more through in each row
+        // and moves everything a little faster. A row looks fuller until it holds six pieces.
+        public static int RowAt(int level) => (int)Math.Round(2*Math.Pow(1.4,level));
+        public static float PaceAt(int level) => 1+.05f*level;
+        public int RowSize => RowAt(levels[Tuning]);
+        // How many pieces stand for a row of this many.
+        public int Pieces(int count) => Math.Max(1,Math.Min(MaxRow,(int)Math.Ceiling(count*(double)Math.Min(MaxRow,2+levels[Tuning])/RowSize)));
         public int RowsPerTurn => 1+Rank(Triple);
         public int HopperLimit => 20*RowSize;
         public int HopperFree => HopperLimit-hopper;
         public Batch Outbox => outCount==0?default:new Batch(outCount,outGrades/outCount,(Stage)outStage) {flavor=outFlavor};
         // Up to 30% faster while packets keep coming off the belt.
         public float Boost => 1+.3f*momentum;
-        public float LineRate => 1+.1f*levels[Tuning];
-        // Each level adds a fifth of the base speed. Tuning scales the whole line.
+        public float LineRate => PaceAt(levels[Tuning]);
         public float MachineRate(int i) => LevelRate(i)*LineRate*Boost;
         public float BeltSpeed => 1.3f*LineRate*Boost;
 

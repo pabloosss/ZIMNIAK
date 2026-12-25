@@ -85,7 +85,7 @@ namespace Potato
                 float speed=game.LineThroughput;
                 int motors=0;
                 for(int i=0;i<Farm.Machines;i++) if(f.owns[i]) motors++;
-                Stage(Farm.Width,lane?"Maszyny":"Taśma",PerMinute(game.packed.PerMinute),speed>0?"może "+PerMinute(speed*60):"silniki "+motors+" z "+f.steps,
+                Stage(FirstLevel+Farm.Tuning,lane?"Maszyny":"Taśma",PerMinute(game.packed.PerMinute),speed>0?"może "+PerMinute(speed*60):"silniki "+motors+" z "+f.steps,
                     speed>0?(float)game.packed.PerMinute/(speed*60):(float)motors/f.steps,f.PeopleAt(Post.Belt));
                 Stage(Farm.Depot,"Towary",f.DepotCount+" / "+f.DepotLimit,f.DepotKinds<2?"czeka na sprzedaż":f.DepotKinds+(f.DepotKinds<5?" rodzaje":" rodzajów"),(float)f.DepotCount/f.DepotLimit,0);
             }

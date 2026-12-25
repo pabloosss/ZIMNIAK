@@ -52,7 +52,7 @@ static class FarmExpansionTests
         check(room,"Wszystkie kawałki pól mieszczą się w ogrodzeniu i nie nachodzą na siebie");
 
         f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=6,cash=1500}.Bucket(); g=new Business(f,rules);
-        g.Purchase(0); g.Purchase(Farm.Width);
+        g.Purchase(0); f.levels[Farm.Tuning]=1;
         f.hand=new Batch(15,95);
         f.Identify(ref f.hand);
         g.PourIn();
@@ -109,7 +109,7 @@ static class FarmExpansionTests
     static (int sales,int profit) Simulate(Rules rules,int rows)
     {
         const float dt=.0625f;
-        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=rows*Farm.Patches,cash=5000000,workerPaused=true}.Bucket();
+        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=rows*Farm.Patches,cash=500000000,workerPaused=true}.Bucket();
         var g=new Business(f,rules);
         for(int i=0;i<Farm.EquipmentCount;i++)
         {
@@ -117,7 +117,8 @@ static class FarmExpansionTests
             if(!Farm.ForSale(i) || i==Farm.Slices || i==Farm.Pail) continue;
             if(!g.Purchase(i)) throw new Exception("Nieudany zakup "+i);
             // The same improved line on every farm, so that only the land differs.
-            for(int n=0;n<14 && !g.Maxed(i) && (i<6 || n<6 && (i==Farm.Courier || i==Farm.Drone || i==Farm.Tools));n++) g.Improve(i);
+            f.levels[Farm.Tuning]=12;
+            for(int n=0;n<14 && !g.Maxed(i) && (n<6 && (i==Farm.Courier || i==Farm.Drone || i==Farm.Tools));n++) g.Improve(i);
         }
         int cash=f.cash, energy=0;
         var worked=new bool[Farm.MaxBeds];

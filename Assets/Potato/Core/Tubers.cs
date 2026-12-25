@@ -54,7 +54,7 @@ namespace Potato
         {
             if(version==SaveVersion) return Valid();
             if(version>=1 && version<21) { WidenCatalog(); WidenStaff(); WidenLand(); }
-            if(version>=11 && version<=22) return UpgradeCampaign();
+            if(version>=11 && version<SaveVersion) return UpgradeCampaign();
             if(version==10) return UpgradeLine();
             if(version==9) return UpgradeLine();
             if(version==8) return UpgradeLand();
@@ -222,6 +222,7 @@ namespace Potato
         // Machines could be switched off, and there were beetles to chase.
         void Withdraw()
         {
+            if(version>21) return;
             (int id,double growth)[] list={(OldThermostat,2.4),(OldKiosk,1.6),(OldStarch,1.6)};
             foreach(var item in list)
             {
@@ -261,6 +262,27 @@ namespace Potato
             loose=new List<Loose>();
             playerX=3.25f; playerZ=-7; workerX=-6; workerZ=-1;
         }
+        // Up to format 23 each motor had levels of its own and there was a wider belt beside them.
+        // Now a single upgrade carries the whole line. It starts at a level that is at least as fast.
+        void JoinLine()
+        {
+            if(version>23) return;
+            int row=2+Rank(OldWidth), level=0;
+            float slowest=float.MaxValue;
+            for(int i=0;i<Machines;i++)
+            {
+                if(owns[i]) slowest=Math.Min(slowest,RateAt(i,1+extra[i]));
+                extra[i]=0;
+            }
+            if(slowest==float.MaxValue) slowest=FirstMotor;
+            double had=row*slowest*(1+.1*levels[Tuning]);
+            while(level<TopLine && (RowAt(level)<row || RowAt(level)*FirstMotor*PaceAt(level)<had)) level++;
+            levels[Tuning]=steps>0?level:0;
+            owns[OldWidth]=disabled[OldWidth]=false;
+            extra[OldWidth]=0;
+            for(int i=OldLand*Patches;i<land;i++) if(plots[i].soil>=Soil.Planted) plots[i].golden=true;
+        }
+        const int TopLine=18;
         bool UpgradeCampaign()
         {
             // Up to format 13 the garage came with all six machines.
@@ -274,6 +296,7 @@ namespace Potato
             JoinBundles();
             if(!EmptyShelf()) return false;
             JoinFields();
+            JoinLine();
             version=SaveVersion;
             // New steps were added between the old ones, so find the first one still ahead.
             mission=0;

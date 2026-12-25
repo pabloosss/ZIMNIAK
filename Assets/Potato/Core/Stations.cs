@@ -25,7 +25,7 @@ namespace Potato
             {
                 case Slices: return (int)Stage.Sliced;
                 case Premium: case Pallet: case Cargo: case Fame: return Machines;
-                case Triple: case Intake: case Courier: case Width: case Depot:
+                case Triple: case Intake: case Courier: case Depot:
                 case Bartek: case Kasia: return 1;   // The store keeper and the belt operator
                 default: return 0;
             }

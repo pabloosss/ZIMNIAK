@@ -48,13 +48,15 @@ static class LineTests
         check(g.Turn(3,1)==1 && f.Valid(),"Korba działa także przy maszynie z silnikiem");
 
         Reset(0,1,2,3,4,5);
-        for(int i=0;i<6;i++)
+        bool grows=!g.Improve(0);
+        for(int level=1;level<=rules.levels[Farm.Tuning].max;level++)
         {
-            float slow=f.MachineRate(i);
-            if(!g.Improve(i) || !g.Improve(i) || !Near(f.MachineRate(i),slow+.4f)) throw new Exception("Tempo "+i);
+            f.cash=Farm.MaxCash;
+            float had=g.LineThroughput;
+            int row=f.RowSize;
+            grows&=g.Raise(Farm.Tuning) && f.RowSize>row && g.LineThroughput>had*1.25f && Near(f.BeltSpeed,1.3f*Farm.PaceAt(level)) && f.Pieces(f.RowSize)<=Farm.MaxRow && f.Pieces(1)==1;
         }
-        g.Raise(Farm.Tuning);
-        check(Near(f.MachineRate(0),1.4f*1.1f) && Near(f.BeltSpeed,1.3f*1.1f) && f.Valid(),"Poziom silnika dodaje 20%, a napęd linii 10% maszynom i taśmie");
+        check(grows && f.Pieces(f.RowSize)==Farm.MaxRow && f.Valid(),"Każdy poziom linii przepuszcza co najmniej o jedną czwartą więcej, a silnik ma jeden poziom");
 
         // One machine can work through a whole hopper before the next crank is touched.
         Reset();
@@ -81,26 +83,25 @@ static class LineTests
         for(int i=0;i<4;i++) { g.Turn(0,1); Run(.8f); }
         check(alone>=3 && alone<=5 && g.processed[0]>=alone+4,"Korba przyspiesza tani silnik");
         f.cash=1000;
-        check(g.Improve(0) && g.Improve(0) && g.Improve(0) && Near(f.LevelRate(0),1) && g.Turn(0,1)>=0,"Czwarty poziom ma pełną szybkość");
+        f.extra[0]=3;
         var aged=Reload(f);
         aged.version=15; Array.Resize(ref aged.owns,71); Array.Resize(ref aged.disabled,71); Array.Resize(ref aged.extra,71); aged.outCount=7; aged.outGrades=630; aged.outStage=1; aged.extra[0]=2; aged.harvested=77; aged.keepsakes=1; aged.mission=20;
-        check(aged.Upgrade() && aged.Rank(0)==6 && Near(aged.MachineRate(0),1.4f*aged.Boost) && aged.harvested==77 && aged.keepsakes==1 && aged.DepotLimit==250 && aged.DepotCount==7 && aged.DepotKinds==1,"Silnik z wersji 0.7.0 zachowuje szybkość, a kronika postęp");
+        check(aged.Upgrade() && aged.Rank(0)==1 && aged.RowSize*aged.MachineRate(0)>=2*1.4f*aged.Boost && aged.harvested==77 && aged.keepsakes==1 && aged.DepotLimit==250 && aged.DepotCount==7 && aged.DepotKinds==1,"Silnik z wersji 0.7.0 zachowuje szybkość, a kronika postęp");
 
         aged=Reload(f);
         aged.version=16; Array.Resize(ref aged.owns,71); Array.Resize(ref aged.disabled,71); Array.Resize(ref aged.extra,71); aged.cash=321;
-        check(aged.Upgrade() && aged.Rank(0)==4 && aged.cash==321 && !aged.owns[Farm.Depot] && aged.DepotLimit==250 && aged.Valid(),"Zapis 0.7.1 zachowuje silniki, a nowy magazyn towarów zaczyna od 250 miejsc");
+        check(aged.Upgrade() && aged.Rank(0)==1 && aged.RowSize*aged.MachineRate(0)>=2*aged.Boost && aged.cash==321 && !aged.owns[Farm.Depot] && aged.DepotLimit==250 && aged.Valid(),"Zapis 0.7.1 zachowuje silniki, a nowy magazyn towarów zaczyna od 250 miejsc");
 
         // The measured output has to match the number shown in the shop.
-        foreach(int level in new[]{1,4,15})
+        foreach(int level in new[]{0,4,18})
         {
             Reset(0,1,2,3,4,5);
-            for(int i=0;i<6;i++) for(int n=1;n<level;n++) g.Improve(i);
-            if(level>1) for(int n=0;n<level;n++) g.Raise(Farm.Tuning);
+            f.levels[Farm.Tuning]=level;
             float dt=1f/60;
             int made=0;
             for(int i=0;i<90*60;i++)
             {
-                if(f.hopper<20) { f.hopper+=20; f.hopperGrades+=1800; }
+                if(f.hopper<=f.HopperLimit/2) { int n=f.HopperLimit/2; f.hopper+=n; f.hopperGrades+=90*n; }
                 f.momentum=0;
                 g.Tick(dt);
                 if(i==30*60) made=g.Delivered;
@@ -111,7 +112,8 @@ static class LineTests
         }
         check(true,"Zmierzona wydajność linii zgadza się z zapowiadaną na niskich i najwyższych poziomach");
 
-        Reset(0,1,2,3,4,5,Farm.Width);
+        Reset(0,1,2,3,4,5);
+        f.levels[Farm.Tuning]=1;
         check(f.RowSize==3 && f.HopperLimit==60 && Math.Abs(g.PieceCost-1.6)<1e-9,"Szersza taśma niesie trzy sztuki, a jedna paczka kosztuje 1,60 zł materiałów");
         int start=f.cash;
         Fill(20);
@@ -123,7 +125,7 @@ static class LineTests
         Reset(0,1,2,3,4,5);
         for(int i=0;i<1400;i++)
         {
-            if(f.hopper<20) { f.hopper+=20; f.hopperGrades+=1800; }
+            if(f.hopper<=f.HopperLimit/2) { int n=f.HopperLimit/2; f.hopper+=n; f.hopperGrades+=90*n; }
             g.Tick(.05f);
             f.outCount=f.outGrades=0;
         }
@@ -173,10 +175,10 @@ static class LineTests
         check(rejected,"Uszkodzony magazyn towarów nie przechodzi walidacji");
 
         int paid=f.cash, price=g.PriceOf(Farm.Depot);
-        check(price==rules.machines[Farm.Depot].cost && g.Purchase(Farm.Depot) && f.cash==paid-price && f.DepotLimit==500,"Pierwsze powiększenie kosztuje tyle, ile w danych, i podwaja miejsce");
+        check(price==rules.machines[Farm.Depot].cost && g.Purchase(Farm.Depot) && f.cash==paid-price && f.DepotLimit==625,"Pierwsze powiększenie kosztuje tyle, ile w danych, i ponad dwa razy zwiększa miejsce");
         f.cash=Farm.MaxCash;
         while(g.Improve(Farm.Depot)) {}
-        check(f.DepotLimit==3250 && g.Maxed(Farm.Depot) && f.Valid(),"Ostatni poziom mieści ponad trzy tysiące sztuk");
+        check(f.DepotLimit==13000 && g.Maxed(Farm.Depot) && f.Valid(),"Ostatni poziom mieści trzynaście tysięcy sztuk");
         f.Store(6,0,700,63000);
         check(f.Valid() && g.PreviewPacks()==20 && Reload(f).Valid(),"Pełny zbiornik nie zależy od wielkości magazynu");
         // A jam grows back from the slow machine.
@@ -207,7 +209,8 @@ static class LineTests
 
         // Random hands, pauses and reloads never lose or copy a piece.
         // Grades between the values that a row can carry must not pile up in the hopper.
-        Reset(0,1,2,3,4,5,Farm.Width);
+        Reset(0,1,2,3,4,5);
+        f.levels[Farm.Tuning]=1;
         for(int n=0;n<40;n++)
         {
             f.hand=new Batch(20,99+n%2); f.Identify(ref f.hand); g.PourIn(); f.hand=default;
@@ -221,7 +224,8 @@ static class LineTests
         check(f.OutBlocked && g.Bottleneck()==-1 && f.OnLine==270,"Pełna skrzynia na towary zatrzymuje taśmę i nie obwinia pakowarki");
 
         var random=new Random(11);
-        Reset(0,2,5,Farm.Triple,Farm.Width);
+        Reset(0,2,5,Farm.Triple);
+        f.levels[Farm.Tuning]=1;
         int poured=0, sold=0;
         for(int n=0;n<20000;n++)
         {

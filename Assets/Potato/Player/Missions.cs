@@ -78,6 +78,24 @@ namespace Potato
                 default: return "Załóż nową farmę";
             }
         }
+        // The next field is the big goal. It stands beside the small ones, so saving up for it never holds the campaign back.
+        bool FieldGoal => f.Fields>1 && f.Fields<Farm.Rows && !(goalNow!=null && goalNow.goal==Goal.Land);
+        float FieldCard(float x,float y,float w)
+        {
+            const float tall=44;
+            int price=game.LandCost;
+            bool ready=f.cash>=price, gold=f.Fields>=Farm.OldLand;
+            Pill(x+22,y+2,w-22,tall-4);
+            Token(LandCard,x+4,y-1,tall+2,ready?good:gold?yellow:Hex("CFE3AF"));
+            float left=x+tall+16, room=w-tall-28;
+            string name=(gold?"Złote pole ":"Pole ")+(f.Fields+1), cost=Zl(price);
+            float side=Paint.Width(cost,15,true)+4, label=gold?104:62;
+            Text(left,y+2,label,tall-5,name,15.5f,ready?good:cream,true);
+            if(ready) { Prompt(x+w-46,y+2-3*Mathf.Abs(Mathf.Sin(Time.unscaledTime*4)),36,tall-4,"E",18,cream); return y+tall+8; }
+            Bar(left+label+4,y+16,Mathf.Max(20,room-label-side-12),11,Mathf.Clamp01((float)f.cash/price),leaf);
+            Text(x+w-14-side,y+2,side,tall-5,cost,15,yellow,true,TextAnchor.MiddleRight);
+            return y+tall+8;
+        }
         float goalOpen;
         Mission goalSeen;
         // One goal: a picture, a name and a bar. Below it the step that brings it closer.
@@ -127,6 +145,7 @@ namespace Potato
                     bottom+=66;
                 }
             }
+            if(FieldGoal) bottom=FieldCard(x,bottom,w);
             if(step=="") return;
             float wide=PromptWidth(Pieces(step),17)+34;
             Pill(x,bottom,wide,38);

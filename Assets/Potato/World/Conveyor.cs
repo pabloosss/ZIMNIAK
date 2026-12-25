@@ -248,17 +248,17 @@ namespace Potato
         }
         void Dress(RowView v,Row row)
         {
-            int key=((int)row.stage*8+row.count)*8+row.flavor;
+            int pieces=f.Pieces(row.count), key=((int)row.stage*8+pieces)*8+row.flavor;
             if(v.key==key) return;
             v.key=key;
             int stage=(int)row.stage;
-            v.body.sharedMesh=Portion(stage,row.count,false);
+            v.body.sharedMesh=Portion(stage,pieces,false);
             v.color=RowColor(row.stage,row.flavor);
             v.bodyPaint.sharedMaterial=m.Paint(v.color);
             bool extra=row.stage>=Stage.Salted;
             v.trim.gameObject.SetActive(extra);
             if(!extra) return;
-            v.trim.sharedMesh=Portion(stage,row.count,true);
+            v.trim.sharedMesh=Portion(stage,pieces,true);
             v.trimPaint.sharedMaterial=m.Paint(Milk);
         }
 

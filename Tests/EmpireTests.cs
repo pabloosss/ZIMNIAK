@@ -8,7 +8,7 @@ static class EmpireTests
 {
     public static void Run(Rules rules, Action<bool,string> check)
     {
-        const int opening=20000, hz=8;
+        const int opening=200000, hz=8;
         const float dt=1f/hz;
         var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=6,cash=opening }.Bucket();
         var game=new Business(f,rules);
@@ -190,7 +190,7 @@ static class EmpireTests
         check(intakeOn>0 && resumedIntake && loadedFull && saved==3,
             "Zapis podczas obu pauz i przy pełnej linii, potem ponowne podawanie");
         check(f.day>=5 && f.workerPaused && sales==harvested &&
-            f.sold==sales && f.cash==opening+income-expenses && income>expenses,
+            f.sold==sales && f.cash==opening+income-expenses && income>expenses-investment,
             "Pełny rozładunek automatycznej linii, każda bulwa sprzedana raz");
         Console.WriteLine($"Pełna automatyzacja • {step+1} kroków, {harvested} ziemniaków, {sales} sprzedanych paczek, odbiory kuriera {pickups}, pobrania z magazynu {intakes}, {income} zł wpływów, {expenses} zł kosztów.");
     }

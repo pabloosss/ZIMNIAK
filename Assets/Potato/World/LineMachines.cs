@@ -124,7 +124,7 @@ namespace Potato
             for(int j=0;j<3;j++) m.Box(pulley,0,0,-.028f,.2f,.035f,.02f,Gold,j*60);
             m.Can(pulley,0,0,-.03f,.07f,.05f,Milk).localEulerAngles=Vector3.right*90;
             m.Weld(pulley);
-            // Gear that appears with the third level of the motor.
+            // Gear that appears with the third level of the line.
             var crown=machine.crown=m.Group(g,"Turbina",new Vector3(-wide*.5f+.13f,2.5f,.1f));
             for(int j=0;j<6;j++) m.Box(crown,0,0,0,.3f,.05f,.07f,j%2==0?Gold:Oak).localEulerAngles=Vector3.up*j*30;
             m.Can(crown,0,.05f,0,.12f,.12f,Red);
@@ -366,7 +366,7 @@ namespace Potato
                 SetVisible(k.motor,owned);
                 if(owned) k.pulley.localRotation=Quaternion.Euler(0,0,-k.phase*420);
                 else k.crank.localRotation=Quaternion.Euler(0,0,-k.spin);
-                int rank=f.Rank(i);
+                int rank=owned?f.levels[Farm.Tuning]:0;
                 SetVisible(k.crown,rank>=ShownRank);
                 if(rank>=ShownRank) k.crown.localRotation=Quaternion.Euler(0,k.phase*300,0);
                 string light=!f.workshop?Tin:i==jam?owned && f.Queue(i)<8?Gold:"F2553D":busy?"94F869":owned?Gold:Tin;

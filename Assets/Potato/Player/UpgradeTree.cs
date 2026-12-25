@@ -53,10 +53,9 @@ namespace Potato
             new Node(3,2,Line,4.5f,-.16f),
             new Node(4,3,Line,5.55f,.06f),
             new Node(5,4,Line,6.6f,-.16f),
-            new Node(Farm.Triple,0,Line,3.05f,-1.18f),
-            new Node(FirstLevel+Farm.Tuning,1,Line,3.05f,-2.2f),
-            new Node(Farm.Width,2,Line,4.05f,-1.18f),
-            new Node(Farm.Slices,Farm.Width,Line,4.05f,-2.2f),
+            new Node(FirstLevel+Farm.Tuning,0,Line,2.95f,-1.2f),
+            new Node(Farm.Triple,FirstLevel+Farm.Tuning,Line,3.05f,-2.3f),
+            new Node(Farm.Slices,FirstLevel+Farm.Tuning,Line,4.05f,-1.75f),
             new Node(Farm.Intake,FirstLevel+Farm.Tuning,Line,2.05f,-2.52f),
             new Node(Farm.Depot,5,Line,5.55f,-1.18f),
 

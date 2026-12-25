@@ -44,10 +44,12 @@ namespace Potato
             if(held) yard.CrankPose(i,360*(crankTurns%360+crank.phase));
         }
 
+        // A machine first gets its motor. After that the next level of the whole line is sold at every machine.
+        int MachineKey(int i) => f.owns[i]?FirstLevel+Farm.Tuning:i;
         // A motor, a bigger chest and their next levels are bought on the spot, without going to the tree.
         bool BuyHere(int key)
         {
-            if(game.Maxed(key)) return false;
+            if(RankOf(key)>=MaxOf(key)) return false;
             string need=NeedOf(key);
             if(need!="") { Notify("Najpierw: "+need); sound.Deny(); return false; }
             if(f.cash<CostOf(key)) { Notify(TitleOf(key)+"   •   brakuje "+Zl(CostOf(key)-f.cash)); sound.Deny(); return false; }
@@ -101,7 +103,7 @@ namespace Potato
             bool jam=game.Bottleneck()==i, motor=f.owns[i];
             float at=motor?Plate(cx,y,i,rules.recipes[i].station,PerSecond(game.Throughput(i)),f.Waiting(i)?Mathf.Clamp01(f.work[i]):0,jam):
                 Plate(cx,y,i,rules.recipes[i].station,queue*f.RowSize+" szt.",(float)queue/Farm.Pile,jam);
-            if(!game.Maxed(i)) at=Tag(i,cx,at);
+            at=Tag(MachineKey(i),cx,at);
             string trouble=f.Full(i)?i==f.steps-1?"Skrzynia na towary jest pełna":"Dalej nie ma miejsca. Zakręć: "+rules.recipes[i+1].station:
                 queue>0?motor || cranking==i?"":"LPM   Trzymaj, żeby kręcić":i==0 && !motor?"Wrzuć ziemniaki do żółtego leja":"";
             Hint(cx,at,trouble);

@@ -36,10 +36,10 @@ static class ExpansionTests
         bad.rawStock=bad.hand;
         check(!bad.Valid(),"Zapis nie może zawierać tej samej sztuki w wiadrze i magazynie");
 
-        f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=6,cash=20000}.Bucket();
+        f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=6,cash=200000}.Bucket();
         var b=new Business(f,rules);
         check(!b.Purchase(-1) && !b.Purchase(Farm.EquipmentCount) && !b.Purchase(16) && !b.Purchase(Farm.Squad) &&
-            !b.Improve(Farm.Silo) && f.cash==20000,"Wymagania ulepszeń bez pobierania opłaty");
+            !b.Improve(Farm.Silo) && f.cash==200000,"Wymagania ulepszeń bez pobierania opłaty");
         check(b.Purchase(Farm.Silo) && b.Improve(Farm.Silo) && b.Improve(Farm.Silo) && !b.Purchase(Farm.Silo) &&
             f.CellarLimit==4*Farm.CellarStep && b.Purchase(Farm.Rake) && b.Purchase(Farm.Worker),"Kolejne poziomy silosu, zbierak i pracownica");
         f.plots[0].soil=Soil.Ripe;

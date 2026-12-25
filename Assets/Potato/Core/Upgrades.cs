@@ -12,9 +12,9 @@ namespace Potato
         // Fields are now sold bed by bed, so their entries only mark the ID as taken.
         static readonly int[,] retired={{OldField2,0},{OldSilo3,0},{OldFeeder,0},{OldDigger,0},{OldRain,0},{OldStation,0},{OldRack,0},{16,310},{19,38},{20,175},{21,46},{22,225},{23,155},
             {26,42},{27,295},{28,85},{29,55},{30,65},{31,110},{32,85},{33,155},{34,120},{35,95},{OldField3,0},{OldField4,0},
-            {38,165},{39,150},{40,235},{41,245},{43,255},{45,105},{OldKiosk,16000},{49,52},{50,82},{51,60},{OldThermostat,400},{53,78},{OldStarch,6600}};
+            {38,165},{39,150},{40,235},{41,245},{43,255},{45,105},{OldKiosk,16000},{49,52},{50,82},{51,60},{OldThermostat,400},{53,78},{OldStarch,6600},{OldWidth,380}};
         // Withdrawn in 0.12.0, because nobody could see what they gave.
-        const int OldKiosk=47, OldThermostat=52, OldStarch=60;
+        const int OldKiosk=47, OldThermostat=52, OldStarch=60, OldWidth=61;
         static int RetiredRow(int id)
         {
             for(int i=0;i<retired.GetLength(0);i++) if(retired[i,0]==id) return i;

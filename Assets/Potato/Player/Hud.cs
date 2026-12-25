@@ -102,6 +102,7 @@ namespace Potato
             if(f.hand.Empty && GoalAffordable && f.mission<Campaign.Count && !InTree(goalNow))
                 return goalNow.goal==Goal.Land?(yard.landSign,"E   Kup wielkie pole"):goalNow.goal==Goal.Workshop?(yard.gate,"E   Otwórz garaż"):
                     (yard.stations[f.steps],"E   Postaw: "+rules.recipes[f.steps].station);
+            if(f.hand.Empty && FieldGoal && f.cash>=game.LandCost) return (yard.landSign,"E   "+(f.Fields<Farm.OldLand?"Kup wielkie pole":"Kup pole na złotej ziemi"));
             if(f.hand.Empty || raw && f.hand.count<f.PailLimit)
             {
                 var potato=yard.Closest(body.transform.position);

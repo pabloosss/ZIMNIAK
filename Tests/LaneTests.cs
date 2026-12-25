@@ -45,7 +45,7 @@ static class LaneTests
         check(valid && f.InTransit==0 && f.CellarCount==f.CellarLimit && f.rawSold-soldBefore==17 && f.cash>=cash+17,"Przy pełnej skrzyni taśma oddaje nadmiar do skupu");
 
         // Several fields at once keep their distance on the shared part.
-        f=new Farm {plots=Goods.Bare(),land=Farm.MaxBeds,cash=100000000,workshop=true,steps=6}.Bucket();
+        f=new Farm {plots=Goods.Bare(),land=Farm.MaxBeds,cash=2000000000,workshop=true,steps=6}.Bucket();
         b=new Business(f,rules);
         b.Purchase(Farm.Lane);
         while(b.Improve(Farm.Lane)) {}
@@ -62,7 +62,7 @@ static class LaneTests
         check(apart && f.CellarCount==40*Farm.Rows && f.InTransit==0 && f.Valid(),"Porcje z dwunastu pól nie wpadają na siebie");
 
         // Heavy traffic from the far fields must not lock the near baskets out.
-        f=new Farm {plots=Goods.Bare(),land=Farm.MaxBeds,cash=100000000,workshop=true,steps=6}.Bucket();
+        f=new Farm {plots=Goods.Bare(),land=Farm.MaxBeds,cash=2000000000,workshop=true,steps=6}.Bucket();
         b=new Business(f,rules);
         b.Purchase(Farm.Lane);
         while(b.Improve(Farm.Lane)) {}

@@ -60,7 +60,7 @@ namespace Potato
                     // Without a penny left the player plants a few of the own potatoes, so nobody ever gets stuck.
                     if (employee && f.cash < WorkerPay+Farm.SeedPrice) return false;
                     if (f.cash >= Farm.SeedPrice) Pay(Farm.SeedPrice);
-                    PlantLuck(p);
+                    PlantLuck(i);
                     p.soil = Soil.Planted;
                     break;
                 case Soil.Planted: p.soil = Soil.Wet; break;

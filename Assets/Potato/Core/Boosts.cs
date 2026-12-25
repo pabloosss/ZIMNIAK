@@ -35,12 +35,12 @@ namespace Potato
         int seeds;
 
         // Whether a bed is golden is decided when it is planted, so everybody can watch it grow.
-        void PlantLuck(Plot p)
+        void PlantLuck(int bed)
         {
             seeds++;
             // Multiplying by an odd number mixes the counter well enough for a chance like this one.
             uint dice=(uint)(f.nextId+seeds)*2654435761u;
-            p.golden=(dice>>16)%100<f.GoldenChance;
+            f.plots[bed].golden=Farm.GoldenSoil(bed) || (dice>>16)%100<f.GoldenChance;
         }
 
         void TickBoosts(float dt)

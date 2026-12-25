@@ -51,7 +51,7 @@ static class WarehouseTests
         f.hand = new Batch(20, 90, Stage.Packed);
         check(b.PutGoods() == 5 && f.hand.count == 15 && f.DepotFree == 0 && b.PutGoods() == 0 && f.Valid(), "Pełna skrzynia bierze tyle, ile się zmieści");
         f.cash = 100000;
-        check(b.Purchase(Farm.Depot) && f.DepotLimit == 500 && b.PutGoods() == 15 && f.hand.Empty, "Każdy poziom to 250 miejsc więcej");
+        check(b.Purchase(Farm.Depot) && f.DepotLimit == 625 && b.PutGoods() == 15 && f.hand.Empty, "Pierwsze powiększenie daje ponad dwa razy więcej miejsca");
         f.carrying = false;
         check(b.PreviewTake(0) == 0, "Bez wiadra nie ma w co zabrać towaru");
         check(new Business(new Farm {plots=Goods.Bare(), hand = new Batch(3, 90) }.Bucket(), rules).PutGoods() == 0, "Przed otwarciem przetwórni skrzyni jeszcze nie ma");
@@ -102,7 +102,7 @@ static class WarehouseTests
         old.outCount = 1000; old.outGrades = 90000;
         old.bins = new[] { new Batch(650, 80, Stage.Packed), new Batch(650, 90, Stage.Packed) { flavor = 1 }, new Batch(650, 90, Stage.Salted) };
         f = Restore(old);
-        check(f.Upgrade() && f.Upgrade() && f.Valid() && f.cash == 100 && f.DepotCount == 2950 && f.DepotLimit == 3250 && f.Stored() == 1650 && f.DepotLot(0).quality == 86 && f.Stored(1) == 650 && f.Stored(0, Stage.Salted) == 650 && f.bins.Length == 0,
+        check(f.Upgrade() && f.Upgrade() && f.Valid() && f.cash == 100 && f.DepotCount == 2950 && f.DepotLimit == 13000 && f.Stored() == 1650 && f.DepotLot(0).quality == 86 && f.Stored(1) == 650 && f.Stored(0, Stage.Salted) == 650 && f.bins.Length == 0,
             "Największy regał i stojak z wersji 0.8.1 mieszczą się w jednej skrzyni");
         old = Old();
         old.bins = new[] { new Batch(50, 90, Stage.Packed), new Batch(20, 88), new Batch(50, 90, Stage.Packed) { flavor = 1 } };
