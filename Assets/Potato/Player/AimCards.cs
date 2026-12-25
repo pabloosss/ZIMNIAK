@@ -1,5 +1,6 @@
 using UnityEngine;
 using static Potato.Models;
+using static Potato.Words;
 
 namespace Potato
 {
@@ -36,7 +37,7 @@ namespace Potato
             Paint.Box(x+3,y+3,wide-6,h-6,rich?Hex("4E9A2B"):Hex("4B3527"),18);
             if(!rich && need=="") { float part=(float)f.cash/price*(wide-6); if(part>30) Paint.Box(x+3,y+3,part,h-6,Hex("7A5A22"),18); }
             Prompt(x+12,y,28,h-1,"E",16.5f,cream);
-            Text(x+48,y,wide-64-money,h-2,need==""?what:"Najpierw: "+need,16.5f,rich?Color.white:need==""?cream:muted,true);
+            Text(x+48,y,wide-64-money,h-2,need==""?what:L("Najpierw: ")+L(need),16.5f,rich?Color.white:need==""?cream:muted,true);
             if(cost=="") return y+h+6;
             Symbol(Icon.Coin,x+wide-money-10,y+7,27);
             Text(x+wide-money+18,y,money-32,h-2,cost,19,rich?Color.white:yellow,true,TextAnchor.MiddleRight);
@@ -44,7 +45,7 @@ namespace Potato
         }
         // The next level of an upgrade: what it gives now and what it will give.
         float Tag(int key,float cx,float y) => RankOf(key)>=MaxOf(key)?y:
-            PriceTag(cx,y,RankOf(key)==0?TitleOf(key):(key==FirstLevel+Farm.Tuning?"Linia   ":"")+Effect(key,RankOf(key))+"  →  "+Effect(key,RankOf(key)+1),CostOf(key),NeedOf(key));
+            PriceTag(cx,y,RankOf(key)==0?TitleOf(key):(key==FirstLevel+Farm.Tuning?L("Linia   "):"")+L(Effect(key,RankOf(key)))+"  →  "+L(Effect(key,RankOf(key)+1)),CostOf(key),NeedOf(key));
         // A key and one word for things without a price.
         static void KeyTag(float cx,float y,string text)
         {
@@ -86,7 +87,7 @@ namespace Potato
                 {
                     int worth=f.Quote(rules)*(game.chance==Chance.Rush?(int)Business.RushFactor:1), ready=near?game.StockQuote(out int count):0;
                     float at=Plate(cx,y,(int)Icon.Coin,"SKUP",worth>0?"+"+Zl(worth):"");
-                    if(ready>0) KeyTag(cx,at,"E   Cała skrzynia towarów   •   +"+Zl(ready));
+                    if(ready>0) KeyTag(cx,at,L("E   Cała skrzynia towarów   •   +")+Zl(ready));
                     else if(Learning) Hint(cx,at,f.hand.Empty?"Najpierw zbierz ziemniaki":"PPM   Trzymaj, żeby sprzedać");
                     return;
                 }
@@ -108,9 +109,9 @@ namespace Potato
                     if(!f.hand.Empty && game.HandOffer>=0) { float at=Plate(cx,y,Farm.Fame,"Miasto czeka na paczki","× "+game.Room(Into.Town)); Hint(cx,at,"PPM   Wrzucaj"); }
                     else if(near) KeyTag(cx,y,"E   Umowy z miastem");
                     return;
-                case Kind.Prize: KeyTag(cx,y,"LPM   Rekordowa bulwa!   •   +"+Zl(game.PrizeValue)); return;
-                case Kind.Keepsake: if(near) KeyTag(cx,y,"E   "+Keepsakes.At(aim.index).name); return;
-                case Kind.Vault: if(near) KeyTag(cx,y,game.CanOpenVault?"E   Otwórz piwnicę":f.vault?"E   List dziadka":"E   Piwnica   •   pamiątki "+f.KeepsakeCount+" z "+Keepsakes.Count); return;
+                case Kind.Prize: KeyTag(cx,y,L("LPM   Rekordowa bulwa!   •   +")+Zl(game.PrizeValue)); return;
+                case Kind.Keepsake: if(near) KeyTag(cx,y,"E   "+L(Keepsakes.At(aim.index).name)); return;
+                case Kind.Vault: if(near) KeyTag(cx,y,game.CanOpenVault?"E   Otwórz piwnicę":f.vault?"E   List dziadka":L("E   Piwnica   •   pamiątki ")+f.KeepsakeCount+L(" z ")+Keepsakes.Count); return;
                 case Kind.Bell:
                     if(!near) return;
                     if(game.CanRing) KeyTag(cx,y,"E   Zadzwoń   •   pole 2 × szybciej");
@@ -147,7 +148,7 @@ namespace Potato
                 if(Learning) Hint(cx,y+50,"LPM   Trzymaj i zbieraj");
                 return;
             }
-            if(Learning) Hint(cx,y,"LPM   "+(p.soil==Soil.Grass?"Przekop":p.soil==Soil.Dug?"Posadź":"Podlej"));
+            if(Learning) Hint(cx,y,"LPM   "+(p.soil==Soil.Grass?L("Przekop"):p.soil==Soil.Dug?L("Posadź"):L("Podlej")));
         }
     }
 }

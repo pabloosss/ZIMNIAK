@@ -1,4 +1,4 @@
-# Potato Empire 0.14.0
+# Potato Empire 0.15.0
 
 Jednoosobowy symulator farmy i produkcji chipsów na PC. Zaczynasz z **5 zł** i jednym **wielkim polem**, na którym leży kilkaset ziemniaków. Najpierw nosisz je w rękach, potem w wiadrze, potem na taczce, a na końcu zbierasz całe rzędy odkurzaczem. Dokupujesz następne wielkie pola, a za **190 zł** otwierasz garaż dziadka z pierwszą maszyną. Pięć następnych kupujesz po kolei i z każdą sprzedajesz droższy towar, od umytych ziemniaków po paczki chipsów. Z czasem prowadzisz dwanaście wielkich pól, zatrudniasz ośmioro ludzi i kierowcę i automatyzujesz wszystko od sadzenia po wysyłkę. Po drodze szukasz dwunastu pamiątek po dziadku Stefanie, bo tylko one otwierają jego piwnicę.
 
@@ -18,12 +18,12 @@ Z taśmą z pola: pole → kosz przy polu → taśma nad drogą → skrzynia na 
 
 Pierwsze ziemniaki zanieś prosto do skupu. Jeśli chcesz najpierw zebrać więcej plonów, w skrzyni na plony, na lewo od pola, masz **400 miejsc** na nieobrane ziemniaki.
 
-[Sprawdź ceny i efekty wszystkich ulepszeń](GAME_DESIGN.md#ulepszenia-w-wersji-0130)
+[Sprawdź ceny i efekty wszystkich ulepszeń](GAME_DESIGN.md#ulepszenia-w-wersji-0140)
 
 ## Uruchomienie na PC
 
 1. Pobierz [projekt Unity w pliku ZIP](https://github.com/pabloosss/ZIMNIAK/archive/refs/heads/main.zip) i rozpakuj archiwum. Możesz też sklonować repozytorium.
-2. W Unity Hub dodaj folder zawierający jednocześnie `Assets`, `Packages` i `ProjectSettings`. Wybierz Unity **6000.2.5f1**. Przy pierwszym imporcie edytor pobierze pakiety, w tym URP 17.
+2. W Unity Hub dodaj folder zawierający jednocześnie `Assets`, `Packages` i `ProjectSettings`. Wybierz Unity **6000.2.5f1**. Przy pierwszym imporcie edytor pobierze pakiety, w tym URP 17 i Unity Localization 1.5.9, więc potrzebny jest internet.
 3. Poczekaj na kompilację i utworzenie ustawień renderowania. Otwórz scenę [Farma.unity](Assets/Scenes/Farma.unity) w folderze **Assets → Scenes** i kliknij **Play**. Świat powstaje w chwili startu. Przed włączeniem Play scena zawiera kontroler gry.
 4. Kliknij widok Game, aby przejąć mysz. Na ekranie tytułowym wybierz **Nowa gra** albo **Kontynuuj**.
 
@@ -67,11 +67,24 @@ Przy obróbce silnikami dochodzi prąd, najwyżej 60 gr na paczkę. Surowe ziemn
 | **Tab**, a z nim 1, 2 lub 3 | Plan farmy i szybki zakup z planu |
 | **P** | Zatrzymaj lub wznów grę |
 | **Esc** | Menu: ustawienia, kronika, zapis i wczytanie |
-| F5 / F9 | Szybki zapis / wczytanie |
+
+To klawisze na start. Każdy oprócz **Esc** zmienisz w **Ustawienia → Sterowanie**. Podpowiedzi w grze pokazują wtedy Twój klawisz.
 
 **Farma nie czeka.** Kiedy kupujesz ulepszenia albo otwierasz menu, ziemniaki rosną, taśma jedzie, a kierowca wozi towar. Grę zatrzymuje tylko pauza.
 
 **Naraz niesiesz jeden rodzaj towaru**: ziemniaki albo jeden towar ze skrzyni. Paczki o różnych smakach mogą leżeć razem. Bez względu na liczbę sztuk opróżnisz ręce, wiadro, taczkę albo zbiornik w około dwie sekundy.
+
+## Ustawienia i język
+
+Ustawienia są na ekranie tytułowym i w menu pod **Esc**. Gra zapamiętuje je osobno od farm.
+
+| Zakładka | Co zmienisz |
+| --- | --- |
+| **Wideo** | Rozdzielczość, pełny ekran, okno lub tryb bez ramki, jakość, cienie, trawa, VSync, limit klatek, pole widzenia i jasność |
+| **Audio** | Głośność całej gry, Twojej pracy, maszyn oraz przycisków. Cisza, gdy gra jest w tle |
+| **Sterowanie** | Czułość i odwrócenie myszy, bieg na trzymanie lub przełączanie i każdy klawisz |
+
+**Polski i angielski** przełączysz na dole ustawień i w rogu ekranu tytułowego. Język zmienia się od razu. Przy pierwszym uruchomieniu gra bierze język komputera.
 
 ## Okazje i seria
 
@@ -300,7 +313,7 @@ Dziadek zostawił po sobie **dwanaście pamiątek**. Osiem leży ukrytych na far
 
 Masz **trzy miejsca na farmy**. Na ekranie tytułowym **Kontynuuj** otwiera ostatnią, a **Zapisane farmy** pokazują rozdział, pieniądze, czas gry i datę zapisu każdej z nich. **Nowa gra** zajmuje wolne miejsce, więc niczego nie nadpisze. Zapis usuniesz czerwonym przyciskiem, po potwierdzeniu.
 
-**F5** albo **Zapisz** w menu zapisuje grę, a **F9** albo **Wczytaj** otwiera ostatni zapis tej samej farmy. Po wczytaniu stracisz niezapisane zmiany.
+**Zapisz** w menu zapisuje grę, a **Wczytaj** otwiera ostatni zapis tej samej farmy. Po wczytaniu stracisz niezapisane zmiany.
 
 Gra wczytuje zapisy ze wszystkich wcześniejszych wersji. W 0.14.0 poziomy silników i szerokość taśmy zamieniają się w jedną Linię, co najmniej tak szybką jak dotąd, a pola od siódmego stają się złote. Stara farma dostaje w 0.13.0 wielkie pola: każde sześć grządek zamienia się w jedno pole pełne ziemniaków. Gracz zachowuje sprzęt do noszenia, w którym mieści się co najmniej tyle co dotąd, a ziemniaki z koszy, taśmy z pola i ziemi zamieniają się w pieniądze. Reszta zostaje. Nowy początek najlepiej zobaczysz w **nowej grze**. Farma z 0.11.0 zachowuje pola, ludzi, poziomy, przepisy i zapasy. Za automat z chipsami, skrobiarnię i oszczędne maszyny, których już nie ma, gra zwraca pieniądze. Farma z 0.10.0 zachowuje wszystko: wiadro staje się zbiornikiem, a zbierak mocą ssania na tym samym poziomie. W 0.9.0 towar z regału i stojaka trafia do jednej skrzyni, a jeśli się nie mieści, gra powiększa ją za darmo. Poziomy sadzarki, dozownika, kopaczki, drona deszczowego, stacji i regału zamieniają się w poziomy tego, co je zastąpiło. Zatrudnieni ludzie zostają na swoich stanowiskach. Towar ze starej skrzyni na końcu taśmy zostaje. Silniki kupione przed 0.7.1 dostają trzy dodatkowe poziomy, więc pracują tak szybko jak dotąd. Zapis z 0.6.0 zachowuje wszystko i zaczyna kronikę od znanych liczb. Zapis sprzed 0.6.0 to Farma 1, z kompletem sześciu maszyn, jeśli chipsownia była otwarta. Kupione maszyny stają się silnikami na tym samym poziomie. Towar ze starych stanowisk gra odkupuje, umyte i obrane ziemniaki wracają do surowych, a chipsy w wiadrze i na regale zmieniają się w paczki. Zachowujesz pola, zapasy i sprzęt, a za ulepszenia wycofane w 0.1.9 gra zwraca pełną cenę. W zapisach sprzed 0.1.8 chipsownia jest już otwarta. Przy przejściu z wersji 0.1–0.1.5 dotychczasowa sprzedaż zalicza się do pierwszego zamówienia. Po usunięciu magazynu B gra przenosi jego partie do wolnych skrzyń. Gdy wszystkie są zajęte, towar czeka w zapisanej kolejce. Wystarczy zwolnić miejsce. Za cztery usunięte urządzenia z poprzedniej wersji gra zwraca jednorazowo ich dotychczasowe ceny, łącznie do 422 zł.
 

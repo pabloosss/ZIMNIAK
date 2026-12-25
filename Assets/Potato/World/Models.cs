@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using static Potato.Words;
 using UnityEngine.Rendering;
 
 namespace Potato
@@ -93,6 +94,12 @@ namespace Potato
             if(!shadow) render.shadowCastingMode=ShadowCastingMode.Off;
             return tr;
         }
+        // Signs with a fixed text. After a change of the language they are written again.
+        readonly List<(TextMesh text,string label)> signs=new List<(TextMesh,string)>();
+        public void Retell()
+        {
+            foreach(var sign in signs) if(sign.text) sign.text.text=L(sign.label);
+        }
         public TextMesh Sign(Transform p,string label,float x,float y,float z,float size,string color=Milk)
         {
             var root=Group(p,label,new Vector3(x,y,z));
@@ -104,7 +111,8 @@ namespace Potato
             text.anchor=TextAnchor.MiddleCenter;
             text.fontStyle=FontStyle.Bold;
             text.color=Hex(color);
-            text.text=label;
+            text.text=L(label);
+            signs.Add((text,label));
             var render=root.GetComponent<MeshRenderer>();
             render.sharedMaterial=signPaint?signPaint:font.material;
             render.shadowCastingMode=ShadowCastingMode.Off;

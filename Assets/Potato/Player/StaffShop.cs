@@ -1,5 +1,6 @@
 using UnityEngine;
 using static Potato.Models;
+using static Potato.Words;
 
 namespace Potato
 {
@@ -14,7 +15,7 @@ namespace Potato
         void StaffItems(float x,float y)
         {
             PageTitle(x,y,StaffPage,"Twoi ludzie");
-            Text(x+PageWidth-470,y,240,34,"Płace dzisiaj   "+Zl(f.wagesToday),16.5f,soft,true,TextAnchor.MiddleRight);
+            Text(x+PageWidth-470,y,240,34,L("Płace dzisiaj   ")+Zl(f.wagesToday),16.5f,soft,true,TextAnchor.MiddleRight);
             bool rest=!AnyoneWorking;
             if(Button(x+PageWidth-212,y-3,212,38,rest?"Wszyscy do pracy!":"Przerwa dla wszystkich",AnyoneHired,rest?leaf:button))
             {
@@ -54,12 +55,12 @@ namespace Potato
             Paint.Symbol(id,x+14,y+14,84,owned || open?Color.white:new Color(1,1,1,.4f));
             string full=rules.machines[id].label;
             int comma=full.IndexOf(',');
-            Text(x+left,y+7,StaffWidth-left-(owned?82:12),30,(comma<0?full:full.Substring(0,comma))+(owned?"":", "+role),19,bark,true);
+            Text(x+left,y+7,StaffWidth-left-(owned?82:12),30,(comma<0?L(full):L(full.Substring(0,comma)))+(owned?"":", "+L(role)),19,bark,true);
             if(!owned)
             {
                 Paragraph(x+left,y+38,StaffWidth-left-14,44,AboutOf(id),14.5f,soft);
-                if(!open) Text(x+14,y+108,StaffWidth-28,34,"Pojawi się w rozdziale "+(unlocks[id]+1),15,soft,true,TextAnchor.MiddleCenter);
-                else if(need!="") Text(x+14,y+108,StaffWidth-28,34,"Najpierw: "+need,15,soft,true,TextAnchor.MiddleCenter);
+                if(!open) Text(x+14,y+108,StaffWidth-28,34,L("Pojawi się w rozdziale ")+(unlocks[id]+1),15,soft,true,TextAnchor.MiddleCenter);
+                else if(need!="") Text(x+14,y+108,StaffWidth-28,34,L("Najpierw: ")+L(need),15,soft,true,TextAnchor.MiddleCenter);
                 else BuyButton(id,x+left,y+104,StaffWidth-left-14,38);
                 return false;
             }
@@ -71,10 +72,10 @@ namespace Potato
                 sound.Click();
                 Save(false);
             }
-            string now=id==Farm.Driver?f.TruckLoad.ToString():Effect(id,f.Rank(id)), then=id==Farm.Driver?f.TruckLoad+10+"":Effect(id,f.Rank(id)+1);
-            if(game.Maxed(id)) { Text(x+left,y+108,StaffWidth-left-14,34,now+(id==Farm.Driver?" sztuk":"")+", najwyższy poziom",15,green,true); return true; }
+            string now=id==Farm.Driver?f.TruckLoad.ToString():Effect(id,f.Rank(id)), then=id==Farm.Driver?Farm.TruckAt(f.Rank(id)+1).ToString():Effect(id,f.Rank(id)+1);
+            if(game.Maxed(id)) { Text(x+left,y+108,StaffWidth-left-14,34,L(now)+(id==Farm.Driver?L(" sztuk"):"")+L(", najwyższy poziom"),15,green,true); return true; }
             float wide=Paint.Width(now,16,true);
-            Text(x+12,y+108,92,34,"poziom "+f.Rank(id),14,soft,true,TextAnchor.MiddleCenter);
+            Text(x+12,y+108,92,34,L("poziom ")+f.Rank(id),14,soft,true,TextAnchor.MiddleCenter);
             Text(x+left,y+108,wide+3,34,now,16,soft,true);
             Symbol(Icon.Next,x+left+wide+4,y+115,20);
             Text(x+left+wide+28,y+108,90,34,then,16,green,true);
@@ -110,11 +111,11 @@ namespace Potato
         {
             if(!f.Working(hire)) return "Ma przerwę";
             int job=game.staffJob[hire];
-            if(job>=0 && game.staffAt[hire]==Post.Field) return game.Helping(hire)?"Pomaga, "+FieldWork(job).ToLower():FieldWork(job);
+            if(job>=0 && game.staffAt[hire]==Post.Field) return game.Helping(hire)?L("Pomaga, ")+L(FieldWork(job)).ToLower():FieldWork(job);
             switch(f.PostOf(hire))
             {
                 case Post.Field: return "Dogląda pola";
-                case Post.Belt: return job<0?"Taśma radzi sobie sama":"Pomaga: "+rules.recipes[job].station.ToLower();
+                case Post.Belt: return job<0?"Taśma radzi sobie sama":L("Pomaga: ")+L(rules.recipes[job].station).ToLower();
                 case Post.Store: return job<0?"Nie ma co nosić":storeWork[job];
                 default: return job<0?"Czeka na towar":"Sprzedaje w skupie";
             }
@@ -126,7 +127,7 @@ namespace Potato
         {
             var p=f.plots[bed];
             string work=p.soil==Soil.Ripe || game.LitterAt(bed)?"Zbiera":p.soil==Soil.Planted?"Podlewa":p.soil==Soil.Wet?"Nawozi":"Sadzi";
-            return work+", pole "+(bed/3+1);
+            return L(work)+L(", pole ")+(bed/Farm.Patches+1);
         }
         string MajaState
         {

@@ -1,5 +1,6 @@
 using UnityEngine;
 using static Potato.Models;
+using static Potato.Words;
 
 namespace Potato
 {
@@ -76,7 +77,7 @@ namespace Potato
             float wide=Mathf.Clamp(PromptWidth(Pieces(notice),17)+56,260,760), slide=Mathf.Clamp01(noticeLeft*5);
             float top=store?height-43:(game!=null && game.chance!=Chance.None?92:18)-62*(1-slide);
             // The plan under Tab fills the top of the view.
-            if(!store && Input.GetKey(KeyCode.Tab)) top=height-56;
+            if(!store && Keys.Held(Act.Plan)) top=height-56;
             if(store) Card(width/2-wide/2,top,wide,36,ink); else Pill(width/2-wide/2,top,wide,44);
             Prompt(width/2-wide/2+18,top,wide-36,store?35:43,notice,17,cream,true);
         }
@@ -97,12 +98,12 @@ namespace Potato
         (Component focus,string title) Guide()
         {
             bool raw=f.hand.stage==Stage.Raw;
-            if(f.workshop && f.Prize>=0 && InGarage) return (yard.prize,"LPM   Rekordowa bulwa!   +"+Zl(game.PrizeValue));
+            if(f.workshop && f.Prize>=0 && InGarage) return (yard.prize,L("LPM   Rekordowa bulwa!   +")+Zl(game.PrizeValue));
             if(f.workshop && InGarage && f.hand.Empty) { var job=LineJob(); if(job.focus) return job; }
             if(f.hand.Empty && GoalAffordable && f.mission<Campaign.Count && !InTree(goalNow))
                 return goalNow.goal==Goal.Land?(yard.landSign,"E   Kup wielkie pole"):goalNow.goal==Goal.Workshop?(yard.gate,"E   Otwórz garaż"):
-                    (yard.stations[f.steps],"E   Postaw: "+rules.recipes[f.steps].station);
-            if(f.hand.Empty && FieldGoal && f.cash>=game.LandCost) return (yard.landSign,"E   "+(f.Fields<Farm.OldLand?"Kup wielkie pole":"Kup pole na złotej ziemi"));
+                    (yard.stations[f.steps],L("E   Postaw: ")+L(rules.recipes[f.steps].station));
+            if(f.hand.Empty && FieldGoal && f.cash>=game.LandCost) return (yard.landSign,"E   "+(f.Fields<Farm.OldLand?L("Kup wielkie pole"):L("Kup pole na złotej ziemi")));
             if(f.hand.Empty || raw && f.hand.count<f.PailLimit)
             {
                 var potato=yard.Closest(body.transform.position);
@@ -133,7 +134,7 @@ namespace Potato
         void Overlay()
         {
             float cx=width/2, cy=height/2;
-            if(Input.GetKey(KeyCode.Tab)) { PlanOverlay(); MoneySide(); OrderCard(); PopupsHud(); return; }
+            if(Keys.Held(Act.Plan)) { PlanOverlay(); MoneySide(); OrderCard(); PopupsHud(); return; }
             var guide=Guide();
             GoalCard(guide.title);
             if(guide.focus && (Component)aim!=guide.focus) Pointer(guide.focus.transform.position,yellow,-1);
@@ -194,7 +195,7 @@ namespace Potato
             Paint.Box(x-34,y-14,68,28,color,14);
             if(side==0) { Paint.Box(x-6,y+13,12,12,line,6); Paint.Box(x-3.5f,y+11,7,10,color,3.5f); }
             if(icon>=0) Token(icon,x-27,y-68,54,color);
-            Text(x-30,y-15,60,29,(side<0?"‹ ":"")+label+(side>0?" ›":""),16,bark,true,TextAnchor.MiddleCenter);
+            Text(x-30,y-15,60,29,(side<0?"‹ ":"")+L(label)+(side>0?" ›":""),16,bark,true,TextAnchor.MiddleCenter);
         }
         // Something in the world waits for the player. Shows only when the player looks that way.
         void Bubble(Vector3 at,int icon)
@@ -337,9 +338,9 @@ namespace Potato
 #endif
             Paint.Box(x,y+316,368,2.4f,fold,1);
             Symbol((int)Icon.Raw+f.steps,x,y+330,70);
-            Text(x+84,y+330,284,30,"Farma "+(SaveGame.Slot+1)+"   •   dzień "+f.day,20,bark,true);
-            Text(x+84,y+358,284,24,f.mission<Campaign.Count?"Rozdział "+(f.Chapter+1)+":  "+Campaign.Chapters[f.Chapter]:"Kampania ukończona",15,soft,true);
-            Text(x+84,y+380,284,24,"Czas gry  "+Duration(f.played),15,soft,true);
+            Text(x+84,y+330,284,30,L("Farma ")+(SaveGame.Slot+1)+L("   •   dzień ")+f.day,20,bark,true);
+            Text(x+84,y+358,284,24,f.mission<Campaign.Count?L("Rozdział ")+(f.Chapter+1)+":  "+L(Campaign.Chapters[f.Chapter]):"Kampania ukończona",15,soft,true);
+            Text(x+84,y+380,284,24,L("Czas gry  ")+Duration(f.played),15,soft,true);
             Text(x,y+426,368,26,"Gra toczy się dalej. Zatrzymuje ją tylko pauza.",14,soft,false,TextAnchor.MiddleCenter);
         }
         void Waiting()

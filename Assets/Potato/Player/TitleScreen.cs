@@ -1,5 +1,6 @@
 using UnityEngine;
 using static Potato.Models;
+using static Potato.Words;
 
 namespace Potato
 {
@@ -97,7 +98,7 @@ namespace Potato
             if(money<=0) return;
             shownCash=-1;
             long minutes=System.Math.Min(now-before,f.AwayLimit)/60;
-            Notify("Witaj z powrotem!   Farma zarobiła "+Zl(money)+"   ("+minutes/60+" h "+minutes%60+" min)");
+            Notify(L("Witaj z powrotem!   Farma zarobiła ")+Zl(money)+"   ("+minutes/60+" h "+minutes%60+L(" min)"));
             noticeLeft=9;
         }
         void TitleGui()
@@ -114,7 +115,7 @@ namespace Potato
             if(any)
             {
                 if(Button(x,y,392,64,"Kontynuuj",true,true,(int)Icon.Next)) { sound.Click(); int slot=latest; Later(() => Continue(slot)); }
-                Text(x,y+66,392,24,"Farma "+(latest+1)+"   •   dzień "+saves[latest].day+"   •   "+Zl(saves[latest].cash),15,cream,true,TextAnchor.MiddleCenter);
+                Text(x,y+66,392,24,L("Farma ")+(latest+1)+L("   •   dzień ")+saves[latest].day+"   •   "+Zl(saves[latest].cash),15,cream,true,TextAnchor.MiddleCenter);
                 y+=96;
             }
             if(Button(x,y,392,any?52:64,"Nowa gra",true,any?leaf:yellow,(int)Icon.Raw)) NewGame();
@@ -130,7 +131,8 @@ namespace Potato
 #if !UNITY_EDITOR
             if(Button(x,y,392,48,"Wyjdź z gry",true,brick)) Application.Quit();
 #endif
-            Text(width-324,height-40,300,26,"wersja "+Farm.GameVersion,14,Fade(cream,.75f),true,TextAnchor.MiddleRight);
+            LanguageButtons(width-270,24);
+            Text(width-324,height-40,300,26,L("wersja ")+Farm.GameVersion,14,Fade(cream,.75f),true,TextAnchor.MiddleRight);
         }
         void NewGame()
         {
@@ -160,7 +162,7 @@ namespace Potato
             var save=saves[i];
             bool newest=i==latest;
             Sheet(x,y,w,h,save==null?Hex("EAD9B4"):sheet,newest?yellow:line,newest?4:2.6f);
-            Text(x+20,y+14,200,36,"Farma "+(i+1),25,save==null?soft:bark,true);
+            Text(x+20,y+14,200,36,L("Farma ")+(i+1),25,save==null?soft:bark,true);
             if(newest) { Paint.Box(x+w-124,y+18,106,28,yellow,14); Text(x+w-124,y+18,106,27,"ostatnia",14,bark,true,TextAnchor.MiddleCenter); }
             if(save==null)
             {
@@ -177,7 +179,7 @@ namespace Potato
                 // The best product shows at a glance how far the farm has come.
                 Symbol((int)Icon.Raw+save.steps,x+18,y+60,92);
                 bool done=save.mission>=Campaign.Count;
-                Text(x+120,y+64,w-138,24,done?"Kampania ukończona":"Rozdział "+(save.Chapter+1)+" z "+Campaign.Chapters.Length,14,soft,true);
+                Text(x+120,y+64,w-138,24,done?"Kampania ukończona":L("Rozdział ")+(save.Chapter+1)+L(" z ")+Campaign.Chapters.Length,14,soft,true);
                 Text(x+120,y+86,w-138,30,done?"Wolna gra":Campaign.Chapters[save.Chapter],19,bark,true);
                 Bar(x+120,y+122,w-142,14,(float)save.mission/Campaign.Count,leaf);
                 void Fact(int row,Icon icon,string name,string value)
@@ -188,9 +190,9 @@ namespace Potato
                     Text(x+150,top,w-172,27,value,16,bark,true,TextAnchor.MiddleRight);
                 }
                 Fact(0,Icon.Coin,"Pieniądze",Zl(save.cash));
-                Fact(1,Icon.Raw,"Pola",save.Fields+" z "+Farm.Rows);
-                Fact(2,Icon.Gear,"Maszyny",save.steps+" z "+Farm.Machines);
-                Fact(3,Icon.Clock,"Czas gry",save.played<60?"Dzień "+save.day:Duration(save.played));
+                Fact(1,Icon.Raw,"Pola",save.Fields+L(" z ")+Farm.Rows);
+                Fact(2,Icon.Gear,"Maszyny",save.steps+L(" z ")+Farm.Machines);
+                Fact(3,Icon.Clock,"Czas gry",save.played<60?L("Dzień ")+save.day:Duration(save.played));
                 Fact(4,Icon.Save,"Zapis",Moment(save.savedAt));
             }
             if(deleting==i)
@@ -204,7 +206,7 @@ namespace Potato
                 // The farm behind the title is gone too.
                 if(removed && shown) { Later(ShowTitle); return; }
                 ReadSaves();
-                Notify(removed?"Usunięto farmę "+(i+1):"Nie udało się usunąć zapisu");
+                Notify(removed?L("Usunięto farmę ")+(i+1):"Nie udało się usunąć zapisu");
                 return;
             }
             if(Button(x+20,y+h-74,w-108,54,"Graj",save!=null,newest?yellow:leaf,(int)Icon.Next)) { sound.Click(); Later(() => Continue(i)); }

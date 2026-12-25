@@ -171,7 +171,7 @@ namespace Potato
         bool CatchDepot(Loose p,Bulb v,ref Vector3 position)
         {
             if(!Handling.DepotCrossing(chestRank,p.x,p.y,p.z,position.x,position.y,position.z)) return false;
-            if(game.CatchInDepot(p.item.id)) { sound.Store(); return true; }
+            if(game.CatchInDepot(p.item.id)) { sound.Drop(); return true; }
             position.y=Handling.Lip+.05f;
             v.body.position=position;
             v.body.linearVelocity=new Vector3(-2.3f,1.7f,-.2f);

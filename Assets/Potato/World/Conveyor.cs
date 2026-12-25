@@ -422,7 +422,7 @@ namespace Potato
             if(game.CatchInHopper(p.item.id))
             {
                 hopperKnock=1;
-                sound.Store();
+                sound.Drop();
                 return true;
             }
             position.y=Handling.HopperLip+.05f;

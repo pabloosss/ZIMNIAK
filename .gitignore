@@ -17,3 +17,5 @@ Tests/bin/
 Tests/obj/
 !Tests/Logic.csproj
 /Assets/Pipeline*
+/Assets/Localization*
+/Assets/AddressableAssetsData*

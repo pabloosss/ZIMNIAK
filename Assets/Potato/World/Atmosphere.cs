@@ -11,6 +11,7 @@ namespace Potato
         Material skyPaint, waterPaint;
         VolumeProfile look;
         ColorAdjustments grading;
+        Bloom bloom;
         readonly System.Collections.Generic.List<Light> nightLamps=new System.Collections.Generic.List<Light>();
         Camera seenBy;
         // One at midnight and zero from morning to evening.
@@ -38,7 +39,7 @@ namespace Potato
             look=ScriptableObject.CreateInstance<VolumeProfile>();
             volume.sharedProfile=look;
             look.Add<Tonemapping>().mode.Override(TonemappingMode.Neutral);
-            var bloom=look.Add<Bloom>();
+            bloom=look.Add<Bloom>();
             bloom.threshold.Override(1.05f);
             bloom.intensity.Override(.42f);
             bloom.scatter.Override(.62f);
@@ -57,19 +58,25 @@ namespace Potato
             cam.farClipPlane=430;
             cam.clearFlags=skyPaint?CameraClearFlags.Skybox:CameraClearFlags.SolidColor;
             var extra=cam.GetUniversalAdditionalCameraData();
-            extra.renderPostProcessing=detail>0;
+            extra.renderPostProcessing=detail>0 || light!=0;
             extra.dithering=true;
-            cam.allowMSAA=detail>0;
+            cam.allowMSAA=detail>1;
         }
-        // 0 is the fastest picture, 2 the finest. Grass and shadows cost the most.
+        // Quality and shadows go from 0, the fastest, to 2, the finest. Grass and shadows cost the most.
         int detail=2;
-        public void Detail(int level)
+        float light;
+        public void Detail(int level,int shadows,bool lawn,float brightness)
         {
             detail=level;
-            sun.shadows=level==0?LightShadows.None:level==1?LightShadows.Hard:LightShadows.Soft;
-            SetVisible(grass,level>0);
+            light=brightness;
+            sun.shadows=shadows==0?LightShadows.None:shadows==1?LightShadows.Hard:LightShadows.Soft;
+            SetVisible(grass,lawn);
+            bloom.active=level>0;
+            grading.postExposure.Override(.27f+brightness);
             if(seenBy) SetCamera(seenBy);
         }
+
+        public void Retell() => m.Retell();
 
         static Color Through(string dark,string dusk,string day,float daylight) => daylight<.5f?
             Color.Lerp(Hex(dark),Hex(dusk),daylight*2):Color.Lerp(Hex(dusk),Hex(day),daylight*2-1);

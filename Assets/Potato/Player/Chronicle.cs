@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using static Potato.Models;
+using static Potato.Words;
 
 namespace Potato
 {
@@ -39,7 +40,7 @@ namespace Potato
             int found=game.EarnedKeepsake();
             if(found>=0)
             {
-                medals.Enqueue(((int)Icon.Keepsake+found,"Pamiątka: "+Keepsakes.At(found).name,"Ceny towaru +"+Percent(Farm.KeepsakeBonus)+". Kronika czeka w menu pod Esc."));
+                medals.Enqueue(((int)Icon.Keepsake+found,L("Pamiątka: ")+L(Keepsakes.At(found).name),L("Ceny towaru +")+L(Percent(Farm.KeepsakeBonus))+L(". Kronika czeka w menu pod Esc.")));
                 chosenKeepsake=found;
                 Save(false);
             }
@@ -103,8 +104,8 @@ namespace Potato
             Paint.Picture(Art.Letter,x,y,w,h);
             Symbol((int)Icon.Keepsake+pickedUp,x+w/2-80,y+48,160);
             Text(x+60,y+214,w-120,48,item.name,32,bark,true,TextAnchor.MiddleCenter);
-            Paint.Written(x+82,y+276,w-164,"„"+item.note+"”",29,handInk);
-            Text(x+60,y+h-142,w-120,28,"Pamiątka "+f.KeepsakeCount+" z "+Keepsakes.Count+"   •   ceny towaru z taśmy +"+Percent(Farm.KeepsakeBonus),17,soft,true,TextAnchor.MiddleCenter);
+            Paint.Written(x+82,y+276,w-164,"„"+L(item.note)+"”",29,handInk);
+            Text(x+60,y+h-142,w-120,28,L("Pamiątka ")+f.KeepsakeCount+L(" z ")+Keepsakes.Count+L("   •   ceny towaru z taśmy +")+L(Percent(Farm.KeepsakeBonus)),17,soft,true,TextAnchor.MiddleCenter);
             if(Button(x+w/2-230,y+h-98,220,50,"Zachowaj",true,true,(int)Icon.Check)) { sound.Click(); Open(Panel.Play); return; }
             if(Button(x+w/2+10,y+h-98,220,50,"Kronika",true,sprout,(int)Icon.Book)) { sound.Click(); chronicle=0; Open(Panel.Chronicle); }
         }
@@ -146,14 +147,14 @@ namespace Potato
                 Sheet(left,top,w,h,has?over?Color.white:sheet:over?Hex("F1E2BE"):Hex("EAD9B4"),chosen?yellow:has?line:fold,chosen?4:2.6f);
                 Paint.Symbol((int)(has?Icon.Keepsake+i:Icon.Unknown),left+w/2-48,top+18,96,new Color(1,1,1,has?1:.55f));
                 Text(left+8,top+124,w-16,26,has?Keepsakes.At(i).name:"Nieznana",16,has?bark:soft,true,TextAnchor.MiddleCenter);
-                Text(left+8,top+150,w-16,22,has?"+"+Percent(Farm.KeepsakeBonus)+" do cen":Keepsakes.At(i).Hidden?"ukryta na farmie":"trzeba zapracować",13,soft,true,TextAnchor.MiddleCenter);
+                Text(left+8,top+150,w-16,22,has?"+"+L(Percent(Farm.KeepsakeBonus))+L(" do cen"):Keepsakes.At(i).Hidden?"ukryta na farmie":"trzeba zapracować",13,soft,true,TextAnchor.MiddleCenter);
                 if(Paint.Click(left,top,w,h) && !chosen) { chosenKeepsake=i; sound.Click(); }
             }
             var item=Keepsakes.At(chosenKeepsake);
             bool mine=f.Has(chosenKeepsake);
             Paint.Symbol((int)(mine?Icon.Keepsake+chosenKeepsake:Icon.Unknown),side+69,y+6,112,Color.white);
             Text(side,y+122,250,34,mine?item.name:"Nieznana pamiątka",20,bark,true,TextAnchor.MiddleCenter);
-            if(mine) Paint.Written(side+6,y+164,238,"„"+item.note+"”",23,handInk);
+            if(mine) Paint.Written(side+6,y+164,238,"„"+L(item.note)+"”",23,handInk);
             else
             {
                 Paint.Written(side+6,y+164,238,item.riddle,24,handInk);
@@ -161,15 +162,15 @@ namespace Potato
                 {
                     double done=System.Math.Min(item.amount,f.Total(item.stat));
                     Bar(side+20,y+292,210,14,(float)(done/item.amount),leaf);
-                    Text(side,y+308,250,24,Number(done)+" z "+Number(item.amount),14,soft,true,TextAnchor.MiddleCenter);
+                    Text(side,y+308,250,24,Number(done)+L(" z ")+Number(item.amount),14,soft,true,TextAnchor.MiddleCenter);
                 }
             }
             Divider(side,y+376);
             Heading((int)Icon.Key,side,y+386,"Piwnica dziadka");
             int count=f.KeepsakeCount;
             Bar(side,y+430,250,16,(float)count/Keepsakes.Count,leaf);
-            Text(side,y+448,250,24,"Pamiątki "+count+" z "+Keepsakes.Count,15,soft,true,TextAnchor.MiddleCenter);
-            Text(side,y+476,250,26,"Ceny towaru +"+Percent(f.Heritage-1),17,bark,true,TextAnchor.MiddleCenter);
+            Text(side,y+448,250,24,L("Pamiątki ")+count+L(" z ")+Keepsakes.Count,15,soft,true,TextAnchor.MiddleCenter);
+            Text(side,y+476,250,26,L("Ceny towaru +")+L(Percent(f.Heritage-1)),17,bark,true,TextAnchor.MiddleCenter);
             Paragraph(side,y+506,250,64,f.vault?"Piwnica jest otwarta. Przepis babci podnosi ceny na zawsze.":
                 count==Keepsakes.Count?"Masz wszystkie. Drzwi piwnicy stoją na wschód od garażu.":"Z kompletem otworzysz piwnicę na wschód od garażu.",14,soft,TextAnchor.UpperCenter);
         }
@@ -196,7 +197,7 @@ namespace Potato
             }
             int count=f.FeatCount;
             Symbol(Icon.Medal,side+69,y+10,112);
-            Text(side,y+130,250,40,count+" z "+Feats.Count,30,bark,true,TextAnchor.MiddleCenter);
+            Text(side,y+130,250,40,count+L(" z ")+Feats.Count,30,bark,true,TextAnchor.MiddleCenter);
             Bar(side,y+178,250,16,(float)count/Feats.Count,leaf);
             Paragraph(side,y+208,250,90,"Osiągnięcia liczą się ze wszystkich Twoich farm w tym zapisie. Nie dają premii, zostają na pamiątkę.",14.5f,soft,TextAnchor.UpperCenter);
         }
@@ -222,7 +223,7 @@ namespace Potato
             Row(7,(int)Icon.Runner,"Złapane okazje",All(Stat.Chances));
             Row(8,(int)Icon.Peels,"Sprzedane obierki",All(Stat.Peels));
             Row(9,(int)Icon.Golden,"Rekordowe bulwy",All(Stat.Records));
-            Row(10,(int)Icon.Key,"Pamiątki dziadka",f.KeepsakeCount+" z "+Keepsakes.Count);
+            Row(10,(int)Icon.Key,"Pamiątki dziadka",f.KeepsakeCount+L(" z ")+Keepsakes.Count);
             Row(11,(int)Icon.Clock,"Czas gry",Duration(f.played));
             Heading((int)Icon.Farm,side,y+2,"Ta farma");
             void Fact(int row,string name,string value)
@@ -231,11 +232,11 @@ namespace Potato
                 Text(side+120,y+52+row*32,130,28,value,16,bark,true,TextAnchor.MiddleRight);
             }
             Fact(0,"Dzień",f.day.ToString());
-            Fact(1,"Pola",f.Fields+" z "+Farm.Rows);
-            Fact(2,"Pola na taśmie",Mathf.Min(f.Linked,f.Fields)+" z "+f.Fields);
-            Fact(3,"Maszyny",f.steps+" z "+Farm.Machines);
+            Fact(1,"Pola",f.Fields+L(" z ")+Farm.Rows);
+            Fact(2,"Pola na taśmie",Mathf.Min(f.Linked,f.Fields)+L(" z ")+f.Fields);
+            Fact(3,"Maszyny",f.steps+L(" z ")+Farm.Machines);
             Fact(4,"Zarobione",Zl(f.earned));
-            Fact(5,"Kampania",f.mission+" z "+Campaign.Count);
+            Fact(5,"Kampania",f.mission+L(" z ")+Campaign.Count);
             Fact(6,"Złote ziemniaki",f.stars.ToString());
             Divider(side,y+290);
             Paragraph(side,y+302,250,80,"Liczby po lewej sumują wszystkie farmy w tym zapisie, także te sprzed złotego ziemniaka.",14,soft,TextAnchor.UpperCenter);
@@ -244,7 +245,7 @@ namespace Potato
         void EndingTick(float dt)
         {
             endingTime+=dt;
-            if(endingStep>0 || !(Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Space)) || endingTime<.35f) return;
+            if(endingStep>0 || !(Input.GetMouseButtonDown(0) || Keys.Down(Act.Use) || Input.GetKeyDown(KeyCode.Space)) || endingTime<.35f) return;
             float written=farewell.Length*LineTime+.6f;
             if(endingTime<written) { endingTime=written; return; }
             sound.Click();
@@ -277,8 +278,8 @@ namespace Potato
             Fact(1,Icon.Coin,"Zarobione",Zl(f.Total(Stat.Money)));
             Fact(2,Icon.Raw,"Zebrane ziemniaki",Number(f.Total(Stat.Grown)));
             Fact(3,Icon.Packed,"Sprzedane paczki",Number(f.Total(Stat.Packs)));
-            Fact(4,Icon.Medal,"Osiągnięcia",f.FeatCount+" z "+Feats.Count);
-            Fact(5,Icon.Key,"Nagroda z piwnicy","ceny towaru +"+Percent(Farm.VaultBonus)+" na zawsze");
+            Fact(4,Icon.Medal,"Osiągnięcia",f.FeatCount+L(" z ")+Feats.Count);
+            Fact(5,Icon.Key,"Nagroda z piwnicy",L("ceny towaru +")+L(Percent(Farm.VaultBonus))+L(" na zawsze"));
             Text(x,y+412,w,26,"Pomnik stoi obok piwnicy. Farma działa dalej, możesz grać bez końca.",15,soft,true,TextAnchor.MiddleCenter);
             if(Button(x+w/2-240,y+h-84,234,56,"Graj dalej",true,true,(int)Icon.Next)) { sound.Click(); Open(Panel.Play); return; }
             if(Button(x+w/2+6,y+h-84,234,56,"Statystyki",true,sprout,(int)Icon.Chart)) { sound.Click(); chronicle=2; Open(Panel.Chronicle); }

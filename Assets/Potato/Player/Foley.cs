@@ -9,6 +9,8 @@ namespace Potato
         readonly AudioClip pail,chop,rustle,snap,wood,water;
         static AudioClip bell,pop,shot,coin,fanfare,bonk,wind;
         readonly AudioSource oil,hum;
+        // Volumes from the options: what the player does, what the farm does, buttons and messages.
+        public static float Own=1, Farm=1, Menu=1;
         float lastHit=-1,lastRustle=-1;
         int next;
         public Foley(GameObject listener)
@@ -103,26 +105,26 @@ namespace Potato
             clip.SetData(data,0);
             return clip;
         }
-        public void Bell() => Play(bell,.6f,1);
-        void Play(AudioClip clip,float volume,float pitch)
+        public void Bell() => Play(bell,.6f,1,Farm);
+        void Play(AudioClip clip,float volume,float pitch,float group)
         {
-            if(!clip) return;
+            if(!clip || group<=0) return;
             AudioSource s=channels[next];
             next=(next+1)%channels.Length;
             s.pitch=pitch;
-            s.PlayOneShot(clip,volume);
+            s.PlayOneShot(clip,volume*group);
         }
         public void Sizzle(float intensity)
         {
             if(intensity>0 && !oil.isPlaying) oil.Play();
-            oil.volume=Mathf.MoveTowards(oil.volume,.42f*intensity,Time.unscaledDeltaTime*3);
+            oil.volume=Mathf.MoveTowards(oil.volume,.42f*intensity*Farm,Time.unscaledDeltaTime*3);
             if(intensity<=0 && oil.volume<=0 && oil.isPlaying) oil.Stop();
         }
         // The motor of the vacuum speeds up when the button goes down.
         public void Hum(float power)
         {
             if(power>0 && !hum.isPlaying) hum.Play();
-            hum.volume=Mathf.MoveTowards(hum.volume,.34f*power,Time.unscaledDeltaTime*2.6f);
+            hum.volume=Mathf.MoveTowards(hum.volume,.34f*power*Own,Time.unscaledDeltaTime*2.6f);
             hum.pitch=Mathf.MoveTowards(hum.pitch,power>0?1.12f:.6f,Time.unscaledDeltaTime*2.2f);
             if(power<=0 && hum.volume<=0 && hum.isPlaying) hum.Stop();
         }
@@ -133,50 +135,57 @@ namespace Potato
         {
             if(Time.time-lastPop<.035f) return;
             lastPop=Time.time;
-            Play(pop,.42f,.85f*Step(run));
+            Play(pop,.42f,.85f*Step(run),Own);
         }
         public void Shot(int run)
         {
             if(Time.time-lastPop<.045f) return;
             lastPop=Time.time;
-            Play(shot,.4f,.9f*Step(run/2));
+            Play(shot,.4f,.9f*Step(run/2),Own);
         }
         public void Coin(int run)
         {
             if(Time.time-lastCoin<.09f) return;
             lastCoin=Time.time;
-            Play(coin,.3f,.8f*Step(run/2));
+            Play(coin,.3f,.8f*Step(run/2),Own);
         }
-        public void Fanfare() => Play(fanfare,.6f,1);
-        public void Bonk() => Play(bonk,.7f,1+.05f*(next%3));
-        public void Deny() => Play(bonk,.3f,.7f);
-        public void Dig() => Play(rustle,.3f,1.2f+.06f*next);
-        public void Store() => Play(wood,.63f,1+next*.018f);
+        public void Fanfare() => Play(fanfare,.6f,1,Menu);
+        public void Bonk() => Play(bonk,.7f,1+.05f*(next%3),Own);
+        public void Deny() => Play(bonk,.3f,.7f,Menu);
+        public void Dig() => Play(rustle,.3f,1.2f+.06f*next,Own);
+        public void Store() => Play(wood,.63f,1+next*.018f,Menu);
+        // The same thud when the farm puts something into a crate by itself.
+        public void Drop() => Play(wood,.63f,1+next*.018f,Farm);
         // Packets landing in the crate, quieter from afar.
-        public void Packet(float near) => Play(rustle,.3f*near,1.5f+.04f*next);
-        public void Water() => Play(water,.41f,1.18f);
+        public void Packet(float near) => Play(rustle,.3f*near,1.5f+.04f*next,Farm);
+        public void Water() => Play(water,.41f,1.18f,Own);
         public void Impact(float speed)
         {
             if(speed<1.1f || Time.time-lastHit<.065f) return;
             lastHit=Time.time;
-            Play(pail,Mathf.Min(.32f,.048f*speed),.79f+next*.06f);
+            Play(pail,Mathf.Min(.32f,.048f*speed),.79f+next*.06f,Own);
         }
-        public void Bucket(int count) => Play(pail,.58f,1+.065f*Mathf.Min(5,count)+.014f*Mathf.Max(0,count-5));
-        public void Click() => Play(snap,.34f,1.08f);
-        public void Tick() => Play(snap,.12f,1.5f);
+        public void Bucket(int count) => Play(pail,.58f,1+.065f*Mathf.Min(5,count)+.014f*Mathf.Max(0,count-5),Own);
+        public void Click() => Play(snap,.34f,1.08f,Menu);
+        public void Tick() => Play(snap,.12f,1.5f,Menu);
         public void Soil()
         {
             if(Time.time-lastRustle<.36f) return;
             lastRustle=Time.time;
-            Play(rustle,.24f,1.37f);
+            Play(rustle,.24f,1.37f,Own);
         }
         public void Work(int station)
         {
-            if(station==0) Play(water,.21f,1.28f+next*.074f);
-            else if(station==2) Play(chop,.54f,1+next*.028f);
-            else if(station==1) Play(snap,.34f,1.28f);
-            else if(station==5) { Soil(); Click(); }
-            else Soil();
+            if(station==0) Play(water,.21f,1.28f+next*.074f,Farm);
+            else if(station==2) Play(chop,.54f,1+next*.028f,Farm);
+            else if(station==1) Play(snap,.34f,1.28f,Farm);
+            else
+            {
+                if(station==5) Play(snap,.34f,1.08f,Farm);
+                if(Time.time-lastRustle<.36f) return;
+                lastRustle=Time.time;
+                Play(rustle,.24f,1.37f,Farm);
+            }
         }
     }
 }

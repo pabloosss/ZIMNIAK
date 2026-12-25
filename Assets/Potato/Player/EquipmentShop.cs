@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using static Potato.Models;
+using static Potato.Words;
 
 namespace Potato
 {
@@ -56,16 +57,16 @@ namespace Potato
         // The one number that a level changes, in the words of the player.
         string Effect(int key,int level)
         {
-            string Seconds(float n) => "co "+n.ToString("0.#",digits)+" s";
+            string Seconds(float n) => L("co ")+n.ToString("0.#",digits)+" s";
             float pace=Farm.RateAt(key<FirstLevel && key>=0?key:Farm.Machines,level);
-            if(key==LandCard) return level+(level==1?" pole":level<5?" pola":" pól");
+            if(key==LandCard) return level+(level==1?L(" pole"):level<5?L(" pola"):L(" pól"));
             if(IsFlavor(key)) return Money(PackPriceWith(key-FirstFlavor,level>0));
             if(key>=FirstLevel)
                 switch(key-FirstLevel)
                 {
                     case Farm.Brand: return "+"+8*level+"%";
-                    case Farm.Tuning: return Farm.RowAt(level)+" szt.";
-                    case Farm.Compost: return "+"+10*level+" szt.";
+                    case Farm.Tuning: return Farm.RowAt(level)+L(" szt.");
+                    case Farm.Compost: return "+"+10*level+L(" szt.");
                     case Farm.Orders: return "+"+15*level+"%";
                     default: return 10+5*level+"%, "+(2+level)+" h";
                 }
@@ -73,13 +74,13 @@ namespace Potato
             {
                 case Farm.Rake: return "+"+25*level+"%";
                 case Farm.Boots: case Farm.Tools: return "+"+(key==Farm.Tools?20:10)*level+"%";
-                case Farm.Pail: return Farm.TankAt(level)+" szt.";
-                case Farm.Silo: return Farm.CellarStep*(1+level)+" szt.";
-                case Farm.Lane: return level==0?"brak":Farm.LaneFields(level)+(Farm.LaneFields(level)<5?" pola":" pól");
-                case Farm.Depot: return Farm.DepotAt(level)+" szt.";
-                case Farm.Triple: return 1+level+(level==0?" rząd":level<4?" rzędy":" rzędów");
+                case Farm.Pail: return Farm.TankAt(level)+L(" szt.");
+                case Farm.Silo: return Farm.CellarStep*(1+level)+L(" szt.");
+                case Farm.Lane: return level==0?"brak":Farm.LaneFields(level)+(Farm.LaneFields(level)<5?L(" pola"):L(" pól"));
+                case Farm.Depot: return Farm.DepotAt(level)+L(" szt.");
+                case Farm.Triple: return 1+level+(level==0?L(" rząd"):level<4?L(" rzędy"):L(" rzędów"));
                 case Farm.Golden: return Farm.GoldenStep*level+"%";
-                case Farm.Slices: return 100+10*level+" szt.";
+                case Farm.Slices: return 100+10*level+L(" szt.");
             }
             if(Farm.IsHire(key)) return level==0?"brak":100+20*(level-1)+"%";
             if(level==0) return key<Farm.Machines?"korba":key==Farm.Sprinkler?"ręcznie":key==Farm.Guard?"0%":"brak";
@@ -92,13 +93,13 @@ namespace Potato
                 case Farm.Intake: return PerSecond(f.HopperLimit/2/game.IntakeSeconds(level));
                 case Farm.Worker: return 100+20*(level-1)+"%";
                 case Farm.Courier: return Seconds(rules.machines[key].seconds/pace);
-                case Farm.Cargo: return 3*level+" szt.";
+                case Farm.Cargo: return 3*level+L(" szt.");
                 case Farm.Drone:
                     int flying=Mathf.Min(Farm.MaxCollectors,1+level/2);
-                    return flying+" × "+(2+2*level)+" szt.";
+                    return flying+" × "+(2+2*level)+L(" szt.");
                 case Farm.Guard: return Farm.GuardShare(level)+"%";
-                case Farm.Driver: return Farm.TruckAt(level)+" szt., "+Seconds(rules.machines[Farm.Driver].seconds/(1+.15f*(level-1)));
-                case Farm.Surplus: return 10*level+" szt.";
+                case Farm.Driver: return Farm.TruckAt(level)+L(" szt., ")+L(Seconds(rules.machines[Farm.Driver].seconds/(1+.15f*(level-1))));
+                case Farm.Surplus: return 10*level+L(" szt.");
                 default: return "działa";
             }
         }
@@ -167,7 +168,7 @@ namespace Potato
             foreach(var step in steps) if(step.Item1>rank) { level=step.Item1; return step.Item2; }
             return "";
         }
-        static string PerSecond(float n) => n.ToString("0.0",digits)+" szt./s";
+        static string PerSecond(float n) => n.ToString("0.0",digits)+L(" szt./s");
         // Everything on the tree that the player can buy at this moment.
         int readyNow;
         float readyClock;
@@ -184,7 +185,7 @@ namespace Potato
         void Purchased(int key)
         {
             int rank=RankOf(key);
-            Notify("Kupiono   •   "+TitleOf(key)+(MaxOf(key)>1 && key!=LandCard && rank>1?"   poziom "+rank:""));
+            Notify(L("Kupiono   •   ")+L(TitleOf(key))+(MaxOf(key)>1 && key!=LandCard && rank>1?L("   poziom ")+rank:""));
             RefreshFarm();
             sound.Store();
             Save(false);
@@ -195,9 +196,9 @@ namespace Potato
             switch(i)
             {
                 case Farm.Courier: return f.courierTimer==0?"Czeka na towar":
-                    "Odbiór za "+Mathf.CeilToInt(game.CourierInterval-f.courierTimer)+" s";
-                case Farm.Drone: return "W powietrzu "+game.FlyingDrones+" z "+f.Collectors;
-                case Farm.Cargo: return game.cargoSlot>=0?"Wozi do: "+Farm.Clients[f.contracts[game.cargoSlot].client]:"Czeka na paczki";
+                    L("Odbiór za ")+Mathf.CeilToInt(game.CourierInterval-f.courierTimer)+" s";
+                case Farm.Drone: return L("W powietrzu ")+game.FlyingDrones+L(" z ")+f.Collectors;
+                case Farm.Cargo: return game.cargoSlot>=0?L("Wozi do: ")+L(Farm.Clients[f.contracts[game.cargoSlot].client]):"Czeka na paczki";
                 default: return "";
             }
         }

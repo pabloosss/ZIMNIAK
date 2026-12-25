@@ -1,5 +1,6 @@
 using UnityEngine;
 using static Potato.Models;
+using static Potato.Words;
 
 namespace Potato
 {
@@ -8,9 +9,9 @@ namespace Potato
     {
         string DriverState()
         {
-            if(!f.TruckHome) return f.truckTrip<.5f?"Jedzie do miasta":"Wraca za "+Mathf.CeilToInt((1-f.truckTrip)*game.TripTime)+" s";
+            if(!f.TruckHome) return f.truckTrip<.5f?"Jedzie do miasta":L("Wraca za ")+Mathf.CeilToInt((1-f.truckTrip)*game.TripTime)+" s";
             if(!f.Active(Farm.Driver)) return "Pauza";
-            return f.TruckCount==0?"Czeka na towar":"Ładuje "+f.TruckCount+" / "+f.TruckLoad;
+            return f.TruckCount==0?"Czeka na towar":L("Ładuje ")+f.TruckCount+" / "+f.TruckLoad;
         }
         void DriverTick(float dt)
         {
@@ -18,7 +19,7 @@ namespace Potato
             if(game.TruckLoaded!=loaded && (body.transform.position-yard.TruckSpot).sqrMagnitude<60) sound.Store();
             if(income<=0) return;
             sound.Click();
-            if(f.order>orders) Notify("Kierowca zrealizował zamówienie    +"+Zl(income));
+            if(f.order>orders) Notify(L("Kierowca zrealizował zamówienie    +")+Zl(income));
         }
     }
 }

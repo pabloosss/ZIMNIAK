@@ -1,5 +1,6 @@
 using UnityEngine;
 using static Potato.Models;
+using static Potato.Words;
 
 namespace Potato
 {
@@ -22,7 +23,7 @@ namespace Potato
             Text(x+20,y+264,left-40,26,"Zaczynasz od jednego pola. Pamiątki i osiągnięcia zostają.",15.5f,soft,true,TextAnchor.MiddleCenter);
             double from=Farm.StarIncome*gain*gain, to=Farm.StarIncome*(gain+1)*(gain+1);
             Bar(x+90,y+306,left-180,22,(float)((f.earned-from)/(to-from)),yellow);
-            Text(x+20,y+330,left-40,26,"Następny, gdy zarobisz jeszcze "+Zl(System.Math.Max(0,to-f.earned)),15,soft,true,TextAnchor.MiddleCenter);
+            Text(x+20,y+330,left-40,26,L("Następny, gdy zarobisz jeszcze ")+Zl(System.Math.Max(0,to-f.earned)),15,soft,true,TextAnchor.MiddleCenter);
             bool start=Button(x+left/2-190,y+376,380,64,gain==0?"Jeszcze za wcześnie":starConfirm?"Na pewno? Kliknij jeszcze raz":"Załóż nową farmę",gain>0,
                 starConfirm?brick:yellow,(int)(gain>0?Icon.Golden:Icon.Lock));
 
@@ -30,19 +31,19 @@ namespace Potato
             Sheet(at,y,side,(h-Gap)/2,sheet,line);
             Symbol(Icon.Golden,at+20,y+34,140);
             Text(at+170,y+42,side-186,66,f.stars.ToString(),56,bark,true);
-            Text(at+170,y+108,side-186,30,"ceny +"+10*f.stars+"%",19,green,true);
+            Text(at+170,y+108,side-186,30,L("ceny +")+10*f.stars+"%",19,green,true);
             Text(at+170,y+136,side-186,26,"masz już teraz",15,soft,true);
             float low=y+(h+Gap)/2;
             Sheet(at,low,side,(h-Gap)/2,sheet,line);
             Symbol(FirstLevel+Farm.NightShift,at+20,low+34,140);
-            Text(at+170,low+34,side-186,40,f.SellsAlone?"+"+Zl(f.autoRate*f.AwayShare*60)+" / min":"0 zł / min",25,bark,true);
-            Paragraph(at+170,low+78,side-186,90,f.SellsAlone?"gdy nie grasz, najwyżej "+f.AwayLimit/3600+" h":"Zatrudnij kierowcę lub kup kuriera, a farma zarobi bez Ciebie",15.5f,soft);
+            Text(at+170,low+34,side-186,40,f.SellsAlone?"+"+Zl(f.autoRate*f.AwayShare*60)+L(" / min"):"0 zł / min",25,bark,true);
+            Paragraph(at+170,low+78,side-186,90,f.SellsAlone?L("gdy nie grasz, najwyżej ")+f.AwayLimit/3600+" h":"Zatrudnij kierowcę lub kup kuriera, a farma zarobi bez Ciebie",15.5f,soft);
 
             if(!start) return;
             if(!starConfirm) { starConfirm=true; sound.Click(); return; }
             Enter(f.Successor());
             Save(false);
-            Notify("Nowa farma!   Złote ziemniaki: "+f.stars+"   •   ceny +"+10*f.stars+"%");
+            Notify(L("Nowa farma!   Złote ziemniaki: ")+f.stars+L("   •   ceny +")+10*f.stars+"%");
         }
     }
 }

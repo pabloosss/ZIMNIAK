@@ -235,7 +235,7 @@ namespace Potato
             if(game.CatchInBasket(field,p.item.id))
             {
                 baskets[field].knock=1;
-                sound.Store();
+                sound.Drop();
                 return true;
             }
             position.y=LaneLayout.BasketLip+.05f;

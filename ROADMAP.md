@@ -309,6 +309,22 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 - [ ] W wersji Windows sprawdzić zmianę rozdzielczości, pełny ekran i trzy poziomy grafiki.
 - [ ] Przed wydaniem na Steam ustalić nazwę firmy i produktu w ustawieniach projektu, a zapisy przenieść do nowego folderu.
 
+## 0.15.0 • angielski i ustawienia
+
+- [x] Cała gra po polsku i angielsku, razem z tablicami na farmie. Przełącznik w ustawieniach i na ekranie tytułowym, bez ponownego startu.
+- [x] Unity Localization 1.5.9: tabela tworzona z jednego pliku tekstowego, a bez biblioteki te same słowa prosto z pliku.
+- [x] Ustawienia w trzech zakładkach: Wideo, Audio, Sterowanie. Suwaki i przywracanie domyślnych.
+- [x] Zmiana wszystkich klawiszy, bieg na przełączanie, odwrócona mysz. Podpowiedzi pokazują klawisz gracza.
+- [x] Karta kierowcy pokazuje prawdziwy następny ładunek, a praca rolnika właściwy numer pola.
+
+### Weryfikacja 0.15.0
+
+- [x] Testy zasad gry, w tym zamiany tekstów i tłumaczenia danych. Kompilacja z bibliotekami Unity.
+- [x] Ekrany po angielsku, zmiana klawiszy i kilkanaście minut gry prawdziwym sterowaniem w silniku zastępczym.
+- [ ] Pobranie Unity Localization i utworzenie tabeli w edytorze.
+- [ ] Tryby ekranu, limit klatek, jasność i głośności w Unity.
+- [ ] Zbudowana gra na Windows po angielsku.
+
 ## 0.14.0 • ekonomia i rozwój
 
 Analiza pokazała, że od 20. minuty hamowała taśma, więc nowe pola nie dawały prawie nic, a cele stawały na zakupie pola.

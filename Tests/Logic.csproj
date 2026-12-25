@@ -7,5 +7,6 @@
   <ItemGroup>
     <Compile Include="../Assets/Potato/Core/*.cs"/>
     <None Include="../Assets/Potato/Data/*.asset" CopyToOutputDirectory="PreserveNewest" Link="%(Filename)%(Extension)" />
+    <None Include="../Assets/Potato/Resources/Language/Texts.txt" CopyToOutputDirectory="PreserveNewest" Link="Texts.txt" />
   </ItemGroup>
 </Project>

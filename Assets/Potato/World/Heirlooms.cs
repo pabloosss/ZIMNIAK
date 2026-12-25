@@ -1,4 +1,5 @@
 using UnityEngine;
+using static Potato.Words;
 using static Potato.Models;
 
 namespace Potato
@@ -209,15 +210,17 @@ namespace Potato
         public void OpenCellar() => unlockTime=0;
         public Vector3 HatchFront => CellarAt+new Vector3(-3.6f,0,0);
 
+        int hatchTold=-1;
         void HeirloomView(float dt)
         {
-            if(shownSet!=f.keepsakes || shownVault!=f.vault)
+            if(shownSet!=f.keepsakes || shownVault!=f.vault || hatchTold!=Version)
             {
+                hatchTold=Version;
                 shownSet=f.keepsakes;
                 shownVault=f.vault;
                 for(int i=0;i<shown.Length;i++) SetVisible(shown[i],f.Has(i));
                 for(int i=0;i<keepsakes.Length;i++) SetVisible(keepsakes[i].transform,!f.Has(i));
-                hatchText.text=f.vault?"OTWARTA":f.KeepsakeCount==Keepsakes.Count?"E    OTWÓRZ":"pamiątki "+f.KeepsakeCount+" z "+Keepsakes.Count;
+                hatchText.text=f.vault?L("OTWARTA"):f.KeepsakeCount==Keepsakes.Count?L("OTWÓRZ"):L("pamiątki ")+f.KeepsakeCount+L(" z ")+Keepsakes.Count;
                 SetVisible(statue,f.vault);
             }
             hatchOpen=Mathf.MoveTowards(hatchOpen,f.vault?1:0,dt*.7f);
