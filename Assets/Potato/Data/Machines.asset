@@ -385,3 +385,21 @@ MonoBehaviour:
     seconds: 1
     max: 4
     growth: 3.2
+  - label: "Kierowca"
+    description: "Wozi towar do miasta, 20% drożej. Każdy poziom: +10 sztuk."
+    cost: 340
+    seconds: 40
+    max: 10
+    growth: 1.65
+  - label: "Szybsze auto"
+    description: "Kierowca szybciej wraca. Każdy poziom: +15% szybkości."
+    cost: 900
+    seconds: 1
+    max: 10
+    growth: 1.6
+  - label: "Większy regał"
+    description: "Magazyn na chipsy. Każdy poziom: 150 paczek więcej."
+    cost: 260
+    seconds: 1
+    max: 12
+    growth: 1.9

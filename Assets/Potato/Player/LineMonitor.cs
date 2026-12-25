@@ -80,11 +80,11 @@ namespace Potato
         {
             if(!f.workshop) return "Chipsownię otworzysz za "+Zl(rules.workshop);
             if(f.transferQueue.Length>0) return "Zwolnij skrzynię na regale dla starych zapasów";
-            if(f.OutBlocked) return f.autoPack?"Regał pełny. Wyślij paczki.":"Zabierz paczki, bo taśma stoi";
+            if(f.OutBlocked) return f.autoPack?"Regał pełny. Wyślij paczki.":f.DriverTakes(Farm.Goods.Packs)?"Kierowca zabierze paczki po powrocie":"Zabierz paczki, bo taśma stoi";
             int jam=game.Bottleneck();
             if(jam>=0) return f.owns[jam]?"Najwolniejszy: "+rules.machines[jam].label.ToLower():"Zakręć: "+rules.recipes[jam].station.ToLower();
             if(f.OnLine==f.outCount) return f.rawStock.Empty?"Brakuje ziemniaków":"Wsyp ziemniaki do leja";
-            if((f.autoCourier || f.Active(Farm.Kiosk)) && f.owns[5] && !f.autoPack) return "Włącz odkładanie paczek na regał";
+            if(f.PacksCollected && f.owns[5] && !f.autoPack) return "Włącz odkładanie paczek na regał";
             if(f.CellarCount>=f.CellarLimit) return "Magazyn pełny. Linia jest za wolna na te pola.";
             if(f.owns[Farm.Intake] && !f.autoIntake) return "Podajnik do leja jest wyłączony";
             if(f.hopper==0) return "Lej jest pusty. Dosyp ziemniaków.";

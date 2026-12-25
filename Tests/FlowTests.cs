@@ -118,7 +118,7 @@ static class FlowTests
             if(waitingForRestart && moved==0) { restarts++; waitingForRestart=false; }
             if(!savedBelt && f.line.Count>5) { Reload(); savedBelt=true; }
 
-            bool blocked=Enumerable.Range(0,3).All(i=>f.Stock(i).count==Farm.Capacity) && f.outCount==Farm.Capacity &&
+            bool blocked=Enumerable.Range(0,3).All(i=>f.Stock(i).count==f.RackLimit) && f.outCount==Farm.Capacity &&
                 f.HopperFree<perCrop && f.CellarLimit-f.CellarCount<perCrop && b.WorkerTarget()==-1;
             if(blocked && !drain)
             {

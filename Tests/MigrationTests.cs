@@ -10,7 +10,8 @@ static class MigrationTests
     static readonly JsonSerializerOptions Options=new() {IncludeFields=true,IgnoreReadOnlyProperties=true};
     static readonly string[] Newer={"land","extra","mission","dug","rawSold","fed","droneCycles","droneTargets","rainCycle","guardCycle","cargoCycle",
         "pestTimer","pestWave","brushed","contracts","contractSeed","contractsDone","peels","peelsSold","starchTimer",
-        "hopper","hopperGrades","line","work","outCount","outGrades","outFlavor","momentum","flow","groszy","sincePrize"};
+        "hopper","hopperGrades","line","work","outCount","outGrades","outFlavor","momentum","flow","groszy","sincePrize",
+        "truckGoods","truckPacks","truckRaw","truckValue","truckWait","truckTrip"};
     static Farm Read(Farm old,params string[] missing)
     {
         var doc=JsonSerializer.SerializeToNode(old,Options).AsObject();
@@ -121,7 +122,7 @@ static class MigrationTests
         old.grip=new Tuber {id=old.nextId++,grade=91,stage=Stage.Peeled};
         doc=JsonSerializer.SerializeToNode(old,Options).AsObject();
         foreach(string name in Newer.SkipWhile(n => n!="hopper")) doc.Remove(name);
-        foreach(string name in new[]{"owns","extra","disabled"}) doc[name].AsArray().RemoveAt(61);
+        foreach(string name in new[]{"owns","extra","disabled"}) while(doc[name].AsArray().Count>61) doc[name].AsArray().RemoveAt(61);
         f=doc.Deserialize<Farm>(Options);
         check(f.Upgrade() && f.Upgrade() && f.Valid() && f.cash==100+4+35 && f.slots.Length==0 && f.OnLine==0 && f.hand.stage==Stage.Packed &&
             f.hand.count==6 && f.hand.done==0 && f.rawStock.count==5 && f.rawStock.quality==92 && f.Stock(0).stage==Stage.Raw && f.Stock(0).done==0 &&

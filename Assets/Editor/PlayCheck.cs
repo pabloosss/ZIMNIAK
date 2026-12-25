@@ -33,7 +33,7 @@ namespace Potato.Editor
             Physics.SyncTransforms();
             foreach(var t in actors)
             {
-                if(!t.isActiveAndEnabled || t.kind==Kind.Bucket) continue;
+                if(!t.isActiveAndEnabled || t.kind==Kind.Bucket || t.TryGetComponent<Collider>(out var solid) && !solid.enabled) continue;
                 if(t.kind==Kind.Potato)
                 {
                     Require(t.TryGetComponent<Rigidbody>(out var rigid) && t.TryGetComponent<SphereCollider>(out var hull)

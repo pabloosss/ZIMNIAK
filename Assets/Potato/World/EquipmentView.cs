@@ -49,6 +49,7 @@ namespace Potato
         }
         void ExtrasView(float dt)
         {
+            VanView(dt);
             rake.gameObject.SetActive(f.owns[Farm.Rake]);
             dispatchCart.gameObject.SetActive(f.owns[Farm.Courier]);
             if(!f.owns[Farm.Courier]) return;

@@ -19,7 +19,7 @@ Nowa farma po zdobyciu złotych ziemniaków też zaczyna od jednej grządki.
 
 ### Kampania
 
-Panel w lewym górnym rogu zawsze pokazuje jeden następny krok: co zrobić lub kupić, dlaczego warto, ile już uzbierano i gdzie to kupić. Pod nim widać czynność do wykonania w tej chwili. Kampania ma 66 kroków w ośmiu rozdziałach: Jedna grządka (6), Małe pole (5), Pierwsze chipsy (6), Maszyny zamiast rąk (11), Pole bez rąk (10), Eskadra dronów (7), Duża farma (12), Imperium (9).
+Panel w lewym górnym rogu zawsze pokazuje jeden następny krok: co zrobić lub kupić, dlaczego warto, ile już uzbierano i gdzie to kupić. Pod nim widać czynność do wykonania w tej chwili. Kampania ma 69 kroków w ośmiu rozdziałach: Jedna grządka (6), Małe pole (5), Pierwsze chipsy (6), Maszyny zamiast rąk (13), Pole bez rąk (11), Eskadra dronów (7), Duża farma (12), Imperium (9).
 
 - Za każdy krok jest nagroda, przy zakupach 10% ceny.
 - Krok wykonany wcześniej zalicza się od razu.
@@ -92,18 +92,18 @@ Na końcu taśmy mieści się 20 paczek jednego smaku. Gdy skrzynia jest pełna 
 
 Przy polu stoi magazyn na 100 surowych ziemniaków. Dwie komory mają wspólny zapas i limit. Przy wsypywaniu gra przenosi tylko tyle sztuk, ile zmieści się w pojemniku. Ze środka można nabrać do 20 sztuk lub wyjąć jedną do dłoni. Magazyn zapamiętuje każdą sztukę i jej ocenę. Widoczna jest górna warstwa. Cały zapas trafia do zapisu.
 
-W garażu jest **jeden regał po prawej**, z trzema skrzyniami **S1, S2 i S3**. Każda mieści do 20 sztuk. Etykiety nad skrzyniami pokazują produkt i liczbę sztuk. Pięć pasków na froncie wskazuje zapełnienie.
+W garażu jest **jeden regał po prawej**, z trzema skrzyniami **S1, S2 i S3**. Każda mieści 50 paczek, a z każdym poziomem **Większego regału** o 50 więcej, do 650. Nieobranych ziemniaków mieści się w niej 20, bo zajmują więcej miejsca. Nowy poziom stawia na regale kolejny karton. W skrzyni widać najwyżej 20 paczek, resztę pokazują etykieta, pasek i zapełnione kartony. Etykiety nad skrzyniami pokazują produkt i liczbę sztuk. Pięć pasków na froncie wskazuje zapełnienie.
 
 | Sterowanie przy skrzyni | Działanie |
 | --- | --- |
 | E lub LPM | Odłożenie partii lub odbiór do pustego wiadra. Z bulwą w dłoni E odkłada ją, a LPM wykonuje rzut. |
 | Q | Odłożenie jednej całej bulwy albo wyjęcie jej do wolnej dłoni. |
-| R | Dobranie zawartości wskazanej skrzyni do zgodnej partii w wiadrze, jeśli zmieści się w całości. |
+| R | Dobranie ze wskazanej skrzyni do zgodnej partii w wiadrze. Paczek tyle, ile się zmieści, ziemniaki tylko w całości. |
 | F | Po zakupie silnika pakowarki włączenie lub wstrzymanie odbioru paczek na cały regał. |
 
 Przy odkładaniu gra sprawdza wskazaną skrzynię, potem dwie pozostałe. Podświetlenie pokazuje docelowe miejsce. Gdy brakuje miejsca, gracz zachowuje ładunek. Przy rzucie liczy się otwór konkretnej skrzyni. Jeśli skrzynia jest pełna lub zawiera niezgodny produkt, ziemniak odbije się od obrzeża.
 
-Całe bulwy można łączyć. Jakość partii wynika z ocen poszczególnych sztuk. Paczki tego samego smaku trafiają do jednej skrzyni bez względu na jakość, a gra liczy średnią. Jeśli w skrzyni jest już 18 paczek, z pięciu przyjmie dwie. Trzy poczekają na końcu taśmy.
+Całe bulwy można łączyć. Jakość partii wynika z ocen poszczególnych sztuk. Paczki tego samego smaku trafiają do jednej skrzyni bez względu na jakość, a gra liczy średnią. Jeśli w skrzyni na 50 jest już 48 paczek, z pięciu przyjmie dwie. Trzy poczekają na końcu taśmy.
 
 W skupie **E** sprzedaje surowe ziemniaki lub gotowe paczki z wiadra. **F** wysyła wszystkie gotowe paczki z trzech skrzyń. Każda partia ma własną cenę zależną od jakości. Ręczna wysyłka, kurier, automat z chipsami i sprzedaż z wiadra zaliczają paczki do jednej serii zamówień.
 
@@ -132,7 +132,7 @@ Pierwszego dnia pięć nawożonych ziemniaków daje na surowo 7 zł, a jako pacz
 
 ### Tempo
 
-Symulacja z powolnym graczem, który trzyma się kampanii: chipsownia po około 21 minutach, pierwsze paczki po 24, sześć silników po około 56, kurier po 68, pierwszy dron po 95, wszystkie grządki po około 4,5 godziny. Najdłuższa przerwa między zakupami to około 5 minut. Liczby są orientacyjne, bo symulacja nie zna ruchów prawdziwego gracza.
+Symulacja z powolnym graczem, który trzyma się kampanii: chipsownia po około 21 minutach, pierwsze paczki po 24, kierowca po 40, sześć silników po około 57, kurier po 68, pierwszy dron po 95, wszystkie grządki po około 2 godzinach i 45 minutach. Najdłuższa przerwa między zakupami to około 5 minut. Liczby są orientacyjne, bo symulacja nie zna ruchów prawdziwego gracza.
 
 ## Rozwój długoterminowy
 
@@ -144,7 +144,7 @@ Zamówienie numer n (od zera) wymaga 12 + 6n paczek i daje 18 + 12n + n² zł. O
 
 ### Ulepszenia z poziomami
 
-Każdy poziom kosztuje więcej od poprzedniego: cena pierwszego poziomu razy wzrost za każdy kupiony. Pełna lista jest w [tabeli ulepszeń](#ulepszenia-w-wersji-019).
+Każdy poziom kosztuje więcej od poprzedniego: cena pierwszego poziomu razy wzrost za każdy kupiony. Pełna lista jest w [tabeli ulepszeń](#ulepszenia-w-wersji-040).
 
 ### Smaki
 
@@ -160,7 +160,7 @@ Smak nadaje solniczka. Moda zmienia się co dobę i obejmuje po kolei płatne sm
 
 ### Zarobek przy wyłączonej grze
 
-Gra mierzy tempo zarobku ze sprzedaży bez udziału gracza, po odjęciu kosztów i z pominięciem inwestycji. Po co najmniej minucie przerwy wypłaca 10% tego tempa, najwyżej za 2 godziny. Potrzebny jest działający kurier, automat z chipsami albo skup nadwyżek. Wypłata następuje raz, przy uruchomieniu gry. F9 jej nie powtarza.
+Gra mierzy tempo zarobku ze sprzedaży bez udziału gracza, po odjęciu kosztów i z pominięciem inwestycji. Po co najmniej minucie przerwy wypłaca 10% tego tempa, najwyżej za 2 godziny. Potrzebny jest działający kierowca, kurier, automat z chipsami albo skup nadwyżek. Wypłata następuje raz, przy uruchomieniu gry. F9 jej nie powtarza.
 
 ### Złote ziemniaki
 
@@ -168,7 +168,7 @@ Liczba złotych ziemniaków do zdobycia to pierwiastek z przychodu farmy podziel
 
 ## Automatyzacja
 
-Sklep **SPRZĘT** ma dziesięć zakładek. Każda karta pokazuje poziom, jedno działanie w postaci „teraz → po zakupie” i cenę. Karta z bieżącego kroku kampanii ma znaczek **Cel**. Silnik można kupić w każdej chwili, także gdy na taśmie jedzie towar. W zakładce **Sterowanie** można ustawić pola, trasę Mai, sadzarkę, dozownik nawozu, podajnik z magazynu, odbiór z pakowarki i kuriera. Przycisk **Połącz linię** włącza dostępny podajnik z magazynu przy polu i odbiór z pakowarki na regał. Zachowuje ustawienia Mai i kuriera.
+Sklep **SPRZĘT** ma jedenaście zakładek. Farma pracuje także wtedy, gdy sklep lub menu jest otwarte. Zatrzymuje ją tylko pauza: klawisz **P** albo przycisk w sklepie i w menu. Każda karta pokazuje poziom, jedno działanie w postaci „teraz → po zakupie” i cenę. Karta z bieżącego kroku kampanii ma znaczek **Cel**. Silnik można kupić w każdej chwili, także gdy na taśmie jedzie towar. W zakładce **Sterowanie** można ustawić pola, trasę Mai, sadzarkę, dozownik nawozu, podajnik z magazynu i odbiór z pakowarki. Sprzedawców włącza się w zakładce **Sprzedaż**. Przycisk **Połącz linię** włącza dostępny podajnik z magazynu przy polu i odbiór z pakowarki na regał. Zachowuje ustawienia Mai i kuriera.
 
 ### Od grządki do garażu
 
@@ -181,6 +181,20 @@ Maja najpierw zbiera dojrzałe plony. Potem zajmuje się podlewaniem i siewem. D
 Zasady maszyn opisuje sekcja [Taśma](#taśma). **Podajnik do leja** co chwilę dosypuje ziemniaki z magazynu przy polu. **Tab** pokazuje plan taśmy na żywo, tempo każdej maszyny, najwolniejsze miejsce i wartość paczek na regale.
 
 Kurier rozpoczyna odliczanie po pojawieniu się pierwszych paczek na regale. Ręczna wysyłka zeruje odliczanie. Przy 41 paczkach i włączonych paletach można uzyskać 40 zł premii hurtowej za dwie pełne palety. Jeżeli automat z chipsami zdąży sprzedać jedną paczkę z dopłatą 2 zł, pozostałe 40 zostawi aktywnemu kurierowi. Po wstrzymaniu kuriera może sprzedawać dalej. Sprzedaż surowych ziemniaków nie wlicza się do zamówień.
+
+### Sprzedawcy
+
+Pięć urządzeń sprzedaje bez udziału gracza. Każde ma inne zadanie.
+
+| Kto | Co sprzedaje | Cena | Tempo | Ograniczenie |
+| --- | --- | --- | --- | --- |
+| **Kierowca** | Paczki z regału i z końca taśmy oraz ziemniaki z magazynu | O 20% wyższa | Kurs do miasta trwa 40 s | Mieści 20 sztuk, z każdym poziomem o 10 więcej |
+| **Kurier** | Wszystkie paczki z regału naraz | Zwykła | Co 30 s | Nie bierze ziemniaków i niczego poza regałem |
+| **Skup z magazynu** | Tylko surowe ziemniaki | Zwykła | Co 12 s | 10 sztuk na poziom |
+| **Automat z chipsami** | Pojedyncze paczki z regału | O 2 zł wyższa | Po jednej | Wolny przy dużej produkcji |
+| **Dron dostawczy** | Paczki zamówione w umowach z miastem | Według umowy | Co 10 s | Nie sprzedaje niczego poza umowami |
+
+**Kierowca** jest pierwszą automatyczną sprzedażą w kampanii i jedyną, która łączy ziemniaki z paczkami. Ładuje paczki przed ziemniakami, po jednym miejscu naraz. Rusza z pełnym autem albo po 12 s postoju z ładunkiem. Cena liczy się przy załadunku, a pieniądze przychodzą w połowie kursu. Rozpoczęty kurs zawsze się kończy, także po wstrzymaniu kierowcy. Po otwarciu chipsowni zostawia 60 ziemniaków dla taśmy, a gdy działa dron dostawczy, także paczki na jeden jego lot. Dopóki pakowarka nie odkłada na regał, kierowca sam zabiera paczki z końca taśmy. Sprzedaż paczek zalicza się do zamówień i palet.
 
 ### Drony
 
@@ -213,7 +227,7 @@ Na tablicy **MIASTO** i w zakładce **Miasto** są zawsze trzy oferty. Pierwszy 
 
 Każdy obrany ziemniak zostawia jedną obierkę w beczce obok leja. Beczka mieści 500 sztuk i po zapełnieniu nie zatrzymuje pracy. Rolnik płaci 2 zł za każde 10 obierek. **Skrobiarnia** skupuje je sama co 6 s i płaci 4 zł za 10 sztuk, a każdy kolejny poziom dodaje 2 zł.
 
-## Ulepszenia w wersji 0.3.0
+## Ulepszenia w wersji 0.4.0
 
 | Zakładka | Zakup | Pierwszy poziom | Wzrost ceny | Poziomy | Działanie |
 | --- | --- | ---: | ---: | ---: | --- |
@@ -244,15 +258,18 @@ Każdy obrany ziemniak zostawia jedną obierkę w beczce obok leja. Beczka mieś
 | Linia | Szersza taśma | 150 zł | ×3,2 | 4 | Więcej sztuk obok siebie na taśmie. Każdy poziom: jedna. |
 | Linia | Sprawne ręce | 60 zł | ×2,4 | 4 | Każdy poziom: jeden rząd więcej na jeden obrót korby. |
 | Linia | Termostat | 110 zł | ×2,2 | 5 | Mniej oleju w każdej paczce. Każdy poziom: 10% mniej. |
-| Linia | Kurier | 800 zł | ×1,6 | 10 | Sprzedaje paczki z regału. Każdy poziom: 20% częściej. |
+| Linia | Większy regał | 260 zł | ×1,9 | 12 | Magazyn na chipsy. Każdy poziom: 150 paczek więcej. |
 | Linia | Napęd linii | 2 200 zł | ×1,5 | 20 | Każdy poziom: wszystkie maszyny i taśmy +10% szybkości. |
 | Linia | Oszczędny prąd | 900 zł | ×1,7 | 10 | Każdy poziom: 1 zł prądu wystarcza na 5 sztuk więcej. |
+| Sprzedaż | Kierowca | 340 zł | ×1,65 | 10 | Wozi towar do miasta, 20% drożej. Każdy poziom: +10 sztuk. |
+| Sprzedaż | Szybsze auto | 900 zł | ×1,6 | 10 | Kierowca szybciej wraca. Każdy poziom: +15% szybkości. |
+| Sprzedaż | Kurier | 800 zł | ×1,6 | 10 | Sprzedaje paczki z regału. Każdy poziom: 20% częściej. |
 | Sprzedaż | Skup z magazynu | 130 zł | ×1,7 | 10 | Co 12 s sprzedaje ziemniaki. Każdy poziom: 10 sztuk więcej. |
-| Sprzedaż | Marka | 120 zł | ×1,42 | 40 | Każdy poziom: ceny paczek +8%. |
-| Sprzedaż | Lepsze zamówienia | 400 zł | ×1,6 | 15 | Każdy poziom: nagrody za zamówienia +15%. |
 | Sprzedaż | Automat z chipsami | 5 500 zł | ×1,6 | 10 | Sprzedaje paczki o 2 zł drożej. Każdy poziom: 20% szybciej. |
-| Sprzedaż | Certyfikat jakości | 9 000 zł | ×2 | 10 | Każdy poziom: +1 zł za paczkę o jakości od 95. |
 | Sprzedaż | Wysyłka na paletach | 14 000 zł | ×1,7 | 10 | Każdy poziom: +10 zł za każde 20 paczek w jednej wysyłce. |
+| Ceny | Marka | 120 zł | ×1,42 | 40 | Każdy poziom: ceny paczek +8%. |
+| Ceny | Lepsze zamówienia | 400 zł | ×1,6 | 15 | Każdy poziom: nagrody za zamówienia +15%. |
+| Ceny | Certyfikat jakości | 9 000 zł | ×2 | 10 | Każdy poziom: +1 zł za paczkę o jakości od 95. |
 | Miasto | Zaufanie miasta | 6 000 zł | ×1,7 | 10 | Miasto płaci więcej za umowy. Każdy poziom: +10%. |
 | Miasto | Skrobiarnia | 2 200 zł | ×1,6 | 10 | Sama skupuje obierki. Każdy poziom: +2 zł za 10 obierek. |
 | Nowa farma | Nocna zmiana | 1 500 zł | ×1,9 | 8 | Zarobek, gdy nie grasz. Każdy poziom: +5% i +1 godzina. |
@@ -282,6 +299,7 @@ Sklep miał 54 jednorazowe zakupy. Zostały 24 urządzenia, każde z jednym dzia
 - `Ranch` w scenie Farma buduje świat, wiąże zasoby i obsługuje kamerę, sterowanie oraz HUD. `Yard` odpowiada za modele, ścieżki i animacje. Statyczne siatki są łączone według materiału. `PotatoPhysics` przypisuje każdej bulwie obiekt z Rigidbody i SphereCollider poza taśmą. Luźne sztuki mają aktywną fizykę, w czasie przenoszenia obiekty są kinematyczne. `Cargo` wyświetla paczki. Oba rodzaje modeli wracają do swoich pul.
 - `Line` przechowuje taśmę jako listę rzędów (etap, liczba, jakość, smak, położenie) i przesuwa ją krokiem najwyżej 0,05 s. `Crank` liczy rytm korby bez silnika Unity. `Conveyor` i `LineMachines` rysują taśmę i maszyny z jednej puli modeli rzędów. `LineWork` łączy je ze sterowaniem i ekranem. `Foley` odtwarza krótkie odgłosy z Resources/Foley.
 - `SaveGame` zapisuje stan w JSON z plikiem tymczasowym i kopią poprzedniej wersji. Po odtworzeniu świata pracownik ponownie wyznacza cel, a gracz wraca do widoku FPP.
+- Format 12 dodaje pozycje 62–64 (Kierowca, Szybsze auto, Większy regał), ładunek i położenie auta oraz większe skrzynie na paczki. Zapis z formatu 11 zachowuje wszystko, a kampania wraca do pierwszego nowego kroku, którego jeszcze nie wykonano.
 - Format 11 zastępuje sześć stanowisk jedną taśmą i dodaje pozycję 61, Szersza taśma. Przy migracji z formatu 10 maszyny stają się silnikami na tym samym poziomie, termostat pierwszym poziomem nowego. Towar ze stanowisk jest odkupowany, 1 zł za sztukę przed krojeniem i 5 zł później. Umyte i obrane ziemniaki stają się surowe, a chipsy w wiadrze i na regale paczkami.
 - Format 10 dodaje siedem pozycji katalogu (54–60), loty pięciu zbieraczy, zegary pozostałych dronów, stonkę na grządkach, umowy i obierki. Zapis z formatu 9 zachowuje wszystko, a kampania wraca do pierwszego nowego kroku, którego jeszcze nie wykonano.
 - Format 9 dodaje liczbę grządek, poziomy urządzeń i postęp kampanii. Zapisy z formatów 1–8 zachowują pola, zapasy i sprzęt, a wycofane ulepszenia są zwracane w gotówce. Numery grządek w polu zmieniły się na środek, lewa, prawa, ale uprawy zostają na swoich miejscach.
@@ -301,4 +319,4 @@ Sklep miał 54 jednorazowe zakupy. Zostały 24 urządzenia, każde z jednym dzia
 
 ## Kierunek rozwoju
 
-Po ustabilizowaniu garażu kolejnym celem jest swobodne ustawianie urządzeń w hali. Następnie dochodzą własne mieszanki i projekt paczki, ziemniaki o różnej zawartości skrobi, dostawy pojazdem do miasteczka i kolejne role. Docelowy etap obejmuje wiele zakładów, niezależne zespoły i eksport. Szczegóły oraz granice obecnej wersji opisuje ROADMAP.md.
+Po ustabilizowaniu garażu kolejnym celem jest swobodne ustawianie urządzeń w hali. Następnie dochodzą własne mieszanki i projekt paczki, ziemniaki o różnej zawartości skrobi i kolejne role. Docelowy etap obejmuje wiele zakładów, niezależne zespoły i eksport. Szczegóły oraz granice obecnej wersji opisuje ROADMAP.md.

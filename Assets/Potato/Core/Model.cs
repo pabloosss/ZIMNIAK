@@ -109,8 +109,8 @@ namespace Potato
                 Array.TrueForAll(plots, p => p != null && (int)p.soil >= 0 && (int)p.soil <= 4 && p.variety>=0 && p.variety<Varieties && p.growth>=0 && p.growth<=1) &&
                 ValidBatch(hand) && ValidBatch(crate) && ValidBatch(workerLoad) && ValidBatch(rack);
         }
-        static bool ValidBatch(Batch b) => b.flavor >= 0 && b.flavor < FlavorCount &&
-            (b.flavor == 0 || b.stage >= Stage.Salted) && b.count >= 0 && b.count <= Capacity && (int)b.stage >= 0 &&
+        static bool ValidBatch(Batch b, int limit = Capacity) => b.flavor >= 0 && b.flavor < FlavorCount &&
+            (b.flavor == 0 || b.stage >= Stage.Salted) && b.count >= 0 && b.count <= limit && (int)b.stage >= 0 &&
             (int)b.stage <= 6 && b.quality >= 0 && b.quality <= 100;
     }
 }

@@ -67,6 +67,7 @@ namespace Potato
                 // The balance already shows each pickup. Announce only a finished order.
                 if(f.order>orders) Notify("Kurier zrealizował zamówienie    +"+Zl(income));
             }
+            DriverTick(dt);
             int hover=aim && aim.kind==Kind.Cellar?aim.index:-1;
             yard.UpdateCellar(hover);
         }

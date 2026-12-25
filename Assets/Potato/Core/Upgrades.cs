@@ -6,7 +6,7 @@ namespace Potato
     {
         // IDs are append-only. The first nine belong to the original catalog.
         public const int Planter=9, Feeder=10, Silo=11, Rake=13,
-            Triple=14, Intake=15, Courier=17, EquipmentCount=62;
+            Triple=14, Intake=15, Courier=17, EquipmentCount=65;
         public const int FirstModule=18;
         // Purchases withdrawn in 0.1.9 and their last prices, refunded once on migration.
         // Fields are now sold bed by bed, so their entries only mark the ID as taken.
@@ -47,7 +47,7 @@ namespace Potato
             intakeTimer>=0 && intakeTimer<3600 && courierTimer>=0 && courierTimer<3600 &&
             disabled?.Length==EquipmentCount && !basketRaised && LineValid() &&
             FieldMachinesValid() && AgricultureValid() && TradeValid() &&
-            PestsValid() && ContractsValid() && PeelsValid();
+            PestsValid() && ContractsValid() && PeelsValid() && DriverValid();
     }
 
     public sealed partial class Business
@@ -60,6 +60,7 @@ namespace Potato
             switch(id)
             {
                 case Farm.Squad: case Farm.Station: if(!f.owns[Farm.Drone]) return "Dron zbieracz"; break;
+                case Farm.Truck: if(!f.owns[Farm.Driver]) return "Kierowca"; break;
             }
             return "";
         }

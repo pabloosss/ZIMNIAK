@@ -12,8 +12,8 @@ static class LevelTests
     public static void Run(Rules rules, Action<bool,string> check)
     {
         var active=Enumerable.Range(0,Farm.EquipmentCount).Where(i=>!Farm.Retired(i)).ToArray();
-        check(active.Length==32 && active.Select(i=>rules.machines[i].label).Distinct().Count()==32 &&
-            active.Count(i=>rules.machines[i].max>=4)==31,"32 ulepszenia, w tym 31 z wieloma poziomami");
+        check(active.Length==35 && active.Select(i=>rules.machines[i].label).Distinct().Count()==35 &&
+            active.Count(i=>rules.machines[i].max>=4)==34,"35 ulepszeń, w tym 34 z wieloma poziomami");
         var f=new Farm {workshop=true,cash=1000};
         var g=new Business(f,rules);
         check(!g.Purchase(Farm.Squad) && !g.Purchase(16) && !g.Purchase(12) && !g.Improve(Farm.Boots) && !g.Improve(-1) && !g.Improve(Farm.EquipmentCount) &&
@@ -87,14 +87,17 @@ static class LevelTests
             rawSold+=raw-f.rawStock.count;
             kiosk+=f.sold-sold;
             if(g.TickCourier(dt)>0) sent++;
-            int total=f.loose.Count+f.CellarCount+f.sold+rawSold+f.workerLoad.count+f.OnLine;
+            int driven=f.rawSold;
+            g.TickDriver(dt);
+            rawSold+=f.rawSold-driven;
+            int total=f.TruckCount+f.loose.Count+f.CellarCount+f.sold+rawSold+f.workerLoad.count+f.OnLine;
             for(int i=0;i<Farm.StockCount;i++) total+=f.Stock(i).count;
             if(total!=f.nextId-1 || !f.Valid() || f.loose.Count>f.LooseLimit) throw new Exception("Bilans jednostek w kroku "+tick);
         }
         check(reloads==2 && peak>=16 && peak<=f.LooseLimit && dug>10 && gathered>100 && f.xp==0,
             "Kopaczka, pauza drona i wznowienie z zapisu przy wyłączonej Mai");
-        check(f.day==4 && kiosk>0 && sent>5 && f.sold>100 && f.cash>spent,
-            "Trzy dni bez obsługi od sadzarki do skupu, kiosku i kuriera, bilans sprawdzony co krok");
+        check(f.day==4 && kiosk>0 && sent>5 && f.sold>100 && f.cash>spent && g.TownSales>5,
+            "Trzy dni bez obsługi od sadzarki do skupu, kiosku, kuriera i kierowcy, bilans sprawdzony co krok");
         Console.WriteLine($"Linia z dronem • 3 dni, zebrano {gathered}, sprzedano {f.sold} paczek, w tym {kiosk} z kiosku. Odbiory kuriera {sent}. Wynik operacyjny {f.cash-spent} zł.");
     }
 }
