@@ -87,22 +87,14 @@ namespace Potato
         {
             int i=aim.index;
             Batch b=f.Stock(i);
-            float x=cx-236, y=cy+48;
+            float x=cx-240, y=cy+48;
             int waiting=f.transferQueue.Length;
-            float panelHeight=waiting>0?158:131;
-            Card(x,y,472,panelHeight,dark);
-            Stripe(x,y,5,panelHeight,stockHighlight>=0?yellow:Models.Hex("F98765"));
-            Text(x+21,y+6,334,30,Handling.BinName(i)+"   /   "+ProductName(b),18,cream,true);
-            Text(x+345,y+6,103,30,b.count+" / "+Farm.Capacity,18,muted,true,TextAnchor.MiddleRight);
-            float step=430f/Farm.Capacity;
-            for(int n=0;n<Farm.Capacity;n++) Fill(x+22+n*step,y+40,step-3,4,n<b.count?yellow:green);
             string prompt;
             if(Offering)
                 prompt=stockHighlight>=0?"E   Odłóż "+(f.grip.Present?"ziemniaka":"partię")+" do "+Handling.BinName(stockHighlight):
                     "Brak miejsca na tę partię";
             else prompt=b.Empty?"Przynieś ziemniaki lub gotową partię":game.CanRetrieve(i)?
                 "E   Zabierz do wiadra":"Podnieś wiadro, żeby zabrać partię";
-            Text(x+21,y+48,441,30,prompt,17,yellow,true);
             int one=game.DepositDestination(i,true);
             string next=f.grip.Present?ClearToCatch?"LPM   Rzuć do "+Handling.BinName(i):
                 "LPM   Odbije się od "+Handling.BinName(i):
@@ -110,12 +102,20 @@ namespace Potato
                 !Offering && game.CanRetrieve(i,true)?"Q   Weź jedną do ręki":"";
             if(Offering && game.CanRetrieve(i)) next+="      R   Dobierz z "+Handling.BinName(i);
             if(!b.Empty) next+="      Jakość "+b.quality;
-            Text(x+21,y+77,436,24,next,14,cream);
+            float below=next==""?y+103:y+130;
+            Card(x,y,480,below-y+(waiting>0?62:34),dark);
+            Symbol(b.Empty?Icon.Crate:b.stage==Stage.Packed?Icon.Flavor+b.flavor:Icon.Raw+(int)b.stage,x+9,y+8,58);
+            Text(x+76,y+7,310,32,Handling.BinName(i)+"   "+ProductName(b),19,cream,true);
+            Text(x+376,y+7,90,32,b.count+" / "+Farm.Capacity,18,stockHighlight>=0?yellow:bad,true,TextAnchor.MiddleRight);
+            float step=390f/Farm.Capacity;
+            for(int n=0;n<Farm.Capacity;n++) Paint.Box(x+76+n*step,y+43,step-3,11,n<b.count?yellow:track,3);
+            Prompt(x+16,y+68,448,34,prompt,18,yellow,true);
+            Prompt(x+16,y+101,448,30,next,14,cream,true);
             string detail=f.owns[5]?"F   "+(f.autoPack?"Wstrzymaj":"Włącz")+" odbiór paczek z pakowarki":
                 "Automatyczny odbiór paczek po zakupie pakowarki";
-            Text(x+21,y+99,442,26,detail,14,muted);
+            Prompt(x+16,below,448,28,detail,14,muted,true);
             if(waiting>0)
-                Text(x+21,y+125,442,25,"Partie ze starej farmy   "+waiting+"    •    Zwolnij skrzynię",14,yellow,true);
+                Text(x+16,below+28,448,25,"Partie ze starej farmy: "+waiting+". Zwolnij skrzynię.",14,yellow,true,TextAnchor.MiddleCenter);
         }
     }
 }

@@ -1,4 +1,4 @@
-# Potato Empire 0.1.6
+# Potato Empire 0.1.7
 
 Jednoosobowy symulator farmy i produkcji chipsów na PC. Zaczynasz z **18 zł**, trzema grządkami i wiadrem na **20 ziemniaków**. Z czasem możesz prowadzić cztery pola, zatrudnić Maję i zautomatyzować produkcję od sadzenia po wysyłkę.
 
@@ -141,7 +141,7 @@ W **SKUPIE** naciśnij **E**, żeby sprzedać surowe ziemniaki lub gotowe paczki
 
 ## Ulepszenia i automatyzacja
 
-W sklepie **SPRZĘT** znajdziesz dziewięć zakładek po sześć zakupów oraz zakładki **Rozwój**, **Smaki** i **Sterowanie**. Zielone kreski pod nazwą zakładki oznaczają zakupione pozycje. Kliknij **Wymaga sprzętu**, żeby przejść do odpowiedniej kategorii. Przed wymianą stanowiska na automat opróżnij je. W zakładkach od **Upraw** po **Ekwipunek** możesz przełączać 34 ulepszenia przyciskami **Wstrzymaj** i **Włącz**. Pola III i IV kupujesz na stałe. Ich tryb pracy zmienisz klawiszem F przy grządce.
+W sklepie **SPRZĘT** znajdziesz dziewięć zakładek po sześć zakupów oraz zakładki **Rozwój**, **Smaki** i **Sterowanie**. Każdy zakup ma kartę z rysunkiem, opisem i ceną. Zielona ramka oznacza, że już Cię na niego stać, a żółte tło ceny pokazuje, ile masz odłożone. Liczba w zielonym kółku przy zakładce mówi, ile rzeczy możesz od razu kupić, a zielone kreski, ile już masz. Przy karcie z kłódką kliknij **Pokaż**, żeby przejść do wymaganego sprzętu. Przed wymianą stanowiska na automat opróżnij je. W zakładkach od **Upraw** po **Ekwipunek** możesz przełączać 34 ulepszenia przełącznikiem na karcie. Pola III i IV kupujesz na stałe. Ich tryb pracy zmienisz klawiszem F przy grządce.
 
 ### Pierwsze zakupy
 
@@ -155,7 +155,7 @@ W sklepie **SPRZĘT** znajdziesz dziewięć zakładek po sześć zakupów oraz z
 2. **Zbiór.** Zatrudnij Maję za 120 zł i płać 4 zł za zbiór z grządki albo kup **kopaczkę i drona** w zakładce **Zbiory**. Kopaczka wykopuje plon, dron przenosi bulwy do magazynu. Radar zwiększa zasięg, a poczwórny chwytak pozwala zabrać do czterech sztuk naraz.
 3. **Produkcja.** W zakładce **Produkcja** kup kolejno myjkę, obieraczkę, krajalnicę, frytkownicę, dozownik soli i pakowarkę. Sąsiednie automaty łączą się taśmami. Dopóki brakuje któregoś urządzenia, odbierz partię pustym wiadrem i wykonaj brakujący etap ręcznie.
 4. **Transport.** W **Rozbudowie** kup **Podajnik z magazynu** za 145 zł. Wybierz **SPRZĘT → Sterowanie → Połącz linię**. Przycisk włącza dostępny podajnik i odbiór z pakowarki na regał. Ustawienia Mai i kuriera pozostają bez zmian.
-5. **Sprzedaż.** Wysyłaj paczki z regału klawiszem **F** w skupie albo kup **Stały odbiór paczek** za 290 zł w **Rozbudowie**. Sprawdź przełącznik **Regał → kurier** w **Sterowaniu**. Kurier zabierze paczki 30 sekund po pojawieniu się pierwszej partii na regale. Ekspres skraca ten czas do 10 sekund.
+5. **Sprzedaż.** Wysyłaj paczki z regału klawiszem **F** w skupie albo kup **Stały odbiór paczek** za 290 zł w **Rozbudowie**. Sprawdź przełącznik **Kurier z regału** w **Sterowaniu**. Kurier zabierze paczki 30 sekund po pojawieniu się pierwszej partii na regale. Ekspres skraca ten czas do 10 sekund.
 
 ### Co ulepszyć w następnej kolejności
 
