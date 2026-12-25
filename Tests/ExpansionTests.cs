@@ -19,12 +19,11 @@ static class ExpansionTests
         old.grip=new Tuber{id=old.nextId++,grade=91};
         old.loose.Add(new Loose{item=new Tuber{id=old.nextId++,grade=98},y=.63f,wx=3});
         var doc=JsonSerializer.SerializeToNode(old,options).AsObject();
-        foreach(string name in new[]{"rawStock","washedStock","autoIntake","autoCourier",
-            "intakeTimer","courierTimer","workerToCellar"}) doc.Remove(name);
+        foreach(string name in new[]{"rawStock","washedStock","intakeTimer","courierTimer"}) doc.Remove(name);
         var f=doc.Deserialize<Farm>(options);
         check(f.Upgrade() && f.Upgrade() && f.Valid() && f.version==Farm.SaveVersion && f.owns.Length==Farm.EquipmentCount &&
-            f.owns[7] && f.workerToCellar && !f.autoCourier && f.CellarLimit==100,
-            "Migracja 0.1.2 zachowuje zakupy i ustawia trasę do magazynu przy polu");
+            f.owns[7] && !f.disabled.Any(x=>x) && f.CellarLimit==100,
+            "Migracja 0.1.2 zachowuje zakupy");
         check(f.cash==71 && f.rawStock.done==0 && f.rawStock.items[4].id==5 && f.Stored()==5 &&
             f.hand.items[4].id==10 && f.grip.id==11 && f.loose.Single().item.id==12 && f.nextId==13,
             "Migracja półek, pracy w toku, dłoni i lotu bez zmiany identyfikatorów");
@@ -43,16 +42,15 @@ static class ExpansionTests
         check(!b.Purchase(-1) && !b.Purchase(Farm.EquipmentCount) && !b.Purchase(16) && !b.Purchase(Farm.Squad) &&
             !b.Improve(Farm.Silo) && f.cash==20000,"Wymagania ulepszeń bez pobierania opłaty");
         check(b.Purchase(Farm.Silo) && b.Improve(Farm.Silo) && b.Improve(Farm.Silo) && !b.Purchase(Farm.Silo) &&
-            f.CellarLimit==400 && b.Purchase(Farm.Rake) && b.Purchase(Farm.Worker) && b.ToggleDevice(Farm.Worker),"Kolejne poziomy silosu, zbierak i pracownica");
+            f.CellarLimit==400 && b.Purchase(Farm.Rake) && b.Purchase(Farm.Worker),"Kolejne poziomy silosu, zbierak i pracownica");
         f.plots[0].soil=Soil.Ripe;
-        check(b.WorkerAction(0) && BarrowTests.Unloads(b,Farm.StoreJob) && f.CellarCount==4 &&
-            b.ToggleDevice(Farm.Worker) && !f.workerToCellar && b.ToggleDevice(Farm.Worker),"Trasa Mai do magazynu albo do leja");
-        check(b.Purchase(Farm.Intake) && b.TickIntake(.1f)==4 && f.hopper==4 && f.CellarCount==0 && b.TickIntake(5)==0,"Podajnik przenosi zapas do leja");
+        check(b.Purchase(Farm.Intake) && b.WorkerAction(0) && BarrowTests.Unloads(b,Farm.StoreJob) && f.CellarCount==4,"Z podajnikiem Maja wozi plon do magazynu");
+        check(b.TickIntake(.1f)==4 && f.hopper==4 && f.CellarCount==0 && b.TickIntake(5)==0,"Podajnik przenosi zapas do leja");
         f.Put(new Batch(20,100,Stage.Packed));
         check(b.Purchase(Farm.Courier) && b.TickCourier(29)==0 && b.Dispatch()==158 && f.courierTimer==0 &&
             b.TickCourier(1)==0 && f.todaySold==20 && f.Valid(),"Ręczny odbiór przed kurierem anuluje licznik i drugą zapłatę");
-        check(!b.ToggleDevice(Farm.Silo) && !b.ToggleDevice(-1) && !b.ToggleDevice(Farm.Tools),
-            "Panel automatyzacji odrzuca niedostępne przełączniki");
+        check(!b.ToggleBreak(Farm.Silo) && !b.ToggleBreak(-1) && !b.ToggleBreak(Farm.Courier) && !b.ToggleBreak(Farm.Olek) && f.Active(Farm.Courier),
+            "Na przerwę idą tylko zatrudnieni ludzie, maszyny pracują zawsze");
 
         int hits=0;
         foreach(float along in new[]{-1f,1f})

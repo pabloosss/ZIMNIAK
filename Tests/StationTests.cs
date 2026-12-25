@@ -63,13 +63,13 @@ static class StationTests
         // Requirements follow the machines.
         f=new Farm {cash=100000,workshop=true,steps=1};
         b=new Business(f,rules);
-        check(b.MissingRequirement(0)=="" && b.MissingRequirement(1)=="Obieraczka" && b.MissingRequirement(Farm.Thermostat)=="Frytkownica" &&
-            b.MissingRequirement(Farm.Kiosk)=="Pakowarka" && !b.Purchase(1) && b.Purchase(0),"Silnik kupisz dopiero do maszyny, która już stoi");
-        check(!b.ChooseFlavor(1) && b.Raise(Farm.Brand) && !b.Raise(Farm.Orders),"Smaki czekają na solniczkę, a zamówienia na pakowarkę");
-        b.TickContracts(1);
+        check(b.MissingRequirement(0)=="" && b.MissingRequirement(1)=="Obieraczka" && b.MissingRequirement(Farm.Slices)=="Krajalnica" &&
+            b.MissingRequirement(Farm.Cargo)=="Pakowarka" && !b.Purchase(1) && b.Purchase(0),"Silnik kupisz dopiero do maszyny, która już stoi");
+        check(!b.BuyRecipe(1) && b.Raise(Farm.Brand) && !b.Raise(Farm.Orders),"Smaki czekają na solniczkę, a zamówienia na pakowarkę");
+        b.TickContracts();
         check(f.contracts.All(c => c.Empty) && f.Valid(),"Miasto nie składa umów, póki nie ma paczek");
         f.steps=5;
-        check(b.ChooseFlavor(1) && f.Valid(),"Solniczka otwiera smaki");
+        check(b.BuyRecipe(1) && f.Valid(),"Solniczka otwiera przepisy");
 
         // Goods of every kind in the chest, in the van and with the employees.
         f=new Farm {cash=200000,workshop=true,steps=3,land=3};

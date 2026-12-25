@@ -159,6 +159,26 @@ namespace Potato
             foreach(var pair in groups) Piece(part,Own(pair.Value.Build(part.name)),pair.Key,Vector3.zero);
             return part;
         }
+        // Joins small pieces into a single mesh with their colours painted on it. The grain of wood
+        // and the shine of metal are lost, so this is for crumbs, bees and seed packets.
+        public Transform Fuse(Transform part)
+        {
+            var s=new Sculpt();
+            foreach(var mf in part.GetComponentsInChildren<MeshFilter>())
+            {
+                var mr=mf.GetComponent<MeshRenderer>();
+                if(!mr || !mr.enabled || !mf.sharedMesh || mf.GetComponent<TextMesh>()) continue;
+                int first=s.Count;
+                s.Append(new Sculpt(mf.sharedMesh),part.worldToLocalMatrix*mf.transform.localToWorldMatrix,1,Vector2.zero,false);
+                // Grain makes a surface darker, so without it the paint has to be darker by itself.
+                var tint=Tone(mr.sharedMaterial.GetColor("_BaseColor"));
+                s.Dye(first,mr.sharedMaterial.GetTexture("_BaseMap")?tint*.74f:tint);
+                mr.enabled=false;
+                Object.Destroy(mr); Object.Destroy(mf);
+            }
+            Piece(part,Own(s.Build(part.name)),ClayPaint,Vector3.zero);
+            return part;
+        }
         public void Dispose()
         {
             Font.textureRebuilt-=FontRebuilt;

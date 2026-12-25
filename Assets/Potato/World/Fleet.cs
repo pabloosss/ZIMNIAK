@@ -36,7 +36,6 @@ namespace Potato
                 m.Box(deck,.92f,1.05f,s*.9f,.06f,.08f,1.9f,Wood).localEulerAngles=Vector3.right*(s*38);
             }
             m.Box(deck,1.13f,1.55f,0,.05f,.42f,1.72f,Pine);
-            m.Sign(m.Group(deck,"Tablica",new Vector3(1.17f,1.55f,0)),"DRONY",0,0,0,.3f).transform.parent.localEulerAngles=Vector3.up*-90;
             for(int i=0;i<Pads;i++)
             {
                 var pad=Pad(i)-Deck;
@@ -83,7 +82,7 @@ namespace Potato
             if(i<GuardPad) nets[i]=m.Piece(d.tool,heap.GetComponent<MeshFilter>().sharedMesh,m.Paint("C4803A"),Vector3.down*.26f);
             else if(i==GuardPad)
             {
-                // A pair of eyes and a horn to scare beetles away.
+                // A pair of eyes and a horn.
                 for(int s=-1;s<=1;s+=2)
                 {
                     m.Round(body,s*.09f,.09f,-.17f,.12f,.12f,.06f,Milk);
@@ -184,16 +183,17 @@ namespace Potato
             if(bag>0) nets[i].localScale=new Vector3(.34f+.16f*full,.34f+.3f*full,.34f+.16f*full);
         }
 
+        public Vector3 GuardSpot => fleet[GuardPad].body.position;
         void GuardFlight(float dt)
         {
             var d=fleet[GuardPad];
-            int bed=game.guardBed;
-            if(!Awake(GuardPad,Farm.Guard,dt,bed>=0)) return;
-            if(bed>=0)
+            bool seen=game.chance!=Chance.None && game.chance!=Chance.Rush;
+            if(!Awake(GuardPad,Farm.Guard,dt,seen)) return;
+            if(seen)
             {
-                // Circle above the beetles, then dive.
-                float a=Time.time*4, dive=Mathf.InverseLerp(.7f,1,f.guardCycle);
-                Fly(d,beds[bed].transform.position+new Vector3(Mathf.Cos(a)*.7f*(1-dive),Mathf.Lerp(1.5f,.75f,dive),Mathf.Sin(a)*.5f*(1-dive)),dt,13);
+                // It circles above the find, so the player knows where to go, and dives when the time runs out.
+                float a=Time.time*2.6f;
+                Fly(d,ChancePoint+(game.GuardComes?Vector3.up*.95f:new Vector3(Mathf.Cos(a)*.8f,2.5f+.1f*Mathf.Sin(a*2),Mathf.Sin(a)*.8f)),dt,game.GuardComes?15:9);
                 return;
             }
             int watched=Mathf.FloorToInt(Time.time/5)*7%f.Area;

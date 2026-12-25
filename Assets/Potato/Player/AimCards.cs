@@ -3,156 +3,138 @@ using static Potato.Models;
 
 namespace Potato
 {
-    // The card under the crosshair. It has the same shape for everything on the farm:
-    // a picture, a name, how full it is, what the buttons do and the price tag of the next level.
+    // What shows under the crosshair. Every thing on the farm uses the same three pieces:
+    // a plate with a picture and a bar, a price tag with the key, and for beginners a line about the mouse.
     public sealed partial class Ranch
     {
-        const float CardWide=400;
-        // A price tag. Green when the player can afford it.
-        void Tag(int key,float x,float y,float w,string verb=null)
+        const float PlateWide=300;
+        // Until the first few coins the game says which button to use. Later the pictures are enough.
+        bool Learning => f.stars==0 && f.earned<400;
+
+        // All of these return where the next piece goes.
+        float Plate(float cx,float y,int icon,string title,string right,float part=-1,bool alarm=false)
         {
-            bool full=game.Maxed(key), rich=!full && f.cash>=CostOf(key);
-            string need=full?"":NeedOf(key);
-            if(need!="") rich=false;
-            float beat=rich?1.5f+1.5f*Mathf.Sin(Time.unscaledTime*5):0;
-            if(rich) Paint.Box(x-beat,y-beat,w+2*beat,40+2*beat,Fade(good,.5f),14);
-            Paint.Box(x,y,w,40,line,12);
-            Paint.Box(x+3,y+3,w-6,34,full?Hex("4B3527"):rich?Hex("4E9A2B"):Hex("6B4A34"),10);
-            if(full) { Text(x+10,y,w-20,39,"Najwyższy poziom",15.5f,muted,true,TextAnchor.MiddleCenter); return; }
-            if(need!="") { Text(x+10,y,w-20,39,"Najpierw: "+need,15.5f,muted,true,TextAnchor.MiddleCenter); return; }
-            string price=Zl(CostOf(key));
-            float cost=Mathf.Min(120,Paint.Width(price,19,true)+4);
-            Prompt(x+10,y,28,39,"F",16,cream);
-            Text(x+44,y+1,w-62-cost,20,verb??TitleOf(key),14.5f,rich?Color.white:cream,true);
-            string now=RankOf(key)==0?"":Effect(key,RankOf(key))+"  →  ";
-            Text(x+44,y+18,w-62-cost,19,now+Effect(key,RankOf(key)+1),13.5f,rich?Hex("E2FFC2"):muted,true);
-            Text(x+w-cost-10,y,cost,39,price,19,rich?Color.white:yellow,true,TextAnchor.MiddleRight);
+            float x=cx-PlateWide/2, h=part<0?44:54;
+            Pill(x,y,PlateWide,h);
+            Symbol(icon,x+10,y+h/2-20,40);
+            float side=right==""?0:Mathf.Min(140,Paint.Width(right,18,true)+4), room=PlateWide-82-side;
+            Text(x+58,y+(part<0?0:3),room,part<0?h-1:28,title,17.5f,cream,true);
+            if(side>0) Text(x+PlateWide-side-16,y+(part<0?0:3),side,part<0?h-1:28,right,18,alarm?bad:yellow,true,TextAnchor.MiddleRight);
+            if(part>=0) Bar(x+58,y+32,PlateWide-74,12,part,alarm?bad:yellow);
+            return y+h+6;
         }
-        // Returns the height below the title, where more can be drawn.
-        float AimCard(float x,float y,float h,int icon,string title,string right,float part=-1,bool alarm=false)
+        // Green when there is enough money, otherwise it fills up like a piggy bank.
+        float PriceTag(float cx,float y,string what,int price,string need="")
         {
-            Card(x,y,CardWide,h,dark);
-            Symbol(icon,x+9,y+7,44);
-            float side=right==""?0:Mathf.Min(150,Paint.Width(right,18,true)+6);
-            Text(x+62,y+6,CardWide-80-side,part<0?46:26,title,19,cream,true);
-            if(side>0) Text(x+CardWide-side-14,y+6,side,part<0?46:26,right,18,alarm?bad:yellow,true,TextAnchor.MiddleRight);
-            if(part>=0) Bar(x+62,y+35,CardWide-76,13,part,alarm?bad:yellow);
-            return y+58;
+            const float h=42;
+            bool rich=need=="" && f.cash>=price;
+            string cost=need==""?Zl(price):"";
+            float money=cost==""?0:Paint.Width(cost,19,true)+34, text=Paint.Width(what,16.5f,true), wide=Mathf.Clamp(money+text+76,PlateWide,420), x=cx-wide/2;
+            if(rich) { float beat=2+2*Mathf.Sin(Time.unscaledTime*5); Paint.Box(x-beat,y-beat,wide+2*beat,h+2*beat,Fade(good,.5f),22); }
+            Paint.Box(x,y+3,wide,h,shade,20);
+            Paint.Box(x,y,wide,h,line,20);
+            Paint.Box(x+3,y+3,wide-6,h-6,rich?Hex("4E9A2B"):Hex("4B3527"),18);
+            if(!rich && need=="") { float part=(float)f.cash/price*(wide-6); if(part>30) Paint.Box(x+3,y+3,part,h-6,Hex("7A5A22"),18); }
+            Prompt(x+12,y,28,h-1,"E",16.5f,cream);
+            Text(x+48,y,wide-64-money,h-2,need==""?what:"Najpierw: "+need,16.5f,rich?Color.white:need==""?cream:muted,true);
+            if(cost=="") return y+h+6;
+            Symbol(Icon.Coin,x+wide-money-10,y+7,27);
+            Text(x+wide-money+18,y,money-32,h-2,cost,19,rich?Color.white:yellow,true,TextAnchor.MiddleRight);
+            return y+h+6;
         }
-        void Hint(float x,float y,string text) => Prompt(x+12,y,CardWide-24,26,text,15.5f,cream,true);
+        // The next level of an upgrade: what it gives now and what it will give.
+        float Tag(int key,float cx,float y) => game.Maxed(key)?y:
+            PriceTag(cx,y,RankOf(key)==0?TitleOf(key):Effect(key,RankOf(key))+"  →  "+Effect(key,RankOf(key)+1),CostOf(key),NeedOf(key));
+        // A key and one word for things without a price.
+        static void KeyTag(float cx,float y,string text)
+        {
+            float wide=PromptWidth(Pieces(text),17.5f)+36;
+            Pill(cx-wide/2,y,wide,42);
+            Prompt(cx-wide/2+18,y,wide-30,41,text,17.5f,cream);
+        }
+        static void Hint(float cx,float y,string text)
+        {
+            if(text=="") return;
+            float wide=PromptWidth(Pieces(text),15.5f)+32;
+            Pill(cx-wide/2,y,wide,34,.8f);
+            Prompt(cx-wide/2+16,y,wide-28,33,text,15.5f,cream);
+        }
 
         void AimHud(float cx,float cy)
         {
             if(!aim) return;
-            float x=cx-CardWide/2, y=cy+58;
-            bool empty=f.hand.Empty;
-            int tag=near?BuyableHere():-1;
-            float below=tag>=0?48:0;
+            float y=cy+64;
+            int here=BuyableHere();
+            // A chest, a hopper, a basket or the van: how full it is, the next level and how to use it.
+            void Store(int icon,string title,int count,int limit,string hint)
+            {
+                float at=Plate(cx,y,icon,title,count+" / "+limit,(float)count/limit,count>=limit);
+                if(here>=0) at=Tag(here,cx,at);
+                if(Learning) Hint(cx,at,hint);
+            }
             switch(aim.kind)
             {
-                case Kind.Plot: FieldHud(x,y); return;
+                case Kind.Plot: FieldHud(cx,y); return;
                 case Kind.Station:
-                    if(aim.index>=f.steps) break;
-                    if(near) MachineHud(aim.index,cx,cy);
+                    if(MachineHere>=0) MachineHud(aim.index,cx,y);
+                    else if(near && aim.index>=f.steps)
+                        PriceTag(cx,y,rules.recipes[aim.index].station,game.StationCost,aim.index>f.steps?rules.recipes[f.steps].station:"");
                     return;
+                case Kind.Gate: if(near) PriceTag(cx,y,"Garaż z myjką",rules.workshop); return;
+                case Kind.Land: if(near) PriceTag(cx,y,"Nowa grządka",game.LandCost); return;
                 case Kind.Sale:
                 {
-                    int worth=f.Quote(rules), ready=game.StockQuote(out int count);
-                    float top=AimCard(x,y,58+(ready>0 && near?72:34),(int)Icon.Coin,game.chance==Chance.Rush?"SKUP płaci potrójnie!":"SKUP",worth>0?"+"+Zl(worth*(game.chance==Chance.Rush?Business.RushFactor:1)):"");
-                    Hint(x,top,empty?"Przynieś coś w zbiorniku":"PPM   Strzelaj, żeby sprzedać");
-                    if(ready>0 && near) Prompt(x+12,top+30,CardWide-24,30,"F   Sprzedaj całą skrzynię towarów   +"+Zl(ready),15.5f,yellow,true);
+                    int worth=f.Quote(rules)*(game.chance==Chance.Rush?(int)Business.RushFactor:1), ready=near?game.StockQuote(out int count):0;
+                    float at=Plate(cx,y,(int)Icon.Coin,"SKUP",worth>0?"+"+Zl(worth):"");
+                    if(ready>0) KeyTag(cx,at,"E   Cała skrzynia towarów   •   +"+Zl(ready));
+                    else if(Learning) Hint(cx,at,f.hand.Empty?"Wciągnij najpierw ziemniaki":"PPM   Strzelaj, żeby sprzedać");
                     return;
                 }
-                case Kind.Cellar:
-                {
-                    float part=(float)f.CellarCount/f.CellarLimit;
-                    float top=AimCard(x,y,90+below,Farm.Silo,"Skrzynia na plony",f.CellarCount+" / "+f.CellarLimit,part,part>=1);
-                    Hint(x,top,"LPM   Wciągaj        PPM   Wrzucaj");
-                    if(tag>=0) Tag(tag,x+10,top+32,CardWide-20);
+                case Kind.Cellar: Store(Farm.Silo,"Plony",f.CellarCount,f.CellarLimit,"PPM   Wrzucaj        LPM   Wciągaj"); return;
+                case Kind.Hopper: Store((int)Icon.Raw,"Lej na taśmę",f.hopper,f.HopperLimit,"PPM   Wrzucaj surowe ziemniaki"); return;
+                case Kind.Basket: Store(Farm.Lane,"Kosz na plony",f.baskets[aim.index],Farm.BasketLimit,"PPM   Wrzucaj, taśma zawiezie do skrzyni"); return;
+                case Kind.Truck:
+                    if(!f.owns[Farm.Driver]) return;
+                    if(f.TruckHome) Store(Farm.Driver,"Auto do miasta",f.TruckCount,f.TruckLoad,"PPM   Wrzucaj towar");
                     return;
-                }
                 case Kind.Outbox:
                 {
-                    if(!f.workshop) break;
-                    int kinds=Mathf.Min(f.DepotKinds,6);
-                    float part=(float)f.DepotCount/f.DepotLimit, list=kinds>0?36:0;
-                    float top=AimCard(x,y,90+below+list,Farm.Depot,"Skrzynia na towary",f.DepotCount+" / "+f.DepotLimit,part,part>=1);
-                    for(int i=0;i<kinds;i++)
-                    {
-                        var lot=f.DepotLot(i);
-                        float left=x+14+i*62;
-                        Symbol(lot.stage==Stage.Packed?(int)Icon.Flavor+lot.flavor:(int)Icon.Raw+(int)lot.stage,left,top,30);
-                        Text(left+31,top,31,30,lot.count.ToString(),14,cream,true);
-                    }
-                    Hint(x,top+list,near?"LPM   Wciągaj     PPM   Wrzucaj     E   Lista":"LPM   Wciągaj     PPM   Wrzucaj");
-                    if(tag>=0) Tag(tag,x+10,top+list+32,CardWide-20);
-                    return;
-                }
-                case Kind.Hopper:
-                {
-                    float part=(float)f.hopper/f.HopperLimit;
-                    float top=AimCard(x,y,90+below,(int)Icon.Raw,"Lej na taśmę",f.hopper+" / "+f.HopperLimit,part);
-                    Hint(x,top,part>=1?"Pełny. Taśma ma co robić":"PPM   Wrzucaj surowe ziemniaki");
-                    if(tag>=0) Tag(tag,x+10,top+32,CardWide-20);
-                    return;
-                }
-                case Kind.Basket:
-                {
-                    int held=f.baskets[aim.index];
-                    float top=AimCard(x,y,90+below,Farm.Lane,"Kosz pola "+(aim.index+1),held+" / "+Farm.BasketLimit,(float)held/Farm.BasketLimit);
-                    Hint(x,top,"PPM   Wrzucaj, taśma zawiezie do skrzyni");
-                    if(tag>=0) Tag(tag,x+10,top+32,CardWide-20);
+                    if(!f.workshop) return;
+                    float at=Plate(cx,y,Farm.Depot,"Towary",f.DepotCount+" / "+f.DepotLimit,(float)f.DepotCount/f.DepotLimit,f.DepotFree<=0);
+                    if(near) KeyTag(cx,at,"E   Otwórz");
                     return;
                 }
                 case Kind.Board:
-                    if(game.HandOffer<0) break;
-                    float under=AimCard(x,y,90,Farm.Fame,"MIASTO czeka na te paczki","× "+game.Room(Into.Town));
-                    Hint(x,under,"PPM   Wystrzel paczki do miasta");
+                    if(!f.hand.Empty && game.HandOffer>=0) { float at=Plate(cx,y,Farm.Fame,"Miasto czeka na paczki","× "+game.Room(Into.Town)); Hint(cx,at,"PPM   Strzelaj"); }
+                    else if(near) KeyTag(cx,y,"E   Umowy z miastem");
+                    return;
+                case Kind.Prize: KeyTag(cx,y,"LPM   Rekordowa bulwa!   •   +"+Zl(game.PrizeValue)); return;
+                case Kind.Keepsake: if(near) KeyTag(cx,y,"E   "+Keepsakes.At(aim.index).name); return;
+                case Kind.Vault: if(near) KeyTag(cx,y,game.CanOpenVault?"E   Otwórz piwnicę":f.vault?"E   List dziadka":"E   Piwnica   •   pamiątki "+f.KeepsakeCount+" z "+Keepsakes.Count); return;
+                case Kind.Bell:
+                    if(!near) return;
+                    if(game.CanRing) KeyTag(cx,y,"E   Zadzwoń   •   pole 2 × szybciej");
+                    else Plate(cx,y,Farm.Bell,f.Ringing?"Dzwoni":"Odpoczywa",Mathf.CeilToInt(f.Ringing?f.bellTime:f.bellRest)+" s",f.Ringing?f.bellTime/Farm.BellSeconds(f.Rank(Farm.Bell)):1-f.bellRest/Farm.BellRest);
                     return;
             }
-            if(!near) return;
-            var action=Describe(aim);
-            if(action.label=="") return;
-            Card(x,y,CardWide,52,dark);
-            Prompt(x+10,y,CardWide-20,51,(action.duration>0?aim.kind==Kind.Prize || aim.kind==Kind.Keepsake?"LPM   ":"E   ":"")+action.label,18,action.duration>0?cream:muted,true);
         }
 
-        void FieldHud(float x,float y)
+        // A growing bed shows its bar and the seconds that are left. What the others need can be seen on them.
+        void FieldHud(float cx,float y)
         {
             int i=aim.index;
             var p=f.plots[i];
-            bool fresh=f.harvested<60;      // The first few minutes: say which button works.
-            string crop=f.CropSize(i)+" szt."+(p.golden?"   × 2":"");
-            int icon=p.soil==Soil.Grass?LandCard:p.soil==Soil.Dug?(int)Icon.Raw:p.soil==Soil.Planted?Farm.Sprinkler:p.soil==Soil.Wet?FeedIcon:(int)Icon.Raw;
-            float h=near?86:58;
-            if(p.soil==Soil.Wet && p.pests==0)
-                AimCard(x,y,h,icon,p.enriched?f.VarietyName(i)+" rosną, nawóz jest":f.VarietyName(i)+" rosną",Mathf.CeilToInt((1-p.growth)*f.GrowthFor(i))+" s",p.growth);
-            else
+            if(p.soil==Soil.Wet)
             {
-                string title=p.pests>0?"Stonka! Wciągnij ją":p.soil==Soil.Grass?"Przekop":p.soil==Soil.Dug?"Posadź   −"+Farm.SeedPrice+" zł":p.soil==Soil.Planted?"Podlej":"Zbierz";
-                AimCard(x,y,h,p.pests>0?(int)Icon.Beetle:icon,(fresh?"Przytrzymaj LPM:   ":"")+title,p.soil==Soil.Ripe || p.pests>0?crop:"");
-                if(bedWork[i]>0) Bar(x+62,y+43,CardWide-76,9,bedWork[i]/f.BedSeconds,good);
+                const float w=212;
+                float x=cx-w/2;
+                Pill(x,y,w,40);
+                Symbol(FirstLevel+Farm.Compost,x+8,y+3,34);
+                Bar(x+48,y+14,w-112,12,p.growth,good);
+                Text(x+w-58,y,44,39,Mathf.CeilToInt((1-p.growth)*f.GrowthTime)+" s",16.5f,cream,true,TextAnchor.MiddleRight);
+                return;
             }
-            if(near) Prompt(x+12,y+56,CardWide-24,24,(f.HasFarmers?f.Automated(i)?"F   Zostaw to pole mi        ":"F   Wpuść rolników        ":"")+
-                (OwnsVariety?"R   Odmiana: "+Farm.Cultivar(f.plantingPlan[i/3]):""),14,muted,true);
-        }
-        bool OwnsVariety => f.land>=3;
-        void FieldKeys()
-        {
-            int row=aim.index/3;
-            if(!near) return;
-            if(f.HasFarmers && Input.GetKeyDown(KeyCode.F) && game.ToggleField(row))
-            {
-                sound.Click();
-                Save(false);
-                Notify("Pole "+(row+1)+(f.Automated(aim.index)?"   •   Rolnicy znów tu pracują":"   •   Pracujesz tu tylko Ty"));
-            }
-            else if(OwnsVariety && Input.GetKeyDown(KeyCode.R) && game.PlanCrop(row,(f.plantingPlan[row]+1)%Farm.Varieties))
-            {
-                sound.Click();
-                Save(false);
-                Notify("Pole "+(row+1)+"   •   Następny wysiew:  "+Farm.Cultivar(f.plantingPlan[row])+"   •   "+(f.CropSize(aim.index))+" szt.");
-            }
+            if(Learning) Hint(cx,y,"LPM   "+(p.soil==Soil.Grass?"Przekop":p.soil==Soil.Dug?"Posadź":p.soil==Soil.Planted?"Podlej":"Zbierz"));
         }
     }
 }

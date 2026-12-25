@@ -9,6 +9,7 @@ namespace Potato
         readonly RaycastHit[] wideAim=new RaycastHit[16];
         bool near;              // The target can be touched, not only shot at.
         bool handsBusy;         // This press of the mouse has already done something else than drawing in.
+        bool atMachine;         // This press of the mouse began at a machine.
 
         void FixedUpdate()
         {
@@ -16,7 +17,7 @@ namespace Potato
         }
         // Places that the right button can shoot into.
         static bool Takes(Target t) => t && (t.kind==Kind.Sale || t.kind==Kind.Cellar || t.kind==Kind.Hopper || t.kind==Kind.Basket ||
-            t.kind==Kind.Outbox || t.kind==Kind.Board);
+            t.kind==Kind.Outbox || t.kind==Kind.Board || t.kind==Kind.Truck);
         Target PointAt()
         {
             Ray ray=new Ray(eye.transform.position,eye.transform.forward);
@@ -60,60 +61,45 @@ namespace Potato
             yard.Animate(move.sqrMagnitude>0,dt);
             yard.FieldMotion(dt);
         }
-        // The next level of whatever stands under the crosshair, or -1.
+        // The upgrade that stands under the crosshair: a machine, a chest, a basket or the van. Otherwise -1.
         int BuyableHere()
         {
             if(!aim || !near) return -1;
             switch(aim.kind)
             {
-                case Kind.Station: return aim.index<f.steps?aim.index:-1;
-                case Kind.Outbox: return f.workshop?Farm.Depot:-1;
+                case Kind.Station: return MachineHere;
                 case Kind.Cellar: return Unlocked(Farm.Silo)?Farm.Silo:-1;
                 case Kind.Hopper: return Unlocked(Farm.Intake)?Farm.Intake:-1;
                 case Kind.Basket: return Unlocked(Farm.Lane)?Farm.Lane:-1;
                 case Kind.Truck: return f.owns[Farm.Driver]?Farm.Driver:-1;
-                case Kind.Bell: return Farm.Bell;
                 default: return -1;
             }
         }
+        // One key does everything that the mouse does not: it buys, opens, rings and picks up.
         void Interact(float dt)
         {
-            bool key=Input.GetKeyDown(KeyCode.E), tap=Input.GetMouseButtonDown(0);
-            bool pressed=Input.GetKey(KeyCode.E) || Input.GetMouseButton(0);
-            WatchCrank();
-            if(!pressed && !Input.GetMouseButton(1)) waitRelease=handsBusy=false;
-            if(!aim || waitRelease) return;
-            if(aim.kind==Kind.Plot) { FieldKeys(); return; }
-            if(!near) return;
-            if(Input.GetKeyDown(KeyCode.F))
-            {
-                int next=BuyableHere();
-                if(next>=0) BuyHere(next);
-                else if(aim.kind==Kind.Sale) SellChest();
-                return;
-            }
-            if(aim.kind==Kind.Station && aim.index<f.steps)
-            {
-                handsBusy|=tap;
-                CrankInput(dt,tap || key,pressed);
-                return;
-            }
-            if(aim.kind==Kind.Cellar) { if(key) CellarKey(); return; }
-            if(aim.kind==Kind.Outbox && f.workshop) { if(key || Input.GetKeyDown(KeyCode.R)) DepotKey(key); return; }
-            // The mouse belongs to the vacuum. Everything that opens or costs money waits for the key.
-            if(!key || Describe(aim).duration<=0) return;
-            handsBusy=waitRelease=true;
-            Use(aim);
+            bool key=Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F), held=Input.GetKey(KeyCode.E) || Input.GetKey(KeyCode.F);
+            if(!held && !Input.GetMouseButton(0) && !Input.GetMouseButton(1)) waitRelease=handsBusy=false;
+            // The mouse belongs to the vacuum. Only at a machine does it turn the crank,
+            // and even there it first picks up what has rolled under the belt.
+            if(Input.GetMouseButtonDown(0)) atMachine=!waitRelease && MachineHere>=0;
+            if(atMachine && Input.GetMouseButton(0) && MachineHere>=0 && !handsBusy)
+                handsBusy=!yard.LooseAhead(eye.transform.position,eye.transform.forward,f.PickupReach,f.StreamWidth);
+            CrankTick(dt);
+            if(!key || waitRelease || !aim || !near) return;
+            int level=BuyableHere();
+            if(level>=0?BuyHere(level):Use(aim)) yard.Press();
         }
-        void SellChest()
+        bool SellChest()
         {
-            int payout=game.StockQuote(out int count);
-            if(payout<=0) { Notify("Skrzynia na towary jest pusta"); return; }
+            int payout=game.StockQuote(out _);
+            if(payout<=0) { Notify("Skrzynia na towary jest pusta"); return false; }
             yard.ShowShipment();
             int orders=f.order, money=game.SellStock();
             sound.Coin(3);
-            Pop(yard.StallTop,"+"+Zl(money),yellow,34);
+            Pop(yard.StallTop,"+"+Zl(money),yellow,40,Icon.Coin);
             if(f.order>orders) Notify("Zamówienie zrealizowane!");
+            return true;
         }
     }
 }

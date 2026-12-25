@@ -24,12 +24,17 @@ namespace Potato
             for(int i=0;i<planks;i++)
                 m.Box(shutter,0,-tall*(i+.5f),0,wide,tall-.025f,.1f,i%2==0?"A9713F":"9A6338");
             for(int i=-2;i<=2;i++) m.Box(shutter,i*wide*.235f,-GateTop*.5f,-.07f,.17f,GateTop-.06f,.05f,Dark);
-            // Stand clear of the sign over the roof line and at the player's eye level.
-            m.Box(shutter,0,-1.62f,-.13f,4.5f,1.36f,.08f,Pine);
-            m.Box(shutter,0,-.92f,-.14f,4.62f,.08f,.11f,Gold);
-            m.Box(shutter,0,-2.32f,-.14f,4.62f,.08f,.11f,Gold);
-            m.Sign(shutter,"PRZETWÓRNIA",0,-1.36f,-.18f,.46f);
-            gatePrice=m.Sign(shutter,"",0,-1.94f,-.18f,.27f,Gold);
+            // A big padlock and the price. The pictures say what waits behind the door.
+            m.Box(shutter,0,-1.5f,-.12f,3.9f,1.1f,.08f,Pine);
+            for(int s=-1;s<=1;s+=2) m.Box(shutter,0,-1.5f+s*.57f,-.13f,4.02f,.08f,.11f,Gold);
+            PotatoPicture(shutter,-1.25f,-1.52f,-.17f,.92f);
+            Arrow(shutter,-.02f,-1.5f,-.18f,.72f,Milk);
+            BagPicture(shutter,1.12f,-1.47f,-.17f,.86f,Red);
+            BagPicture(shutter,1.46f,-1.53f,-.23f,.76f,Gold);
+            Padlock(shutter,-.95f,-2.6f,-.22f,.78f);
+            m.Box(shutter,.42f,-2.62f,-.12f,1.9f,.62f,.07f,Dark);
+            m.Box(shutter,.42f,-2.62f,-.11f,2.02f,.74f,.05f,Gold);
+            gatePrice=m.Sign(shutter,"",.42f,-2.62f,-.165f,.42f,Gold);
             gateLift=f.workshop?1:0;
             GateView(0);
         }
@@ -42,10 +47,11 @@ namespace Potato
             if(!visible) return;
             // Roll up towards the beam.
             shutter.localScale=new Vector3(1,Mathf.Max(.02f,1-Mathf.SmoothStep(0,1,gateLift)),1);
-            int missing=f.workshop?-2:Mathf.Max(0,game.rules.workshop-f.cash);
+            int missing=f.workshop?-2:f.cash>=game.rules.workshop?1:0;
             if(missing==shownMissing) return;
             shownMissing=missing;
-            gatePrice.text=f.workshop?"Otwarte":missing>0?"Brakuje "+missing+" zł":"Otwórz za "+game.rules.workshop+" zł";
+            gatePrice.text=game.rules.workshop+" zł";
+            gatePrice.color=Hex(missing==0?Gold:"B8FF7A");
         }
     }
 }

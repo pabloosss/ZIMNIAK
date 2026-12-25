@@ -32,8 +32,7 @@ static class BundleTests
         double normal=f.PackPrice(rules,90), best=f.PackPrice(rules,95);
         Raise(Farm.Brand,Farm.QualityLevel);
         check(f.PackPrice(rules,95)-f.PackPrice(rules,90)>best-normal && f.Rank(Farm.Premium)==1,"Marka z dwunastym poziomem dopłaca do najlepszych paczek");
-        Buy(Farm.Thermostat,2);
-        check(f.levels[Farm.Grid]==2 && f.UnitsPerZloty==20 && f.Valid() && Restore(f).Valid(),"Oszczędne maszyny zmniejszają też rachunek za prąd");
+        check(f.Valid() && Restore(f).Valid(),"Połączone ulepszenia przechodzą przez zapis");
 
         // The brand may be known before there is a packer. The bonus waits for it.
         f=new Farm {workshop=true,steps=5,cash=Farm.MaxCash};
@@ -46,11 +45,11 @@ static class BundleTests
         var old=new Farm {version=18,workshop=true,steps=6,land=9,cash=77,sold=40};
         foreach(int id in new[]{64,Farm.Driver,Farm.Truck,Farm.Drone,Farm.Squad,Farm.Greenhouse,Farm.Premium,Farm.Fame}) old.owns[id]=true;
         old.extra[64]=4; old.extra[Farm.Truck]=2; old.extra[Farm.Squad]=1; old.extra[Farm.Premium]=2;
-        old.levels[Farm.Grid]=7; old.disabled[Farm.Greenhouse]=true;
+        old.disabled[Farm.Greenhouse]=true;
         var next=Restore(old);
         check(next.Upgrade() && next.Valid() && next.cash==77 && next.Rank(Farm.Depot)==5 && next.Rank(Farm.Driver)==4 && next.Rank(Farm.Drone)==4 &&
-            next.Rank(Farm.Sprinkler)==Farm.RoofLevel && next.Active(Farm.Greenhouse) && next.levels[Farm.Orders]==Farm.TrustLevel && next.levels[Farm.Grid]==7 &&
-            next.Rank(Farm.Thermostat)==5 && next.Rank(Farm.Premium)==3 && next.levels[Farm.Brand]==0 && Restore(next).Valid(),
+            next.Rank(Farm.Sprinkler)==Farm.RoofLevel && next.Active(Farm.Greenhouse) && next.levels[Farm.Orders]==Farm.TrustLevel &&
+            next.Rank(Farm.Premium)==3 && next.levels[Farm.Brand]==0 && Restore(next).Valid(),
             "Zapis 0.8.0 nie traci żadnego poziomu, a połączone ulepszenia rosną do poziomu swoich części");
     }
 }

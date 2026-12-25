@@ -178,7 +178,7 @@ const equipment=[
  // 55 rain drone
  at(48,34,.98,0,copter(blue))+at(26,62,.62,0,drop())+at(48,72,.72,0,drop())+at(70,62,.62,0,drop())+at(48,92,.5,0,sprout()),
  // 56 guard drone
- at(48,33,.98,0,copter(red,gold))+at(48,72,.72,14,beetle())+l('M24 60L32 66M72 60L64 66',O,5),
+ at(48,30,.98,0,copter(red,gold))+l('M36 40L26 58L34 68M60 40L70 58L62 68',O,6)+at(48,72,.66,-6,golem())+l('M30 60L36 67M66 60L60 67',O,5),
  // 57 cargo drone
  at(48,33,.98,0,copter(gold))+l('M38 38L32 56M58 38L64 56',O,5)+at(48,70,.86,0,crate())+at(48,70,.4,0,bag(red)),
  // 58 station

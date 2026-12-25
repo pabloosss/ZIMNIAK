@@ -26,8 +26,8 @@ namespace Potato
             }
             m.Box(t,0,.98f,0,1.42f,.72f,.07f,Pine);
             m.Box(t,0,1.36f,0,1.5f,.07f,.12f,Gold);
-            m.Sign(t,"NOWA GRZĄDKA",0,1.13f,-.05f,.135f);
-            landPrice=m.Sign(t,"",0,.84f,-.05f,.22f,Gold);
+            Plus(t,-.44f,.98f,-.06f,.4f,Milk);
+            landPrice=m.Sign(t,"",.2f,.97f,-.05f,.3f,Gold);
             LandSignView();
         }
         void LandSignView()

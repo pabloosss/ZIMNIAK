@@ -84,6 +84,96 @@ namespace Potato
             return drums[key]=Own(s.Build("Walec"));
         }
 
+        Mesh tuber, chip, bag;
+        // One potato, one crisp and one packet, each about one unit wide. Paint gives them the colour of
+        // a stage or a flavour, the shades below only make them less flat.
+        public Mesh Tuber
+        {
+            get
+            {
+                if(tuber) return tuber;
+                var s=new Sculpt();
+                const int Rows=8, Columns=11;
+                for(int j=0;j<=Rows;j++) for(int i=0;i<=Columns;i++)
+                {
+                    float a=j*Mathf.PI/Rows, b=(i%Columns)*2*Mathf.PI/Columns;
+                    // Lying along X, one end thicker than the other and with a slight bend.
+                    var dir=new Vector3(Mathf.Cos(a),Mathf.Sin(a)*Mathf.Cos(b),Mathf.Sin(a)*Mathf.Sin(b));
+                    float thick=.375f+.045f*dir.x+.022f*Mathf.Sin(2*b+.8f)*Mathf.Sin(a)+.018f*Mathf.Sin(5*a);
+                    var p=new Vector3(dir.x*.5f,dir.y*thick-.05f*dir.x*dir.x+.02f,dir.z*thick*1.06f);
+                    float eye=(i*5+j*3)%17==0 && j>1 && j<Rows-1?.68f:1;
+                    float shade=(.84f+.16f*Mathf.Clamp01(dir.y*.5f+.6f))*eye;
+                    s.Add(p,new Vector3(dir.x*.8f,dir.y*1.15f,dir.z*1.1f).normalized,new Color(shade,shade,shade,0),new Vector2(i*2f/Columns,j*1f/Rows));
+                }
+                for(int j=0;j<Rows;j++) for(int i=0;i<Columns;i++)
+                {
+                    int o=j*(Columns+1)+i, below=o+Columns+1;
+                    if(j>0) s.Face(o,o+1,below);
+                    if(j<Rows-1) s.Face(o+1,below+1,below);
+                }
+                return tuber=Own(s.Build("Ziemniak"));
+            }
+        }
+        // Thin, wavy at the edge and bent like a saddle.
+        public Mesh Chip
+        {
+            get
+            {
+                if(chip) return chip;
+                var s=new Sculpt();
+                const int Columns=12;
+                float[] radius={0,.27f,.44f,.5f};
+                for(int side=1;side>=-1;side-=2) for(int j=0;j<radius.Length;j++) for(int i=0;i<=Columns;i++)
+                {
+                    float b=(i%Columns)*2*Mathf.PI/Columns, r=radius[j]*(1+.05f*Mathf.Sin(3*b));
+                    float x=Mathf.Cos(b)*r, z=Mathf.Sin(b)*r*.9f, thick=j==radius.Length-1?.004f:.034f;
+                    var normal=new Vector3(-1.5f*x,1,1.5f*z).normalized*side;
+                    if(j==radius.Length-1) normal=(normal+new Vector3(Mathf.Cos(b),0,Mathf.Sin(b))).normalized;
+                    float shade=j==radius.Length-1?.80f:j==2?.93f:1;
+                    s.Add(new Vector3(x,.75f*(x*x-z*z)+side*thick,z),normal,new Color(shade,shade,shade,0),new Vector2(x,z));
+                }
+                int layer=radius.Length*(Columns+1);
+                for(int side=0;side<2;side++) for(int j=0;j<radius.Length-1;j++) for(int i=0;i<Columns;i++)
+                {
+                    int o=side*layer+j*(Columns+1)+i;
+                    s.Quad(o,o+1,o+Columns+1,o+Columns+2);
+                }
+                for(int i=0;i<Columns;i++)
+                {
+                    int o=(radius.Length-1)*(Columns+1)+i;
+                    s.Quad(o,o+1,layer+o,layer+o+1);
+                }
+                return chip=Own(s.Build("Chips"));
+            }
+        }
+        // A pillow of foil with two pressed ends and a round label, standing up and seen from -Z.
+        public Mesh Bag
+        {
+            get
+            {
+                if(bag) return bag;
+                var s=new Sculpt();
+                float[] up={-.5f,-.43f,-.40f,-.31f,-.2f,-.08f,.05f,.18f,.29f,.39f,.42f,.5f};
+                const int Columns=16;
+                for(int j=0;j<up.Length;j++) for(int i=0;i<=Columns;i++)
+                {
+                    float b=(i%Columns)*2*Mathf.PI/Columns, y=up[j], full=1-Mathf.Pow(Mathf.Abs(y)/.45f,3);
+                    bool pressed=Mathf.Abs(y)>.395f;
+                    float cos=Mathf.Cos(b), sin=Mathf.Sin(b), wide=.36f+.012f*Mathf.Sin(y*40), thick=pressed?.012f:.03f+.15f*Mathf.Sqrt(Mathf.Max(0,full));
+                    float x=Mathf.Sign(cos)*Mathf.Pow(Mathf.Abs(cos),.72f)*wide, z=Mathf.Sign(sin)*Mathf.Pow(Mathf.Abs(sin),.9f)*thick;
+                    bool label=sin<0 && x*x+(y+.01f)*(y+.01f)<.045f;
+                    float shade=pressed?.62f:label?1:.80f;
+                    s.Add(new Vector3(x,y,z),new Vector3(cos*thick*1.6f,pressed?0:y*thick*1.2f,sin*wide).normalized,new Color(shade,shade,shade,0),new Vector2(x,y));
+                }
+                for(int j=0;j<up.Length-1;j++) for(int i=0;i<Columns;i++)
+                {
+                    int o=j*(Columns+1)+i;
+                    s.Quad(o,o+1,o+Columns+1,o+Columns+2);
+                }
+                return bag=Own(s.Build("Paczka"));
+            }
+        }
+
         Mesh Sphere(string title,int rows,int columns,bool uneven)
         {
             var s=new Sculpt();

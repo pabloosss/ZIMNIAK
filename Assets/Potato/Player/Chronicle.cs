@@ -39,7 +39,7 @@ namespace Potato
             int found=game.EarnedKeepsake();
             if(found>=0)
             {
-                medals.Enqueue(((int)Icon.Keepsake+found,"Pamiątka: "+Keepsakes.At(found).name,"Ceny towaru +"+Percent(Farm.KeepsakeBonus)+". Kronika pod klawiszem J."));
+                medals.Enqueue(((int)Icon.Keepsake+found,"Pamiątka: "+Keepsakes.At(found).name,"Ceny towaru +"+Percent(Farm.KeepsakeBonus)+". Kronika czeka w menu pod Esc."));
                 chosenKeepsake=found;
                 Save(false);
             }
@@ -57,12 +57,11 @@ namespace Potato
             if(medalTime<=0) return;
             float slide=Mathf.SmoothStep(0,1,Mathf.Clamp01(Mathf.Min(medalTime,MedalLength-medalTime)*3.2f));
             const float w=344;
-            float x=width-20-w*slide+(1-slide)*30, y=192;
-            Card(x,y,w,72,dark);
-            Paint.Box(x+3,y+3,6,66,yellow,3);
-            Symbol(medal.icon,x+16,y+8,56);
-            Text(x+82,y+8,w-94,30,medal.title,18,yellow,true);
-            Text(x+82,y+37,w-94,26,medal.text,13.5f,cream);
+            float x=width-16-w*slide+(1-slide)*30, y=232;
+            Pill(x+30,y+3,w-30,62);
+            Token(medal.icon,x,y,68,yellow);
+            Text(x+80,y+6,w-98,30,medal.title,18,yellow,true);
+            Text(x+80,y+34,w-98,24,medal.text,13.5f,cream);
         }
 
         void PickUp(int i)
@@ -106,8 +105,8 @@ namespace Potato
             Text(x+60,y+214,w-120,48,item.name,32,bark,true,TextAnchor.MiddleCenter);
             Paint.Written(x+82,y+276,w-164,"„"+item.note+"”",29,handInk);
             Text(x+60,y+h-142,w-120,28,"Pamiątka "+f.KeepsakeCount+" z "+Keepsakes.Count+"   •   ceny towaru z taśmy +"+Percent(Farm.KeepsakeBonus),17,soft,true,TextAnchor.MiddleCenter);
-            if(Button(x+w/2-230,y+h-98,220,50,"Zachowaj (E)",true,true,(int)Icon.Check)) { sound.Click(); Open(Panel.Play); return; }
-            if(Button(x+w/2+10,y+h-98,220,50,"Kronika (J)",true,sprout,(int)Icon.Book)) { sound.Click(); chronicle=0; Open(Panel.Chronicle); }
+            if(Button(x+w/2-230,y+h-98,220,50,"Zachowaj",true,true,(int)Icon.Check)) { sound.Click(); Open(Panel.Play); return; }
+            if(Button(x+w/2+10,y+h-98,220,50,"Kronika",true,sprout,(int)Icon.Book)) { sound.Click(); chronicle=0; Open(Panel.Chronicle); }
         }
 
         void ChronicleWindow()
@@ -220,8 +219,8 @@ namespace Potato
             Row(4,(int)Icon.Order,"Zrealizowane zamówienia",All(Stat.Orders));
             Row(5,Farm.Fame,"Umowy z miastem",All(Stat.Contracts));
             Row(6,Farm.Driver,"Kursy kierowcy",All(Stat.Trips));
-            Row(7,(int)Icon.Beetle,"Przepędzone chrząszcze",All(Stat.Beetles));
-            Row(8,(int)Icon.Peels,"Oddane obierki",All(Stat.Peels));
+            Row(7,(int)Icon.Runner,"Złapane okazje",All(Stat.Chances));
+            Row(8,(int)Icon.Peels,"Sprzedane obierki",All(Stat.Peels));
             Row(9,(int)Icon.Golden,"Rekordowe bulwy",All(Stat.Records));
             Row(10,(int)Icon.Key,"Pamiątki dziadka",f.KeepsakeCount+" z "+Keepsakes.Count);
             Row(11,(int)Icon.Clock,"Czas gry",Duration(f.played));

@@ -54,7 +54,7 @@ Shader "Potato/Water"
             float2 Ripples(float2 p)
             {
                 float t = _Time.y;
-                float2 slope = 0;
+                float2 slope = float2(0, 0);
                 slope += float2(0.8, 0.6) * cos(dot(p, float2(0.8, 0.6)) * 2.3 + t * 1.1);
                 slope += float2(-0.5, 0.86) * cos(dot(p, float2(-0.5, 0.86)) * 3.7 + t * 1.5) * 0.7;
                 slope += float2(0.26, -0.96) * cos(dot(p, float2(0.26, -0.96)) * 6.1 - t * 2.1) * 0.5;

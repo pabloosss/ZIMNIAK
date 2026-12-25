@@ -9,7 +9,7 @@ namespace Potato
         public const int MaxCollectors=5;
         // Potatoes on board of each collector: how many, and the sum of their grades.
         public int[] droneBag=new int[MaxCollectors], droneGrades=new int[MaxCollectors];
-        public float guardCycle, cargoCycle;
+        public float cargoCycle;
 
         public int Collectors => owns[Drone]?Math.Min(MaxCollectors,1+Rank(Squad)):0;
         // The first level takes a whole small crop at once, every next one two potatoes more.
@@ -17,7 +17,6 @@ namespace Potato
         internal const int MaxLoad=40;
         // Flights also get shorter with every field, so a larger farm needs no other drones.
         public float DroneRate => FieldRate*(1+.05f*extra[Drone]);
-        public float GuardRate => DroneRate*(1+.25f*extra[Guard]);
         public int CargoLoad => 3*Rank(Cargo);
         // Metres per second.
         public float DroneSpeed => Math.Min(22,5*DroneRate);
@@ -31,7 +30,7 @@ namespace Potato
             if(droneBag?.Length!=MaxCollectors || droneGrades?.Length!=MaxCollectors) return false;
             for(int i=0;i<MaxCollectors;i++)
                 if(droneBag[i]<0 || droneBag[i]>MaxLoad || droneGrades[i]<droneBag[i] || droneGrades[i]>100*droneBag[i]) return false;
-            return guardCycle>=0 && guardCycle<1 && cargoCycle>=0 && cargoCycle<1;
+            return cargoCycle>=0 && cargoCycle<1;
         }
     }
 
@@ -56,7 +55,6 @@ namespace Potato
         internal readonly int[] droneDrop=new int[Farm.MaxCollectors], droneDropped=new int[Farm.MaxCollectors];
         internal const int ToStore=-1, ToStall=-2;
         const float GrabReach=1.5f, NextStop=5, GrabTime=.4f, DropTime=.25f;
-        internal int guardBed=-1, guardedBed=-1;
         internal int cargoSlot=-1, cargoLot=-1;
         public int CargoFlights { get; private set; }
 
@@ -180,39 +178,15 @@ namespace Potato
             return best;
         }
 
+        // Takes packs from the chest to the first client who waits for them.
         public void TickDrones(float dt)
         {
-            guardedBed=-1;
-            if(!(dt>0) || float.IsInfinity(dt)) return;
-            ChaseBeetles(dt);
-            CarryContracts(dt);
-        }
-
-        void ChaseBeetles(float dt)
-        {
-            if(!f.Active(Farm.Guard)) { guardBed=-1; return; }
-            if(guardBed<0 || !f.Infested(guardBed)) guardBed=Array.FindIndex(f.plots,p => p.pests>0 && p.soil==Soil.Wet);
-            if(guardBed<0 || !Cycle(ref f.guardCycle,dt*f.GuardRate,Farm.Guard)) return;
-            guardedBed=guardBed;
-            Brush(guardBed);
-            guardBed=-1;
-        }
-
-        // Takes packs from the chest to a client who ordered exactly this flavour.
-        void CarryContracts(float dt)
-        {
             cargoSlot=cargoLot=-1;
-            if(!f.Active(Farm.Cargo)) return;
-            for(int i=0;i<Farm.ContractCount && cargoSlot<0;i++)
-            {
-                int lot=LotFor(i);
-                if(lot<0) continue;
-                cargoSlot=i;
-                cargoLot=lot;
-            }
+            if(!(dt>0) || float.IsInfinity(dt) || !f.Active(Farm.Cargo) || PacksLot<0) return;
+            cargoSlot=Array.FindIndex(f.contracts,c => !c.Empty);
+            cargoLot=PacksLot;
             if(cargoSlot<0 || !Cycle(ref f.cargoCycle,dt,Farm.Cargo)) return;
-            int money=DeliverLot(cargoSlot,cargoLot,f.CargoLoad);
-            unattended+=money;
+            unattended+=DeliverLot(cargoSlot,cargoLot,f.CargoLoad);
             CargoFlights++;
         }
     }

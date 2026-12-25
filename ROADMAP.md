@@ -1,6 +1,6 @@
 # Potato Empire • postęp
 
-Zaznaczenie oznacza implementację w kodzie. Testy uruchomieniowe mają osobną listę. Projekt jest prototypem na PC. Aktualne zasady i cennik opisuje [projekt gry](GAME_DESIGN.md#ulepszenia-w-wersji-0110). Wpisy do 0.1.4 przedstawiają historię wcześniejszych wersji.
+Zaznaczenie oznacza implementację w kodzie. Testy uruchomieniowe mają osobną listę. Projekt jest prototypem na PC. Aktualne zasady i cennik opisuje [projekt gry](GAME_DESIGN.md#ulepszenia-w-wersji-0120). Wpisy do 0.1.4 przedstawiają historię wcześniejszych wersji.
 
 ## 0.1 • gospodarstwo i garaż
 
@@ -309,6 +309,54 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 - [ ] W wersji Windows sprawdzić zmianę rozdzielczości, pełny ekran i trzy poziomy grafiki.
 - [ ] Przed wydaniem na Steam ustalić nazwę firmy i produktu w ustawieniach projektu, a zapisy przenieść do nowego folderu.
 
+## 0.12.0 • nowy wygląd i prostsza gra
+
+Prośba gracza: przebudować grę, zrobić ją bardziej graficzną, trochę uprościć i poprawić ręce, bo są dziwne.
+
+Ręce i wygląd:
+
+- [x] Nowe ręce: grube rękawice z palcami. Prawa trzyma odkurzacz za uchwyt, lewa pojawia się tylko przy korbie i przy naciskaniu.
+- [x] Nowy odkurzacz z szeroką trąbą i szklanym zbiornikiem, w którym widać zawartość.
+- [x] Lewa ręka trzyma uchwyt korby i idzie za nim przez cały obrót.
+- [x] Rysunkowy styl całej farmy: światło w dwóch tonach, ciemny obrys, okrągłe kształty, nowe kolory.
+- [x] Od nowa zbudowane postacie, grządki i rośliny, kopce, skup, maszyny, auto, garaż, płoty, drzewa i miasteczko w tle.
+- [x] Trawa i ścieżki z ostrą krawędzią i cieniem, także tuż pod nogami.
+- [x] Tablice z obrazkiem i liczbą zamiast zdań.
+
+Prostsza gra:
+
+- [x] Jeden klawisz **E** zamiast E, F, R, K, J i B. Korbę kręci się, trzymając LPM, bez zielonego pola i rytmu.
+- [x] Sklep pod **Q** ma 4 zakładki zamiast 6. Strony Pola i Dzisiaj zniknęły.
+- [x] Bez odmian, trybów pola, stonki, mody dnia, wyboru smaku, przełączników urządzeń i oddawania obierek.
+- [x] Każdy przepis podnosi ceny wszystkich paczek na stałe, a solniczka używa smaków po kolei. Umowy przyjmują każdy smak.
+- [x] Automat z chipsami, Skrobiarnia i Oszczędne maszyny wycofane ze zwrotem pieniędzy.
+- [x] Dron strażnik łapie okazje, na które gracz nie zdążył.
+- [x] Pierwszy krok prowadzi do najbliższego kopca strzałką, a cel i podpowiedź zawsze mówią to samo.
+- [x] Format zapisu 22 z migracją i testem zapisu 0.11.0.
+
+### Weryfikacja 0.12.0
+
+Wykonane poza Unity:
+
+- [x] 506 testów zasad gry i wczytywania starych zapisów. Było ich więcej, zniknęły razem z odmianami, stonką i modą.
+- [x] Kompilacja całego projektu z bibliotekami Unity 6000.2.
+- [x] Rozgrywka od zera prawdziwym sterowaniem przez 40 minut gry: garaż w czwartej minucie, komplet maszyn w dwunastej, 22 grządki na końcu. Znalazła jeden błąd, już poprawiony: ziemniaka, który wpadł za maszynę, nie dało się wciągnąć.
+- [x] Symulacja tempa do 54 grządek: 2 godziny i 52 minuty, tak jak w 0.11.0.
+- [x] Losowe klikanie po grze i drzewku, bez wyjątków i z poprawnym stanem po każdej próbie.
+- [x] Ekran tytułowy, trzy miejsca zapisu i wczytanie dwugodzinnej farmy gracza zapisanej w poprzedniej wersji.
+- [x] Podgląd ponad stu obrazów w silniku zastępczym, z bliska i z daleka, od pierwszej grządki do najwyższych poziomów.
+- [x] Koszt klatki przy 54 grządkach i najwyższych poziomach: 1,1–1,4 ms kodu gry, bez rysowania. Na dwugodzinnej farmie gracza jest 2288 obiektów do narysowania, a w 0.11.0 było ich 4125, przy podobnej liczbie trójkątów. Zbudowanie farmy trwa 1,6 s zamiast 2,7 s.
+
+Do sprawdzenia w Unity:
+
+- [ ] Ręce i odkurzacz w ruchu: chwyt, bieg, drżenie przy wciąganiu.
+- [ ] Obrys i szkło na prawdziwej karcie graficznej, przy różnych rozdzielczościach i poziomach jakości.
+- [ ] Zmieniony `World.shader` i nowy `Glass.shader`: w tej wersji sprawdzone tylko po przekładzie na GLSL i w podglądzie, bez kompilatora Unity.
+- [ ] Liczba klatek na dużej farmie. Obrys rysuje każdy model drugi raz.
+- [ ] Odczucie korby: czy cztery sekundy do pełnej szybkości to dobry czas.
+- [ ] Czytelność tablic bez zdań i rozmiar napisów na ekranie.
+- [ ] Wczytanie prawdziwego zapisu z 0.11.0 i zwrot za wycofane ulepszenia.
+
 ## 0.11.0 • odkurzacz, okazje i drzewko ulepszeń
 
 Prośba gracza: przebudować grę tak, żeby dawała satysfakcję, cały czas było co robić, a sklep był interaktywny i czytelny.
@@ -327,7 +375,7 @@ Wykonane poza Unity:
 
 - [x] 513 testów zasad gry i wczytywania starych zapisów, nowe testy w `Tests/VacuumTests.cs`.
 - [x] Kompilacja całego projektu z bibliotekami Unity 6000.2.
-- [x] Rozgrywka od zera prawdziwym sterowaniem przez 45 minut gry. Znalazła dwa błędy, oba poprawione: garażu nie dało się kupić w drzewku, a podpowiedź pomijała grządki.
+- [x] Rozgrywka od zera prawdziwym sterowaniem przez 40 minut gry. Znalazła dwa błędy, oba poprawione: garażu nie dało się kupić w drzewku, a podpowiedź pomijała grządki.
 - [x] Losowe klikanie po grze i drzewku, bez wyjątków i z poprawnym stanem po każdej próbie.
 - [x] Dwugodzinny zapis z 0.10.0 wczytuje się i gra dalej.
 - [x] Koszt klatki przy 54 grządkach i najwyższych poziomach: 1,3 ms kodu gry, bez rysowania.

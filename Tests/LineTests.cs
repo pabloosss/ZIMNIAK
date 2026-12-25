@@ -12,7 +12,7 @@ static class LineTests
 
     public static void Run(Rules rules, Action<bool,string> check)
     {
-        CrankRhythm(check);
+        Cranking(check);
         Farm f=null;
         Business g=null;
         void Reset(params int[] devices)
@@ -45,9 +45,7 @@ static class LineTests
         Reset(3);
         f.line.Add(new Row {stage=Stage.Sliced,count=2,quality=90,at=Farm.Gate(3)});
         f.line.Add(new Row {stage=Stage.Sliced,count=2,quality=90,at=Farm.Gate(3)-Farm.Gap});
-        check(g.Turn(3,1,true)==1 && f.Valid(),"Korba działa także przy maszynie z silnikiem");
-        Run(4);
-        check(f.line[0].quality==95 && f.line[1].quality==90,"Trafiony obrót przy frytkownicy podnosi jakość jednego rzędu o 5");
+        check(g.Turn(3,1)==1 && f.Valid(),"Korba działa także przy maszynie z silnikiem");
 
         Reset(0,1,2,3,4,5);
         for(int i=0;i<6;i++)
@@ -113,13 +111,13 @@ static class LineTests
         }
         check(true,"Zmierzona wydajność linii zgadza się z zapowiadaną na niskich i najwyższych poziomach");
 
-        Reset(0,1,2,3,4,5,Farm.Thermostat,Farm.Width);
-        check(f.RowSize==3 && f.HopperLimit==60 && f.OilCost==36 && Math.Abs(g.PieceCost-1.56)<1e-9,"Szersza taśma niesie trzy sztuki, termostat oszczędza dziesiątą część oleju");
+        Reset(0,1,2,3,4,5,Farm.Width);
+        check(f.RowSize==3 && f.HopperLimit==60 && Math.Abs(g.PieceCost-1.6)<1e-9,"Szersza taśma niesie trzy sztuki, a jedna paczka kosztuje 1,60 zł materiałów");
         int start=f.cash;
         Fill(20);
         for(int i=0;i<30;i++) { Run(1); if(i%7==0) { f=Reload(f); if(!f.Upgrade()) throw new Exception("Odczyt w ruchu"); g=new Business(f,rules); } }
-        check(f.outCount==20 && f.produced==20 && f.cash==start-31-8 && f.groszy==20 && f.powerBill==8 && f.energyRemainder==0 && f.peels==20 && f.Valid(),
-            "Dwadzieścia paczek kosztuje 31,20 zł materiałów i 8 zł prądu także po wczytaniu w ruchu");
+        check(f.outCount==20 && f.produced==20 && f.cash==start-32-12 && f.groszy==0 && f.powerBill==12 && f.energyRemainder==0 && f.peels==20 && f.Valid(),
+            "Dwadzieścia paczek kosztuje 32 zł materiałów i 12 zł prądu także po wczytaniu w ruchu");
 
         // An unbroken stream speeds the line up, a pause slows it down.
         Reset(0,1,2,3,4,5);
@@ -141,7 +139,7 @@ static class LineTests
         for(int i=0;i<2;i++) Fill(20);
         Run(60);
         check(f.DepotCount==250 && f.OnLine==270 && f.line[0].at==Farm.Length && g.PreviewPacks()==20 && f.produced>20 && f.Valid(),"Pełna skrzynia na towary zatrzymuje paczki na taśmie");
-        f.recipes[1]=true; f.flavor=1;
+        f.recipes[1]=true;
         g.TakePacks();
         f.hand=default;
         Fill(6);
@@ -150,14 +148,15 @@ static class LineTests
         g.TakePacks();
         f.hand=default;
         Run(20);
-        check(f.OnLine==236 && f.DepotCount==236 && f.outFlavor==0 && f.outCount==230 && f.DepotKinds==2 && f.DepotLot(1).flavor==1 && f.Valid(),"Nowy smak wjeżdża obok starego i nie zatrzymuje taśmy");
+        check(f.OnLine==236 && f.DepotCount==236 && f.outFlavor==0 && f.outCount>230 && f.DepotKinds==2 && f.DepotLot(1).flavor==1 && f.Valid(),"Nowy smak wjeżdża obok starego i nie zatrzymuje taśmy");
 
-        // The pail takes the kind it already holds. Otherwise the oldest one goes first.
+        // Packs of every flavour go into the tank together. Anything else waits its turn.
         f.hand=new Batch(3,90,Stage.Packed) {flavor=1};
-        check(g.TakePacks()==6 && f.hand.count==9 && f.DepotKinds==1 && f.outCount==230 && f.outFlavor==0 && f.Valid(),"Wiadro dobiera towar, który już w nim leży");
-        f.hand=new Batch(3,90,Stage.Packed) {flavor=2};
+        check(g.TakePacks()==17 && f.hand.count==20 && f.DepotCount==219 && f.Valid(),"Do zbiornika wchodzą razem paczki każdego smaku");
+        f.hand=new Batch(3,90,Stage.Washed);
         check(g.PreviewPacks()==0 && g.TakePacks()==0,"Innego towaru nie da się domieszać");
         f.hand=default;
+        f.outMore.Clear(); f.outCount=230; f.outGrades=230*90;
         f.outMore.Add(new Lot {stage=5,flavor=1,count=4,grades=320}); f.outMore.Add(new Lot {stage=2,flavor=0,count=2,grades=180});
         check(f.Valid() && Reload(f).DepotCount==236 && Reload(f).Valid(),"Zapis pamięta każdy rodzaj towaru");
         f.outCount=5; f.outGrades=450;
@@ -228,7 +227,7 @@ static class LineTests
         {
             g.Tick((float)random.NextDouble()*.12f);
             if(n%150==0 && f.hand.Empty) { f.hand=new Batch(random.Next(1,21),random.Next(60,101)); f.Identify(ref f.hand); poured+=f.hand.count; }
-            if(n%9==0) { g.PourIn(random.Next(3)==0); g.Turn(random.Next(6),random.Next(1,5),random.Next(2)==0); }
+            if(n%9==0) { g.PourIn(random.Next(3)==0); g.Turn(random.Next(6),random.Next(1,5)); }
             if(n%2000==0) sold+=Clear(f);
             if(n%311==0) { f=Reload(f); if(!f.Upgrade()) throw new Exception("Odczyt "+n); g=new Business(f,rules); }
             int total=f.hand.count+f.OnLine+sold;
@@ -243,22 +242,21 @@ static class LineTests
         return n;
     }
 
-    static void CrankRhythm(Action<bool,string> check)
+    static void Cranking(Action<bool,string> check)
     {
-        var c=new Crank();
         const float dt=.02f;
-        check(c.Step(dt,false,false,1)==0 && !c.running && c.Step(dt,true,true,2)==2 && c.running && c.beat==Crank.Beat.Start,"Pierwsze naciśnięcie od razu kręci korbą");
-        int held=0;
-        for(int i=0;i<200;i++) held+=c.Step(dt,false,true,1);
-        check(held>=4 && held<=5 && c.combo==0,"Przytrzymanie daje jeden rząd na pełny obrót");
+        var c=new Crank();
+        int Turns(float seconds,bool held) { int n=0; for(float t=0;t<seconds;t+=dt) n+=c.Step(dt,held); return n; }
+        check(c.Step(dt,false)==0 && !c.running && Turns(.32f,true)==1 && c.running,"Korba rusza od razu po naciśnięciu");
+        int slow=Turns(1.4f,true);
+        Turns(3,true);
+        int fast=Turns(1.4f,true);
+        check(slow>=1 && slow<=3 && fast>=5 && c.speed==1,"Trzymana korba kręci się coraz szybciej");
+        check(Turns(1,false)==0 && !c.running && c.speed==0,"Puszczona korba zatrzymuje się i traci rozpęd");
+        Turns(4.5f,true);
+        Turns(.1f,false);
+        check(c.speed>.7f && Turns(.6f,true)>=2,"Krótka przerwa nie zabiera całego rozpędu");
         c.Stop();
-        c.Step(dt,true,true,1);
-        int rhythm=0;
-        for(int i=0;i<200;i++) rhythm+=c.Step(dt,c.Green,false,1);
-        check(rhythm>held*2.5 && c.combo>6 && c.Extra==Math.Min(3,c.combo/3),"Rytm w zielonym polu jest kilka razy szybszy od trzymania");
-        while(c.phase>.3f || c.phase<.1f) c.Step(dt,false,false,1);
-        check(c.Step(dt,true,false,1)==0 && c.combo==0 && c.beat==Crank.Beat.Miss && c.running,"Za wczesne naciśnięcie zeruje serię, ale niczego nie psuje");
-        for(int i=0;i<60;i++) c.Step(dt,false,false,1);
-        check(!c.running,"Puszczona korba zatrzymuje się po jednym obrocie");
+        check(!c.running && c.phase==0 && c.speed==0 && c.Step(float.NaN,true)==0 && c.Step(-1,true)==0,"Odejście od maszyny zatrzymuje korbę");
     }
 }

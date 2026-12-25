@@ -42,7 +42,7 @@ static class WarehouseTests
         f.hand = default;
         f.sold = f.todaySold = f.orderDone = 0;
         int quote = b.DispatchQuote(out int count), rawSold = f.rawSold, cash = f.cash;
-        double worth = 10 * f.PackPrice(rules, 94) + 5 * f.PackPrice(rules, 80, 2) + 7 * f.GoodsPrice(rules, Stage.Washed, 90) + Math.Floor(f.RawPrice(rules, 91));
+        double worth = 10 * f.PackPrice(rules, 94) + 5 * f.PackPrice(rules, 80) + 7 * f.GoodsPrice(rules, Stage.Washed, 90) + Math.Floor(f.RawPrice(rules, 91));
         check(count == 23 && Math.Abs(quote - f.BonusAt(15) - worth) <= 2 && b.Dispatch() == quote && f.cash == cash + quote && f.sold == 15 && f.rawSold == rawSold + 1 && f.goodsSold == 7 && f.DepotCount == 0 && b.Dispatch() == 0 && f.Valid(),
             "Wysyłka sprzedaje całą skrzynię, każdy towar po jego cenie");
 

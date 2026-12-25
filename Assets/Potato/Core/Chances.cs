@@ -9,6 +9,8 @@ namespace Potato
     public sealed partial class Farm
     {
         public int chances;                     // How many of them the player has won.
+        // The guard drone catches what the player is too late for and brings a part of the prize.
+        public static int GuardShare(int rank) => rank<=0?0:Math.Min(100,40+10*rank);
         bool ChancesValid() => chances>=0;
     }
 
@@ -26,6 +28,10 @@ namespace Potato
         public int ChancePrize { get; private set; }
         public int ChanceWon { get; private set; }          // Paid out by the last one that was won.
         public bool MoleUp { get; private set; }
+        public int Rescued { get; private set; }            // How many the guard drone has brought.
+        // In the last seconds the guard sets off.
+        public bool GuardComes => f.Active(Farm.Guard) && chance!=Chance.None && chance!=Chance.Rush && ChanceLeft<GuardTime;
+        const float GuardTime=7;
         public bool Grabbed => grab>0;                      // The stream holds the runner or the giant right now.
         float nextChance=FirstChance, grab, moleClock, paceClock;
         double paceFrom=-1, pace;
@@ -68,7 +74,17 @@ namespace Potato
                 return;
             }
             ChanceLeft-=dt;
-            if(ChanceLeft<=0) { Finish(); return; }
+            if(ChanceLeft<=0)
+            {
+                if(GuardComes)
+                {
+                    ChanceWon=ChancePrize*Farm.GuardShare(f.Rank(Farm.Guard))/100;
+                    Earn(ChanceWon);
+                    Rescued++;
+                }
+                Finish();
+                return;
+            }
             if(chance==Chance.Runner) Run(dt);
             else if(chance==Chance.Giant && grab<=0) ChanceDone=Math.Max(0,ChanceDone-.08f*dt);
             else if(chance==Chance.Mole)

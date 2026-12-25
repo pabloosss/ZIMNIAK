@@ -96,7 +96,7 @@ namespace Potato
                 m.Box(set,-6.95f+i*.605f,.042f,3.16f+j*.6f,.595f,.02f,.59f,(i+j)%2==0?"C9BFA8":"8FA39B");
             // A striped line marks how close to the machines one may stand.
             for(int i=0;i<44;i++)
-                m.Box(set,-6.62f+i*.3f,.058f,4.86f,.14f,.012f,.1f,i%2==0?Gold:Dark);
+                m.Box(set,-6.62f+i*.3f,.058f,4.86f,.3f,.012f,.09f,i%2==0?Gold:Dark);
             // Supplies along the back wall.
             for(int i=0;i<3;i++)
             {
@@ -137,18 +137,16 @@ namespace Potato
             m.Box(t,0,1.02f,-.655f,.86f,.3f,.05f,Dark).localRotation=Quaternion.Euler(-14,0,0);
             var label=m.Group(root,"Napis leja",at+new Vector3(0,1.02f,-.70f));
             label.localRotation=Quaternion.Euler(-14,0,0);
-            m.Sign(label,"LEJ",0,.065f,0,.15f);
-            hopperText=m.Sign(label,"",0,-.07f,0,.115f,Gold);
+            hopperText=m.Sign(label,"",0,0,0,.19f,Gold);
             // The spout meets the first slats of the belt.
             m.Box(t,.52f,.99f,0,.34f,.05f,.62f,Tin,-18);
             var pile=new Sculpt();
-            for(int i=0;i<46;i++)
+            var one=new Sculpt(m.Tuber);
+            for(int i=0;i<44;i++)
             {
-                float a=i*2.39996f, r=.074f*Mathf.Sqrt(i), dome=.17f-.33f*r*r/.25f*.5f;
-                float light=.86f+.24f*Hash(i,3);
-                var tone=new Color(light,light,light,0);
-                pile.Lump(new Vector3(Mathf.Cos(a)*r,dome+.02f*Hash(i,8),Mathf.Sin(a)*r*1.04f),
-                    new Vector3(.082f+.02f*Hash(i,1),.066f,.07f+.018f*Hash(i,2)),6,8,Fade(tone,.8f),tone,.05f,i);
+                float a=i*2.39996f, r=.076f*Mathf.Sqrt(i), dome=.17f-.33f*r*r/.25f*.5f;
+                pile.Append(one,Matrix4x4.TRS(new Vector3(Mathf.Cos(a)*r,dome+.02f*Hash(i,8),Mathf.Sin(a)*r*1.04f),
+                    Quaternion.Euler(i*47%50-25,i*131%360,i*89%60-30),Vector3.one*(.2f+.03f*Hash(i,1))),.88f+.2f*Hash(i,3),Vector2.zero,false);
             }
             heap=m.Piece(root,m.Own(pile.Build("Zasyp")),m.Paint("C4803A"),at);
         }
@@ -190,8 +188,7 @@ namespace Potato
                 m.Box(t,.44f*Mathf.Cos(a),.44f*Mathf.Sin(a),-.07f,.12f,.06f,.02f,i<4?Tin:i<8?Gold:Leaf,200-22*i);
             }
             m.Weld(t);
-            m.Sign(t,"ROZPĘD",0,-.3f,-.08f,.15f,Dark);
-            gaugeText=m.Sign(t,"",0,-.15f,-.08f,.17f,Red);
+            gaugeText=m.Sign(t,"",0,-.22f,-.08f,.24f,Red);
             gaugeNeedle=m.Group(t,"Wskazówka",new Vector3(0,0,-.09f));
             m.Box(gaugeNeedle,.17f,0,0,.4f,.035f,.02f,Red);
             m.Round(gaugeNeedle,0,0,0,.12f,.12f,.04f,Dark);
@@ -370,15 +367,15 @@ namespace Potato
             int key=f.hopper*1000+f.HopperLimit;
             if(key==shownHopper) return;
             shownHopper=key;
-            hopperText.text=f.hopper==0?"wsyp ziemniaki":f.hopper+" / "+f.HopperLimit;
+            hopperText.text=f.hopper+" / "+f.HopperLimit;
         }
         void ElevatorView()
         {
             bool owned=f.workshop && f.owns[Farm.Intake];
             SetVisible(elevator,owned);
             if(!owned) return;
-            bool run=f.autoIntake && f.intakeTimer>0;
-            elevatorLamp.sharedMaterial=m.Paint(!f.autoIntake?Red:run?"90ED7D":Gold);
+            bool run=f.intakeTimer>0;
+            elevatorLamp.sharedMaterial=m.Paint(run?"90ED7D":Gold);
             for(int i=0;i<lifted.Length;i++)
             {
                 SetVisible(lifted[i],run);

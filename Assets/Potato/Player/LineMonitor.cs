@@ -61,12 +61,11 @@ namespace Potato
         string LineAdvice()
         {
             if(!f.workshop) return "Garaż z myjką otworzysz za "+Zl(rules.workshop);
-            if(f.OutBlocked) return f.DriverTakes(Farm.Goods.Products)?"Skrzynia pełna. Kierowca zaraz wróci.":"Skrzynia pełna. Sprzedaj towar.";
+            if(f.OutBlocked) return f.Active(Farm.Driver)?"Skrzynia pełna. Kierowca zaraz wróci.":"Skrzynia pełna. Sprzedaj towar.";
             int jam=game.Bottleneck();
             if(jam>=0) return f.owns[jam]?"Najwolniejszy: "+rules.machines[jam].label.ToLower():"Zakręć: "+rules.recipes[jam].station.ToLower();
             if(f.OnLine==f.DepotCount) return f.rawStock.Empty?"Brakuje ziemniaków":"Wsyp ziemniaki do leja";
             if(f.CellarCount>=f.CellarLimit) return "Skrzynia na plony pełna. Linia jest za wolna na te pola.";
-            if(f.owns[Farm.Intake] && !f.autoIntake) return "Podajnik do leja jest wyłączony";
             if(f.hopper==0) return "Lej jest pusty. Dosyp ziemniaków.";
             return "Taśma pracuje równo";
         }

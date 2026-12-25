@@ -6,7 +6,8 @@ namespace Potato
     {
         static bool ReadyToShip(Batch batch) => !batch.Empty && batch.stage != Stage.Raw && batch.done == 0;
         static bool IsPacks(Batch batch) => !batch.Empty && batch.stage == Stage.Packed;
-        static bool Alike(Batch a, Batch b) => a.stage == b.stage && a.flavor == b.flavor;
+        // Packs of every flavour cost the same, so they may lie together in the tank.
+        static bool Alike(Batch a, Batch b) => a.stage == b.stage;
         int LotValue(Batch lot) => lot.stage == Stage.Raw ? f.RawValue(rules, lot) : f.LotPrice(rules, lot);
 
         int Pallets(int count) => f.owns[Farm.Pallet] ? count / Farm.PalletSize : 0;
@@ -41,7 +42,7 @@ namespace Potato
                 if (lot.stage == Stage.Raw) raw += lot.count;
             }
             if (raw > 0) f.CountRaw(raw);
-            f.courierTimer = f.kioskTimer = 0;
+            f.courierTimer = 0;
             PalletsSent += Pallets(packs);
             RecordSale(money, packs, count - packs - raw);
             return money;

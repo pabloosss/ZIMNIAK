@@ -20,14 +20,14 @@ static class DriverTests
             for(float t=0;t<seconds;t+=dt) sum+=g.TickDriver(dt);
             return sum;
         }
-        check(!g.Purchase(Farm.Truck) && !g.SendTruck() && !g.ChooseGoods(1) && Drive(5)==0 && f.Valid(),"Bez kierowcy auto nie jeździ, a jego części nie można kupić osobno");
+        check(!g.Purchase(Farm.Truck) && !g.SendTruck() && Drive(5)==0 && f.Valid(),"Bez kierowcy auto nie jeździ, a jego części nie można kupić osobno");
         check(g.Purchase(Farm.Driver) && f.SellsAlone && Drive(60)==0 && f.TruckHome && f.truckWait==0,"Bez towaru kierowca czeka na miejscu");
 
         // Packets straight from the belt, then the shelf. Good quality adds to the price.
         f.outCount=5; f.outGrades=500;
         f.recipes[1]=true;
         f.Put(new Batch(4,80,Stage.Packed) {flavor=1});
-        double worth=1.2*(5*f.PackPrice(rules,100)+4*f.PackPrice(rules,80,1));
+        double worth=1.2*(5*f.PackPrice(rules,100)+4*f.PackPrice(rules,80));
         Drive(1.2f);
         check(f.truckPacks==9 && f.DepotCount==0 && Math.Abs(f.truckValue-worth)<.001 && f.TruckHome && f.Valid(),"Kierowca zabiera paczki każdego smaku ze skrzyni");
         int cash=f.cash, bonus=f.BonusAt(9), sale=Drive(12+g.TripTime/2+.3f);
@@ -40,25 +40,20 @@ static class DriverTests
         check(f.TruckHome && f.truckPacks==3,"Po powrocie ładuje dalej");
 
         // A pause keeps the goods. A trip that has started still ends.
-        g.ToggleDevice(Farm.Driver);
+        g.ToggleBreak(Farm.Driver);
         Drive(30);
         check(f.TruckHome && f.truckPacks==3 && !f.SellsAlone && Restore(f).truckPacks==3 && Restore(f).Valid(),"Pauza zatrzymuje auto z ładunkiem, także po wczytaniu");
         check(g.SendTruck() && !g.SendTruck() && Drive(g.TripTime+1)>0 && f.TruckHome && f.TruckCount==0,"Kurs wysłany ręcznie kończy się mimo pauzy");
-        g.ToggleDevice(Farm.Driver);
+        g.ToggleBreak(Farm.Driver);
 
-        // Potatoes: keep the reserve for the line, respect the choice of goods.
+        // Potatoes: the reserve stays for the line.
         f.rawStock=new Batch(75); f.Identify(ref f.rawStock);
         int raw=f.rawSold;
-        check(g.ChooseGoods((int)Farm.Goods.Products) && Drive(3)==0 && f.TruckCount==0,"Tylko paczki: ziemniaki zostają w magazynie");
-        g.ChooseGoods(0);
         Drive(1);
         check(f.truckRaw==15 && f.rawStock.count==Farm.RawReserve && Math.Abs(f.truckValue-1.2*15*f.RawPrice(rules,90))<.001 && f.Valid(),"Ziemniaki ponad zapas dla linii też jadą do miasta");
-        g.ChooseGoods((int)Farm.Goods.Potatoes);
-        f.Put(new Batch(5,90,Stage.Packed));
+        f.Put(new Batch(3,90,Stage.Packed));
         Drive(12+g.TripTime+1);
-        check(f.rawSold==raw+15 && f.Stored()==5 && f.sold==12,"Tylko ziemniaki: paczki zostają w skrzyni");
-        f.Clear();
-        g.ChooseGoods(0);
+        check(f.rawSold==raw+15 && f.DepotCount==0 && f.sold==15,"Paczki i ziemniaki jadą jednym kursem");
 
         // Levels.
         f.cash=100000;
@@ -72,15 +67,15 @@ static class DriverTests
 
         // The pail.
         f.carrying=true; f.hand=new Batch(6,90,Stage.Packed);
-        check(g.PreviewLoad()==6 && g.LoadFromPail()==6 && f.hand.Empty && f.truckPacks==6 && g.LoadFromPail()==0,"Paczki z wiadra można wsypać do auta");
+        check(g.Room(Into.Van)==6 && g.Shoot(Into.Van,2)==2 && g.Shoot(Into.Van,99)==4 && f.hand.Empty && f.truckPacks==6 && g.Shoot(Into.Van,99)==0,"Paczki można wystrzelić do auta");
         f.hand=new Batch(4); f.Identify(ref f.hand);
-        check(g.LoadFromPail()==4 && f.truckRaw==4 && f.Valid(),"Surowe ziemniaki z wiadra też");
+        check(g.Shoot(Into.Van,99)==4 && f.truckRaw==4 && f.Valid(),"Surowe ziemniaki też");
         Drive(12+g.TripTime+1);
 
         // Contracts pay more, so the cargo drone keeps its share.
-        g.TickContracts(.1f);
+        g.TickContracts();
         f.owns[Farm.Cargo]=true;
-        f.Put(new Batch(10,90,Stage.Packed) {flavor=f.contracts[0].flavor});
+        f.Put(new Batch(10,90,Stage.Packed));
         Drive(2);
         check(f.truckPacks==7 && f.DepotCount==3,"Kierowca zostawia dronowi paczki na umowę");
 
@@ -100,12 +95,12 @@ static class DriverTests
         // Format 11 did not know the driver.
         var old=new Farm {version=11,workshop=true,steps=6,cash=70,land=6,sold=40,order=1,mission=25};
         old.owns[0]=old.owns[1]=old.owns[2]=old.owns[Farm.Triple]=old.owns[Farm.Width]=true;
-        old.dug=old.rawSold=old.fed=old.peelsSold=old.brushed=1000;
+        old.dug=old.rawSold=old.fed=old.peelsSold=1000;
         foreach(int i in new[]{Farm.Rake,Farm.Sprinkler,Farm.Boots}) old.owns[i]=true;
         old.levels[Farm.Compost]=old.levels[Farm.Brand]=1;
         old.hopper=3; old.hopperGrades=270;
         var doc=JsonSerializer.SerializeToNode(old,Options).AsObject();
-        foreach(string name in new[]{"truckGoods","truckPacks","truckRaw","truckValue","truckWait","truckTrip"}) doc.Remove(name);
+        foreach(string name in new[]{"truckPacks","truckRaw","truckValue","truckWait","truckTrip"}) doc.Remove(name);
         foreach(string name in new[]{"owns","extra","disabled"}) while(doc[name].AsArray().Count>62) doc[name].AsArray().RemoveAt(62);
         var now=doc.Deserialize<Farm>(Options);
         check(now.owns.Length==62 && now.Upgrade() && now.Upgrade() && now.Valid() && now.version==Farm.SaveVersion && now.cash==70 && now.hopper==3 &&

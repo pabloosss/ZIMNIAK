@@ -67,7 +67,7 @@ namespace Potato
             Symbol(Icon.Bucket,x+18,foot+10,40);
             Text(x+66,foot+8,w-330,24,hand,16,bark,true);
             Text(x+66,foot+30,w-330,22,kinds>most?"i jeszcze "+(kinds-most)+" rodzaje na dnie":!f.hand.Empty && f.DepotFree<=0?"Skrzynia jest pełna":kinds>0 && !System.Array.Exists(Kinds(shown),i=>game.PreviewTake(i)>0)?TakeError():
-                "Wszystko ze skrzyni sprzedasz w SKUPIE klawiszem F",13.5f,soft,true);
+                "Wszystko naraz sprzedasz w SKUPIE klawiszem E",13.5f,soft,true);
             int put=game.PreviewPut();
             if(Button(x+w-254,foot+10,238,42,put>0?"Włóż wszystko × "+put:"Włóż wszystko",put>0,true)) PutGoods();
             if(game.Maxed(Farm.Depot)) Text(x+20,foot+64,w-40,38,"Największa skrzynia, jaką można mieć",15,green,true,TextAnchor.MiddleCenter);

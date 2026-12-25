@@ -12,9 +12,8 @@ namespace Potato
         {
             public Transform moving, still, crank, motor, pulley, handle, crown;
             public MeshRenderer lamp;
-            public TextMesh level;
             public float run, phase, pulse, spin, turn;
-            public int seen, rank=-1;
+            public int seen;
             public float drop;   // Metres above its place while a new machine comes down.
             public string light;
         }
@@ -27,7 +26,9 @@ namespace Potato
         // A machine grows an extra mechanism once it has been improved twice.
         const int ShownRank=3;
         int shownFlavor=-1;
-        float handAngle, handTime;
+        float nextFlavor;
+        int handAt;
+        float handTime;
         static float MachineX(int i) => BeltStart+Farm.Gate(i);
 
         void BuildMachines()
@@ -46,8 +47,8 @@ namespace Potato
                 m.Box(t,0,.74f,-.53f,wide+.05f,.05f,.17f,Milk);
                 m.Box(t,0,.09f,-.52f,wide+.05f,.07f,.17f,Dark);
                 m.Box(t,0,.41f,.52f,wide,.62f,.1f,body);
-                m.Round(t,-wide*.5f+.21f,.44f,-.585f,.3f,.3f,.06f,Milk);
-                m.Sign(t,(i+1).ToString(),-wide*.5f+.21f,.44f,-.625f,.24f,Dark);
+                m.Round(t,wide*.5f-.21f,.44f,-.585f,.3f,.3f,.06f,Milk);
+                m.Sign(t,(i+1).ToString(),wide*.5f-.21f,.44f,-.625f,.24f,Dark);
                 for(int s=-1;s<=1;s+=2) for(int j=0;j<2;j++) m.Round(t,s*(wide*.5f-.05f),.18f+.48f*j,-.59f,.035f,.035f,.025f,Tin);
                 BuildSignboard(t,g,machine,i);
                 BuildDrive(g,machine,i,wide);
@@ -72,32 +73,46 @@ namespace Potato
             for(int s=-1;s<=1;s+=2) m.Box(t,s*.45f,2.14f,.18f,.05f,.05f,.56f,Dark);
             var board=m.Group(t,"Tabliczka",new Vector3(0,2.2f,-.14f));
             board.localRotation=Quaternion.Euler(-13,0,0);
-            m.Box(board,0,0,0,1.3f,.38f,.06f,Dark);
-            m.Box(board,0,.2f,0,1.36f,.045f,.09f,bodyColors[i]);
-            m.Box(board,0,-.2f,0,1.36f,.045f,.09f,bodyColors[i]);
-            var name=m.Sign(board,game.rules.recipes[i].station.ToUpperInvariant(),0,.055f,-.045f,.165f);
-            name.text=name.text;
-            machine.level=m.Sign(m.Group(g,"Poziom",board.localPosition),"",0,-.1f,-.075f,.105f,Gold);
-            machine.level.transform.parent.localRotation=board.localRotation;
+            m.Box(board,0,0,0,1.3f,.32f,.06f,Dark);
+            for(int s=-1;s<=1;s+=2) m.Box(board,0,s*.18f,0,1.36f,.06f,.09f,bodyColors[i]);
+            m.Sign(board,game.rules.recipes[i].station.ToUpperInvariant(),0,0,-.045f,.17f);
             machine.lamp=m.Round(g,.55f,2.5f,-.14f,.15f,.17f,.15f,Tin).GetComponent<MeshRenderer>();
             m.Can(t,.55f,2.42f,-.14f,.17f,.05f,Dark);
         }
 
+        // A round rim, three spokes and a thick red handle that sticks out towards the player.
+        const float WheelSize=.205f;
+        static Mesh CrankWheel()
+        {
+            Color rim=Tone(Dark), spoke=Tone(Gold), grip=Tone("E2452F"), cap=Tone(Milk);
+            var s=new Sculpt();
+            var ring=new (float at,float radius,Color color)[13];
+            for(int i=0;i<ring.Length;i++)
+            {
+                float a=(i*30-90)*Mathf.Deg2Rad;
+                ring[i]=(.033f*Mathf.Sin(a),WheelSize+.033f*Mathf.Cos(a),rim);
+            }
+            s.Lathe(Vector3.zero,Vector3.back,28,ring);
+            for(int j=0;j<3;j++)
+            {
+                float a=j*60*Mathf.Deg2Rad;
+                var end=new Vector3(Mathf.Cos(a),Mathf.Sin(a),0)*WheelSize;
+                s.Tube(-end,end,.018f,.018f,8,spoke,spoke);
+            }
+            s.Lathe(Vector3.zero,Vector3.back,18,(-.06f,.046f,rim),(.026f,.052f,rim),(.026f,.052f,grip),(.042f,.047f,grip),(.053f,.03f,grip),(.056f,0,grip));
+            s.Lathe(new Vector3(WheelSize,0,0),Vector3.back,16,(.02f,.02f,cap),(.05f,.02f,cap),(.05f,.034f,grip),(.062f,.043f,grip),(.12f,.046f,grip),(.15f,.04f,grip),(.164f,.026f,grip),(.168f,0,grip));
+            return s.Build("Korba");
+        }
+        Mesh crankWheel;
         // The wheel with a handle, and the motor with a belt pulley in the same spot.
+        // It is on the left, because the left hand turns it.
         void BuildDrive(Transform g,Machine machine,int i,float wide)
         {
-            var at=new Vector3(wide*.5f-.24f,.46f,-.62f);
-            var crank=machine.crank=m.Group(g,"Korba",at);
-            for(int j=0;j<16;j++)
-            {
-                float a=j*Mathf.PI/8;
-                m.Box(crank,.19f*Mathf.Cos(a),.19f*Mathf.Sin(a),-.05f,.04f,.082f,.04f,Red,j*22.5f);
-            }
-            for(int j=0;j<3;j++) m.Box(crank,0,0,-.05f,.36f,.03f,.026f,Milk,j*60);
-            m.Can(crank,0,0,-.02f,.09f,.12f,Dark).localEulerAngles=Vector3.right*90;
-            m.Can(crank,.19f,0,-.13f,.055f,.15f,Oak).localEulerAngles=Vector3.right*90;
-            m.Weld(crank);
-            machine.handle=m.Group(crank,"Chwyt",new Vector3(.19f,0,-.16f));
+            var at=new Vector3(-wide*.5f+.29f,.46f,-.62f);
+            if(!crankWheel) crankWheel=m.Own(CrankWheel());
+            var crank=machine.crank=m.Group(g,"Korba",at+Vector3.back*.05f);
+            m.Piece(crank,crankWheel,m.ClayPaint,Vector3.zero);
+            machine.handle=m.Group(crank,"Chwyt",new Vector3(WheelSize,0,-.11f));
             var motor=machine.motor=m.Group(g,"Silnik",at);
             m.Box(motor,0,-.03f,-.04f,.42f,.34f,.2f,"2F6E63");
             for(int j=-3;j<=3;j++) m.Box(motor,j*.055f,.0f,-.15f,.02f,.29f,.03f,Pine);
@@ -214,6 +229,7 @@ namespace Potato
             m.Weld(blade);
         }
 
+        static float FlameX(int j) => -.1f+.08f*j;
         void BuildFryer(Transform t,Transform g)
         {
             const string copper="B9733C", bright="D98E4E";
@@ -227,10 +243,10 @@ namespace Potato
             m.Box(t,0,.915f,0,1.36f,.03f,.9f,"E39727");
             m.Box(t,0,1.35f,.5f,1.3f,.66f,.04f,"5B6670");
             // Burner behind a grate.
-            m.Box(t,-.13f,.36f,-.595f,.72f,.32f,.03f,Dark);
-            for(int j=0;j<7;j++) m.Box(t,-.43f+.1f*j,.36f,-.665f,.022f,.34f,.022f,Tin);
-            m.Box(t,-.13f,.54f,-.65f,.78f,.035f,.07f,bright);
-            for(int j=0;j<flames.Length;j++) flames[j]=m.Round(g,-.42f+.115f*j,.3f,-.625f,.08f,.2f,.03f,j%2==0?"FFE9A8":"F28C28");
+            m.Box(t,.1f,.36f,-.595f,.48f,.32f,.03f,Dark);
+            for(int j=0;j<5;j++) m.Box(t,-.1f+.1f*j,.36f,-.665f,.022f,.34f,.022f,Tin);
+            m.Box(t,.1f,.54f,-.65f,.54f,.035f,.07f,bright);
+            for(int j=0;j<flames.Length;j++) flames[j]=m.Round(g,FlameX(j),.3f,-.625f,.07f,.2f,.03f,j%2==0?"FFE9A8":"F28C28");
             // Hood with a chimney.
             for(int j=0;j<5;j++) m.Box(t,0,1.72f+.075f*j,.13f,1.4f-.2f*j,.08f,.98f-.13f*j,j%2==0?copper:bright);
             m.Can(t,0,2.95f,.13f,.34f,1.9f,bright);
@@ -311,7 +327,7 @@ namespace Potato
             var machine=machines[i];
             machine.spin=Mathf.MoveTowardsAngle(machine.spin,angle,1400*Time.deltaTime);
             machine.turn=.25f;
-            handAngle=machine.spin;
+            handAt=i;
             handTime=.3f;
         }
         public float Frying => machines[3].run;
@@ -353,11 +369,6 @@ namespace Potato
                 int rank=f.Rank(i);
                 SetVisible(k.crown,rank>=ShownRank);
                 if(rank>=ShownRank) k.crown.localRotation=Quaternion.Euler(0,k.phase*300,0);
-                if(rank!=k.rank)
-                {
-                    k.rank=rank;
-                    k.level.text=rank==0?"KORBA":"SILNIK   POZIOM "+rank;
-                }
                 string light=!f.workshop?Tin:i==jam?owned && f.Queue(i)<8?Gold:"F2553D":busy?"94F869":owned?Gold:Tin;
                 if(light!=k.light) { k.light=light; k.lamp.sharedMaterial=m.Paint(light); }
             }
@@ -437,8 +448,8 @@ namespace Potato
             {
                 float h=.07f+.17f*k.run*(.75f+.25f*Mathf.Sin(Time.time*(13+j)+j*2));
                 SetVisible(flames[j],h>.01f);
-                flames[j].localScale=new Vector3(.085f,h,.03f);
-                flames[j].localPosition=new Vector3(-.42f+.115f*j,.23f+h*.5f,-.625f);
+                flames[j].localScale=new Vector3(.07f,h,.03f);
+                flames[j].localPosition=new Vector3(FlameX(j),.23f+h*.5f,-.625f);
             }
             for(int j=0;j<steam.Length;j++)
             {
@@ -451,8 +462,10 @@ namespace Potato
         }
         void SalterView(Machine k)
         {
-            if(shownFlavor!=f.flavor)
+            // The line changes the flavour with every row. The colours follow at a calmer pace.
+            if(shownFlavor!=f.flavor && Time.time>=nextFlavor)
             {
+                nextFlavor=Time.time+1.6f;
                 shownFlavor=f.flavor;
                 string color=game.rules.flavors[f.flavor].color;
                 foreach(var paint in grainPaint) paint.sharedMaterial=m.Paint(f.flavor==0?Milk:color);

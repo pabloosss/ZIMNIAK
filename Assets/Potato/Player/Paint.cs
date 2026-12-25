@@ -110,6 +110,8 @@ namespace Potato
             if(!Repaint) return;
             var style=Style(size,heavy);
             style.wordWrap=wrap;
+            // One line is never cut in the middle of a letter.
+            style.clipping=wrap?TextClipping.Clip:TextClipping.Overflow;
             style.alignment=align;
             style.normal.textColor=color;
             GUI.Label(Pixels(x,y,w,h),text,style);

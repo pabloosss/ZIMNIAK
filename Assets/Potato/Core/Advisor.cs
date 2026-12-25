@@ -81,7 +81,7 @@ namespace Potato
 
         static readonly int[] morePotatoes={Farm.Sprinkler,Farm.Worker,Farm.Olek,Farm.Franek,Farm.Zosia,Farm.Staszek,Farm.Tools,Farm.Golden,Farm.Hives,Farm.Drone},
             moreFeed={Farm.Bartek,Farm.Intake}, moreSpeed={Farm.Width,Farm.Kasia},
-            moreSales={Farm.Driver,Farm.Hania,Farm.Depot,Farm.Courier,Farm.Kiosk};
+            moreSales={Farm.Driver,Farm.Hania,Farm.Depot,Farm.Courier};
         Predicate<Mission> offered;   // What the shop shows. Null means everything.
         Mission NextLevel(int id) => MissingRequirement(id)!="" || Maxed(id)?null:new Mission(0,Goal.Buy,id,f.Rank(id)+1,"");
         Mission Cheapest(params Mission[] list)
@@ -143,7 +143,7 @@ namespace Potato
                 case Goal.Raise: return Raise(m.id);
                 case Goal.Workshop: return OpenWorkshop();
                 case Goal.Station: return BuildStation();
-                case Goal.Recipe: return ChooseFlavor(m.id);
+                case Goal.Recipe: return BuyRecipe(m.id);
                 default: return false;
             }
         }

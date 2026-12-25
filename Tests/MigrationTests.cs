@@ -8,19 +8,33 @@ using System.Text.Json.Nodes;
 static class MigrationTests
 {
     static readonly JsonSerializerOptions Options=new() {IncludeFields=true,IgnoreReadOnlyProperties=true};
-    static readonly string[] Newer={"land","extra","mission","dug","rawSold","fed","droneBag","droneGrades","guardCycle","cargoCycle",
-        "pestTimer","pestWave","brushed","contracts","contractSeed","contractsDone","peels","peelsSold","starchTimer",
+    static readonly string[] Newer={"land","extra","mission","dug","rawSold","fed","droneBag","droneGrades","cargoCycle",
+        "contracts","contractSeed","contractsDone","peels","peelsSold","peelTimer",
         "hopper","hopperGrades","line","work","outCount","outGrades","outFlavor","momentum","flow","groszy","sincePrize",
-        "truckGoods","truckPacks","truckRaw","truckValue","truckWait","truckTrip"};
+        "truckPacks","truckRaw","truckValue","truckWait","truckTrip"};
     static Farm Read(Farm old,params string[] missing)
     {
         var doc=JsonSerializer.SerializeToNode(old,Options).AsObject();
         foreach(string name in Newer.Concat(missing)) doc.Remove(name);
-        return doc.Deserialize<Farm>(Options);
+        return Dated(doc).Deserialize<Farm>(Options);
+    }
+    // Up to format 21 the file also held what the game no longer has: crop varieties, beds kept
+    // for the player, beetles, switches of machines and the wishes of clients and of the driver.
+    static JsonObject Dated(JsonObject doc)
+    {
+        int beds=doc["plots"].AsArray().Count, n=0;
+        doc["plantingPlan"]=new JsonArray(Enumerable.Range(0,beds/3).Select(i=>(JsonNode)(i%3)).ToArray());
+        doc["manualField"]=new JsonArray(Enumerable.Range(0,beds/3).Select(i=>(JsonNode)(i==1)).ToArray());
+        foreach(var p in doc["plots"].AsArray()) { p["variety"]=n%3; p["pests"]=n++%4==0?3:0; }
+        doc["pestTimer"]=31.5f; doc["pestWave"]=4; doc["brushed"]=12;
+        doc["autoIntake"]=true; doc["autoCourier"]=false; doc["workerToCellar"]=true;
+        doc["truckGoods"]=2; doc["kioskTimer"]=3.5f; doc["starchTimer"]=1.5f; doc["guardCycle"]=.5f;
+        foreach(var c in doc["contracts"]?.AsArray() ?? new JsonArray()) { c["flavor"]=3; c["waited"]=200f; }
+        return doc;
     }
     static Farm Old(int version,int beds)
     {
-        var f=new Farm {version=version,workshop=true,steps=6,plots=new Plot[beds],plantingPlan=new int[4],manualField=new bool[4]};
+        var f=new Farm {version=version,workshop=true,steps=6,plots=new Plot[beds]};
         for(int i=0;i<beds;i++) f.plots[i]=new Plot();
         return f;
     }
@@ -29,18 +43,18 @@ static class MigrationTests
     {
         var old=Old(4,6);
         old.owns=new bool[18];
-        old.cash=71; old.autoCourier=true; old.courierTimer=8; old.workerToCellar=false;
+        old.cash=71; old.courierTimer=8;
         old.rawStock=new Batch(92,93); old.washedStock=new Batch(8,97,Stage.Washed);
         old.owns[7]=old.owns[17]=true;
         old.Identify(ref old.rawStock);
         old.Identify(ref old.washedStock);
         old.rack=new Batch(16,93,Stage.Packed);
-        var f=Read(old,"disabled","digCycle","basketRaised","surplusTimer","kioskTimer");
+        var f=Read(old,"disabled","basketRaised","surplusTimer");
         check(f.Upgrade() && f.Upgrade() && f.version==Farm.SaveVersion && f.owns.Length==Farm.EquipmentCount && f.disabled.Length==Farm.EquipmentCount &&
             !f.disabled.Any(x=>x) && f.owns[7] && f.owns[17] && !f.owns.Skip(18).Any(x=>x) && f.land==3 &&
-            f.autoCourier && f.courierTimer==8 && f.workerToCellar && f.cash==71 && f.Stored()==16 &&
+            f.Active(Farm.Courier) && f.courierTimer==8 && f.cash==71 && f.Stored()==16 &&
             f.rawStock.items[91].id==92 && f.rawStock.items[99].id==100 && f.rawStock.items[99].stage==Stage.Raw && f.washedStock.Empty && f.Valid(),
-            "Migracja 0.1.3 zachowuje 100 ID, kuriera, trasę Mai, gotówkę i ładunek na A");
+            "Migracja 0.1.3 zachowuje 100 ID, kuriera, gotówkę i ładunek na A");
         f.disabled=new bool[53];
         check(!f.Valid(),"Niekompletna lista przełączników nie przechodzi walidacji");
 
@@ -48,28 +62,25 @@ static class MigrationTests
         old=Old(8,12);
         old.cash=1000;
         for(int i=0;i<54;i++) old.owns[i]=true;
-        for(int i=0;i<12;i++) old.plots[i]=new Plot {soil=Soil.Wet,growth=i*.05f,variety=i%3};
-        old.plantingPlan=new[]{0,1,2,0};
-        old.manualField[3]=true;
+        for(int i=0;i<12;i++) old.plots[i]=new Plot {soil=Soil.Wet,growth=i*.05f};
         old.disabled[26]=old.disabled[Farm.Drone]=true;
         old.levels=new[]{3,1,2,0,0,0};
         old.rawStock=new Batch(400,92); old.rawStock=default;
         old.sold=60;
         f=Read(old);
-        check(f.Upgrade() && f.Upgrade() && f.Valid() && f.version==Farm.SaveVersion && f.land==12 && f.Fields==4 && f.plots.Length==Farm.MaxBeds &&
-            f.plantingPlan.SequenceEqual(new[]{0,1,2}.Concat(new int[Farm.Rows-3])) && f.manualField[3] && f.manualField.Length==Farm.Rows,
-            "Zapis w formacie 8 zachowuje cztery pola, plan zasiewów i tryb ręczny");
+        check(f.Upgrade() && f.Upgrade() && f.Valid() && f.version==Farm.SaveVersion && f.land==12 && f.Fields==4 && f.plots.Length==Farm.MaxBeds,
+            "Zapis w formacie 8 zachowuje cztery pola");
         // Every crop stays at the same place in the world although beds are numbered differently.
         bool crops=true;
         for(int i=0;i<12;i++)
         {
             var bed=Enumerable.Range(i/3*3,3).Single(n=>Math.Abs(f.plots[n].growth-i*.05f)<.001f);
-            crops&=Math.Abs(FieldLayout.X(bed)-(-2.4f+(i%3-1)*2.4f))<.001f && f.plots[bed].variety==i%3;
+            crops&=Math.Abs(FieldLayout.X(bed)-(-2.4f+(i%3-1)*2.4f))<.001f;
         }
         check(crops,"Każda uprawa zostaje dokładnie w tym samym miejscu pola");
-        int refund=310+38+175+46+225+155+42+295+85+55+65+110+85+155+120+95+165+150+235+245+255+105+52+82+60+78;
+        int refund=310+38+175+46+225+155+42+295+85+55+65+110+85+155+120+95+165+150+235+245+255+105+52+82+60+78+16000+400;
         check(f.cash==1000+refund && f.expenses==old.expenses && f.income==old.income &&
-            Enumerable.Range(0,54).All(i=>f.owns[i]!=Farm.Retired(i)) && f.CellarLimit==400 && f.disabled[Farm.Drone] && !f.disabled[26],
+            Enumerable.Range(0,54).All(i=>f.owns[i]!=Farm.Retired(i)) && f.CellarLimit==400 && f.Active(Farm.Drone) && !f.disabled[26],
             "Wycofane ulepszenia wracają do kasy w pełnej cenie, reszta zakupów i pojemność 400 zostają");
         check(f.levels[0]==3 && f.levels[2]==2 && f.mission>0 && !f.Done(Campaign.At(f.mission)),
             "Kampania starej farmy zaczyna się od pierwszego kroku, którego jeszcze nie wykonano");
@@ -86,7 +97,7 @@ static class MigrationTests
 
         // Format 9 knew 54 catalog entries and one collecting drone caught in flight.
         old=new Farm {version=9,workshop=true,steps=6,land=9,cash=500,dug=90,rawSold=80,fed=20,sold=70,order=4,mission=31};
-        foreach(int i in new[]{0,1,2,3,4,5,Farm.Sprinkler,Farm.Rake,Farm.Boots,Farm.Triple,Farm.Thermostat,Farm.Worker,Farm.Intake,Farm.Courier,9,10,24,Farm.Drone}) old.owns[i]=true;
+        foreach(int i in new[]{0,1,2,3,4,5,Farm.Sprinkler,Farm.Rake,Farm.Boots,Farm.Triple,Farm.Worker,Farm.Intake,Farm.Courier,9,10,24,Farm.Drone}) old.owns[i]=true;
         old.extra[Farm.Drone]=2;
         old.disabled[24]=true;
         old.levels[Farm.Brand]=old.levels[Farm.Compost]=1;
@@ -99,7 +110,6 @@ static class MigrationTests
             var list=doc[name].AsArray();
             while(list.Count>54) list.RemoveAt(54);
         }
-        foreach(var plot in doc["plots"].AsArray()) plot.AsObject().Remove("pests");
         doc["droneTargetId"]=0; doc["droneCycle"]=0;
         f=doc.Deserialize<Farm>(Options);
         check(f.owns.Length==54 && f.Upgrade() && f.Upgrade() && f.Valid() && f.version==Farm.SaveVersion && f.cash==500 && f.land==9 && f.Rank(Farm.Drone)==3 &&
@@ -140,5 +150,25 @@ static class MigrationTests
         f=doc.Deserialize<Farm>(Options);
         check(f.Upgrade() && f.Upgrade() && f.Valid() && f.cash==700 && f.workerLoad.count==14 && f.loose.Count==1 && f.staffLoad.Length==Farm.Hires && f.DroneCrop==0,
             "Zapis 0.8.0 przechodzi na taczki i nowe loty dronów bez straty ziemniaków");
+
+        // Format 21, the last one with beetles, varieties, switches and three upgrades that hardly did anything.
+        old=new Farm {version=21,workshop=true,steps=6,land=30,cash=5000,sold=400,order=3,flavor=2,energyRemainder=17,contractsDone=6,chances=8,records=3};
+        foreach(int id in new[]{0,1,2,3,4,5,Farm.Worker,Farm.Courier,Farm.Intake,Farm.Lane,Farm.Drone,Farm.Guard,Farm.Driver,Farm.Olek,47,52,60}) old.owns[id]=true;
+        old.extra[47]=1; old.extra[52]=2;
+        old.levels[Farm.Grid]=3;
+        old.recipes[2]=true;
+        foreach(int id in new[]{Farm.Courier,Farm.Lane,Farm.Drone,Farm.Driver,Farm.Olek,47}) old.disabled[id]=true;
+        old.contracts[0]=new Contract {client=2,size=10,done=4};
+        for(int i=0;i<30;i++) old.plots[i]=new Plot {soil=Soil.Wet,growth=.03f*i,enriched=i%2==0};
+        old.Put(new Batch(9,90,Stage.Packed) {flavor=2});
+        old.past=new double[Farm.Summed]; old.past[(int)Stat.Chances]=140; old.past[0]=77;
+        f=Dated(JsonSerializer.SerializeToNode(old,Options).AsObject()).Deserialize<Farm>(Options);
+        int back=(int)(16000*(1+1.6)+400*(1+2.4+2.4*2.4)+6600);
+        check(f.Upgrade() && f.Upgrade() && f.Valid() && f.version==Farm.SaveVersion && f.cash==5000+back && f.expenses==old.expenses && f.income==old.income &&
+            !f.owns[47] && !f.owns[52] && !f.owns[60] && f.extra[47]==0 && f.extra[52]==0,"Zapis 0.11.0 oddaje dokładnie to, co kosztowały trzy wycofane ulepszenia");
+        check(f.Active(Farm.Courier) && f.Active(Farm.Lane) && f.Active(Farm.Drone) && !f.Active(Farm.Driver) && !f.Active(Farm.Olek) && f.owns[Farm.Olek],"Wyłączone maszyny wracają do pracy, a ludzie zostają na przerwie");
+        check(f.land==30 && Enumerable.Range(0,30).All(i=>f.plots[i].soil==Soil.Wet && Math.Abs(f.plots[i].growth-.03f*i)<.001f && f.CropSize(i)==f.YieldFor(i%2==0)) &&
+            f.Stored(2)==9 && f.contracts[0].done==4 && f.contracts[0].size==10 && f.recipes[2] && f.flavor==2 && f.energyRemainder==7 && f.past[0]==77 && f.past[(int)Stat.Chances]==0,
+            "Grządki, paczki, umowy i przepisy z 0.11.0 zostają na miejscu");
     }
 }

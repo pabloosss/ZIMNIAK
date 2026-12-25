@@ -59,6 +59,11 @@ namespace Potato
             foreach(int index in other.triangles) triangles.Add(index+start);
         }
 
+        // Paints everything that was added after the given point.
+        public void Dye(int from,Color tint)
+        {
+            for(int i=from;i<colors.Count;i++) colors[i]=new Color(colors[i].r*tint.r,colors[i].g*tint.g,colors[i].b*tint.b,colors[i].a);
+        }
         // A tube with a changing radius, such as a trunk, a branch or a finger.
         public void Tube(Vector3 from,Vector3 to,float start,float end,int sides,Color bottom,Color top)
         {
@@ -75,6 +80,48 @@ namespace Potato
                 Add(to+dir*end,dir,top,new Vector2(length,a*start));
             }
             for(int i=0;i<sides;i++) Quad(first+i*2,first+i*2+1,first+i*2+2,first+i*2+3);
+        }
+
+        // A shape turned on a lathe around a line. Rings carry the distance along it, the radius
+        // and the colour. The same ring given twice makes a sharp edge or a clean change of colour.
+        public void Lathe(Vector3 from,Vector3 axis,int sides,params (float at,float radius,Color color)[] rings)
+        {
+            axis=axis.normalized;
+            var across=Vector3.Cross(axis,Mathf.Abs(axis.y)>.9f?Vector3.right:Vector3.up).normalized;
+            var other=Vector3.Cross(axis,across);
+            bool Same(int a,int b) => Mathf.Abs(rings[a].at-rings[b].at)+Mathf.Abs(rings[a].radius-rings[b].radius)<1e-5f;
+            int first=points.Count, last=rings.Length-1;
+            for(int i=0;i<=last;i++)
+            {
+                int before=i>0 && !Same(i-1,i)?i-1:i, after=i<last && !Same(i,i+1)?i+1:i;
+                // At a clean change of colour the surface stays smooth: look past the twin ring.
+                if(before==i && i>1 && Same(i-1,i) && Smooth(i-2,i-1,i,after)) before=i-2;
+                if(after==i && i<last-1 && Same(i,i+1) && Smooth(before,i,i+1,i+2)) after=i+2;
+                float along=rings[after].at-rings[before].at, grow=rings[after].radius-rings[before].radius;
+                for(int j=0;j<=sides;j++)
+                {
+                    float a=j*2*Mathf.PI/sides;
+                    var dir=across*Mathf.Cos(a)+other*Mathf.Sin(a);
+                    Add(from+axis*rings[i].at+dir*rings[i].radius,(dir*along-axis*grow).normalized,rings[i].color,
+                        new Vector2(rings[i].at,a*rings[i].radius));
+                }
+            }
+            bool Smooth(int a,int b,int c,int d)
+            {
+                if(b==a || d==c) return false;
+                var one=new Vector2(rings[b].at-rings[a].at,rings[b].radius-rings[a].radius);
+                var two=new Vector2(rings[d].at-rings[c].at,rings[d].radius-rings[c].radius);
+                return one.x*two.x+one.y*two.y>.8f*Mathf.Sqrt((one.x*one.x+one.y*one.y)*(two.x*two.x+two.y*two.y));
+            }
+            for(int i=0;i<last;i++)
+            {
+                if(Same(i,i+1)) continue;
+                for(int j=0;j<sides;j++)
+                {
+                    int o=first+i*(sides+1)+j;
+                    Quad(o,o+1,o+sides+1,o+sides+2);
+                }
+            }
         }
 
         // A lumpy ball. Rows and columns set its detail, the bump changes its outline.

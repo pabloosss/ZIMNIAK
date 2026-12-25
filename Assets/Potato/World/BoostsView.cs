@@ -98,11 +98,12 @@ namespace Potato
             for(int i=0;i<Bees;i++)
             {
                 var t=bees[i]=m.Group(root,"Pszczoła",Vector3.zero);
+                if(i>0) { Copy(bees[0],t); continue; }
                 m.Soft(t,0,0,0,.085f,.085f,.14f,Gold);
                 m.Soft(t,0,0,-.03f,.09f,.09f,.034f,Dark);
                 m.Soft(t,0,0,.085f,.07f,.07f,.07f,Dark);
                 for(int s=-1;s<=1;s+=2) m.Box(t,s*.07f,.055f,0,.11f,.008f,.055f,Milk,s*22);
-                m.Weld(t);
+                m.Fuse(t);
             }
         }
 

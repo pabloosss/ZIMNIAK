@@ -9,7 +9,7 @@ namespace Potato
             {
                 cash=48000,workshop=true,steps=Machines,land=MaxBeds,mission=70,stars=1,
                 dug=900,rawSold=900,fed=900,sold=600,order=9,time=Day*.27f,hopper=60,hopperGrades=60*96,
-                autoIntake=true,autoCourier=true
+                recipes=new[]{true,true,true,true,true}
             };
             for(int i=0;i<EquipmentCount;i++)
             {

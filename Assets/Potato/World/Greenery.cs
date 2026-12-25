@@ -249,57 +249,6 @@ namespace Potato
             s.Lump(head+facing*(size*.08f),Vector3.one*(size*.27f),4,6,Fade(eye,.8f,sway),Fade(eye,1.1f,sway));
         }
 
-        // Six potato bushes: arched stalks with pairs of leaflets that grow towards the tip.
-        public Mesh Foliage(int stalks,float reach,float height,float leaf,float turn,string low,string high)
-        {
-            var s=new Sculpt();
-            var dice=new System.Random(41+stalks);
-            Color dark=Tone(low), bright=Tone(high);
-            for(int plant=0;plant<6;plant++)
-            {
-                var root=new Vector3((plant%3-1)*.61f,0,plant<3?-.32f:.32f);
-                for(int i=0;i<stalks;i++)
-                {
-                    float a=i*2.39996f+plant*1.1f+turn, k=(i+.5f)/stalks;
-                    var dir=new Vector3(Mathf.Cos(a),0,Mathf.Sin(a));
-                    var side=new Vector3(-dir.z,0,dir.x);
-                    float r=reach*(1.06f-.6f*k)*Between(dice,.88f,1.12f), h=height*(.38f+.62f*k);
-                    Vector3 Arc(float t) => root+dir*(r*t)+Vector3.up*(h*(1.75f*t-.95f*t*t)+.02f);
-                    var tone=Color.Lerp(dark,bright,.15f+.55f*k+Between(dice,0,.28f));
-                    // The stalk itself, then leaflets in pairs and one at the end.
-                    int b0=s.Add(Arc(0)-side*.008f,Vector3.up,Fade(dark,.7f)), b1=s.Add(Arc(0)+side*.008f,Vector3.up,Fade(dark,.7f)), b2=s.Add(Arc(1),Vector3.up,Fade(tone,.9f,.35f));
-                    s.Triangle(b0,b2,b1);
-                    for(int pair=0;pair<3;pair++)
-                    {
-                        float t=.42f+.26f*pair, size=leaf*(.72f+.2f*pair);
-                        for(int hand=-1;hand<=1;hand+=2)
-                        {
-                            var along=(side*hand*.85f+dir*.5f+Vector3.up*.12f).normalized*size;
-                            var normal=(Vector3.up*.9f+dir*.35f+side*(hand*.2f)).normalized;
-                            var across=Vector3.Cross(along,normal).normalized*(size*.33f);
-                            Leaflet(s,Arc(t),along,across,normal,Fade(tone,.72f,.2f+.15f*pair),Fade(tone,Between(dice,.94f,1.1f),.3f+.2f*pair));
-                        }
-                    }
-                    var end=(dir+Vector3.down*.15f).normalized*(leaf*1.3f);
-                    Leaflet(s,Arc(1),end,side*(leaf*.42f),(Vector3.up+dir*.45f).normalized,Fade(tone,.78f,.5f),Fade(tone,1.08f,.8f));
-                }
-            }
-            return s.Build("Liście ziemniaka");
-        }
-        // Flowers stand in small groups over the same six bushes. White, so the paint can tint them.
-        public Mesh Flowers(float height,float size,int perPlant)
-        {
-            var s=new Sculpt();
-            var dice=new System.Random(8);
-            for(int plant=0;plant<6;plant++) for(int i=0;i<perPlant;i++)
-            {
-                float a=i*2.1f+plant;
-                var foot=new Vector3((plant%3-1)*.61f+Mathf.Cos(a)*.075f,0,(plant<3?-.32f:.32f)+Mathf.Sin(a)*.075f);
-                var facing=new Vector3(Mathf.Cos(a)*.55f,1,Mathf.Sin(a)*.55f);
-                Blossom(s,foot,height+Between(dice,-.03f,.04f),size,5,Color.white,Tone("F2AE38"),facing,.5f,false);
-            }
-            return s.Build("Kwiaty ziemniaka");
-        }
         // A heaped row of soil with clods.
         public Mesh Ridge(float width,float height,float length)
         {

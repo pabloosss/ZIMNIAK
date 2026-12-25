@@ -84,7 +84,7 @@ static class CellarTests
         bad.extra[Farm.Silo] = 1;
         check(!bad.Valid(), "Odrzucenie zapasu powyżej pojemności z zapisu");
 
-        f = new Farm {workshop=true,steps=6,land=3,cash=0,workerLoad=new Batch(5,100),workerToCellar=true };
+        f = new Farm {workshop=true,steps=6,land=3,cash=0,workerLoad=new Batch(5,100) };
         f.owns[Farm.Worker] = true;
         b = new Business(f, rules);
         f.Identify(ref f.workerLoad);

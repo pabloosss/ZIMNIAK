@@ -4,8 +4,8 @@ namespace Potato
 {
     public sealed partial class Farm
     {
-        public const string GameVersion="0.11.0";
-        public const int SaveVersion=21;
+        public const string GameVersion="0.12.0";
+        public const int SaveVersion=22;
         // Up to format 19 goods stood in three crates on a shelf. Read only by the migration.
         public Batch[] bins=Array.Empty<Batch>(), transferQueue=Array.Empty<Batch>();
         // Versions 1-5 stored alternating A/B bins as rack, crate and shelves.

@@ -14,15 +14,21 @@ namespace Potato
         public const int MaxCash=2000000000;
         public int[] levels=new int[LevelCount];
         public bool[] recipes={true,false,false,false,false};
-        public int flavor, order, orderDone, stars;
+        public int flavor, order, orderDone, stars;     // The flavour of the last row that was salted.
         public double earned;           // Income of the current farm. Decides how many stars it is worth.
         public float autoRate;          // Smoothed net income of unattended sales, zł per second.
         public long savedAt;            // Unix time in seconds.
 
-        public int UnitsPerZloty => 10+5*levels[Grid];
+        // Pieces that go through a machine for one złoty of power.
+        public const int UnitsPerZloty=10;
         public double PriceFactor => (1+.08*levels[Brand])*(1+.1*stars)*Heritage*ZealFactor;
-        // One paid recipe is in fashion each day. Selling it brings half as much again.
-        public int Trend => 1+day*3%(FlavorCount-1);
+        // Every recipe makes all packets dearer, so the line can make each flavour in turn.
+        public int RecipePrice(Rules rules)
+        {
+            int sum=0;
+            for(int i=0;i<FlavorCount;i++) if(recipes[i]) sum+=rules.flavors[i].price;
+            return sum;
+        }
 
         // Orders stop growing at 120 packets. An endless rise would make packet prices irrelevant.
         const int LargestOrder=18;
@@ -60,7 +66,7 @@ namespace Potato
 
         public float AwayShare => .10f+.05f*levels[NightShift];
         public int AwayLimit => 3600*(2+levels[NightShift]);
-        public bool SellsAlone => (autoCourier && owns[Courier]) || Active(Kiosk) || Active(Surplus) || Active(Driver) || PeopleAt(Post.Stall)>0;
+        public bool SellsAlone => Active(Courier) || Active(Surplus) || Active(Driver) || PeopleAt(Post.Stall)>0;
         // Moves the clock as well, so the same absence is never paid twice.
         public int CollectAway(long now)
         {
@@ -103,18 +109,18 @@ namespace Potato
             f.Bundle();
             return true;
         }
-        // Buys the recipe first, then selects it for the next batches.
-        public bool ChooseFlavor(int i)
+        public bool BuyRecipe(int i)
         {
-            if(i<0 || i>=Farm.FlavorCount || f.steps<Farm.SaltStep) return false;
-            if(!f.recipes[i])
-            {
-                if(f.cash<rules.flavors[i].cost) return false;
-                Invest(rules.flavors[i].cost);
-                f.recipes[i]=true;
-            }
-            f.flavor=i;
+            if(i<0 || i>=Farm.FlavorCount || f.recipes[i] || f.steps<Farm.SaltStep || f.cash<rules.flavors[i].cost) return false;
+            Invest(rules.flavors[i].cost);
+            f.recipes[i]=true;
             return true;
+        }
+        // The next flavour that the player knows.
+        int NextFlavor()
+        {
+            do f.flavor=(f.flavor+1)%Farm.FlavorCount; while(!f.recipes[f.flavor]);
+            return f.flavor;
         }
 
         void Invest(int amount)

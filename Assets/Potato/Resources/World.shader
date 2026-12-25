@@ -1,5 +1,5 @@
-// Painted surfaces of the whole farm: grain texture, vertex colours, wind, soft light
-// through leaves and the slow shadows of passing clouds.
+// Painted surfaces of the whole farm in the style of a drawn film: two tones of light with
+// a narrow edge, crisp gloss, an ink line around every shape, wind and shadows of clouds.
 Shader "Potato/World"
 {
     Properties
@@ -13,6 +13,17 @@ Shader "Potato/World"
         _Leaf ("Light through leaves", Range(0,1)) = 0
         _DetailMap ("Ground detail", 2D) = "white" {}
         _Detail ("Ground detail strength", Range(0,1)) = 0
+        _Ink ("Outline", Range(0,2)) = 1
+        _Turf ("Ground cut out of a map", Range(0,1)) = 0
+        _GrassLow ("Grass, dark", Color) = (1,1,1,1)
+        _GrassMid ("Grass", Color) = (1,1,1,1)
+        _GrassTop ("Grass, bright", Color) = (1,1,1,1)
+        _Lip ("Edge of the turf", Color) = (1,1,1,1)
+        _Rut ("Shade beside the turf", Color) = (1,1,1,1)
+        _EarthLow ("Earth, dark", Color) = (1,1,1,1)
+        _EarthMid ("Earth", Color) = (1,1,1,1)
+        _EarthTop ("Earth, bright", Color) = (1,1,1,1)
+        _Meadow ("Plain meadow around", Color) = (1,1,1,1)
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
     }
     SubShader
@@ -35,6 +46,9 @@ Shader "Potato/World"
             float _Wind;
             half _Leaf;
             half _Detail;
+            half _Ink;
+            half _Turf;
+            half4 _GrassLow, _GrassMid, _GrassTop, _Lip, _Rut, _EarthLow, _EarthMid, _EarthTop, _Meadow;
         CBUFFER_END
 
         // The alpha of the vertex colour says how freely a point moves in the wind.
@@ -113,24 +127,49 @@ Shader "Potato/World"
                 return lerp(1.0, 0.66, smoothstep(0.52, 0.74, n));
             }
 
+            // Light turns into shade along a narrow band and gloss is a small spot with an edge.
+            half3 Cartoon(half3 albedo, Light light, half3 normal, half3 view)
+            {
+                half facing = dot(normal, light.direction);
+                half band = smoothstep(-0.04, 0.2, facing);
+                half spot = pow(saturate(dot(normal, SafeNormalize(light.direction + view))), exp2(2.5 + 7 * _Smoothness));
+                spot = smoothstep(0.4, 0.62, spot) * _Smoothness * _Smoothness;
+                half reach = light.shadowAttenuation * light.distanceAttenuation * band;
+                return (albedo * (0.78 + 0.22 * saturate(facing)) + spot) * light.color * reach;
+            }
+
+            float Cut(float value, float edge, float soft) { return smoothstep(edge - soft, edge + soft, value); }
+            // Turf and trodden earth, cut out like paper along lines kept in a soft map, so the edges
+            // stay sharp right under the feet. Red: how deep a point lies in the path. Green: shade
+            // of the grass. Blue: shade of the earth. Alpha: how much shows over the plain meadow.
+            float3 Ground(float4 map, float4 soft, float ink)
+            {
+                float deep = (map.r - 0.5) * 0.8, s = soft.r * 0.8;
+                float3 paint = lerp(lerp(_GrassLow.rgb, _GrassMid.rgb, Cut(map.g, 0.42, soft.g)), _GrassTop.rgb, Cut(map.g, 0.615, soft.g));
+                float3 earth = lerp(lerp(_EarthLow.rgb, _EarthMid.rgb, Cut(map.b, 0.38, soft.b)), _EarthTop.rgb, Cut(map.b, 0.645, soft.b));
+                paint = lerp(paint, _Lip.rgb, Cut(deep, -0.10, s));
+                paint = lerp(paint, _Lip.rgb * 0.16, Cut(deep, 0, s));
+                paint = lerp(paint, _Rut.rgb, Cut(deep, ink, s));
+                paint = lerp(paint, earth, Cut(deep, ink + 0.09, s));
+                return lerp(_Meadow.rgb, paint, map.a);
+            }
+
             half4 Frag(Varyings i) : SV_Target
             {
                 half3 normal = normalize(i.normalWS);
                 half3 view = GetWorldSpaceNormalizeViewDir(i.positionWS);
-                half3 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * _BaseColor.rgb * i.color.rgb;
+                float4 grain = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
+                float4 soft = max(fwidth(grain) * 0.7, 0.0005);
+                if (_Turf > 0.5)
+                {
+                    float away = distance(i.positionWS, _WorldSpaceCameraPos);
+                    grain.rgb = Ground(grain, soft, away * lerp(0.0030, 0.0009, saturate(away / 45)));
+                }
+                half3 albedo = grain.rgb * _BaseColor.rgb * i.color.rgb;
                 // Two scales of the same tile hide the repetition on large ground.
                 half fine = SAMPLE_TEXTURE2D(_DetailMap, sampler_DetailMap, i.positionWS.xz * 0.9).r;
                 half broad = SAMPLE_TEXTURE2D(_DetailMap, sampler_DetailMap, i.positionWS.xz * 0.17).r;
                 albedo *= lerp(1.0, fine * broad * 4.0, _Detail);
-
-                SurfaceData surface = (SurfaceData)0;
-                surface.albedo = albedo;
-                surface.metallic = _Metallic;
-                surface.smoothness = _Smoothness;
-                surface.occlusion = 1;
-                surface.alpha = 1;
-                BRDFData brdf;
-                InitializeBRDFData(surface, brdf);
 
                 InputData data = (InputData)0;
                 data.positionWS = i.positionWS;
@@ -144,25 +183,32 @@ Shader "Potato/World"
                     data.shadowCoord = TransformWorldToShadowCoord(i.positionWS);
                 #endif
                 half4 mask = half4(1,1,1,1);
+                SurfaceData surface = (SurfaceData)0;
+                surface.albedo = albedo;
+                surface.occlusion = 1;
+                surface.alpha = 1;
                 AmbientOcclusionFactor ao = CreateAmbientOcclusionFactor(data, surface);
 
                 Light sun = GetMainLight(data, mask, ao);
                 sun.shadowAttenuation *= CloudShade(i.positionWS.xz);
-                half3 lit = LightingPhysicallyBased(brdf, sun, normal, view);
+                half3 lit = Cartoon(albedo, sun, normal, view);
                 half lightness = sun.shadowAttenuation * sun.distanceAttenuation;
                 half facing = dot(normal, sun.direction);
-                // Leaves pass light on from behind; other paint only gets a softer edge of shade.
+                // Leaves pass light on from behind.
                 half wrap = saturate((facing + 0.55) / 1.55) - saturate(facing);
                 half back = pow(saturate(dot(view, -sun.direction)), 4.0) * 0.55;
                 lit += albedo * sun.color * lightness * _Leaf * (wrap * 0.75 + back);
 
-                half3 sky = SampleSH(normal);
-                lit += albedo * sky * ao.indirectAmbientOcclusion;
-                // The open sky stands in for a reflection probe.
+                // Shade keeps the paint rich instead of turning it grey.
+                half grey = dot(albedo, half3(0.3, 0.55, 0.15));
+                half3 rich = max(lerp(half3(grey, grey, grey), albedo, 1.18), 0.0);
+                lit += rich * SampleSH(normal) * ao.indirectAmbientOcclusion;
+                // Edges and gloss catch the open sky, metal shows a bright and a dark half of it.
                 half3 mirror = reflect(-view, normal);
-                half rim = Pow4(1 - saturate(dot(normal, view)));
-                half3 above = SampleSH(half3(0, 1, 0)) * lerp(0.45, 1.5, smoothstep(-0.25, 0.6, mirror.y));
-                lit += above * lerp(brdf.specular, brdf.grazingTerm.xxx, rim) * (0.25 + _Smoothness) * ao.indirectAmbientOcclusion;
+                half rim = smoothstep(0.35, 0.95, 1 - saturate(dot(normal, view))) * (0.35 + 0.65 * saturate(normal.y + 0.4));
+                half3 sky = SampleSH(half3(0, 1, 0)) * ao.indirectAmbientOcclusion;
+                lit += sky * rim * (0.05 + 0.3 * _Smoothness);
+                lit += sky * (albedo * 0.65 + 0.35) * _Metallic * (smoothstep(0.02, 0.14, mirror.y) - 0.35 * smoothstep(0.5, 0.56, mirror.y));
 
                 #if defined(_ADDITIONAL_LIGHTS)
                     uint pixelLightCount = GetAdditionalLightsCount();
@@ -170,18 +216,63 @@ Shader "Potato/World"
                     [loop] for (uint lightIndex = 0; lightIndex < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); lightIndex++)
                     {
                         Light other = GetAdditionalLight(lightIndex, data, mask, ao);
-                        lit += LightingPhysicallyBased(brdf, other, normal, view);
+                        lit += Cartoon(albedo, other, normal, view);
                     }
                     #endif
                     InputData inputData = data;
                     LIGHT_LOOP_BEGIN(pixelLightCount)
                         Light lamp = GetAdditionalLight(lightIndex, inputData, mask, ao);
-                        lit += LightingPhysicallyBased(brdf, lamp, normal, view);
+                        lit += Cartoon(albedo, lamp, normal, view);
                     LIGHT_LOOP_END
                 #endif
 
                 lit += _EmissionColor.rgb;
                 return half4(MixFog(lit, InitializeInputDataFog(float4(i.positionWS, 1), i.fog)), 1);
+            }
+            ENDHLSL
+        }
+
+        // The ink line: the same shape a little larger, dark, seen only from inside. Its width is
+        // about the same on the screen near and far, and thins out in the distance.
+        Pass
+        {
+            Name "Ink"
+            Tags { "LightMode"="SRPDefaultUnlit" }
+            Cull Front
+
+            HLSLPROGRAM
+            #pragma target 3.0
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile_fog
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; };
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                half3 color : TEXCOORD0;
+                float3 positionWS : TEXCOORD1;
+                half fog : TEXCOORD2;
+            };
+
+            Varyings Vert(Attributes v)
+            {
+                Varyings o = (Varyings)0;
+                float3 world = Sway(TransformObjectToWorld(v.positionOS.xyz), v.color.a);
+                float away = distance(world, _WorldSpaceCameraPos);
+                float width = _Ink * away * lerp(0.0024, 0.0007, saturate(away / 45));
+                world += TransformObjectToWorldNormal(v.normalOS) * width;
+                o.positionWS = world;
+                o.positionCS = TransformWorldToHClip(world);
+                half3 paint = _BaseColor.rgb * v.color.rgb;
+                o.color = (paint * 0.13 + half3(0.012, 0.007, 0.010)) * (0.25 + SampleSH(half3(0, 1, 0)) * 1.6);
+                o.fog = ComputeFogFactor(o.positionCS.z);
+                return o;
+            }
+            half4 Frag(Varyings i) : SV_Target
+            {
+                return half4(MixFog(i.color, InitializeInputDataFog(float4(i.positionWS, 1), i.fog)), 1);
             }
             ENDHLSL
         }

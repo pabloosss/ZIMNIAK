@@ -12,7 +12,9 @@ namespace Potato
         // Fields are now sold bed by bed, so their entries only mark the ID as taken.
         static readonly int[,] retired={{OldField2,0},{OldSilo3,0},{OldFeeder,0},{OldDigger,0},{OldRain,0},{OldStation,0},{OldRack,0},{16,310},{19,38},{20,175},{21,46},{22,225},{23,155},
             {26,42},{27,295},{28,85},{29,55},{30,65},{31,110},{32,85},{33,155},{34,120},{35,95},{OldField3,0},{OldField4,0},
-            {38,165},{39,150},{40,235},{41,245},{43,255},{45,105},{49,52},{50,82},{51,60},{53,78}};
+            {38,165},{39,150},{40,235},{41,245},{43,255},{45,105},{OldKiosk,16000},{49,52},{50,82},{51,60},{OldThermostat,400},{53,78},{OldStarch,6600}};
+        // Withdrawn in 0.12.0, because nobody could see what they gave.
+        const int OldKiosk=47, OldThermostat=52, OldStarch=60;
         static int RetiredRow(int id)
         {
             for(int i=0;i<retired.GetLength(0);i++) if(retired[i,0]==id) return i;
@@ -35,22 +37,19 @@ namespace Potato
             return true;
         }
         static int RefundFor(int id) => retired[RetiredRow(id),1];
-        // A new game starts without purchases. Modules activate on purchase and can
-        // be suspended without discarding timers, inventory or previous upgrades.
+        // A new game starts without purchases. People can be given a break, machines always work.
         public bool[] disabled=new bool[EquipmentCount];
         public bool Active(int id) => id>=0 && id<EquipmentCount && owns[id] && !disabled[id];
-        public bool autoIntake, autoCourier, workerToCellar=true;
         public float intakeTimer, courierTimer;
         public int energyRemainder, powerBill;
 
         bool EquipmentValid() =>
             energyRemainder>=0 && MissionsValid() && GrowthValid() && StationsValid() && energyRemainder<UnitsPerZloty && powerBill>=0 &&
-            ExtraValid() && (!autoIntake || owns[Intake]) &&
-            (!autoCourier || owns[Courier]) &&
+            ExtraValid() &&
             intakeTimer>=0 && intakeTimer<3600 && courierTimer>=0 && courierTimer<3600 &&
             disabled?.Length==EquipmentCount && !basketRaised && LineValid() &&
             DronesValid() && TradeValid() &&
-            PestsValid() && VacuumValid() && ZealValid() && ChancesValid() && BoostsValid() && LaneValid() && ChronicleValid() && ContractsValid() && PeelsValid() && DriverValid() && StaffValid();
+            VacuumValid() && ZealValid() && ChancesValid() && BoostsValid() && LaneValid() && ChronicleValid() && ContractsValid() && PeelsValid() && DriverValid() && StaffValid();
     }
 
     public sealed partial class Business
@@ -88,21 +87,11 @@ namespace Potato
             return true;
         }
 
-        public bool ToggleDevice(int id)
+        // Sends somebody on a break or back to work.
+        public bool ToggleBreak(int id)
         {
-            if(id<0 || id>=Farm.EquipmentCount || !f.owns[id]) return false;
-            if(id>=Farm.FirstModule)
-            {
-                f.disabled[id]=!f.disabled[id];
-                return true;
-            }
-            switch(id)
-            {
-                case Farm.Intake: f.autoIntake=!f.autoIntake; break;
-                case Farm.Courier: f.autoCourier=!f.autoCourier; break;
-                case Farm.Worker: if(!f.workshop) return false; f.workerToCellar=!f.workerToCellar; break;
-                default: return false;
-            }
+            if(id!=Farm.Driver && !Farm.IsHire(id) || !f.owns[id]) return false;
+            f.disabled[id]=!f.disabled[id];
             return true;
         }
 
@@ -110,7 +99,7 @@ namespace Potato
         // Returns how many have moved.
         public int TickIntake(float dt)
         {
-            if(!(dt>0) || !f.autoIntake || !f.owns[Farm.Intake]) return 0;
+            if(!(dt>0) || !f.Active(Farm.Intake)) return 0;
             f.intakeTimer=Math.Max(0,f.intakeTimer-dt);
             if(f.intakeTimer>0 || f.rawStock.Empty) return 0;
             int count=Math.Min(f.rawStock.count,Math.Min(f.HopperFree,f.HopperLimit/2));
@@ -126,7 +115,7 @@ namespace Potato
         // Start a collection window with the first package. Manual pickup cancels it.
         public int TickCourier(float dt,Action beforePickup=null)
         {
-            if(!(dt>0) || !f.autoCourier || !f.owns[Farm.Courier]) return 0;
+            if(!(dt>0) || !f.Active(Farm.Courier)) return 0;
             if(DispatchQuote(out _)==0) { f.courierTimer=0; return 0; }
             f.courierTimer+=dt;
             if(f.courierTimer<CourierInterval) return 0;

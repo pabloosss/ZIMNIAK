@@ -55,7 +55,7 @@ static class GrowthTests
         {
             int count=1+i*7%20, bonus=book.Deliver(count);
             f.hand=new Batch(count,80,Stage.Packed);
-            int price=count*((int)rules.products[6].price+f.Demand+1);
+            int price=count*((int)rules.products[6].price+1);
             same&=f.BonusAt(count)==bonus && f.Quote(rules)==price+bonus && b.Sell() && f.order==book.Completed;
             if(i%50==49) b.Tick(Farm.Day-1);
         }
@@ -94,13 +94,13 @@ static class GrowthTests
 
         f=new Farm {workshop=true,steps=6,land=3,cash=1000};
         b=new Business(f,rules);
-        float grow=f.GrowthFor(0), belt=f.BeltSpeed;
+        float grow=f.GrowthTime, belt=f.BeltSpeed;
         b.Purchase(0);
         float rate=f.MachineRate(0);
         f.levels[Farm.Compost]=f.levels[Farm.Tuning]=5;
         f.owns[Farm.Sprinkler]=true;
         f.extra[Farm.Sprinkler]=8;
-        check(Math.Abs(f.GrowthFor(0)*1.4f-grow)<.001f && f.YieldFor(0,false)==9 && Math.Abs(f.MachineRate(0)-rate*1.5f)<.001f && Math.Abs(f.BeltSpeed-belt*1.5f)<.001f,
+        check(Math.Abs(f.GrowthTime*1.4f-grow)<.001f && f.YieldFor(false)==9 && Math.Abs(f.MachineRate(0)-rate*1.5f)<.001f && Math.Abs(f.BeltSpeed-belt*1.5f)<.001f,
             "Gleba daje więcej sztuk, zraszacze skracają wzrost, a napęd przyspiesza maszyny i taśmę");
         f=new Farm {workshop=true,steps=6,land=3,cash=3000};
         b=new Business(f,rules);
@@ -109,8 +109,8 @@ static class GrowthTests
         f.hand=new Batch(19);
         b.PourIn();
         b.Tick(20);
-        check(f.powerBill==1 && f.energyRemainder==9 && !b.Raise(Farm.Grid) && b.Purchase(Farm.Thermostat) && f.UnitsPerZloty==15 && f.Valid(),
-            "Oszczędne maszyny zachowują poprawny licznik");
+        check(f.powerBill==1 && f.energyRemainder==9 && !b.Raise(Farm.Grid) && f.Valid(),
+            "Licznik prądu bierze złotówkę za każde dziesięć sztuk");
         f.cash=Farm.MaxCash;
         f.hand=new Batch(20,100,Stage.Packed);
         check(b.Sell() && f.cash==Farm.MaxCash && f.Valid(),"Saldo zatrzymuje się na limicie zamiast się przekręcić");
@@ -121,47 +121,45 @@ static class GrowthTests
         int recipe=rules.flavors[1].cost;
         var f=new Farm {workshop=true,steps=6,land=3,cash=recipe-1};
         var b=new Business(f,rules);
-        check(!b.ChooseFlavor(1) && !b.ChooseFlavor(9) && f.flavor==0 && f.cash==recipe-1,"Przepis trzeba kupić");
+        check(!b.BuyRecipe(1) && !b.BuyRecipe(0) && !b.BuyRecipe(9) && !b.BuyRecipe(-1) && f.cash==recipe-1,"Przepis kosztuje, a solone każdy umie od początku");
+        double salted=f.PackPrice(rules,90), chips=f.GoodsPrice(rules,Stage.Salted,90), fried=f.GoodsPrice(rules,Stage.Fried,90);
         f.cash=recipe+50;
-        check(b.ChooseFlavor(1) && f.cash==50 && b.ChooseFlavor(0) && b.ChooseFlavor(1) && f.cash==50 && f.Valid(),
-            "Za przepis płaci się raz, a smak zmienia się dowolnie");
-        f.owns[4]=f.owns[5]=true;
-        f.line.Add(new Row {stage=Stage.Fried,count=2,quality=90,at=Farm.Gate(3)});
-        for(int i=0;i<200 && f.Queue(4)>0;i++) b.Tick(.05f);
-        check(f.line[0].flavor==1 && f.cash==50 && f.groszy==80,"Doprawienie nadaje smak i dolicza 40 groszy przypraw za sztukę");
-        b.ChooseFlavor(0);
-        b.Tick(10);
-        b.TakePacks();
-        f=Reload(f);
-        b=new Business(f,rules);
-        check(f.hand.flavor==1 && f.hand.stage==Stage.Packed && f.Valid(),"Gotowa partia zachowuje smak po zmianie przepisu i wczytaniu");
-        bool fair=true;
-        var seen=new bool[Farm.FlavorCount];
-        for(f.day=1;f.day<=8;f.day++)
+        check(b.BuyRecipe(1) && !b.BuyRecipe(1) && f.cash==50 && Math.Abs(f.PackPrice(rules,90)-salted-rules.flavors[1].price)<1e-9 &&
+            Math.Abs(f.GoodsPrice(rules,Stage.Salted,90)-chips-rules.flavors[1].price)<1e-9 && f.GoodsPrice(rules,Stage.Fried,90)==fried && f.Valid(),
+            "Przepis kupuje się raz i drożeją wszystkie paczki, a chipsy bez przypraw nie");
+        // Every recipe must pay for its own spices.
+        bool pays=true;
+        for(int i=2;i<Farm.FlavorCount;i++)
         {
-            seen[f.Trend]=true;
-            int salted=(int)rules.products[6].price+f.Demand+1;
-            for(int i=0;i<Farm.FlavorCount;i++)
-                fair&=Math.Abs(f.PackPrice(rules,90,i)-(salted+rules.flavors[i].price)*(i==f.Trend?1.5:1))<1e-9;
+            double price=f.PackPrice(rules,90), cost=b.PieceCost;
+            f.cash=Farm.MaxCash;
+            if(!b.BuyRecipe(i)) throw new Exception("Przepis "+i);
+            pays&=f.PackPrice(rules,90)-price>b.PieceCost-cost;
         }
-        check(fair && !seen[0] && seen.Skip(1).All(x=>x),"Moda obejmuje kolejno wszystkie płatne smaki i podnosi cenę o połowę");
-        // Every recipe must pay for its own spices, also outside its day.
-        check(Enumerable.Range(1,4).All(i=>rules.flavors[i].price*5>rules.flavors[i].spice &&
-            rules.flavors[i].price>rules.flavors[i-1].price),"Droższy przepis daje większy zysk");
+        check(pays && Math.Abs(f.PackPrice(rules,90)-salted-rules.flavors.Sum(x=>x.price))<1e-9 && f.Valid(),"Każdy przepis zarabia więcej, niż kosztują przyprawy");
 
-        f=new Farm {workshop=true,steps=6,land=3,cash=5000,day=1};
+        // The line makes every known flavour in turn, and all of them share the chest.
+        f=new Farm {workshop=true,steps=6,land=3,cash=1000};
         b=new Business(f,rules);
-        f.recipes[2]=true;
-        f.Put(new Batch(5,90,Stage.Packed));
-        f.Put(new Batch(4,90,Stage.Packed) {flavor=2});
-        check(f.DepotKinds==2 && f.Stored()==5 && f.Stored(2)==4 && f.Valid(),"Skrzynia liczy każdy smak osobno");
+        for(int i=0;i<Farm.Machines;i++) f.owns[i]=true;
+        f.recipes[1]=f.recipes[3]=true;
+        f.hopper=18; f.hopperGrades=18*90;
+        for(int i=0;i<900;i++) b.Tick(.1f);
+        check(f.DepotCount==18 && f.DepotKinds==3 && f.Stored(0)==6 && f.Stored(1)==6 && f.Stored(3)==6 && f.Stored(2)==0 && f.Valid(),
+            "Taśma robi na zmianę każdy smak, który gracz zna");
+        int cash=f.cash, quote=b.DispatchQuote(out int all);
+        check(all==18 && b.TakePacks()+0*all==18-f.DepotCount && Reload(f).Valid(),"Paczki różnych smaków mieszczą się razem w zbiorniku");
+        while(!f.hand.Empty) b.PutGoods();
+        check(f.DepotCount==18 && Math.Abs(b.DispatchQuote(out _)-quote)<=2 && b.Dispatch()>0 && f.cash>cash && f.Valid(),"Odłożone paczki są warte tyle samo");
+        f.flavor=2;
+        check(!f.Valid(),"Smak bez przepisu nie przechodzi kontroli");
     }
 
     static void Away(Rules rules, Action<bool,string> check)
     {
         var f=new Farm {workshop=true,steps=6,land=3,cash=100,autoRate=2,savedAt=1000};
         check(f.CollectAway(1000+3600)==0 && f.savedAt==4600,"Bez kuriera i automatu farma nie zarabia sama");
-        f.owns[Farm.Courier]=f.autoCourier=true;
+        f.owns[Farm.Courier]=true;
         check(f.CollectAway(4600+59)==0,"Krótka przerwa nie daje wypłaty");
         f.savedAt=1000;
         check(f.CollectAway(1000+3600)==720 && f.cash==820 && f.CollectAway(1000+3600)==0 && f.income==0,
@@ -190,7 +188,7 @@ static class GrowthTests
         float real=(f.cash-from)/600f;
         check(real>0 && Math.Abs(f.autoRate-real)<real*.35f,"Zmierzone tempo odpowiada prawdziwemu zarobkowi linii");
         float before=f.autoRate;
-        b.ToggleDevice(Farm.Courier);
+        f.disabled[Farm.Courier]=true;
         for(int i=0;i<8*600;i++) b.Tick(.125f);
         check(f.autoRate<before*.05f,"Po zatrzymaniu sprzedaży tempo spada do zera");
     }

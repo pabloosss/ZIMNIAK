@@ -11,7 +11,7 @@ namespace Potato
         static readonly Color line=Hex("2C1810"), dark=Hex("5A351FF2"), ink=Hex("3F2415"), track=Hex("331C10"),
             cream=Hex("FFF3D6"), yellow=Hex("FFC23C"), muted=Hex("E0C7A0"), good=Hex("A5E06C"), bad=Hex("FF9470"),
             bark=Hex("4A2C19"), soft=Hex("7A5836"), sheet=Hex("FFF6E0"), fold=Hex("E3C893"),
-            leaf=Hex("63AD3C"), brick=Hex("D8452F"), sky=Hex("6BDEF2"),
+            leaf=Hex("63AD3C"), brick=Hex("D8452F"), sky=Hex("6BDEF2"), glass=Hex("24160FC4"),
             shade=new Color(0,0,0,.24f), shine=new Color(1,1,1,.2f);
         float width,height;
 
@@ -26,6 +26,38 @@ namespace Potato
             Paint.Box(x,y,w,h,line,radius);
             Paint.Box(x+3,y+3,w-6,h-6,color,radius-3);
             Paint.Box(x+radius,y+4,w-radius*2,2,new Color(1,.88f,.66f,.28f),1);
+        }
+        // A dark glass pill with an ink outline. Everything in the corners of the view lies on one of these.
+        static void Pill(float x,float y,float w,float h,float alpha=1)
+        {
+            float radius=Mathf.Min(h*.5f,20);
+            Paint.Box(x,y,w,h,Fade(glass,alpha),radius);
+            Paint.Box(x,y,w,h,Fade(line,alpha),radius,2.6f);
+        }
+        // A coloured coin with a picture on it.
+        static void Token(int icon,float x,float y,float size,Color color)
+        {
+            Paint.Box(x,y+size*.06f,size,size,shade,size);
+            Paint.Box(x,y,size,size,line,size);
+            float rim=Mathf.Max(2.4f,size*.05f), inner=size-2*rim;
+            Paint.Box(x+rim,y+rim,inner,inner,Color.Lerp(color,line,.28f),size);
+            Paint.Box(x+rim,y+rim,inner,inner*.93f,color,size);
+            Paint.Symbol(icon,x+size*.13f,y+size*.12f,size*.74f,Color.white);
+        }
+        // Thick cartoon letters for what lies straight on the world: a dark copy on every side.
+        static void Outlined(float x,float y,float w,float h,string label,float size,Color color,TextAnchor align=TextAnchor.MiddleLeft)
+        {
+            if(!Paint.Repaint || string.IsNullOrEmpty(label) || color.a<=0) return;
+            float wide=Paint.Width(label,size,true);
+            if(wide>w) size*=Mathf.Max(.6f,w/wide*.985f);
+            float edge=Mathf.Max(1.5f,size*.08f);
+            var rim=Fade(line,color.a);
+            for(int i=0;i<6;i++)
+            {
+                float a=(i+.5f)*Mathf.PI/3;
+                Paint.Label(x+edge*Mathf.Cos(a),y+edge*(Mathf.Sin(a)+.35f),w,h,label,size,rim,true,align,false);
+            }
+            Paint.Label(x,y,w,h,label,size,color,true,align,false);
         }
         // A sheet of paper with a brown outline, for shop cards.
         static void Sheet(float x,float y,float w,float h,Color fill,Color edge,float border=2.6f)
@@ -102,7 +134,7 @@ namespace Potato
 
         // Prompts are written as "E   Odłóż      LPM   Rzuć". Key names become drawn keys.
         static readonly HashSet<string> keyNames=new HashSet<string>
-            {"E","Q","R","F","B","J","LPM","PPM","P","Esc","K","1","2","3","Tab","Spacja","Shift","WASD","F5","F9"};
+            {"E","Q","P","LPM","PPM","Esc","1","2","3","Tab","Spacja","Shift","WASD"};
         static readonly Dictionary<string,List<string>> prompts=new Dictionary<string,List<string>>();
         static List<string> Pieces(string text)
         {
@@ -149,7 +181,7 @@ namespace Potato
                 if(piece[0]!='#')
                 {
                     span=Paint.Width(piece,size,true);
-                    Paint.Label(x,y,span+4,h,piece,size,color,true,TextAnchor.MiddleLeft,false);
+                    Paint.Label(x,y,span+size,h,piece,size,color,true,TextAnchor.MiddleLeft,false);
                 }
                 else
                 {

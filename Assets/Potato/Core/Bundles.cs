@@ -14,7 +14,6 @@ namespace Potato
             {Squad,Drone,2,2,10},
             {Pallet,Courier,PalletLevel,1,14},
             {Greenhouse,Sprinkler,RoofLevel,1,17},
-            {LevelPart+Grid,Thermostat,1,1,5},
             {Fame,LevelPart+Orders,TrustLevel,1,15},
             {Premium,LevelPart+Brand,QualityLevel,4,0}
         };
@@ -26,7 +25,7 @@ namespace Potato
             for(int i=0;i<bundles.GetLength(0);i++) if(bundles[i,0]==id) return true;
             return false;
         }
-        public static bool BundledLevel(int i) => Bundled(LevelPart+i);
+        public static bool BundledLevel(int i) => i==Grid || Bundled(LevelPart+i);
         public static bool ForSale(int id) => !Retired(id) && !Bundled(id);
         static int Whole(int id)
         {

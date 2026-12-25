@@ -9,7 +9,7 @@ namespace Potato
     {
         readonly Transform[] places=new Transform[Farm.Machines];
         Transform offer;
-        TextMesh offerName, offerPrice, offerGain;
+        TextMesh offerName, offerPrice;
         int shownStep=-1, shownOfferPrice=-1;
 
         void BuildPlaces()
@@ -45,9 +45,8 @@ namespace Potato
             m.Round(crate,-.09f,.92f,0,.17f,.1f,.1f,Red);
             m.Round(crate,.09f,.92f,0,.17f,.1f,.1f,Red);
             m.Weld(crate);
-            offerName=m.Sign(offer,"",0,.59f,-.39f,.112f);
-            offerPrice=m.Sign(offer,"",0,.435f,-.39f,.13f,Gold);
-            offerGain=m.Sign(offer,"",0,.28f,-.39f,.074f,"94F869");
+            offerName=m.Sign(offer,"",0,.55f,-.39f,.125f);
+            offerPrice=m.Sign(offer,"",0,.345f,-.39f,.2f,Gold);
         }
         void PlacesView()
         {
@@ -61,15 +60,14 @@ namespace Potato
                 {
                     offer.localPosition=new Vector3(MachineX(f.steps),0,BeltZ-.95f);
                     offerName.text=game.rules.recipes[f.steps].station.ToUpperInvariant();
-                    offerGain.text=((Stage)(f.steps+1)==Stage.Packed?"paczki i zamówienia":"towar droższy o "+(100*game.StationGain/f.MadePrice(game.rules,95)).ToString("0")+"%");
                 }
             }
             if(!open) return;
-            int missing=Mathf.Max(0,game.StationCost-f.cash);
+            int missing=f.cash<game.StationCost?1:0;
             if(missing!=shownOfferPrice)
             {
                 shownOfferPrice=missing;
-                offerPrice.text=missing>0?"brakuje "+missing+" zł":"E    "+game.StationCost+" zł";
+                offerPrice.text=game.StationCost+" zł";
                 offerPrice.color=Hex(missing>0?Gold:"94F869");
             }
             // Rocks a little as soon as the player can afford it.

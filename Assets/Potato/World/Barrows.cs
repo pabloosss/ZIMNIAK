@@ -125,7 +125,7 @@ namespace Potato
         {
             if(job==Farm.StoreJob) { Toss(from,CellarMouth,count); sound.Store(); }
             else if(job==Farm.WashJob) PourIntoHopper(from,count);
-            else if(job==Farm.SellJob) Toss(from,stallTop,count);
+            else if(job==Farm.SellJob) { Toss(from,stallTop,count); Bought(count); }
             else PourIntoBasket(from,job-Farm.BasketJob,count);
         }
     }

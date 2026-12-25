@@ -77,7 +77,7 @@ public static class AgricultureTests
         f.plots[0].soil=Soil.Dug;
         check(f.WorkerPace==2 && game.WorkerAction(0) && f.cash==2,"Maja z poziomem 6 pracuje dwa razy szybciej");
         f.plots[0].soil=Soil.Ripe;
-        check(game.WorkerAction(0) && f.cash==1 && BarrowTests.Unloads(game,Farm.StoreJob) && f.wagesToday==1 && f.Valid(),
+        check(game.WorkerAction(0) && f.cash==1 && BarrowTests.Unloads(game,Farm.WashJob) && f.wagesToday==1 && f.Valid(),
             "Za zbiór płaci się Mai złotówkę");
     }
 }

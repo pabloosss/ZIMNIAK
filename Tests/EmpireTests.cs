@@ -47,7 +47,7 @@ static class EmpireTests
         }
         expenses=investment;
         check(f.owns.Length==Farm.EquipmentCount && devices.All(i=>f.owns[i]) && f.owns.Count(x=>x)==devices.Length && f.cash==opening-expenses && f.CellarLimit==400 &&
-            f.autoIntake && f.autoCourier && (f.workerToCellar || game.ToggleDevice(Farm.Worker)), "Cały podstawowy sprzęt i automatyczna trasa od pola do kuriera");
+            f.Active(Farm.Intake) && f.Active(Farm.Courier), "Cały podstawowy sprzęt i automatyczna trasa od pola do kuriera");
 
         // A trip to the next job takes two seconds here. A real NavMesh run is separate.
         void Worker()
@@ -83,9 +83,9 @@ static class EmpireTests
                 Require(lot.stage==Stage.Packed && lot.done==0,"Niedokończona paczka na wysyłce");
                 count+=lot.count;
                 int quality=lot.quality>=95?2:1;
-                amount+=lot.count*((int)rules.products[6].price+f.Demand+quality);
+                amount+=lot.count*((int)rules.products[6].price+quality);
             }
-            Require(count>0 && f.autoCourier,"Pusty lub wstrzymany odbiór");
+            Require(count>0 && f.Active(Farm.Courier),"Pusty lub wstrzymany odbiór");
             amount+=book.Deliver(count);
             sales+=count;
             income+=amount;
@@ -136,21 +136,19 @@ static class EmpireTests
                 courierOn=step+3*daySteps;
                 courierTime=f.courierTimer;
                 stoppedSales=f.sold;
-                Require(game.ToggleDevice(Farm.Courier) && !f.autoCourier,"Wstrzymanie kuriera");
+                f.disabled[Farm.Courier]=true;
                 Reload();
             }
-            if(step==courierOn) Require(game.ToggleDevice(Farm.Courier) && f.autoCourier,"Wznowienie odbiorów");
+            if(step==courierOn) f.disabled[Farm.Courier]=false;
             if(resumed && intakeOn<0 && f.intakeTimer>0)
             {
                 intakeOn=step+60*hz;
                 intakeTime=f.intakeTimer;
-                Require(game.ToggleDevice(Farm.Intake) && !f.autoIntake,"Wstrzymanie podajnika");
+                f.disabled[Farm.Intake]=true;
                 Reload();
             }
-            if(step==intakeOn) Require(game.ToggleDevice(Farm.Intake) && f.autoIntake,"Wznowienie podajnika");
+            if(step==intakeOn) f.disabled[Farm.Intake]=false;
 
-            // This ledger counts equal harvests. Beetles have their own tests.
-            f.pestTimer=0;
             game.Tick(dt);
             if(f.day!=day)
             {
@@ -161,19 +159,19 @@ static class EmpireTests
             int fedIn=game.TickIntake(dt);
             if(fedIn>0)
             {
-                Require(f.autoIntake,"Nieoczekiwane pobranie z magazynu");
+                Require(f.Active(Farm.Intake),"Nieoczekiwane pobranie z magazynu");
                 intakes++;
                 if(intakeOn>=0 && step>=intakeOn) resumedIntake=true;
             }
-            if(!f.autoIntake) Require(f.intakeTimer==intakeTime && fedIn==0,"Podajnik zadziałał podczas pauzy");
+            if(!f.Active(Farm.Intake)) Require(f.intakeTimer==intakeTime && fedIn==0,"Podajnik zadziałał podczas pauzy");
             int prior=income;
             int value=game.TickCourier(dt,Pickup);
             Require(value==income-prior,"Kurier zapłacił inną kwotę niż wycena");
-            if(!f.autoCourier)
+            if(!f.Active(Farm.Courier))
                 Require(f.sold==stoppedSales && value==0 && courierTime==f.courierTimer,"Kurier zadziałał podczas pauzy");
             if(blocked && value>0) resumed=true;
             peak=Math.Max(peak,f.CellarCount);
-            if(!f.autoCourier && f.CellarLimit-f.CellarCount<5 && game.WorkerTarget()==Farm.SellJob &&
+            if(!f.Active(Farm.Courier) && f.CellarLimit-f.CellarCount<5 && game.WorkerTarget()==Farm.SellJob &&
                 f.DepotCount==f.DepotLimit && f.HopperFree==0)
             {
                 blocked=true;

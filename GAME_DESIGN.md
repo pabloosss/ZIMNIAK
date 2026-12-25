@@ -2,7 +2,9 @@
 
 ## Obietnica dla gracza
 
-Gracz ma zawsze coś do zrobienia, a każda czynność od razu daje widoczny i słyszalny skutek. Poznaje każdą pracę, zanim przekaże ją maszynie. Zaczyna od sprzedaży surowych ziemniaków. Potem otwiera garaż i odkupuje maszyny jedną po drugiej: najpierw sprzedaje umyte ziemniaki, później obrane, plasterki, chipsy, a na końcu paczki. Każdą nową maszyną najpierw sam kręci. W miarę rozwoju firmy obserwuje to samo przetwarzanie z boku, odbiera paczki i wybiera kolejne wąskie gardło do usunięcia. Pierwszym celem jest udana sprzedaż w ciągu kilku minut. Gracz może zautomatyzować cały cykl od sadzenia po wysyłkę i zostawić wybrane pola do pracy ręcznej. Wybiera, które czynności nadal chce wykonywać sam i kiedy bardziej opłaca się poczekać na większą dostawę.
+Gracz ma zawsze coś do zrobienia, a każda czynność od razu daje widoczny i słyszalny skutek. Poznaje każdą pracę, zanim przekaże ją maszynie. Zaczyna od sprzedaży surowych ziemniaków. Potem otwiera garaż i odkupuje maszyny jedną po drugiej: najpierw sprzedaje umyte ziemniaki, później obrane, plasterki, chipsy, a na końcu paczki. Każdą nową maszyną najpierw sam kręci. W miarę rozwoju firmy obserwuje to samo przetwarzanie z boku, odbiera paczki i wybiera kolejne wąskie gardło do usunięcia. Pierwszym celem jest udana sprzedaż w ciągu kilku minut. Gracz może zautomatyzować cały cykl od sadzenia po wysyłkę, a mimo to jego własna praca zawsze się opłaca: podnosi ceny i łapie okazje.
+
+Zasada prostoty: każda rzecz na farmie robi jedno, każdy skutek widać, a wyboru z jedną dobrą odpowiedzią nie ma w ogóle.
 
 ## Świat i pierwsza partia
 
@@ -10,18 +12,20 @@ Na początku masz jedną grządkę, 5 zł, odkurzacz dziadka, kopce z dzikimi zi
 
 ### Odkurzacz
 
-Od 0.11.0 gracz ma jedno narzędzie i dwa przyciski myszy (`Core/Vacuum`, `Player/Suction`, `World/VacuumView`). Zastąpiło wiadro, chwytanie ziemniaków do ręki, łopatkę, konewkę i nawóz, bo każda z tych czynności miała inne sterowanie.
+Gracz ma jedno narzędzie, dwa przyciski myszy i jeden klawisz (`Core/Vacuum`, `Player/Suction`, `Player/Interaction`, `World/VacuumView`).
 
 | Przycisk | Działanie |
 | --- | --- |
-| Trzymany LPM | Wciąga wszystko w strumieniu: ziemniaki z ziemi, plony i towar ze skrzyń. Na grządce wykonuje po kolei każdy etap pracy, na kopcu wydmuchuje ziemię |
-| Trzymany PPM | Strzela zawartością zbiornika w to, co jest pod celownikiem: skup, lej, skrzynię na plony, skrzynię na towary, kosz, tablicę MIASTO. Gdzie indziej ziemniaki lecą na farmę |
+| Trzymany LPM | Wciąga wszystko w strumieniu: ziemniaki z ziemi, plony i towar ze skrzyń. Na grządce wykonuje po kolei każdy etap pracy, na kopcu wydmuchuje ziemię, na maszynie kręci korbą |
+| Trzymany PPM | Strzela zawartością zbiornika w to, co jest pod celownikiem: skup, lej, skrzynię na plony, skrzynię na towary, kosz, auto kierowcy, tablicę MIASTO. Gdzie indziej ziemniaki lecą na farmę |
+| E | Wszystko inne: kupuje to, co stoi pod celownikiem, albo jego następny poziom, otwiera, sprzedaje całą skrzynię, dzwoni, podnosi pamiątkę |
 
 - Zbiornik mieści 20, 30, 45, 65, 90, 120, 160, 220 i 300 sztuk na kolejnych poziomach. Opróżnia się zawsze w około dwie sekundy.
 - Strumień sięga 3,9 m i ma promień 0,75 m, a każdy poziom **Mocy ssania** dodaje 0,4 m i 0,27 m. Etap pracy na grządce trwa 0,2 s, z każdym poziomem krócej.
-- W zbiorniku jest jeden rodzaj towaru naraz. Jakość partii to średnia ocen bulw zaokrąglona w dół.
+- W zbiorniku jest jeden rodzaj towaru naraz. Paczki o różnych smakach mają jedną cenę, więc mogą leżeć razem. Jakość partii to średnia ocen bulw zaokrąglona w dół.
 - Sprzedaż idzie po jednej sztuce. Grosze poniżej złotówki czekają w `change`, więc nic nie przepada.
 - Każda kolejna wciągnięta sztuka brzmi trochę wyżej od poprzedniej.
+- Naciśnięty na maszynie LPM najpierw wciąga to, co potoczyło się pod taśmę, a potem kręci korbą.
 
 ### Kopce i okazje
 
@@ -34,13 +38,13 @@ Okazje (`Core/Chances`) pojawiają się co 35–60 s, nigdy dwa razy z rzędu ta
 | Złoty uciekinier | Utrzymać go w strumieniu | 4 zł, złotówka za grządkę i 16 s zarobku farmy |
 | Olbrzym | Ciągnąć strumieniem, aż wyskoczy | Jak wyżej, 22 s zarobku |
 | Kret | Trafić trzy razy, gdy wystawi głowę | Jak uciekinier |
-| Gorączka na skupie | Sprzedać jak najwięcej, zanim minie | Ceny razy trzy przy sprzedaży ręcznej, także pod F |
+| Gorączka na skupie | Sprzedać jak najwięcej, zanim minie | Ceny razy trzy przy sprzedaży ręcznej, także pod E |
 
-Nagrody rosną z zarobkiem farmy, więc opłacają się także pod koniec gry.
+Nagrody rosną z zarobkiem farmy, więc opłacają się także pod koniec gry. **Dron strażnik** rusza na siedem ostatnich sekund okazji i przynosi 50% nagrody, a z każdym poziomem o 10 punktów więcej.
 
 ### Seria
 
-Każda praca gracza dolewa do płomienia przy pieniądzach (`Core/Zeal`). Pięć stopni podnosi wszystkie ceny na farmie o 10% każdy. Po 7 s bez pracy płomień gaśnie przez minutę. Dzięki temu praca gracza ma sens także wtedy, gdy farma działa sama.
+Każda praca gracza dolewa do płomienia pod pieniędzmi (`Core/Zeal`). Pięć stopni podnosi wszystkie ceny na farmie o 10% każdy. Po 7 s bez pracy płomień gaśnie przez minutę. Dzięki temu praca gracza ma sens także wtedy, gdy farma działa sama.
 
 ### Od ziemniaka do paczki
 
@@ -53,7 +57,7 @@ Na starcie skup kupuje tylko surowe ziemniaki. Garaż otwiera się razem z myjk�
 | Obieraczka | 120 zł | Obrane ziemniaki | 2,30 / 2,90 zł | Obierki dla rolnika |
 | Krajalnica | 180 zł | Plasterki | 2,80 / 3,50 zł | – |
 | Frytkownica | 260 zł | Chipsy bez soli | 3,50 / 4,40 zł | Olej 0,40 zł za sztukę |
-| Solniczka | 310 zł | Solone chipsy | 4 / 5 zł | Sól 0,20 zł za sztukę, smaki |
+| Solniczka | 310 zł | Solone chipsy | 4 / 5 zł | Sól 0,20 zł za sztukę, potem smaki |
 | Pakowarka | 410 zł | Paczki chipsów | 5 / 7 zł | Folia 1 zł za paczkę, zamówienia, umowy z miastem |
 
 Rząd mija puste miejsca bez zatrzymania i trafia do skrzyni na towary. Umyte, obrane i pokrojone ziemniaki leżą w skrzyni, w zbiorniku i na aucie kierowcy tak samo jak paczki. Zamówienia i miasto przyjmują tylko paczki.
@@ -62,7 +66,7 @@ Nowa farma po zdobyciu złotych ziemniaków też zaczyna od jednej grządki.
 
 ### Kampania
 
-Panel w lewym górnym rogu zawsze pokazuje jeden następny krok: co zrobić lub kupić, dlaczego warto, ile już uzbierano i gdzie to kupić. Pod nim widać czynność do wykonania w tej chwili. Kampania ma 99 kroków w dziewięciu rozdziałach: Jedna grządka (6), Małe pole (7), Od ziemniaka do chipsa (20), Maszyny zamiast rąk (14), Pole bez rąk (9), Eskadra dronów (10), Duża farma (15), Imperium (10), Za starym płotem (8).
+Panel w lewym górnym rogu zawsze pokazuje jeden następny krok: co zrobić lub kupić, dlaczego warto, ile już uzbierano i gdzie to kupić. Pod nim widać czynność do wykonania w tej chwili, a żółta strzałka prowadzi na miejsce. Przy dwóch pierwszych krokach jest to najbliższy pełny kopiec, potem skup. Kampania ma 99 kroków w dziewięciu rozdziałach: Jedna grządka (6), Małe pole (7), Od ziemniaka do chipsa (20), Maszyny zamiast rąk (14), Pole bez rąk (9), Eskadra dronów (10), Duża farma (15), Imperium (10), Za starym płotem (8).
 
 - Za każdy krok jest nagroda, przy zakupach 10% ceny.
 - Krok wykonany wcześniej zalicza się od razu.
@@ -88,45 +92,52 @@ To druga nić gry obok kampanii. Nagradza rozglądanie się po farmie i daje his
 
 **Osiągnięcia** (24) nie dają premii, żeby nikt nie musiał ich robić. Karta z medalem pokazuje się tylko w grze, przy otwartym oknie czeka. Są gotowe do podpięcia pod osiągnięcia Steam: mają stałą kolejność i zapis bitowy.
 
+## Wygląd
+
+Farma wygląda jak film rysunkowy: grube, okrągłe kształty, czyste kolory i ciemny obrys. Wszystkie modele, znaki i ikony powstają z kodu.
+
+- **Światło** ma dwa tony z wąskim przejściem, ostry połysk i ciepłe cienie. Trawa i ścieżki wyglądają jak wycięte z kolorowego papieru: czyste plamy, ostra krawędź i cień pod darnią.
+- **Obrys** ma podobną grubość z bliska i z daleka, a na horyzoncie prawie znika, więc bliższe rzeczy odcinają się od tła.
+- **Ręce** to grube rękawice robocze z czterema palcami. Prawa zawsze trzyma odkurzacz za uchwyt. Lewa pojawia się tylko wtedy, gdy kręci korbą albo coś naciska, więc nic nie zasłania widoku bez powodu.
+- **Odkurzacz** ma szeroką trąbę i szklany zbiornik, w którym widać zawartość. Wciąganie rysuje biały wir, a trąba się trzęsie.
+- **Postacie** mają duże głowy, wyraźne czapki i fryzury. Każdego poznaje się z daleka po kolorze i sylwetce.
+- **Maszyny** stoją na wspólnej taśmie i mają po jednym dużym kształcie, który mówi, co robią: tunel z wodą i szczotkami, klatka z nożami, ostrze z kołem zamachowym, kadź z kominem, solniczka wielkości wiadra, rolka folii z prasą. Korba ma czerwony uchwyt i zawsze stoi z lewej.
+- **Znaki** pokazują obrazek i liczbę. Napis zostaje tam, gdzie jest nazwą miejsca: SKUP, TOWARY, MIASTO.
+- **Ekran** ma pieniądze, cel i jedną podpowiedź przy celowniku. Reszta jest pod **Tab** i **Q**.
+
 ## Pole i narzędzia
 
-### Działki i plan zasiewów
+### Działki
 
-Grządki kupuje się pojedynczo przy tabliczce **NOWA GRZĄDKA** na polu albo w środku drzewka. Druga kosztuje 10 zł, a każda następna o 43% więcej. Trzy grządki tworzą pole ze wspólnym planem zasiewów i trybem pracy. Pierwsze 30 grządek leży na dziesięciu polach przed starym płotem. Trzydziesta pierwsza zdejmuje płot i otwiera osiem kolejnych pól, razem 54 grządki. Za płotem cena rośnie wolniej, o 16% za grządkę.
+Grządki kupuje się pojedynczo przy tabliczce z plusem na polu albo w środku drzewka. Druga kosztuje 10 zł, a każda następna o 43% więcej. Trzy grządki tworzą pole ze wspólnym koszem na taśmę. Pierwsze 30 grządek leży na dziesięciu polach przed starym płotem. Trzydziesta pierwsza zdejmuje płot i otwiera osiem kolejnych pól, razem 54 grządki. Za płotem cena rośnie wolniej, o 16% za grządkę.
 
-- Zakładka **Pola** pod **Q** pokazuje odmianę, spodziewany plon i czas wzrostu na każdym polu. Wybór nowej odmiany dotyczy kolejnych nasadzeń.
-- **R** nad pustą lub przekopaną grządką zmienia odmianę dla całego pola. **F** zostawia pole graczowi albo wpuszcza rolników.
-- W trybie ręcznym pole omijają rolnicy, zraszacze i drony.
-- Tablica przy polu pokazuje następny zasiew i przewidywany plon. Trzy lampki odpowiadają grządkom od zachodu do wschodu. Niebieska oznacza potrzebę podlania, zielona wzrost, a złota gotowość do zbioru.
+Do 0.11.0 gracz wybierał na każdym polu odmianę ziemniaka i tryb pracy. Prawie każdy zostawał przy pierwszej odmianie, a pole w trybie ręcznym wyglądało jak zepsute, dlatego 0.12.0 usuwa oba wybory.
 
-### Odmiany
+| Jedna grządka | Bez nawozu | Z nawozem za 1 zł |
+| --- | --- | --- |
+| Plon | 4 sztuki o jakości 90 | 5 sztuk o jakości 100 |
+| Czas od podlania | 22 s | 22 s |
 
-Podane czasy liczą się od podlania. Wartości w tabeli dotyczą uprawy bez ulepszeń.
+**Żyzna gleba** dodaje jednego ziemniaka z każdej grządki na poziom, najwyżej dziesięć. **Zraszacze** i **szklarnia** skracają wzrost.
 
-| Odmiana | Czas | Bez nawozu | Z nawozem za 1 zł | Kiedy ją wybrać |
-| --- | ---: | --- | --- | --- |
-| Złota | 22 s | 4 szt. o jakości 90 | 5 szt. o jakości 100 | Pięć porcji mieści się w jednej opłacie za materiały. |
-| Wczesna | 15 s | 3 szt. o jakości 84 | 4 szt. o jakości 94 | Szybki zbiór, gdy brakuje gotówki lub surowca. |
-| Olbrzym | 34 s | 6 szt. o jakości 87 | 7 szt. o jakości 97 | Więcej sztuk na pojedynczy zbiór Mai za stałą stawkę. |
-
-Wszystkie nowe pola zaczynają od Złotej. **Żyzna gleba** dodaje jednego ziemniaka z każdej grządki na poziom, najwyżej sześć. **Zraszacze** i **szklarnia** skracają wzrost każdej odmiany.
+Stan grządki widać z daleka bez napisów (`World/Crop`): trawa i chwasty, równe bruzdy, sadzonki, dwa rozmiary krzaków i wielkie krzaki z ziemniakami wystającymi z ziemi. Między stanami grządka podskakuje, a gotowa do zbioru lekko się kołysze.
 
 ### Więcej z tego samego pola
 
-Cztery ulepszenia z 0.10.0 działają każde inaczej, żeby nie zlewały się ze sobą (`Boosts`).
+Cztery ulepszenia działają każde inaczej, żeby nie zlewały się ze sobą (`Boosts`).
 
 | Ulepszenie | Co widać na farmie | Działanie | Rozdział |
 | --- | --- | --- | ---: |
-| Dzwon na polu | Dzwon na słupie przy alejce, karta z czasem na ekranie | Gracz dzwoni klawiszem **B** z dowolnego miejsca albo **E** przy dzwonie. Uprawy rosną, a rolnicy pracują dwa razy szybciej przez 15–50 s. Potem minuta przerwy | 4 |
+| Dzwon na polu | Dzwon na słupie przy alejce, a nad nim znaczek, gdy jest gotowy | Gracz dzwoni klawiszem **E** przy dzwonie. Uprawy rosną, a rolnicy pracują dwa razy szybciej przez 15–50 s. Potem minuta przerwy | 4 |
 | Cieńsze plasterki | Więcej sztuk w skrzyni na towary | 10% więcej towaru na poziom, od plasterków aż po paczki | 4 |
 | Podwójny plon | Złota rama i iskry przy grządce | Losowana przy sadzeniu: 5% na poziom, najwyżej 50%. Grządka daje dwa razy więcej | 5 |
 | Ule | Trzy ule i pszczoły lecące na pole | Kończą wzrost na polu, na którym najwięcej zostało do zbioru | 6 |
 
-Dzwon wymaga co najmniej jednego rolnika. Pszczoły można zatrzymać przełącznikiem na ich karcie.
+Dzwon wymaga co najmniej jednego rolnika.
 
 ### Praca ręczna
 
-Trzymany LPM na grządce wykonuje następny potrzebny etap: kopanie, sadzenie, podlewanie, nawożenie, strząsanie stonki albo zbiór. Każdy etap ma własny odgłos i wybuch ziemi, wody albo liści. Szerszy strumień obrabia kilka grządek naraz. Zebrany plon wyskakuje z ziemi prosto w strumień. Gdy zbiornik jest zajęty innym towarem, zbiór czeka, a gra mówi dlaczego.
+Trzymany LPM na grządce wykonuje następny potrzebny etap: kopanie, sadzenie, podlewanie, nawożenie albo zbiór. Każdy etap ma własny odgłos i wybuch ziemi, wody albo liści. Szerszy strumień obrabia kilka grządek naraz. Zebrany plon wyskakuje z ziemi prosto w strumień. Gdy zbiornik jest zajęty innym towarem, zbiór czeka, a gra mówi dlaczego.
 
 ## Taśma
 
@@ -134,17 +145,15 @@ Produkcja to jedna taśma w garażu: lej po lewej, od jednej do sześciu maszyn,
 
 ### Korba
 
-Każda maszyna zaczyna z korbą. Jeden obrót trwa 0,8 s i przepuszcza jeden rząd. Wskaźnik biegnie po pasku, a zielone pole zajmuje od 56% do 86% obrotu.
+Każda maszyna zaczyna z korbą: kołem z czerwonym uchwytem po lewej stronie. Trzymany LPM kręci nią tak długo, jak chce gracz. Lewa ręka trzyma uchwyt i idzie za nim.
 
-| Jak kręcisz | Efekt |
+| Chwila | Czas jednego obrotu |
 | --- | --- |
-| Kliknięcie w zielonym polu | Obrót kończy się od razu, a seria rośnie |
-| Trzy dobre obroty z rzędu | Jeden rząd więcej na obrót, najwyżej trzy dodatkowe |
-| Kliknięcie za wcześnie | Obrót przepada, seria wraca do zera |
-| Przytrzymanie przycisku | Pełne obroty jeden po drugim, bez serii |
-| Dobry obrót frytkownicy | +5 punktów jakości dla usmażonych rzędów |
+| Początek | 0,7 s, a pierwszy obrót jest krótszy, żeby skutek było widać od razu |
+| Po czterech sekundach | 0,26 s |
+| Po puszczeniu | Koło traci pęd w pół sekundy |
 
-**Sprawne ręce** dodają jeden rząd na obrót za poziom. Chipsów nie da się przypalić.
+Jeden obrót przepuszcza jeden rząd. **Sprawne ręce** dodają jeden rząd na obrót za poziom. Do 0.11.0 korba miała wskaźnik, zielone pole i serię trafień. Dla nowego gracza był to drugi, niewyjaśniony system obok odkurzacza, więc został sam ruch, który przyspiesza.
 
 ### Silniki
 
@@ -152,7 +161,7 @@ Każda maszyna zaczyna z korbą. Jeden obrót trwa 0,8 s i przepuszcza jeden rz�
 
 Najwolniejsza maszyna wyznacza tempo. Zator rośnie do tyłu, dlatego gra zawsze wskazuje maszynę najbliżej paczek, przed którą czeka kolejka: pięć rzędów przy silniku albo piętnaście przy korbie.
 
-Silnik i jego następne poziomy kupuje się klawiszem **F** przy maszynie albo w sklepie. Kampania proponuje go od razu po każdej maszynie. Korba działa także przy maszynie z silnikiem i dodaje swoje rzędy do jego pracy.
+Silnik i jego następne poziomy kupuje się klawiszem **E** przy maszynie albo w drzewku. Kampania proponuje go od razu po każdej maszynie. Korba działa także przy maszynie z silnikiem i dodaje swoje rzędy do jego pracy.
 
 **Miejsce przed maszyną.** Gdy maszyna albo ta przed nią działa na korbę, rzędy układają się w stos i mieści się ich 20, czyli cały lej. Gracz obrabia całą porcję na jednej maszynie i przechodzi do następnej. Między dwoma silnikami rzędy jadą w zwykłych odstępach. Przy pełnym miejscu karta maszyny mówi, którą korbą zakręcić.
 
@@ -160,19 +169,18 @@ Silnik i jego następne poziomy kupuje się klawiszem **F** przy maszynie albo w
 
 **Rozpęd** rośnie przez 45 s, dopóki paczki spadają bez przerw dłuższych niż 4 s, i przyspiesza całą linię najwyżej o 30%. Po zatrzymaniu znika w 12 s. Pokazuje go zegar na ścianie.
 
-Co 45. rząd wiezie **rekordową bulwę**. Kliknięta daje premię równą wartości czterech rzędów najlepszych paczek wybranego smaku. Nieklikniętej nic nie zabiera: rząd daje zwykłe paczki.
+Co 45. rząd wiezie **rekordową bulwę**. Kliknięta daje premię równą wartości czterech rzędów najlepszych paczek. Nieklikniętej nic nie zabiera: rząd daje zwykłe paczki.
 
 ### Skrzynia na towary
 
 Na końcu taśmy stoi jedna długa skrzynia **TOWARY**. Mieści 250 sztuk, a każdy z 12 poziomów dodaje 250, do 3250. Przyjmuje każdy rodzaj towaru, każdy smak i surowe ziemniaki naraz, więc nowa maszyna ani zmiana smaku nie zatrzymują taśmy. Taśma staje dopiero, gdy skrzynia jest pełna.
 
-Z tej jednej skrzyni bierze każdy: gracz, kierowca, kurier, automat, dron dostawczy i sprzedawczyni. Najpierw wychodzi najstarszy rodzaj. Paczki zamówione przez miasto czekają na drona dostawczego.
+Z tej jednej skrzyni bierze każdy: gracz, kierowca, kurier, dron dostawczy i sprzedawczyni. Najpierw wychodzi najstarszy rodzaj. Paczki na jeden lot czekają na drona dostawczego.
 
 | Klawisz | Działanie |
 | --- | --- |
 | LPM / PPM | Wciąga towar do zbiornika / wrzuca go z powrotem |
-| E | Otwiera listę |
-| F | Kupuje następny poziom |
+| E | Otwiera listę, a w niej następny poziom |
 
 **Lista** pokazuje każdy rodzaj towaru: obrazek, nazwę, liczbę sztuk, średnią jakość i przycisk **Weź**. Bierze tyle, ile zmieści się w zbiorniku. Pod listą jest przycisk **Włóż wszystko** i powiększenie skrzyni.
 
@@ -193,11 +201,11 @@ Do kosza wsypują gracz (PPM), rolnicy i drony. Dron leci do najbliższego kosza
 
 ## Skrzynia na plony
 
-Przy polu stoi jedna szeroka skrzynia na 100 surowych ziemniaków. Każdy z ośmiu poziomów dodaje 100, do 900. **PPM** wsypuje tylko tyle sztuk, ile się zmieści, a **LPM** je wciąga. **F** włącza podajnik do leja. Skrzynia zapamiętuje każdą sztukę i jej ocenę. Widoczna jest górna warstwa. Cały zapas trafia do zapisu.
+Przy polu stoi jedna szeroka skrzynia na 100 surowych ziemniaków. Każdy z ośmiu poziomów dodaje 100, do 900. **PPM** wsypuje tylko tyle sztuk, ile się zmieści, a **LPM** je wciąga. **E** kupuje następny poziom. Podajnik do leja bierze z niej sam. Skrzynia zapamiętuje każdą sztukę i jej ocenę. Widoczna jest górna warstwa. Cały zapas trafia do zapisu.
 
 Do 0.8.1 plony miały dwie komory, a towar leżał w stojaku na końcu taśmy i w trzech skrzyniach na regale. Gracz nie wiedział, czemu jest ich kilka, dlatego od 0.9.0 każdy rodzaj zapasu ma jedno miejsce.
 
-W skupie **PPM** sprzedaje towar ze zbiornika, a **F** wszystko ze skrzyni na towary. Każda partia ma własną cenę zależną od jakości. Ręczna wysyłka, kurier, automat z chipsami i sprzedaż ze zbiornika zaliczają paczki do jednej serii zamówień.
+W skupie **PPM** sprzedaje towar ze zbiornika, a **E** wszystko ze skrzyni na towary. Każda partia ma własną cenę zależną od jakości. Każda droga sprzedaży zalicza paczki do jednej serii zamówień.
 
 ## Finanse
 
@@ -216,19 +224,17 @@ W skupie **PPM** sprzedaje towar ze zbiornika, a **F** wszystko ze skrzyni na to
 | Pierwsze zamówienie na 12 paczek | 18 zł |
 | Pomoc przy dostawie, gdy brakuje na sadzeniaki | 3 zł |
 
-Doba trwa osiem minut i zaczyna się o 7 rano. Cena paczki zmienia się w czterodniowym cyklu o 0, +1, −1 i +2 zł. Jakość od 95 dodaje 2 zł, od 80 dodaje 1 zł, od 60 nie zmienia ceny, niższa odejmuje 3 zł. Wartość surowych ziemniaków zaokrągla się w dół dla całej partii.
+Doba trwa osiem minut i zaczyna się o 7 rano. Ceny nie zależą od dnia. Jakość od 95 dodaje 2 zł, od 80 dodaje 1 zł, od 60 nie zmienia ceny, niższa odejmuje 3 zł. Wartość surowych ziemniaków zaokrągla się w dół dla całej partii.
 
-Prąd kosztuje tylko wtedy, gdy rząd przepuści maszyna z silnikiem. Praca korbą jest darmowa. Licznik jest wspólny dla całej linii i przechodzi na następną dobę. **Oszczędne maszyny** zmniejszają koszt oleju o 10% za poziom, najwyżej o połowę, i dają 5 sztuk więcej za każdą złotówkę prądu.
+Prąd kosztuje tylko wtedy, gdy rząd przepuści maszyna z silnikiem. Praca korbą jest darmowa. Licznik jest wspólny dla całej linii i przechodzi na następną dobę.
 
-Pierwszego dnia pięć nawożonych ziemniaków daje na surowo 7 zł, a jako paczki 35 zł. Sadzenie i nawóz kosztują 2 zł, a materiały na paczki 8 zł.
+Pięć nawożonych ziemniaków daje na surowo 7 zł, a jako paczki 35 zł. Sadzenie i nawóz kosztują 2 zł, a materiały na paczki 8 zł.
 
 ### Tempo
 
-Od 0.11.0 gracz zarabia sam znacznie więcej, dlatego większość cen wzrosła od 1,8 do 3 razy. Symulacja z powolnym graczem: garaż po 5 minutach, sześć maszyn po 11, kierowca po 16, pierwsze 30 grządek po 1 godzinie i 22 minutach, wszystkie 54 po 2 godzinach i 54 minutach. Po drodze jest około 580 zakupów, a najdłuższa przerwa między nimi to około 5 minut.
+Symulacja z powolnym graczem: garaż po 5 minutach, sześć maszyn po 11, pierwsze 30 grządek po 1 godzinie i 20 minutach, wszystkie 54 po 2 godzinach i 52 minutach. Po drodze jest około 550 zakupów, a najdłuższa przerwa między nimi to 4,8 minuty. Uproszczenia z 0.12.0 nie zmieniły tempa, więc ceny zostały takie jak w 0.11.0.
 
-Druga próba prowadzi prawdziwe sterowanie (mysz, klawisz Q, drzewko) przez 45 minut gry. Garaż po 4–5 minutach, wszystkie maszyny po 13, a od czwartej minuty ani jednej sekundy bez czegoś do zrobienia. Liczby są orientacyjne, bo żadna próba nie zna ruchów prawdziwego gracza.
-
-Pełna farma z zatrudnionymi ludźmi i najwyższymi poziomami daje bez udziału gracza 137 ziemniaków i 240 paczek na sekundę, tak jak w 0.10.0.
+Druga próba prowadzi prawdziwe sterowanie (mysz, klawisze Q i E, drzewko) przez 40 minut gry. Garaż po 4–5 minutach, wszystkie maszyny po 12, a po drugiej minucie najdłuższa chwila bez zajęcia trwała dwie sekundy. Liczby są orientacyjne, bo żadna próba nie zna ruchów prawdziwego gracza.
 
 ## Rozwój długoterminowy
 
@@ -240,23 +246,23 @@ Zamówienie numer n (od zera) wymaga 12 + 6n paczek i daje 18 + 12n + n² zł. O
 
 ### Ulepszenia z poziomami
 
-Każdy poziom kosztuje więcej od poprzedniego: cena pierwszego poziomu razy wzrost za każdy kupiony. Pełna lista jest w [tabeli ulepszeń](#ulepszenia-w-wersji-0110).
+Każdy poziom kosztuje więcej od poprzedniego: cena pierwszego poziomu razy wzrost za każdy kupiony. Pełna lista jest w [tabeli ulepszeń](#ulepszenia-w-wersji-0120).
 
 ### Smaki
 
-| Smak | Przepis | Dopłata do ceny paczki | Przyprawy za 5 paczek |
+| Smak | Przepis | O ile drożeje każda paczka | Przyprawy na każde 5 paczek |
 | --- | ---: | ---: | ---: |
-| Solone | 0 zł | 0 zł | 0 zł |
-| Papryka | 3 600 zł | 3 zł | 1 zł |
-| Ser i cebula | 42 000 zł | 6 zł | 2 zł |
-| Ostre chilli | 180 000 zł | 11 zł | 4 zł |
-| Trufla | 750 000 zł | 20 zł | 8 zł |
+| Solone | 0 zł | – | 1 zł |
+| Papryka | 3 600 zł | +3 zł | +1 zł |
+| Ser i cebula | 42 000 zł | +3 zł | +1 zł |
+| Ostre chilli | 180 000 zł | +5 zł | +2 zł |
+| Trufla | 750 000 zł | +9 zł | +4 zł |
 
-Smak nadaje solniczka. Moda zmienia się co dobę i obejmuje po kolei płatne smaki. Modny smak kosztuje o połowę więcej. Ceny liczą się dokładnie, a zaokrągla się wartość całej partii.
+Przepis kupuje się raz i działa od razu na wszystkie paczki. Solniczka używa znanych smaków po kolei, więc skrzynia zapełnia się torebkami w różnych kolorach. Z kompletem paczka jest droższa o 20 zł, tak jak dawna trufla. Do 0.11.0 gracz wybierał smak i śledził modę dnia, a najdroższy smak i tak był zawsze najlepszy.
 
 ### Zarobek przy wyłączonej grze
 
-Gra mierzy tempo zarobku ze sprzedaży bez udziału gracza, po odjęciu kosztów i z pominięciem inwestycji. Po co najmniej minucie przerwy wypłaca 10% tego tempa, najwyżej za 2 godziny. Potrzebny jest działający kierowca, kurier, automat z chipsami albo skup nadwyżek. Wypłata następuje raz, przy uruchomieniu gry. F9 jej nie powtarza.
+Gra mierzy tempo zarobku ze sprzedaży bez udziału gracza, po odjęciu kosztów i z pominięciem inwestycji. Po co najmniej minucie przerwy wypłaca 10% tego tempa, najwyżej za 2 godziny. Potrzebny jest działający kierowca, kurier, sprzedawczyni albo skup nadwyżek. Wypłata następuje raz, przy uruchomieniu gry. F9 jej nie powtarza.
 
 ### Złote ziemniaki
 
@@ -270,13 +276,14 @@ Farma pracuje także wtedy, gdy drzewko lub menu jest otwarte. Zatrzymuje ją ty
 
 Do 0.10.0 sklep był listą działów, półek i kart. Gracz trzy razy zgłaszał, że zlewa się w całość, dlatego 0.11.0 zastępuje go jednym obrazem (`Player/UpgradeTree`, `Player/TreeCard`). Otwiera go **Q** z każdego miejsca.
 
-- W środku jest **Nowa grządka**. Siedem gałęzi ma własne kolory i nazwy: Pole, Ty, Ludzie, Taśma, Sprzedaż, Drony i Smaki.
+- W środku jest **Nowa grządka**. Siedem gałęzi ma własne kolory i nazwy: Pole, Ty, Ludzie, Maszyny, Sprzedaż, Drony i Smaki.
 - Widać tylko to, co można kupić, i jeden krok dalej. Zakup odsłania następne kółka z animacją, iskrami i dźwiękiem coraz wyższym przy kolejnych poziomach.
 - Kółko pokazuje obrazek, nazwę i cenę. Zielona cena: stać Cię. Żółta: jeszcze nie. Kłódka: rozdział. Łuk wokół kółka to poziom, chorągiewka to cel kampanii.
 - Kliknięcie kupuje, przytrzymanie kupuje dalej, coraz szybciej.
 - Karta przy kółku ma jedno zdanie, liczbę „teraz → po zakupie”, najbliższy próg i pasek oszczędzania z czasem. Staje po tej stronie, na której zasłania najmniej rzeczy do kupienia.
 - Przeciąganie, WASD i kółko myszy przesuwają i przybliżają widok, spacja pokazuje całość.
-- Pozostałe zakładki to Pola, Ludzie, Miasto, Dzisiaj i Od nowa. Pojawiają się, gdy są potrzebne.
+- Pozostałe zakładki to Ludzie, Miasto i Od nowa. Pojawiają się, gdy są potrzebne. Strony Pola i Dzisiaj zniknęły w 0.12.0: pierwsza służyła odmianom, a druga powtarzała plan pod Tabem.
+- To samo można kupić na farmie klawiszem **E**, stojąc przy maszynie, skrzyni, koszu, leju albo aucie.
 
 Trzy polecane zakupy są na planie pod Tabem: krok kampanii, najtańszy zakup, który pomaga najsłabszemu miejscu farmy, i najtańsze ulepszenie posiadanego sprzętu.
 
@@ -290,7 +297,6 @@ Zasada: jedna rzecz na farmie to jeden zakup. Część nie ma własnej ceny i do
 | Drony zbieracze | Kolejny dron co dwa poziomy, razem pięć | 2 |
 | Zraszacze | Szklarnia, +10% na poziom | 8 |
 | Kurier | Wysyłka na paletach, +10 zł za każde 20 paczek na poziom | 5 |
-| Oszczędne maszyny | Oszczędny prąd | 1 |
 | Marka | Certyfikat jakości, +1 zł co cztery poziomy | 12 |
 | Zaufanie klientów | Zaufanie miasta, +10% na poziom | 5 |
 
@@ -309,16 +315,16 @@ Plan pokazuje pięć miejsc, a z taśmą z pola sześć, z tempem, zapełnieniem
 
 ### Pracownicy
 
-Okno otwiera klawisz **K** albo zakładka **Ludzie** pod **Q**. Maja zawsze pracuje na polu, kierowca zawsze jeździ. Siedmioro pozostałych gracz przydziela do jednej z czterech prac.
+Okno to zakładka **Ludzie** pod **Q**. Maja zawsze pracuje na polu, kierowca zawsze jeździ. Siedmioro pozostałych gracz przydziela do jednej z czterech prac.
 
 | Praca | Czas zadania | Co robi |
 | --- | ---: | --- |
-| Pole | 8 s | Kolejno: zbiór, stonka, podlewanie, kopanie z sadzeniem, nawożenie. Plon trafia do kosza albo skrzyni na plony, a gdy są pełne, prosto do skupu |
+| Pole | 8 s | Kolejno: zbiór, podlewanie, kopanie z sadzeniem, nawożenie. Plon trafia do kosza albo skrzyni na plony, a gdy są pełne, prosto do skupu |
 | Taśma | 10 s | Pomaga maszynie z zatorem, potem maszynie bez silnika, potem najwolniejszej. Bez silnika przepuszcza rzędy jak korba, z silnikiem dodaje 0,6 podstawowej szybkości |
-| Noszenie | 7 s | Robi pierwszą z prac, której nie wykonuje maszyna: dosypuje do leja po 10 (bez podajnika), oddaje obierki od 20 sztuk (bez skrobiarni), sprzedaje po 10 ziemniaków, gdy skrzynia na plony jest pełna w ponad 80% (bez nadwyżki do skupu), zbiera do 10 rozsypanych ziemniaków (bez drona) |
+| Noszenie | 7 s | Robi pierwszą z prac, której nie wykonuje maszyna: dosypuje do leja po 10 (bez podajnika), sprzedaje po 10 ziemniaków, gdy skrzynia na plony jest pełna w ponad 80% (bez nadwyżki do skupu), zbiera do 10 rozsypanych ziemniaków (bez drona) |
 | Stoisko | 10 s | Sprzedaje po 10 sztuk towaru ze skrzyni po zwykłej cenie, a bez towaru nadmiar ziemniaków ponad 60 |
 
-Podane czasy dotyczą pierwszego poziomu. Każdy poziom szkolenia dodaje 20% szybkości, a ulubiona praca przyspiesza o połowę. Skończone zadanie kosztuje 1 zł. Przy pustej kasie zbiór i sprzedaż idą dalej bez wypłaty, więc farma nie staje, a płace nie robią długu. Kto przez 3 sekundy nie ma pracy na swoim stanowisku, pomaga na polu, kończy zaczętą grządkę i wraca. Rolnicy bez zadania obchodzą grządki. Pracownicy omijają grządki, przy których jest gracz, Maja lub inny pracownik, i pola w trybie ręcznym. Postacie na farmie pokazują pracę, a o jej wyniku decydują zegary w `Staff`.
+Podane czasy dotyczą pierwszego poziomu. Każdy poziom szkolenia dodaje 20% szybkości, a ulubiona praca przyspiesza o połowę. Skończone zadanie kosztuje 1 zł. Przy pustej kasie zbiór i sprzedaż idą dalej bez wypłaty, więc farma nie staje, a płace nie robią długu. Kto przez 3 sekundy nie ma pracy na swoim stanowisku, pomaga na polu, kończy zaczętą grządkę i wraca. Rolnicy bez zadania obchodzą grządki. Pracownicy omijają grządki, przy których jest gracz, Maja lub inny pracownik. Postacie na farmie pokazują pracę, a o jej wyniku decydują zegary w `Staff`.
 
 ### Od grządki do garażu
 
@@ -332,61 +338,54 @@ Na grządkach pracują tylko ludzie. Do 0.8.1 robiły to też sadzarka, dozownik
 
 Podział pracy jest stały: rolnik obsługuje grządki, zraszacze podlewają, dron zbiera to, co leży na ziemi, taśma z pola wozi. Co szósty wykopany ziemniak rolnik przeoczy: dostajesz go dodatkowo, obok grządki. Dron po niego przyleci, a bez drona zabierze go rolnik. Rolnicy czekają ze zbiorem tylko wtedy, gdy na ziemi leży za dużo ziemniaków: 40, a z każdym dronem o 10 więcej.
 
-Maja wybiera grządkę według tej samej kolejności co inni rolnicy: zbiór, stonka, podlewanie, sadzenie, nawożenie. Zostaje przy niej, dopóki jest tam coś do zrobienia, i nie zawraca w pół drogi. Omija grządki zajęte przez gracza i innych rolników. Po zbiorze od razu kopie, sadzi i podlewa tę samą grządkę, a plon wozi w **taczce**. Taczka mieści plon z sześciu grządek, najmniej 30 sztuk. Do kosza, skrzyni lub leja jedzie dopiero z pełną albo wtedy, gdy nie ma już nic do zrobienia. Jeśli jakaś grządka dojrzeje w ciągu 5 sekund, czeka na nią. Gracz wybiera cel w oknie pracowników. Przy pełnej skrzyni sprzedaje ładunek w skupie. Pozostali rolnicy robią to samo i mają własne taczki. Dopóki nie działa żaden dron zbieracz, rolnicy zabierają też ziemniaki leżące przy grządkach. Każda dostawa zwiększa tempo pracy i ruchu Mai o 10 punktów procentowych, maksymalnie o 60%. Od 0.8.0 nie robi przerw po dostawach.
+Maja wybiera grządkę według tej samej kolejności co inni rolnicy: zbiór, podlewanie, sadzenie, nawożenie. Zostaje przy niej, dopóki jest tam coś do zrobienia, i nie zawraca w pół drogi. Omija grządki zajęte przez gracza i innych rolników. Po zbiorze od razu kopie, sadzi i podlewa tę samą grządkę, a plon wozi w **taczce**. Taczka mieści plon z sześciu grządek, najmniej 30 sztuk. Rozładować się jedzie dopiero z pełną albo wtedy, gdy nie ma już nic do zrobienia. Jeśli jakaś grządka dojrzeje w ciągu 5 sekund, czeka na nią. Cel wybiera sama: kosz przy polu, potem lej, dopóki nie ma podajnika, potem skrzynia na plony. Gdy wszędzie jest pełno, sprzedaje ładunek w skupie. Pozostali rolnicy robią to samo i mają własne taczki. Dopóki nie działa żaden dron zbieracz, rolnicy zabierają też ziemniaki leżące przy grządkach. Każda dostawa zwiększa tempo pracy i ruchu Mai o 10 punktów procentowych, maksymalnie o 60%. Od 0.8.0 nie robi przerw po dostawach.
 
 ### Linia i wysyłka
 
 Zasady maszyn opisuje sekcja [Taśma](#taśma). **Podajnik do leja** co chwilę dosypuje ziemniaki ze skrzyni na plony, a każdy z 14 poziomów robi to o 20% częściej. **Tab** pokazuje taśmę na żywo i tempo każdej maszyny.
 
-Kurier rozpoczyna odliczanie po pojawieniu się towaru w skrzyni i zabiera wszystko naraz. Ręczna wysyłka zeruje odliczanie. Przy 41 paczkach i piątym poziomie kuriera można uzyskać premię za dwie pełne dwudziestki. Jeżeli automat z chipsami zdąży sprzedać jedną paczkę z dopłatą 2 zł, pozostałe 40 zostawi aktywnemu kurierowi. Po wstrzymaniu kuriera może sprzedawać dalej. Sprzedaż surowych ziemniaków nie wlicza się do zamówień.
+Kurier rozpoczyna odliczanie po pojawieniu się towaru w skrzyni i zabiera wszystko naraz. Ręczna wysyłka zeruje odliczanie. Przy 41 paczkach i piątym poziomie kuriera premia należy się za dwie pełne dwudziestki. Sprzedaż surowych ziemniaków nie wlicza się do zamówień.
 
 ### Sprzedawcy
 
-Pięć urządzeń sprzedaje bez udziału gracza. Każde ma inne zadanie.
+Cztery urządzenia i osoby sprzedają bez udziału gracza. Każde ma inne zadanie, dlatego nie trzeba wybierać, kto co bierze.
 
 | Kto | Co sprzedaje | Cena | Tempo | Ograniczenie |
 | --- | --- | --- | --- | --- |
 | **Kierowca** | Wszystko ze skrzyni na towary i ziemniaki ze skrzyni na plony | O 20% wyższa | Kurs do miasta trwa 40 s, z każdym poziomem krócej | Mieści 20 sztuk, z każdym poziomem o 10 więcej |
 | **Kurier** | Wszystko ze skrzyni na towary naraz | Zwykła, od piątego poziomu z premią | Co 30 s | Nie bierze plonów z pola |
 | **Nadwyżka do skupu** | Tylko surowe ziemniaki | Zwykła | Co 12 s | 10 sztuk na poziom |
-| **Automat z chipsami** | Pojedyncze paczki | O 2 zł wyższa | Po jednej | Wolny przy dużej produkcji |
-| **Dron dostawczy** | Paczki zamówione w umowach z miastem | Według umowy | Co 10 s | Nie sprzedaje niczego poza umowami |
+| **Dron dostawczy** | Paczki na umowy z miastem | Według umowy | Co 10 s | Nie sprzedaje niczego poza umowami |
 
-**Kierowca** jest pierwszą automatyczną sprzedażą w kampanii i jedyną, która łączy ziemniaki z paczkami. Ładuje towar przed ziemniakami, po jednym rodzaju naraz. Rusza z pełnym autem albo po 12 s postoju z ładunkiem. Cena liczy się przy załadunku, a pieniądze przychodzą w połowie kursu. Rozpoczęty kurs zawsze się kończy, także po wstrzymaniu kierowcy. Po otwarciu garażu zostawia 60 ziemniaków dla taśmy, a gdy działa dron dostawczy, także paczki na jeden jego lot. Sprzedaż paczek zalicza się do zamówień i palet.
+**Kierowca** jest pierwszą automatyczną sprzedażą w kampanii i jedyną, która łączy ziemniaki z paczkami. Ładuje towar przed ziemniakami, po jednym rodzaju naraz. Rusza z pełnym autem albo po 12 s postoju z ładunkiem. Cena liczy się przy załadunku, a pieniądze przychodzą w połowie kursu. Rozpoczęty kurs zawsze się kończy, także w czasie przerwy. Gracz może dorzucić towar prosto na pakę. Po otwarciu garażu zostawia 60 ziemniaków dla taśmy, a gdy działa dron dostawczy, także paczki na jeden jego lot. Sprzedaż paczek zalicza się do zamówień i palet.
 
 ### Drony
 
-Wszystkie drony startują z pomostu **DRONY** przy skrzyni na plony. Każdy ma własny włącznik na swojej karcie w drzewku.
+Wszystkie drony startują z pomostu **DRONY** przy skrzyni na plony.
 
 | Dron | Co robi |
 | --- | --- |
-| Zbieracz | Zabiera do najbliższego kosza albo skrzyni na plony ziemniaki rozsypane obok grządek i w całym obejściu. Omija pola w trybie ręcznym (z metrowym pasem wokół), grządkę, przy której pracuje gracz, i wnętrze garażu. Dolatuje na miejsce, zabiera wszystko w promieniu półtora metra i dopiero wtedy wraca z ładunkiem. Pierwszy poziom unosi 4 sztuki, każdy następny o 2 więcej i leci o 5% szybciej. Zbiera też ziemniaki leżące na innych ziemniakach. Przy pełnej skrzyni oddaje ładunek w skupie, więc nic nie zostaje na ziemi. Co drugi poziom dochodzi kolejny dron, najwyżej pięć naraz. Dwa drony nigdy nie lecą w to samo miejsce. |
-| Strażnik | Przepędza stonkę. Bez pracy patroluje pola. |
-| Dostawczy | Co 10 s zabiera ze skrzyni na towary 3 paczki na poziom i wiezie je klientowi, który zamówił ten smak. |
+| Zbieracz | Zabiera do najbliższego kosza albo skrzyni na plony ziemniaki rozsypane obok grządek i w całym obejściu. Omija grządkę, przy której pracuje gracz, i wnętrze garażu. Dolatuje na miejsce, zabiera wszystko w promieniu półtora metra i dopiero wtedy wraca z ładunkiem. Pierwszy poziom unosi 4 sztuki, każdy następny o 2 więcej i leci o 5% szybciej. Zbiera też ziemniaki leżące na innych ziemniakach. Przy pełnej skrzyni oddaje ładunek w skupie, więc nic nie zostaje na ziemi. Co drugi poziom dochodzi kolejny dron, najwyżej pięć naraz. Dwa drony nigdy nie lecą w to samo miejsce. |
+| Strażnik | Łapie okazję, na którą gracz nie zdążył, i przynosi od 50% do 100% nagrody. Bez pracy patroluje pola. |
+| Dostawczy | Co 10 s zabiera ze skrzyni na towary 3 paczki na poziom i wiezie je pierwszemu klientowi z umową. |
 
-Każde pole przyspiesza zbieracze i strażnika o 25%, więc większa farma nie potrzebuje osobnych ulepszeń szybkości. Dron deszczowy i stacja zniknęły w 0.9.0: wzrost przyspieszają zraszacze, a loty poziomy zbieraczy.
-
-### Stonka
-
-To dodatek, nie zadanie: od 0.7.2 nie ma jej w kampanii ani wśród podpowiedzi, co robić dalej.
-
-Pojawia się po otwarciu garażu, gdy farma ma dwa pełne pola. Rój trzech owadów siada na jednej rosnącej grządce i każdy zjada jednego ziemniaka z najbliższego zbioru. Zostaje zawsze co najmniej jeden. Przy dwóch polach rój nadlatuje co minutę, a z każdym polem częściej, przy dziesięciu co około 7 s. Gracz strząsa stonkę strumieniem i dostaje 1 zł za owada. Po dojrzeniu plonu strat nie da się już cofnąć. Stonka nie niszczy grządek ani maszyn.
+Każde pole przyspiesza zbieracze o 25%, więc większa farma nie potrzebuje osobnych ulepszeń szybkości.
 
 ### Umowy z miastem
 
-Na tablicy **MIASTO** i na zakładce **Miasto** są zawsze trzy oferty. Pierwszy klient chce smaku, który właśnie produkujesz, pozostali dowolnego kupionego przepisu.
+Na tablicy **MIASTO** i na zakładce **Miasto** są zawsze trzy oferty. Każdy klient weźmie paczki o dowolnym smaku.
 
 - Zapłata to zwykła cena paczki z premiami, powiększona o 40%, 50% albo 60%. Im większa oferta, tym większa dopłata. Każdy poziom **Zaufania klientów** od piątego dodaje 10 punktów.
 - Najmniejsza oferta zaczyna się od 6 paczek i rośnie o 2 z każdą wykonaną umową, do 60. Druga jest o połowę większa, trzecia dwa razy większa.
 - Pieniądze przychodzą po całej dostawie. Jakość paczek nie ma znaczenia, więc umowy przyjmą też słabsze partie.
 - Paczki z umów liczą się również do zwykłego zamówienia.
-- Klient, którego smaku nie produkujesz, czeka 4 minuty. Potem oferta się zmienia, a za wysłane już paczki dostajesz zwykłą cenę. Tak samo działa przycisk **Inna oferta**.
+- Wystrzelone w tablicę paczki idą do pierwszej otwartej umowy.
 
-### Obierki i skrobia
+### Obierki
 
-Każdy obrany ziemniak zostawia jedną obierkę w beczce obok leja. Beczka mieści 500 sztuk i po zapełnieniu nie zatrzymuje pracy. Rolnik płaci 2 zł za każde 10 obierek. **Skrobiarnia** skupuje je sama co 6 s i płaci 4 zł za 10 sztuk, a każdy kolejny poziom dodaje 2 zł.
+Każdy obrany ziemniak zostawia jedną obierkę w beczce obok leja. Beczka mieści 500 sztuk i po zapełnieniu nie zatrzymuje pracy. Rolnik ze wsi zabiera je sam co 6 s i płaci 2 zł za każde 10 obierek. Gracz niczego przy nich nie robi.
 
-## Ulepszenia w wersji 0.11.0
+## Ulepszenia w wersji 0.12.0
 
 | Gałąź | Zakup | Pierwszy poziom | Wzrost ceny | Poziomy | Działanie |
 | --- | --- | ---: | ---: | ---: | --- |
@@ -396,7 +395,7 @@ Każdy obrany ziemniak zostawia jedną obierkę w beczce obok leja. Beczka mieś
 | Pole | Podwójny plon | 1 800 zł | ×2,1 | 10 | Każdy poziom: 5% szans, że grządka urodzi dwa razy więcej. |
 | Pole | Ule | 7 500 zł | ×1,55 | 15 | Pszczoły co chwilę kończą wzrost całego pola. Na początku co 20 s, każdy poziom: 20% częściej. |
 | Pole | Skrzynia na plony | 600 zł | ×1,9 | 8 | Każdy poziom: 100 miejsc więcej na surowe ziemniaki. |
-| Pole | Dzwon na polu | 300 zł | ×1,9 | 8 | Klawisz B: całe pole pracuje dwa razy szybciej przez 15 s. Każdy poziom: 5 s dłużej. Potem minuta przerwy. |
+| Pole | Dzwon na polu | 300 zł | ×1,9 | 8 | Klawisz E przy dzwonie: całe pole pracuje dwa razy szybciej przez 15 s. Każdy poziom: 5 s dłużej. Potem minuta przerwy. |
 | Pole | Narzędzia rolników | 950 zł | ×1,75 | 12 | Każdy poziom: rolnicy pracują o 20% szybciej. Od trzeciego cała grządka, od szóstego całe pole za jednym podejściem. |
 | Pole | Taśma z pola | 600 zł | ×1,6 | 16 | Kosze przy polach i taśma nad drogą. Trzy pola, potem po jednym. |
 | Ty | Zbiornik | 80 zł | ×1,9 | 8 | Mieści 30, 45, 65, 90, 120, 160, 220 i 300 sztuk. |
@@ -410,30 +409,42 @@ Każdy obrany ziemniak zostawia jedną obierkę w beczce obok leja. Beczka mieś
 | Ludzie | Bartek, pomocnik | 700 zł | ×1,7 | 10 | Nosi to, czego nie nosi maszyna. Każdy poziom: +20% szybkości. |
 | Ludzie | Kasia, operatorka | 7 200 zł | ×1,7 | 10 | Przyspiesza maszynę, na którą czeka taśma. Każdy poziom: +20% szybkości. |
 | Ludzie | Hania, sprzedawczyni | 24 000 zł | ×1,7 | 10 | Sprzedaje towar ze skrzyni. Każdy poziom: +20% szybkości. |
-| Taśma | Silnik myjki | 55 zł | ×1,5 | 24 | Kręci sam. Pierwszy poziom ma 40% szybkości, każdy następny dodaje 20 punktów. |
-| Taśma | Silnik obieraczki | 70 zł | ×1,5 | 24 | Kręci sam. Pierwszy poziom ma 40% szybkości, każdy następny dodaje 20 punktów. |
-| Taśma | Silnik krajalnicy | 90 zł | ×1,5 | 24 | Kręci sam. Pierwszy poziom ma 40% szybkości, każdy następny dodaje 20 punktów. |
-| Taśma | Silnik frytkownicy | 140 zł | ×1,5 | 24 | Kręci sam. Pierwszy poziom ma 40% szybkości, każdy następny dodaje 20 punktów. |
-| Taśma | Silnik solniczki | 120 zł | ×1,5 | 24 | Kręci sam. Pierwszy poziom ma 40% szybkości, każdy następny dodaje 20 punktów. |
-| Taśma | Silnik pakowarki | 280 zł | ×1,5 | 24 | Kręci sam. Pierwszy poziom ma 40% szybkości, każdy następny dodaje 20 punktów. |
-| Taśma | Cieńsze plasterki | 1 200 zł | ×2,2 | 10 | Każdy poziom: 10% więcej plasterków, chipsów i paczek z tych samych ziemniaków. |
-| Taśma | Szersza taśma | 380 zł | ×3,2 | 4 | Więcej sztuk obok siebie na taśmie. Każdy poziom: jedna. |
-| Taśma | Wszystkie silniki | 6 600 zł | ×1,6 | 30 | Każdy poziom: wszystkie maszyny i taśmy +10% szybkości. |
-| Taśma | Oszczędne maszyny | 400 zł | ×2,4 | 5 | Każdy poziom: 10% mniej oleju i 5 sztuk więcej za 1 zł prądu. |
-| Taśma | Sprawne ręce | 110 zł | ×2,4 | 4 | Każdy poziom: jeden rząd więcej na jeden obrót korby. |
-| Taśma | Podajnik do leja | 1 100 zł | ×1,6 | 14 | Sam dosypuje ziemniaki ze skrzyni na plony. Każdy poziom: 20% częściej. |
-| Taśma | Skrzynia na towary | 140 zł | ×1,85 | 12 | Każdy poziom: +250 miejsc. |
+| Maszyny | Silnik myjki | 55 zł | ×1,5 | 24 | Kręci sam. Pierwszy poziom ma 40% szybkości, każdy następny dodaje 20 punktów. |
+| Maszyny | Silnik obieraczki | 70 zł | ×1,5 | 24 | Kręci sam. Pierwszy poziom ma 40% szybkości, każdy następny dodaje 20 punktów. |
+| Maszyny | Silnik krajalnicy | 90 zł | ×1,5 | 24 | Kręci sam. Pierwszy poziom ma 40% szybkości, każdy następny dodaje 20 punktów. |
+| Maszyny | Silnik frytkownicy | 140 zł | ×1,5 | 24 | Kręci sam. Pierwszy poziom ma 40% szybkości, każdy następny dodaje 20 punktów. |
+| Maszyny | Silnik solniczki | 120 zł | ×1,5 | 24 | Kręci sam. Pierwszy poziom ma 40% szybkości, każdy następny dodaje 20 punktów. |
+| Maszyny | Silnik pakowarki | 280 zł | ×1,5 | 24 | Kręci sam. Pierwszy poziom ma 40% szybkości, każdy następny dodaje 20 punktów. |
+| Maszyny | Cieńsze plasterki | 1 200 zł | ×2,2 | 10 | Każdy poziom: 10% więcej plasterków, chipsów i paczek z tych samych ziemniaków. |
+| Maszyny | Szersza taśma | 380 zł | ×3,2 | 4 | Więcej sztuk obok siebie na taśmie. Każdy poziom: jedna. |
+| Maszyny | Wszystkie silniki | 6 600 zł | ×1,6 | 30 | Każdy poziom: wszystkie maszyny i taśmy +10% szybkości. |
+| Maszyny | Sprawne ręce | 110 zł | ×2,4 | 4 | Każdy poziom: jeden rząd więcej na jeden obrót korby. |
+| Maszyny | Podajnik do leja | 1 100 zł | ×1,6 | 14 | Sam dosypuje ziemniaki ze skrzyni na plony. Każdy poziom: 20% częściej. |
+| Maszyny | Skrzynia na towary | 140 zł | ×1,85 | 12 | Każdy poziom: +250 miejsc. |
 | Sprzedaż | Kierowca | 850 zł | ×1,8 | 11 | Wozi towar do miasta, 20% drożej. Każdy poziom: +10 sztuk i +15% szybkości. |
 | Sprzedaż | Kurier | 2 000 zł | ×1,75 | 14 | Sprzedaje wszystko ze skrzyni. Każdy poziom: 20% częściej, od piątego premia za każde 20 paczek. |
 | Sprzedaż | Nadwyżka do skupu | 320 zł | ×1,7 | 10 | Co 12 s sprzedaje ziemniaki. Każdy poziom: 10 sztuk więcej. |
-| Sprzedaż | Automat z chipsami | 16 000 zł | ×1,6 | 10 | Sprzedaje paczki o 2 zł drożej. Każdy poziom: 20% szybciej. |
 | Sprzedaż | Marka | 300 zł | ×1,46 | 40 | Każdy poziom: ceny towaru +8%. Od dwunastego dopłata do paczek o jakości od 95. |
 | Sprzedaż | Zaufanie klientów | 1 000 zł | ×1,6 | 15 | Każdy poziom: nagrody za zamówienia +15%. Od piątego miasto też płaci więcej. |
-| Sprzedaż | Skrobiarnia | 6 600 zł | ×1,6 | 10 | Sama skupuje obierki. Każdy poziom: +2 zł za 10 obierek. |
 | Drony | Drony zbieracze | 1 000 zł | ×1,85 | 10 | Zbierają rozsypane ziemniaki. Każdy poziom: 2 sztuki więcej, co drugi kolejny dron. |
-| Drony | Dron strażnik | 7 200 zł | ×1,6 | 8 | Przepędza stonkę. Każdy poziom: 25% szybciej. |
-| Drony | Dron dostawczy | 14 000 zł | ×1,6 | 10 | Wozi paczki z umów. Każdy poziom: 3 paczki więcej. |
+| Drony | Dron strażnik | 7 200 zł | ×1,6 | 6 | Łapie okazję, gdy nie zdążysz, i przynosi połowę nagrody. Każdy poziom: 10 punktów więcej. |
+| Drony | Dron dostawczy | 14 000 zł | ×1,6 | 10 | Wozi paczki na umowy z miastem. Każdy poziom: 3 paczki więcej. |
 | Sprzedaż | Nocna zmiana | 4 500 zł | ×1,9 | 8 | Zarobek, gdy nie grasz. Każdy poziom: +5% i +1 godzina. |
+
+### Wycofane w 0.12.0
+
+Zniknęło to, czego skutku gracz nie widział, i wybory z jedną dobrą odpowiedzią. Zapis dostaje zwrot za kupione poziomy.
+
+| Wycofane | Dlaczego i co zostało |
+| --- | --- |
+| Automat z chipsami | Czwarty sprzedawca tej samej skrzyni. Zostali kierowca, kurier i Hania |
+| Skrobiarnia, oddawanie obierek | Parę złotych za osobny system. Rolnik zabiera obierki sam |
+| Oszczędne maszyny | Grosze na paczce, których nie widać. Olej kosztuje zawsze 0,40 zł, a prąd 1 zł za 10 sztuk |
+| Stonka | Kara, o którą nikt nie prosił. Strażnik łapie teraz okazje |
+| Odmiany ziemniaków i tryb pola | Złota wygrywała prawie zawsze. Każda grządka działa tak samo |
+| Wybór smaku i moda dnia | Najdroższy smak był zawsze najlepszy. Każdy przepis podnosi ceny na stałe |
+| Rytm korby | Drugi system obok odkurzacza. Wystarczy trzymać przycisk |
+| Przełączniki urządzeń, wybór towaru dla kierowcy, cel Mai | Maszyny działają zawsze, a ludzie sami wybierają najlepsze miejsce |
 
 ### Wycofane w 0.9.0
 
@@ -468,18 +479,24 @@ Sklep miał 54 jednorazowe zakupy. Zostały 24 urządzenia, każde z jednym dzia
 
 ## Architektura
 
-- `Vacuum`, `Mounds`, `Chances` i `Zeal` zawierają reguły odkurzacza, kopców, okazji i serii. `Suction` łączy je ze sterowaniem, a `VacuumView` i `ChanceView` rysują strumień, lecące sztuki i postacie. Format zapisu się nie zmienił: nowe pola (`change`, `chances`, `zeal`) mają w starym zapisie zero.
+- `Vacuum`, `Mounds`, `Chances` i `Zeal` zawierają reguły odkurzacza, kopców, okazji i serii. `Suction` łączy je ze sterowaniem, a `VacuumView` i `ChanceView` rysują strumień, lecące sztuki i postacie. Pola `change`, `chances` i `zeal` mają w starym zapisie zero.
+- `Clay` buduje obłe modele: kolejne bryły dodają się do pola odległości z miękkim szwem, a powierzchnia powstaje z siatki. Każdy kolor to osobna zamknięta bryła, więc krawędzie między kolorami są ostre. Siatki powstają raz, przy budowie farmy.
+- Obrys to osobne przejście `Ink` w `World.shader`: ta sama siatka powiększona wzdłuż normalnych i widziana od środka. Grubość zależy od odległości każdego wierzchołka, dlatego bardzo długie elementy (droga, tory, ogrodzenia) trzeba składać z krótkich kawałków.
+- Ziemia na farmie to mapa liczb, a nie obraz: głębokość w ścieżce, odcień trawy, odcień ziemi i przejście w łąkę (`Yard.GroundMap`). `World.shader` rysuje z niej krawędzie przy każdej klatce, więc są ostre także tuż pod nogami.
+- `Clay` i `Models.Land` liczą na wszystkich rdzeniach procesora, bo gracz czeka na zbudowanie farmy. Dostarczane im funkcje nie mogą używać obiektów Unity.
+- `Figures` zawiera postacie, `Hands` ręce, `Stall` skup, `Pictures` tablice z obrazkami, `Crop` grządki i rośliny, `Heap` kopce i kupki jako jedną siatkę, której krótsza lista trójkątów daje mniejszą kupkę. `Models.Weld` skleja części modelu w jedną siatkę na każdy materiał, a `Models.Fuse` w jedną siatkę z kolorami zapisanymi w wierzchołkach, więc pszczoła albo torebka nasion to jeden obiekt do narysowania.
 - `UpgradeTree` trzyma tabelę kółek z położeniem, rodzicem i gałęzią. Nowe ulepszenie wymaga wpisu w tej tabeli i ikony.
 - `Farm` przechowuje stan, pozycje, partie, rozliczenia i zegary. `Business` obsługuje wspólne reguły pracy ręcznej i automatycznej. Zmiany stanu zachodzą po zakończeniu czynności.
 - `Products`, `Recipes`, `Machines` i `Progress` są katalogami ScriptableObject. Kolejność pozycji odpowiada etapom produkcji i identyfikatorom zakupów. Zmiana kolejności wymaga migracji.
 - Interfejs korzysta z IMGUI. `Paint` rysuje w skali ekranu ramki, tekst i ikony z `Resources/Ui`, a `Controls` zawiera wspólne tablice, karty, przyciski i klawisze w podpowiedziach. Ikony i tła powstają z kodu w `Tools/ui`: po zmianie uruchom `node Tools/ui/build.js`. Kolejność ikon odpowiada numerom urządzeń.
 - `Ranch` w scenie Farma buduje świat, wiąże zasoby i obsługuje kamerę, sterowanie oraz HUD. `Yard` odpowiada za modele, ścieżki i animacje. Statyczne siatki są łączone według materiału. `PotatoPhysics` przypisuje każdej bulwie obiekt z Rigidbody i SphereCollider poza taśmą. Luźne sztuki mają aktywną fizykę, w czasie przenoszenia obiekty są kinematyczne. `Cargo` wyświetla paczki. Oba rodzaje modeli wracają do swoich pul.
-- `Line` przechowuje taśmę jako listę rzędów (etap, liczba, jakość, smak, położenie) i przesuwa ją krokiem najwyżej 0,05 s. `Crank` liczy rytm korby bez silnika Unity. `Conveyor` i `LineMachines` rysują taśmę i maszyny z jednej puli modeli rzędów. `LineWork` łączy je ze sterowaniem i ekranem. `Foley` odtwarza krótkie odgłosy z Resources/Foley.
+- `Line` przechowuje taśmę jako listę rzędów (etap, liczba, jakość, smak, położenie) i przesuwa ją krokiem najwyżej 0,05 s. `Crank` liczy rozpęd korby bez silnika Unity. `Conveyor` i `LineMachines` rysują taśmę i maszyny z jednej puli modeli rzędów. `LineWork` łączy je ze sterowaniem i ekranem. `Foley` odtwarza krótkie odgłosy z Resources/Foley.
 - `Staff` liczy pracę zatrudnionych osób, a `Crew` porusza ich postaciami. `Advisor` mierzy przepływ, wskazuje najsłabsze miejsce i wybiera polecane zakupy dla sklepu i planu pod Tabem (`FarmPlan`).
 - `SaveGame` zapisuje stan w JSON z plikiem tymczasowym i kopią poprzedniej wersji. Po odtworzeniu świata pracownik ponownie wyznacza cel, a gracz wraca do widoku FPP.
 - `SaveGame` ma trzy miejsca: `farma-v1.json`, `farma-v1-2.json` i `farma-v1-3.json`. Pierwsze zachowuje dawną nazwę, więc zapis sprzed 0.6.0 jest po prostu Farmą 1. Folder zależy od nazwy firmy i produktu w ustawieniach projektu, dlatego ich zmiana wymaga przeniesienia zapisów.
 - `TitleScreen`, `Intro` i `Options` to osobne ekrany gracza, a `Cinema` prowadzi kamerę. W tym czasie postać stoi, a gra nie zapisuje stanu.
 - `Lane` liczy kosze i porcje na taśmie z pola, a `LaneView` ją rysuje. `Keepsakes` i `Chronicle` zawierają pamiątki, osiągnięcia i statystyki, `Heirlooms` kryjówki i piwnicę, a okno kroniki jest w `Player/Chronicle`.
+- Format 22 usuwa z zapisu to, co wycofała wersja 0.12.0: odmiany, plany i tryby pól, stonkę, modę, wybór smaku, przełączniki urządzeń, cel Mai i towar kierowcy. Zwraca pieniądze za pozycje 47 (Automat z chipsami), 52 (Oszczędne maszyny) i 60 (Skrobiarnia). Rozpoczęte umowy biorą odtąd paczki o dowolnym smaku. Kampania wraca do pierwszego nowego kroku.
 - Format 18 dodaje pozycje 72–74 (Franek, Zosia, Staszek) i miejsca dla siedmiu pracowników w listach stanowisk, postępu i zadań. Przerwa Mai (`rest`) znika z zapisu.
 - `Boosts` zawiera dzwon, ule, podwójny plon i cieńsze plasterki, a `BoostsView` ich modele i stary płot. Format 21 dodaje pozycje 75–78, grządki 31–54, pola 11–18 z koszami i zegary dzwonu i uli. Zapis z formatu 20 zachowuje wszystko, a kampania wraca do pierwszego nowego kroku.
 - Format 20 łączy regał (`slots`) i stojak w jedną skrzynię (`outMore`), a wycofane maszyny polowe, stację, drona deszczowego i regał zamienia w poziomy tego, co je zastąpiło. Jeśli towar się nie mieści, skrzynia dostaje brakujące poziomy za darmo.

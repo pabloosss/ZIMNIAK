@@ -32,6 +32,8 @@ namespace Potato
             goalNow=game.Advice();
             RefreshTips();
         }
+        // Bought in the tree and not at some place on the farm.
+        static bool InTree(Mission m) => m.goal!=Goal.Land && m.goal!=Goal.Workshop && m.goal!=Goal.Station;
         bool GoalAffordable => goalNow!=null && goalNow.Paid && !f.Done(goalNow) && f.cash>=game.PriceOf(goalNow);
 
         static int MissionKey(Mission m) => m==null?-1:m.goal==Goal.Land?LandCard:m.goal==Goal.Buy?m.id:
@@ -52,7 +54,6 @@ namespace Potato
                 case Goal.Order: return (int)Icon.Order;
                 case Goal.Star: return (int)Icon.Golden;
                 case Goal.Contract: return Farm.Fame;
-                case Goal.Peels: return (int)Icon.Peels;
                 default: return MissionKey(m);
             }
         }
@@ -72,42 +73,63 @@ namespace Potato
                 case Goal.SellPacks: return "Sprzedaj "+m.amount+" paczek chipsów";
                 case Goal.Order: return m.amount==1?"Zrealizuj zamówienie":"Zrealizuj "+m.amount+" zamówień";
                 case Goal.Contract: return m.amount==1?"Wykonaj umowę z miastem":"Wykonaj "+m.amount+(m.amount<5?" umowy":" umów")+" z miastem";
-                case Goal.Peels: return "Oddaj "+m.amount+" obierek";
                 case Goal.Recipe: return "Kup przepis: "+rules.flavors[m.id].label;
                 default: return "Załóż nową farmę";
             }
         }
-        float GoalBottom => goalNow==null?82:goalOpen>0?144:96;
         float goalOpen;
         Mission goalSeen;
-        // One goal: a picture, a name and a bar. What it is good for shows for a while when it changes.
-        void CampaignPanel()
+        // One goal: a picture, a name and a bar. Below it the step that brings it closer.
+        void GoalCard(string step)
         {
-            const float x=20, y=18, w=330;
+            const float x=16, y=14, w=330, disc=66;
             var m=goalNow;
             if(m!=goalSeen) { goalSeen=m; goalOpen=14; }
             goalOpen-=Time.unscaledDeltaTime;
+            float bottom=y+disc+10;
             if(m==null)
             {
-                Card(x,y,w,56,dark);
-                Symbol(Icon.Star,x+8,y+5,46);
-                Text(x+62,y,w-72,55,"Masz już wszystko. Brawo!",18,cream,true);
-                return;
+                Pill(x+30,y+7,w-30,50);
+                Token((int)Icon.Star,x,y,disc,yellow);
+                Text(x+78,y+7,w-92,49,"Masz już wszystko. Brawo!",18,cream,true);
             }
-            bool story=f.mission<Campaign.Count, ready=GoalAffordable, open=goalOpen>0;
-            float h=open?118:70;
-            Card(x,y,w,h,dark);
-            if(goalPop>0) Paint.Box(x+3,y+3,w-6,h-6,Fade(good,goalPop*.45f),10);
-            Symbol(MissionIcon(m),x+8,y+8,54);
-            Text(x+70,y+6,w-82,28,MissionTitle(m),18.5f,cream,true);
-            float part=m.Paid?Mathf.Clamp01((float)f.cash/game.PriceOf(m)):(float)Mathf.Min(f.Reached(m),m.amount)/m.amount;
-            string right=m.Paid?Zl(game.PriceOf(m)):Mathf.Min(f.Reached(m),m.amount)+" / "+m.amount;
-            float side=Paint.Width(right,15,true)+4;
-            Bar(x+70,y+40,w-94-side,15,part,ready?good:yellow);
-            Text(x+w-14-side,y+34,side,26,right,15,ready?good:yellow,true,TextAnchor.MiddleRight);
-            if(!open) return;
-            Paragraph(x+14,y+66,w-28,42,m.hint,13.5f,muted);
-            if(story) Text(x+w-144,y+h-20,132,18,"nagroda +"+Zl(game.RewardFor(m)),12.5f,yellow,true,TextAnchor.MiddleRight);
+            else
+            {
+                bool ready=GoalAffordable, reach=m.Paid;
+                Pill(x+30,y+6,w-30,54);
+                if(goalPop>0) Paint.Box(x+33,y+9,w-36,48,Fade(good,goalPop*.5f),18);
+                float jump=goalPop>0?12*goalPop*Mathf.Abs(Mathf.Sin(goalPop*9)):0;
+                Token(MissionIcon(m),x-jump/2,y-jump/2,disc+jump,ready?good:Hex("F6E3B4"));
+                float left=x+disc+10, room=w-disc-28;
+                // Enough money: the card says which key buys it.
+                if(ready)
+                {
+                    Text(left,y+6,room-46,53,MissionTitle(m),18,good,true);
+                    float hop=3*Mathf.Abs(Mathf.Sin(Time.unscaledTime*4));
+                    Prompt(x+w-50,y+6-hop,40,53,InTree(m)?"Q":"E",20,cream);
+                }
+                else
+                {
+                    int now=reach?0:Mathf.Min(f.Reached(m),m.amount);
+                    float part=reach?Mathf.Clamp01((float)f.cash/game.PriceOf(m)):(float)now/m.amount;
+                    string right=reach?Zl(game.PriceOf(m)):now+" / "+m.amount;
+                    float side=Paint.Width(right,16,true)+4;
+                    Text(left,y+8,room,27,MissionTitle(m),17.5f,cream,true);
+                    Bar(left,y+39,room-side-8,11,part,yellow);
+                    Text(x+w-16-side,y+32,side,25,right,16,yellow,true,TextAnchor.MiddleRight);
+                }
+                // The reason behind a goal, only while everything is new.
+                if(m.chapter<2 && goalOpen>0 && f.stars==0 && m.hint!="")
+                {
+                    Pill(x,bottom,w,58,Mathf.Clamp01(goalOpen));
+                    Paint.Label(x+16,bottom+1,w-30,56,m.hint,14.5f,Fade(cream,Mathf.Clamp01(goalOpen)),false,TextAnchor.MiddleLeft,true);
+                    bottom+=66;
+                }
+            }
+            if(step=="") return;
+            float wide=PromptWidth(Pieces(step),17)+34;
+            Pill(x,bottom,wide,38);
+            Prompt(x+15,bottom,wide-28,37,step,17,cream);
         }
     }
 }

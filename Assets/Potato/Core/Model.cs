@@ -44,10 +44,9 @@ namespace Potato
     [Serializable] public class Plot
     {
         public Soil soil;
-        public int variety, pests;
         public float growth;
         public bool enriched, golden;     // A golden bed gives twice the crop.
-        public void Clear() { soil = Soil.Grass; growth = 0; pests = 0; enriched = golden = false; variety=0; }
+        public void Clear() { soil = Soil.Grass; growth = 0; enriched = golden = false; }
     }
 
     // An empty batch has count == 0. Value semantics allow atomic hand-offs.
@@ -82,8 +81,6 @@ namespace Potato
         public Plot[] plots = Array.ConvertAll(new int[MaxBeds], _ => new Plot());
         // Up to format 10 each station held one lot. Read only by the migration.
         public Slot[] slots = Array.Empty<Slot>();
-        static readonly int[] Market={0,1,-1,2};
-        public int Demand => Market[(day - 1) % 4];
         public int Quote(Rules rules)
         {
             if (hand.Empty) return 0;
@@ -91,14 +88,12 @@ namespace Potato
             return LotPrice(rules, hand) + (hand.stage == Stage.Packed ? BonusAt(hand.count) : 0);
         }
         internal int LotPrice(Rules rules, Batch lot) =>
-            (int)Math.Round(GoodsPrice(rules, lot.stage, lot.quality, lot.flavor) * lot.count, MidpointRounding.AwayFromZero);
+            (int)Math.Round(GoodsPrice(rules, lot.stage, lot.quality) * lot.count, MidpointRounding.AwayFromZero);
         // Round whole lots, not single packets. Otherwise small bonuses would vanish.
-        public double PackPrice(Rules rules, int quality, int flavor = 0)
+        public double PackPrice(Rules rules, int quality)
         {
-            int price = (int)rules.products[6].price + Demand + (quality >= 95 ? 2 :
-                        quality >= 80 ? 1 : quality >= 60 ? 0 : -3);
-            price = TradePrice(price + rules.flavors[flavor].price, quality);
-            return price * PriceFactor * (flavor > 0 && flavor == Trend ? 1.5 : 1);
+            int price = (int)rules.products[6].price + (quality >= 95 ? 2 : quality >= 80 ? 1 : quality >= 60 ? 0 : -3);
+            return TradePrice(price + RecipePrice(rules), quality) * PriceFactor;
         }
         bool BaseValid()
         {
@@ -106,7 +101,7 @@ namespace Potato
             return Map.Inside(playerX,playerZ,3) && Math.Abs(pitch)<=90 &&
                 Map.Inside(workerX,workerZ,3) && Map.Inside(bucketX,bucketZ,3) &&
                 day > 0 && time >= 0 && time < Day &&
-                Array.TrueForAll(plots, p => p != null && (int)p.soil >= 0 && (int)p.soil <= 4 && p.variety>=0 && p.variety<Varieties && p.growth>=0 && p.growth<=1) &&
+                Array.TrueForAll(plots, p => p != null && (int)p.soil >= 0 && (int)p.soil <= 4 && p.growth>=0 && p.growth<=1) &&
                 ValidBatch(hand,PailLimit) && ValidBatch(crate) && ValidBatch(workerLoad,BarrowLimit) && BarrowsValid() && ValidBatch(rack);
         }
         static bool ValidBatch(Batch b, int limit = Capacity) => b.flavor >= 0 && b.flavor < FlavorCount &&

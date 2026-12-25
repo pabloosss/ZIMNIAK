@@ -24,7 +24,7 @@ namespace Potato
         bool VacuumValid() => change>=0 && change<1;
     }
 
-    public enum Into { Sale, Cellar, Hopper, Basket, Goods, Town }
+    public enum Into { Sale, Cellar, Hopper, Basket, Goods, Town, Van }
 
     public sealed partial class Business
     {
@@ -39,6 +39,7 @@ namespace Potato
                 case Into.Hopper: return PreviewPour();
                 case Into.Basket: return PreviewLoad(index);
                 case Into.Goods: return PreviewPut();
+                case Into.Van: return PreviewLoad();
                 default: return HandOffer>=0?PacksFromHand():0;
             }
         }
@@ -59,12 +60,12 @@ namespace Potato
                 case Into.Hopper: ToHopper(ref f.hand,count); break;
                 case Into.Basket: { var part=TakePart(count); Load(index,count,GradesOf(part)); break; }
                 case Into.Goods: { var part=TakePart(count); f.Store((int)part.stage,part.flavor,count,GradesOf(part)); break; }
-                default: { var part=TakePart(count); Deliver(HandSlot(part.flavor),ref part,count); break; }
+                case Into.Van: Stow(TakePart(count)); break;
+                default: { int slot=HandOffer; var part=TakePart(count); Deliver(slot,ref part,count); break; }
             }
             Cheer(.08f*count/f.PailLimit);
             return count;
         }
-        int HandSlot(int flavor) => Array.FindIndex(f.contracts,c => !c.Empty && c.flavor==flavor);
         Batch TakePart(int count)
         {
             Batch part=default;
@@ -80,7 +81,7 @@ namespace Potato
         void SellPart(int count)
         {
             var part=TakePart(count);
-            double exact=f.GoodsPrice(rules,part.stage,part.quality,part.flavor)*count*SaleFactor+f.change;
+            double exact=f.GoodsPrice(rules,part.stage,part.quality)*count*SaleFactor+f.change;
             int money=(int)Math.Floor(exact+1e-9);
             f.change=Math.Min(.999999,Math.Max(0,exact-money));
             if(part.stage==Stage.Packed) money+=f.BonusAt(count);
@@ -125,7 +126,7 @@ namespace Potato
         double Worth(int kind)
         {
             var lot=f.DepotLot(kind);
-            return f.GoodsPrice(rules,lot.stage,lot.quality,lot.flavor);
+            return f.GoodsPrice(rules,lot.stage,lot.quality);
         }
         // One potato leaves the tank and flies on its own.
         public bool Eject(Loose motion)
@@ -143,14 +144,11 @@ namespace Potato
             if(i<0 || i>=f.Area) return false;
             var p=f.plots[i];
             if(p.soil==Soil.Dug) return f.cash>=Farm.SeedPrice;
-            return p.soil!=Soil.Wet || p.pests>0 || !p.enriched && f.cash>Farm.FeedPrice;
+            return p.soil!=Soil.Wet || !p.enriched && f.cash>Farm.FeedPrice;
         }
         public bool Tend(int i)
         {
-            if(!BedReady(i)) return false;
-            var p=f.plots[i];
-            if(p.pests>0 && p.soil==Soil.Wet) return Brush(i);
-            if(!Field(i)) return false;
+            if(!BedReady(i) || !Field(i)) return false;
             Cheer(.012f);
             return true;
         }

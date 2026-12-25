@@ -17,7 +17,6 @@ static class FlowTests
             if(!b.Purchase(i)) throw new Exception("Nieudany zakup maszyny "+i);
         // Motors of the fourth level run at the base speed.
         for(int i=0;i<Farm.Machines;i++) f.extra[i]=3;
-        f.workerToCellar=false;
         check(f.cash==opening-investments,
             "Start pełnej linii z pracownicą i odbiorem paczek");
 
@@ -27,7 +26,6 @@ static class FlowTests
         int jams=0, held=0, restarts=0, reloads=0;
         bool savedBelt=false, savedBlock=false, waitingForRestart=false;
         var book=new OrderBook();
-        int[] market={0,1,-1,2};
 
         void Require(bool good,string message)
         {
@@ -48,7 +46,7 @@ static class FlowTests
             int amount=f.DepotCount;
             int bonus=book.Deliver(amount);
             // Each harvest is fertilized. Its grade is 100, adding 2 zł per pack.
-            int price=(int)rules.products[6].price+2+market[(f.day-1)%4];
+            int price=(int)rules.products[6].price+2;
             int value=amount*price+bonus;
             Require(b.DispatchQuote(out int count)==value && count==amount &&
                     b.Dispatch()==value && b.Dispatch()==0,"Niezgodna wycena lub podwójna sprzedaż");
@@ -93,8 +91,7 @@ static class FlowTests
         {
             bool drain=step>=productionSteps;
             if(drain && f.workerLoad.Empty) f.workerPaused=true;
-            // The ledger needs equal harvests. Beetles have their own tests.
-            f.pestTimer=0;
+            // The ledger needs equal harvests.
             foreach(var p in f.plots) p.enriched|=p.soil==Soil.Wet;
             b.Tick(dt);
             if(f.day!=day)

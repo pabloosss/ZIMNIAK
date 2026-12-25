@@ -43,7 +43,7 @@ namespace Potato
         void Sprinkle(int i)
         {
             var p=f.plots[i];
-            if(p.soil==Soil.Planted && f.Automated(i) && f.owns[Farm.Sprinkler]) p.soil=Soil.Wet;
+            if(p.soil==Soil.Planted && f.owns[Farm.Sprinkler]) p.soil=Soil.Wet;
         }
         // What the farmer has missed comes to light beside the bed, on top of the harvest.
         void LeaveSome(int bed,int count,int grade)

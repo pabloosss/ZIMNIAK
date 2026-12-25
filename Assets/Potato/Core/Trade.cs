@@ -4,13 +4,13 @@ namespace Potato
 {
     public sealed partial class Farm
     {
-        public const int Surplus=42, Premium=44, Pallet=46, Kiosk=47;
+        public const int Surplus=42, Premium=44, Pallet=46;
         public const int RawReserve=60, PalletSize=20;
         public int SurplusLoad => 10*Rank(Surplus);
         public int PalletBonus => 10*Rank(Pallet);
-        public float surplusTimer, kioskTimer;
+        public float surplusTimer;
 
-        bool TradeValid() => surplusTimer>=0 && surplusTimer<3600 && kioskTimer>=0 && kioskTimer<3600;
+        bool TradeValid() => surplusTimer>=0 && surplusTimer<3600;
 
         int TradePrice(int price, int quality) =>
             Math.Max(2,price) + (quality>=95?Rank(Premium):0);
@@ -18,16 +18,15 @@ namespace Potato
 
     public sealed partial class Business
     {
-        // Only the two timers belong to the save. Animation cues refer to completed trades.
+        // Animation cues that refer to completed trades. They do not belong to the save.
         public int SurplusSales { get; private set; }
-        public int KioskSales { get; private set; }
         public int PalletsSent { get; private set; }
         public float CourierInterval => rules.machines[Farm.Courier].seconds/f.LevelRate(Farm.Courier);
 
         public int TickTrade(float dt)
         {
             if(!(dt>0) || float.IsInfinity(dt)) return 0;
-            int money=SellSurplus(dt) + SellSnack(dt) + MakeStarch(dt);
+            int money=SellSurplus(dt) + SellPeels(dt);
             unattended+=money;
             return money;
         }
@@ -53,28 +52,6 @@ namespace Potato
             f.CountRaw(sold.count);
             RecordSale(money,0);
             SurplusSales++;
-            return money;
-        }
-
-        int SellSnack(float dt)
-        {
-            if(!f.Active(Farm.Kiosk)) return 0;
-            int first=-1,count=0;
-            for(int i=0;i<f.DepotKinds;i++)
-            {
-                var batch=f.DepotLot(i);
-                if(!ReadyToShip(batch)) continue;
-                if(first<0) first=i;
-                count+=batch.count;
-            }
-            // Reserve complete pallets only while a courier is actually collecting.
-            bool reserved=f.autoCourier && f.owns[Farm.Pallet] && count%Farm.PalletSize==0;
-            if(!SaleDue(first>=0 && !reserved,ref f.kioskTimer,dt,rules.machines[Farm.Kiosk].seconds/f.LevelRate(Farm.Kiosk))) return 0;
-            var piece=f.TakeLot(first,1);
-            int money=(int)Math.Round(f.GoodsPrice(rules,piece.stage,piece.quality,piece.flavor),MidpointRounding.AwayFromZero)+2+(IsPacks(piece)?f.BonusAt(1):0);
-            if(f.DepotCount==0) f.courierTimer=0;
-            RecordSale(money,piece);
-            KioskSales++;
             return money;
         }
     }

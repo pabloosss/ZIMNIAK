@@ -43,9 +43,9 @@ namespace Potato
             bloom.intensity.Override(.42f);
             bloom.scatter.Override(.62f);
             grading=look.Add<ColorAdjustments>();
-            grading.postExposure.Override(.12f);
-            grading.contrast.Override(9);
-            grading.saturation.Override(9);
+            grading.postExposure.Override(.27f);
+            grading.contrast.Override(11);
+            grading.saturation.Override(14);
             var edge=look.Add<Vignette>();
             edge.intensity.Override(.2f);
             edge.smoothness.Override(.55f);
@@ -88,18 +88,18 @@ namespace Potato
             sun.transform.rotation=Quaternion.Euler(20+daylight*30,-42+f.time*.23f,0);
             sun.color=Through("86A6F2","FFA765","FFF1D6",daylight);
             sun.intensity=Mathf.Lerp(.34f,1.32f,daylight);
-            var horizon=Through("1C2947","EFB48C","C4E0EA",daylight);
+            var horizon=Through("1C2947","EFB48C","BEE3F4",daylight);
             RenderSettings.fogColor=cam.backgroundColor=horizon;
             RenderSettings.ambientSkyColor=Through("42527E","8E93AE","A3BCD6",daylight);
             RenderSettings.ambientEquatorColor=Through("343C5C","9A8880","9AA39C",daylight);
             RenderSettings.ambientGroundColor=Through("23263A","6E5F56","77705C",daylight);
             if(skyPaint)
             {
-                skyPaint.SetColor("_Zenith",Through("0A1230","56699F","3F85CB",daylight));
+                skyPaint.SetColor("_Zenith",Through("0A1230","56699F","2C80DC",daylight));
                 skyPaint.SetColor("_Horizon",horizon);
                 skyPaint.SetColor("_SunColor",Through("FF8A4A","FF9A55","FFE9BE",daylight));
                 skyPaint.SetColor("_Cloud",Through("33405F","FFD3B0","FFFFFF",daylight));
-                skyPaint.SetColor("_CloudShade",Through("18213C","A98C99","B4C4D6",daylight));
+                skyPaint.SetColor("_CloudShade",Through("18213C","A98C99","C2D6EC",daylight));
                 var towards=-sun.transform.forward;
                 skyPaint.SetVector("_SunDirection",new Vector4(towards.x,towards.y,towards.z,0));
                 skyPaint.SetFloat("_Night",night);
