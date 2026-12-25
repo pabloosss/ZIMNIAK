@@ -258,6 +258,14 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 - [x] Symulacja tempa: pierwsze paczki po około 24 minutach, sześć silników po około 56, wszystkie grządki po około 4,5 godziny.
 - [ ] W Unity 6000.2.5f1: wyczucie rytmu korby, czytelność taśmy, płynność przy pełnej linii, wczytanie zapisu z 0.2.1 oraz **Potato Empire → Sprawdź scenę podczas gry**.
 
+## 0.4.1 • płynna gra
+
+- [x] Odbiór paczek przez kuriera i wysyłka klawiszem F pokazują najwyżej 20 paczek z każdej skrzyni. Od 0.4.0 gra tworzyła naraz model każdej paczki z regału, razem ponad 1000 obiektów, i stawała co kilkadziesiąt sekund.
+- [x] Modele paczek i rzędów na taśmie powstają przy wczytaniu farmy, nie w trakcie gry.
+- [x] Pliki zapisu powstają w tle. F5, nowa gra i wyjście czekają na zakończenie zapisu.
+- [x] Po długiej klatce gra nadrabia najwyżej 0,1 s fizyki.
+- [ ] W Unity 6000.2.5f1 sprawdzić w Play odbiór kuriera przy pełnym regale oraz F5, F9 i ponowne uruchomienie.
+
 ## 0.4.0 • własny kierowca
 
 - [x] Farma pracuje przy otwartym sklepie i menu. Pauza pod klawiszem P oraz przyciski w sklepie i w menu.

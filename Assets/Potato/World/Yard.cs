@@ -31,6 +31,8 @@ namespace Potato
             Garage();
             Field();
             Trade(cratePrefab);
+            // Three crates, the end of the belt, the pail, one delivery on its way and four parcels.
+            cargo.Reserve(Stage.Packed,10);
             BuildConveyor();
             BuildMachines();
             BuildCellar();

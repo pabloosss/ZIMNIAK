@@ -44,8 +44,11 @@ namespace Potato
             return new Vector3((i%columns-(width-1)*.5f)*.157f,0,(row-(count-1)/columns*.5f)*.145f);
         }
 
+        // A crate on the shelf may hold hundreds of packets. Never draw more than twenty of them:
+        // every packet is six objects, and making them all at once stops the game for a moment.
         public void Show(View view,Batch b,Transform holder,Vector3 pos,float scale=1)
         {
+            b.count=Mathf.Min(b.count,Farm.Capacity);
             // Keep the entire footprint when a partially cut batch is put away. Shells
             // and chips use the same positions, so no intact potato gets covered up.
             int done=b.done>0 && b.stage>=Stage.Peeled?b.done:0;
@@ -55,6 +58,18 @@ namespace Potato
             int visible=b.stage>Stage.Peeled?b.count-done:0;
             Display(view,b.stage,visible,done,b.count,holder,pos,scale);
             if(b.stage==Stage.Packed) Wrap(view,rules.flavors[b.flavor].color);
+        }
+
+        // Builds full stacks while the farm loads, so the first deliveries only show them.
+        public void Reserve(Stage stage,int stacks)
+        {
+            for(int i=0;i<stacks;i++)
+            {
+                var group=m.Group(root,stage.ToString(),Vector3.zero);
+                for(int j=0;j<Farm.Capacity;j++) AddPortion(group,stage);
+                group.gameObject.SetActive(false);
+                pools[(int)stage].Push(group);
+            }
         }
 
         void Display(View view,Stage stage,int count,int first,int total,Transform holder,Vector3 pos,float scale)
