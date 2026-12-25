@@ -4,7 +4,20 @@ namespace Potato
 {
     public sealed partial class Farm
     {
-        public const int StockCount=3, SaveVersion=11;
+        public const int StockCount=3, SaveVersion=12;
+        // Crates on the shelf start with room for 50 packets. Whole potatoes are bulky, so 20 fill a crate.
+        public const int Rack=64;
+        public int RackLimit => 50*(1+Rank(Rack));
+        internal int BinLimit(Batch lot) => lot.stage==Stage.Packed?RackLimit:Capacity;
+        public int PacksStored
+        {
+            get
+            {
+                int sum=0;
+                foreach(var b in bins) if(b.stage==Stage.Packed) sum+=b.count;
+                return sum;
+            }
+        }
         public Batch[] bins=new Batch[StockCount];
         public Batch[] transferQueue=Array.Empty<Batch>();
         // Versions 1-5 stored alternating A/B bins as rack, crate and shelves.
@@ -53,12 +66,12 @@ namespace Potato
         static bool Accepts(Batch target, Tuber item) => item.Valid && target.count < Farm.Capacity &&
             (target.Empty || (Intact(target) && target.stage == item.stage));
 
-        static bool CanMove(Batch source, Batch target, bool single)
+        bool CanMove(Batch source, Batch target, bool single, int limit)
         {
             if (source.Empty || (single && !Intact(source))) return false;
             if (target.Empty) return true;
             if (ReadyToShip(source) && ReadyToShip(target))
-                return source.flavor == target.flavor && target.count + source.count <= Farm.Capacity;
+                return source.flavor == target.flavor && target.count + source.count <= limit;
             return Intact(source) && Intact(target) && source.stage == target.stage &&
                 target.count + (single ? 1 : source.count) <= Farm.Capacity;
         }
@@ -68,14 +81,18 @@ namespace Potato
             if (!f.IsBin(index)) return false;
             Batch bin = f.Stock(index);
             if (f.grip.Present) return Accepts(bin, f.grip);
-            return f.carrying && CanMove(f.hand, bin, single);
+            return f.carrying && CanMove(f.hand, bin, single, f.BinLimit(f.hand));
         }
+
+        int PreviewPacks(Batch bin) => !f.carrying || f.grip.Present ||
+            !f.hand.Empty && !(ReadyToShip(f.hand) && f.hand.flavor == bin.flavor) ? 0 : Math.Min(bin.count, Farm.Capacity - f.hand.count);
 
         public bool CanRetrieve(int index, bool single = false)
         {
             if (!f.IsBin(index) || f.grip.Present) return false;
             Batch bin = f.Stock(index);
-            return single ? Intact(bin) : f.carrying && CanMove(bin, f.hand, false);
+            if (single) return Intact(bin);
+            return ReadyToShip(bin) ? PreviewPacks(bin) > 0 : f.carrying && CanMove(bin, f.hand, false, Farm.Capacity);
         }
 
         public bool Deposit(int index, bool single = false)
@@ -95,7 +112,15 @@ namespace Potato
         {
             if (!CanRetrieve(index, single)) return false;
             ref Batch bin = ref f.Bin(index);
-            if (single) f.grip = Extract(ref bin, bin.count - 1);
+            if (ReadyToShip(bin))
+            {
+                // A crate holds more than a pail, so take what fits.
+                int count = PreviewPacks(bin);
+                AddPacks(ref f.hand, new Batch(count, bin.quality, Stage.Packed) { flavor = bin.flavor });
+                bin.count -= count;
+                if (bin.count == 0) bin = default;
+            }
+            else if (single) f.grip = Extract(ref bin, bin.count - 1);
             else Move(ref bin, ref f.hand, false);
             return true;
         }

@@ -93,7 +93,8 @@ namespace Potato
             crop=Color.Lerp(crop,meadow,.28f+.2f*Noise(x*.12f,z*.12f));
             float edge=Mathf.Min(Mathf.Min(strip-i,1-strip+i)*15,Mathf.Min(block-j,1-block+j)*58);
             crop=Color.Lerp(balk,crop,Ramp(.3f,1.5f,edge));
-            return Color.Lerp(near,crop,Ramp(7,24,away));
+            var land=Color.Lerp(near,crop,Ramp(7,24,away));
+            return z>0?Color.Lerp(land,earthA,Ramp(-.5f,.4f,TrackDepth(x,z))*.8f):land;
         }
         void Countryside()
         {
@@ -123,7 +124,7 @@ namespace Potato
             {
                 float a=Between(dice,0,2*Mathf.PI), r=Mathf.Sqrt(Between(dice,.03f,.8f))*300;
                 float px=x+Mathf.Cos(a)*r, pz=z+Mathf.Sin(a)*r;
-                if(Beyond(px,pz)<16 || Mathf.Abs(pz+34)<12) continue;
+                if(Beyond(px,pz)<16 || pz>0 && Mathf.Abs(px-TrackX)<6 || Mathf.Abs(pz+34)<12) continue;
                 float thick=Noise(px*.018f+11,pz*.018f+5);
                 if(thick<.60f && dice.Next(26)!=0) continue;
                 bool needles=Noise(px*.03f+50,pz*.03f)>.5f;
@@ -166,12 +167,12 @@ namespace Potato
 
         void Fence()
         {
-            void Run(Vector3 a,Vector3 b)
+            void Run(Vector3 a,Vector3 b,bool solid=true)
             {
                 bool alongX=Mathf.Abs(b.x-a.x)>.1f;
                 float length=(b-a).magnitude;
                 var c=(a+b)*.5f;
-                Wall(c.x,1,c.z,alongX?length:.2f,2,alongX?.2f:length);
+                if(solid) Wall(c.x,1,c.z,alongX?length:.2f,2,alongX?.2f:length);
                 int posts=Mathf.RoundToInt(length/2);
                 for(int j=0;j<=posts;j++)
                 {
@@ -186,7 +187,10 @@ namespace Potato
             Run(P(Map.West,Map.South),P(Map.East,Map.South));
             Run(P(Map.West,Map.North),P(Map.East,Map.North));
             Run(P(Map.West,Map.South),P(Map.West,Map.North));
-            Run(P(Map.East,Map.South),P(Map.East,Map.North));
+            // Only the driver passes the gate. For the player the fence has no gaps.
+            Run(P(Map.East,Map.South),P(Map.East,GateSouth),false);
+            Run(P(Map.East,GateNorth),P(Map.East,Map.North),false);
+            Wall(Map.East,1,(Map.South+Map.North)*.5f,.2f,2,Map.North-Map.South);
         }
         // Where grass may grow: away from paths, beds, buildings and the pond.
         static bool Grassy(float x,float z)
@@ -249,7 +253,7 @@ namespace Potato
                 float a=j*2.4f, r=Between(dice,23,58), s=Between(dice,.85f,1.5f);
                 float x=3+Mathf.Cos(a)*r, z=-10+Mathf.Sin(a)*r;
                 // Leave the farm, the road, the pond and the buildings in the open.
-                if(Map.Inside(x,z,3.6f) || Mathf.Abs(z+34)<5.4f || Near(x,z,PondAt.x,PondAt.z,11) || Near(x,z,24,13,8.5f) || Near(x,z,-16,15,7) ||
+                if(Map.Inside(x,z,3.6f) || Mathf.Abs(z+34)<5.4f || z>-3 && Mathf.Abs(x-TrackX)<3.4f || Near(x,z,PondAt.x,PondAt.z,11) || Near(x,z,24,13,8.5f) || Near(x,z,-16,15,7) ||
                     x<Map.West && x>Map.West-9 && z<4 && z>-26) continue;
                 var kind=Noise(x*.06f+4,z*.06f+9)>.56f?Models.Wild.Spruce:j%4==0?Models.Wild.Birch:Models.Wild.Oak;
                 m.Tree(root,kind,j%3+(r>36?3:0),x,z,kind==Models.Wild.Spruce?s*1.2f:s,j*47);
@@ -259,6 +263,7 @@ namespace Potato
             {
                 bool east=j%2==0;
                 float x=(east?Map.East+1.3f:Map.West-1.3f)+Between(dice,-.3f,.5f), z=Between(dice,-27,7);
+                if(east && Mathf.Abs(z-TrackZ)<3 || east && z>0 && x>17) continue;
                 if(east && Near(x,z,PondAt.x,PondAt.z,9.4f)) continue;
                 m.Bush(root,j%3,x,z,Between(dice,.75f,1.35f),j*71);
             }

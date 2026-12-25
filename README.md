@@ -1,4 +1,4 @@
-# Potato Empire 0.3.0
+# Potato Empire 0.4.0
 
 Jednoosobowy symulator farmy i produkcji chipsów na PC. Zaczynasz z **5 zł**, jedną grządką i wiadrem na **20 ziemniaków**. Sprzedajesz ziemniaki po złotówce, dokupujesz grządki, a za **140 zł** otwierasz w garażu chipsownię. Z czasem prowadzisz dziesięć pól, zatrudniasz Maję i automatyzujesz wszystko od sadzenia po wysyłkę.
 
@@ -16,7 +16,7 @@ Po otwarciu chipsowni: grządka → wiadro → lej → taśma z sześcioma maszy
 
 Pierwszą partię zanieś prosto z pola do skupu. Jeśli chcesz najpierw zebrać więcej plonów, w magazynie na lewo od grządek masz **100 miejsc** na nieobrane ziemniaki.
 
-[Sprawdź ceny i efekty wszystkich ulepszeń](GAME_DESIGN.md#ulepszenia-w-wersji-030)
+[Sprawdź ceny i efekty wszystkich ulepszeń](GAME_DESIGN.md#ulepszenia-w-wersji-040)
 
 ## Uruchomienie na PC
 
@@ -67,7 +67,11 @@ Wyceluj w przedmiot, żeby zobaczyć dostępne czynności. Przy magazynie i skrz
 | Na farmie | Przytrzymaj Tab | Sprawdź obciążenie maszyn, blokady i wartość paczek na regale |
 | Przy maszynie na taśmie | LPM lub E | Kręć korbą. Trafiaj w zielone pole albo przytrzymaj |
 | Przy leju / skrzyni z paczkami | E | Wsyp ziemniaki / zabierz paczki do wiadra |
-| Na farmie | Esc / F5 / F9 | Pauza z ustawieniami myszy, głośności i pola widzenia / zapis / wczytanie |
+| Wszędzie | P | Zatrzymaj lub wznów grę. Ten sam przycisk jest w sklepie i w menu |
+| Przy aucie kierowcy | E | Przełóż towar z wiadra na auto. Bez towaru w wiadrze wyślij auto od razu |
+| Na farmie | Esc / F5 / F9 | Menu z ustawieniami myszy, głośności i pola widzenia / zapis / wczytanie |
+
+**Farma nie czeka.** Kiedy kupujesz ulepszenia albo otwierasz menu, ziemniaki rosną, taśma jedzie, a kierowca wozi towar. Grę zatrzymuje tylko pauza.
 
 ### Podnoszenie i rzucanie
 
@@ -142,13 +146,13 @@ Paczki odkładaj na regał w garażu.
 
 ## Regał i wysyłka
 
-Po prawej stronie garażu stoi regał ze skrzyniami **S1, S2 i S3** po 20 miejsc. Podejdź do skrzyni i wyceluj w nią. Podświetlona krawędź i podpowiedź wskazują, dokąd trafi towar.
+Po prawej stronie garażu stoi regał ze skrzyniami **S1, S2 i S3**. Każda mieści **50 paczek**, czyli razem 150. Ulepszenie **Większy regał** z zakładki **Linia** dodaje 150 miejsc na poziom, a na regale przybywa kartonów. Surowych ziemniaków skrzynia mieści 20. Podejdź do skrzyni i wyceluj w nią. Podświetlona krawędź i podpowiedź wskazują, dokąd trafi towar.
 
 | Przycisk | Przy skrzyni |
 | --- | --- |
 | E | Odłóż ziemniaka z prawej dłoni lub partię z niesionego wiadra. Z pustym wiadrem odbierz partię |
 | Q | Odłóż jedną całą bulwę. Gdy nic nie niesiesz lub wiadro jest puste, wyjmij jedną do ręki |
-| R | Dobierz zawartość wskazanej skrzyni do zgodnej partii w wiadrze, jeśli zmieści się w całości |
+| R | Dobierz ze wskazanej skrzyni do zgodnej partii w wiadrze. Paczek weźmiesz tyle, ile się zmieści, ziemniaki tylko w całości |
 | LPM | Z ziemniakiem w dłoni rzuć do wskazanej skrzyni. Z wolną dłonią działa jak E |
 | F | Po zakupie silnika pakowarki włącz lub wyłącz odbiór paczek |
 
@@ -168,12 +172,27 @@ Prawie każde ulepszenie ma wiele poziomów i jedno działanie. Karta w sklepie 
 | Pomocnicy | Maja, sadzarka, dozownik nawozu, kopaczka, silos, podajnik do leja |
 | Drony | Pięć zbieraczy, dron deszczowy, strażnik, dron dostawczy i stacja |
 | Maszyny | Silniki sześciu maszyn na taśmie |
-| Linia | Szersza taśma, sprawne ręce, termostat, kurier, napęd linii, prąd |
-| Sprzedaż | Skup z magazynu, marka, zamówienia, automat z chipsami, certyfikat, palety |
+| Linia | Szersza taśma, sprawne ręce, termostat, większy regał, napęd linii, prąd |
+| Sprzedaż | Kierowca, szybsze auto, kurier, skup z magazynu, automat z chipsami, palety |
+| Ceny | Marka, zamówienia, certyfikat |
 | Miasto | Umowy na paczki, zaufanie miasta, obierki i skrobiarnia |
 | Smaki | Droższe przepisy i moda dnia |
 | Nowa farma | Zarobek przy wyłączonej grze i złote ziemniaki |
 | Sterowanie | Włączniki urządzeń i plan zasiewów |
+
+### Kto sprzedaje za Ciebie
+
+**Kierowca** ma własne auto przy wschodniej bramie. Sam ładuje towar, jedzie do miasta i wraca z pieniędzmi. Rusza z pełnym autem albo po 12 sekundach czekania. W panelu obok zakładki **Sprzedaż** wybierzesz, czy ma wozić wszystko, tylko paczki, czy tylko ziemniaki. Po otwarciu chipsowni zostawia w magazynie 60 ziemniaków dla taśmy.
+
+| Kto | Co sprzedaje | Cena | Tempo | Ograniczenie |
+| --- | --- | --- | --- | --- |
+| **Kierowca** | Paczki z regału i z końca taśmy oraz ziemniaki z magazynu | O 20% wyższa | Kurs do miasta trwa 40 s | Mieści 20 sztuk, z każdym poziomem o 10 więcej |
+| **Kurier** | Wszystkie paczki z regału naraz | Zwykła | Co 30 s | Nie bierze ziemniaków i niczego poza regałem |
+| **Skup z magazynu** | Tylko surowe ziemniaki | Zwykła | Co 12 s | 10 sztuk na poziom |
+| **Automat z chipsami** | Pojedyncze paczki z regału | O 2 zł wyższa | Po jednej | Wolny przy dużej produkcji |
+| **Dron dostawczy** | Paczki zamówione w umowach z miastem | Według umowy | Co 10 s | Nie sprzedaje niczego poza umowami |
+
+Wszystkich możesz mieć naraz. Każdego włączysz i zatrzymasz osobno w zakładce **Sprzedaż**.
 
 **Co przyspieszyć?** Przytrzymaj **Tab** i sprawdź na planie taśmy, gdzie tworzy się zator. Najwolniejsza maszyna wyznacza tempo całej linii.
 
@@ -197,7 +216,7 @@ Prawie każde ulepszenie ma wiele poziomów i jedno działanie. Karta w sklepie 
 
 **Smaki.** Paprykę, ser i cebulę, ostre chilli oraz truflę kupujesz raz. Wybrany smak nadaje solniczka. Gotowe paczki go zachowują, nawet jeśli potem zmienisz przepis. Każdego dnia jeden z płatnych smaków jest w modzie i sprzedaje się o połowę drożej.
 
-**Gdy nie grasz.** Z kurierem lub automatem z chipsami farma zarabia też po wyłączeniu gry. Na początku to 10% zwykłego tempa przez najwyżej 2 godziny.
+**Gdy nie grasz.** Z kierowcą, kurierem lub automatem z chipsami farma zarabia też po wyłączeniu gry. Na początku to 10% zwykłego tempa przez najwyżej 2 godziny.
 
 **Nowa farma.** Od 15 000 zł przychodu możesz zacząć od nowa ze złotym ziemniakiem. Każdy podnosi ceny i nagrody o 10% na stałe i dodaje 50 zł na start. Grządki, maszyny, poziomy, smaki i gotówka przepadają, dlatego gra prosi o potwierdzenie.
 
@@ -209,7 +228,7 @@ Prawie każde ulepszenie ma wiele poziomów i jedno działanie. Karta w sklepie 
 | Magazyn nie przyjmuje towaru | Sprawdź limit miejsc. Magazyn przyjmuje tylko surowe ziemniaki. Paczki zanieś na regał w garażu |
 | Sadzarka lub dozownik stoi | Sprawdź tryb pola, przełączniki w **Sterowaniu**, miejsce na plon i gotówkę. Po opłaceniu sadzeniaków lub nawozu musi Ci zostać co najmniej 2 zł |
 | Maja czeka z plonem | Zrób miejsce na całą partię w magazynie lub w leju. Po trzech dostawach Maja robi też krótką przerwę |
-| Taśma stoi, a skrzynia na końcu jest pełna | Zabierz paczki wiadrem albo włącz odkładanie na regał klawiszem F przy regale. Pełny regał opróżnisz klawiszem F w skupie. Taśma czeka też wtedy, gdy zmienisz smak, a w skrzyni leżą paczki poprzedniego |
+| Taśma stoi, a skrzynia na końcu jest pełna | Zabierz paczki wiadrem albo włącz odkładanie na regał klawiszem F przy regale. Pełny regał opróżnisz klawiszem F w skupie, a **Większy regał** zmieści więcej. Taśma czeka też wtedy, gdy zmienisz smak, a w skrzyni leżą paczki poprzedniego |
 | Maszyna nie kręci się mimo klikania | Nic przed nią nie czeka albo zator jest dalej. Podpowiedź pod wskaźnikiem poda właściwą maszynę |
 | Brakuje pieniędzy na sadzenie | Sprzedaj surowe ziemniaki lub paczki. Gdy nie masz ani złotówki i nic do sprzedaży w wiadrze, przytrzymaj E przez 3 sekundy w skupie, żeby zarobić 3 zł za rozładunek |
 
@@ -217,7 +236,7 @@ Prawie każde ulepszenie ma wiele poziomów i jedno działanie. Karta w sklepie 
 
 **F5** zapisuje grę, a **F9** wczytuje ostatni zapis. Po wczytaniu stracisz niezapisane zmiany.
 
-Format 11 wczytuje zapisy ze wszystkich wcześniejszych wersji. Kupione maszyny stają się silnikami na tym samym poziomie. Towar ze starych stanowisk gra odkupuje, umyte i obrane ziemniaki wracają do surowych, a chipsy w wiadrze i na regale zmieniają się w paczki. Zachowujesz pola, zapasy i sprzęt, a za ulepszenia wycofane w 0.1.9 gra zwraca pełną cenę. W zapisach sprzed 0.1.8 chipsownia jest już otwarta. Przy przejściu z wersji 0.1–0.1.5 dotychczasowa sprzedaż zalicza się do pierwszego zamówienia. Po usunięciu magazynu B gra przenosi jego partie do wolnych skrzyń. Gdy wszystkie są zajęte, towar czeka w zapisanej kolejce. Wystarczy zwolnić miejsce. Za cztery usunięte urządzenia z poprzedniej wersji gra zwraca jednorazowo ich dotychczasowe ceny, łącznie do 422 zł.
+Format 12 wczytuje zapisy ze wszystkich wcześniejszych wersji. Kupione maszyny stają się silnikami na tym samym poziomie. Towar ze starych stanowisk gra odkupuje, umyte i obrane ziemniaki wracają do surowych, a chipsy w wiadrze i na regale zmieniają się w paczki. Zachowujesz pola, zapasy i sprzęt, a za ulepszenia wycofane w 0.1.9 gra zwraca pełną cenę. W zapisach sprzed 0.1.8 chipsownia jest już otwarta. Przy przejściu z wersji 0.1–0.1.5 dotychczasowa sprzedaż zalicza się do pierwszego zamówienia. Po usunięciu magazynu B gra przenosi jego partie do wolnych skrzyń. Gdy wszystkie są zajęte, towar czeka w zapisanej kolejce. Wystarczy zwolnić miejsce. Za cztery usunięte urządzenia z poprzedniej wersji gra zwraca jednorazowo ich dotychczasowe ceny, łącznie do 422 zł.
 
 Zapis lokalny to `farma-v1.json` w katalogu Unity `Application.persistentDataPath`. Gra trzyma poprzednią kopię z rozszerzeniem `.bak`. Autozapis działa co 45 sekund gry, po zakupie i przy zamykaniu.
 
@@ -225,4 +244,4 @@ Zapis lokalny to `farma-v1.json` w katalogu Unity `Application.persistentDataPat
 
 - W katalogu głównym uruchom `dotnet run --project Tests/Logic.csproj` z .NET 8. Testy korzystają z tych samych definicji co scena. SDK .NET 8 potrzebne jest tylko do tych testów.
 - W Unity po starcie Play wybierz **Potato Empire → Sprawdź scenę podczas gry**. Test sprawdza URP, kamerę, trafianie w cele, trasę NavMesh, siedem odgłosów i serializację Unity. W osobnej scenie fizycznej wykonuje 40 rzutów do kopii skrzyń i komór magazynu bez ingerencji w stan farmy.
-- [Projekt gry](GAME_DESIGN.md) · [Wyniki symulacji i testy ręczne](ROADMAP.md#weryfikacja-030) · [Zasady rozwoju](AGENTS.md)
+- [Projekt gry](GAME_DESIGN.md) · [Wyniki symulacji i testy ręczne](ROADMAP.md#weryfikacja-040) · [Zasady rozwoju](AGENTS.md)

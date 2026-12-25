@@ -68,6 +68,28 @@ static class WarehouseTests
         check(!b.CanDeposit(1) && b.Deposit(0) && f.Stock(0).count==10 && f.Stock(0).quality==92 && f.Valid(),
             "Paczki jednego smaku łączą się w skrzyni, a jakość jest średnią");
 
+        // Packets have more room than potatoes, and every level of the shelf adds some.
+        f=new Farm {workshop=true,cash=100000,autoPack=true};
+        b=new Business(f,rules);
+        f.Bin(0)=new Batch(50,80,Stage.Packed);
+        f.Bin(1)=new Batch(20,80,Stage.Packed) {flavor=1};
+        f.Bin(2)=new Batch(20,80,Stage.Packed) {flavor=2};
+        f.outCount=10; f.outGrades=800;
+        f.owns[5]=true;
+        check(f.RackLimit==50 && f.Valid() && b.TickDocks(5)<0 && b.PackBlocked,"Pełna skrzynia na 50 paczek zatrzymuje odbiór z taśmy");
+        check(b.Purchase(Farm.Rack) && f.RackLimit==100,"Pierwszy poziom regału podwaja miejsce");
+        for(int i=0;i<200;i++) b.TickDocks(.1f);
+        check(f.Stock(0).count==60 && f.outCount==0 && f.PacksStored==100 && f.Valid(),"Po ulepszeniu taśma rusza dalej");
+        check(b.Improve(Farm.Rack) && f.RackLimit==150,"Każdy kolejny poziom dodaje tyle samo");
+        f.carrying=true;
+        check(b.CanRetrieve(0) && b.Retrieve(0) && f.hand.count==Farm.Capacity && f.Stock(0).count==40 && !b.CanRetrieve(0) && f.Valid(),
+            "Z dużej skrzyni bierze się tyle, ile wejdzie do wiadra");
+        check(b.Deposit(0) && f.Stock(0).count==60 && f.hand.Empty && f.Valid(),"Odłożenie ponad 20 paczek do jednej skrzyni");
+        f.Bin(0)=new Batch(151,80,Stage.Packed);
+        check(!f.Valid(),"Za dużo paczek w skrzyni nie przechodzi kontroli");
+        f.Bin(0)=new Batch(21,80);
+        check(!f.Valid(),"Nieobranych ziemniaków nadal mieści się 20");
+
         f=new Farm {workshop=true,land=3};
         b=new Business(f,rules);
         f.owns[Farm.Worker]=true;

@@ -1,5 +1,5 @@
 // Every icon is drawn in a 96 × 96 box. Order here is the order in the sheet, so only append.
-// The first 62 match equipment ids, the next 6 levels, the next 5 flavours, then Icon in Paint.cs.
+// The first 65 match equipment ids, the next 6 levels, the next 5 flavours, then Icon in Paint.cs.
 const O='#3a2216', W=3.6;
 const st=`stroke="${O}" stroke-width="${W}" stroke-linejoin="round" stroke-linecap="round"`;
 const p=(d,f)=>`<path d="${d}" fill="${f}" ${st}/>`;
@@ -176,6 +176,12 @@ const equipment=[
  p('M18 18H70L60 46H28Z',steel)+l('M26 26H62',steelD,4)+r(28,46,32,18,4,teal)+c(44,55,6,gold)+l('M34 12C30 4 42 2 40 10M50 12C48 2 62 4 56 12',potD,6)+p('M52 62C56 54 82 54 86 62C92 74 90 86 86 90C76 94 62 94 52 90C48 86 46 74 52 62Z','#fff')+l('M56 64C64 67 74 67 82 64',steelD,4)+at(69,79,.42,0,potato('#ffe08d','#edbd58')),
  // 61 wider belt
  r(20,14,56,68,8,dark)+l('M30 20V76M66 20V76',steelD,3)+l('M22 34H74M22 50H74M22 66H74',steelD,3)+[[34,42],[50,42],[66,42],[42,62],[60,62]].map(([x,y])=>at(x,y,.36,x,potato())).join('')+at(9,48,.5,180,arrowR(leaf))+at(87,48,.5,0,arrowR(leaf)),
+ // 62 driver
+ at(52,60,1.06,0,van(leaf))+c(66,31,13,'#f2bd8d')+dot(63,31,2.2,O)+dot(71,31,2.2,O)+l('M63 37C66 40 69 40 71 37',O,2.6)+p('M51 27C52 10 78 10 80 25L90 28C88 33 78 31 51 27Z',red)+at(24,20,.62,0,coin()),
+ // 63 faster van
+ at(58,40,.92,0,van(leaf))+l('M4 28H16M2 40H12M4 52H14',O,5)+at(48,78,.62,0,bolt())+at(26,80,.5,0,p('M0-20L18 0H8V18H-8V0H-18Z',leaf))+at(70,80,.5,0,p('M0-20L18 0H8V18H-8V0H-18Z',leaf)),
+ // 64 larger rack
+ l('M12 10V88M84 10V88',O,10)+l('M12 10V88M84 10V88',woodD,5)+[[34,24],[62,24],[34,62],[62,62]].map(([x,y],i)=>at(x,y,.62,0,bag(i%3?red:gold,chipM))).join('')+r(6,44,84,9,3,wood)+r(6,82,84,9,3,wood)+at(80,20,.8,0,plus(0,0)),
 ];
 // salt grains under the shaker
 equipment[4]+=[[22,64],[14,74],[28,78],[18,86],[34,88],[30,66]].map(([x,y])=>`<rect x="${x-3}" y="${y-3}" width="6" height="6" rx="1.5" fill="#fff" stroke="${O}" stroke-width="1.8"/>`).join('');
@@ -236,6 +242,7 @@ const single=[
  p('M12 46L48 14L84 46V86H12Z',red)+p('M4 48L48 8L92 48L84 56L48 24L12 56Z',cream)+r(36,54,24,32,2,cream)+l('M36 54L60 86M60 54L36 86',O,3), // Farm
  at(48,46,1.45,0,beetle()),                                                                         // Beetle
  p('M20 34H76L70 88H26Z',wood)+l('M22 50H74M24 70H72',dark,5)+l('M30 34C22 12 44 10 40 26C40 8 62 8 56 28C60 14 78 18 66 34',O,13)+l('M30 34C22 12 44 10 40 26C40 8 62 8 56 28C60 14 78 18 66 34',pot,7), // Peels
+ r(18,14,24,68,7,cream)+r(54,14,24,68,7,cream),                                                     // Pause
 ];
 module.exports=[...equipment,...levels,...flavors,...single];
-if(equipment.length!==62||levels.length!==6||flavors.length!==5) throw Error('Zła liczba ikon '+equipment.length);
+if(equipment.length!==65||levels.length!==6||flavors.length!==5) throw Error('Zła liczba ikon '+equipment.length);

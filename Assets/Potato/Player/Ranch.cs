@@ -23,7 +23,8 @@ namespace Potato
         string notice="",lastAction="";
         enum Panel { Play, Store, Pause, New }
         Panel panel;
-        bool waitRelease, canSave;
+        // Only the pause button stops the farm. The shop and the menu do not.
+        bool waitRelease, canSave, paused;
         const float Reach=3.35f;
 
         void Start()
@@ -101,12 +102,20 @@ namespace Potato
             aim=last=null;
             progress=saveClock=noticeLeft=0;
             canSave=true;
+            paused=false;
             Open(Panel.Play);
             if(f.transferQueue.Length>0) Notify("Opróżnij skrzynie, aby odebrać zapasy ze starej farmy");
         }
         void Open(Panel p)
         {
             CancelField();
+            if(p!=Panel.Play)
+            {
+                StopCrank();
+                aim=last=null;
+                bucketPick=0;
+                yard.ClearSelection();
+            }
             if(p==Panel.Store && panel==Panel.Play)
             {
                 goalNow=game.Advice();
@@ -119,8 +128,14 @@ namespace Potato
             waitRelease=true;
             Cursor.lockState=p==Panel.Play?CursorLockMode.Locked:CursorLockMode.None;
             Cursor.visible=p!=Panel.Play;
-            Time.timeScale=p==Panel.Play?1:0;
-            AudioListener.pause=p!=Panel.Play;
+            Pause(paused);
+        }
+        void Pause(bool stop)
+        {
+            paused=stop;
+            waitRelease=true;
+            Time.timeScale=stop?0:1;
+            AudioListener.pause=stop;
         }
         void Notify(string msg) { notice=msg; noticeLeft=3.1f; }
         void Save(bool message)
@@ -168,16 +183,19 @@ namespace Potato
                 Open(panel==Panel.Play?Panel.Pause:panel==Panel.New?Panel.Pause:Panel.Play);
                 return;
             }
-            if(panel!=Panel.Play) return;
-            if(Input.GetKeyDown(KeyCode.F9)) { Load(); return; }
-            if(Input.GetKeyDown(KeyCode.F5)) Save(true);
+            if(Input.GetKeyDown(KeyCode.P)) { Pause(!paused); return; }
+            bool playing=panel==Panel.Play;
+            if(playing && Input.GetKeyDown(KeyCode.F9)) { Load(); return; }
+            if(playing && Input.GetKeyDown(KeyCode.F5)) Save(true);
+            if(paused) return;
             float dt=Mathf.Min(.1f,Time.deltaTime);
             gainTime-=dt;
             WatchMissions(dt);
             game.Tick(dt);
             WatchBeetles();
             yard.Work(dt);
-            Explore(dt);
+            if(playing) Explore(dt);
+            else yard.Animate(null,0,false);
             game.TickFieldMachines(dt,workingBed);
             game.TickAgriculture(dt,workingBed);
             StockTick(dt);
@@ -231,6 +249,7 @@ namespace Potato
             {
                 case Kind.Bucket: sound.Bucket(f.hand.count); f.carrying=true; break;
                 case Kind.Shop: Open(Panel.Store); break;
+                case Kind.Truck: UseTruck(); break;
                 case Kind.Gate: OpenWorkshop(); break;
                 case Kind.Board: UseBoard(); break;
                 case Kind.Peels:
@@ -282,6 +301,7 @@ namespace Potato
                 ("Obierki   "+f.peels+" / "+Farm.PeelBag+(f.Active(Farm.Starch)?"   •   skrobiarnia pracuje":""),0);
             if(t.kind==Kind.Prize) return ("Rekordowa bulwa!   +"+Zl(game.PrizeValue),.01f);
             if(t.kind==Kind.Hopper || t.kind==Kind.Outbox) return LineEnd(t.kind);
+            if(t.kind==Kind.Truck) return TruckLabel();
             if(!f.carrying && t.kind!=Kind.Plot) return ("Najpierw podnieś wiadro",0);
             switch(t.kind)
             {

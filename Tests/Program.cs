@@ -201,6 +201,7 @@ FieldMachineTests.Run(rules,Check);
 EmpireTests.Run(rules,Check);
 ExpansionTests.Run(rules,Check);
 TradeTests.Run(rules,Check);
+DriverTests.Run(rules,Check);
 AgricultureTests.Run(rules,Check);
 MigrationTests.Run(rules,Check);
 LevelTests.Run(rules,Check);

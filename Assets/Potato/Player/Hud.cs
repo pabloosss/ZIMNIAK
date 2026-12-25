@@ -33,11 +33,30 @@ namespace Potato
             }
             else
             {
-                Paint.Box(0,0,width,height,new Color(.1f,.05f,.02f,.66f),0);
+                Paint.Box(0,0,width,height,new Color(.1f,.05f,.02f,paused?.66f:.5f),0);
                 if(panel==Panel.Store) Store();
                 else PauseMenu();
             }
+            if(paused && panel!=Panel.Pause) PauseSign();
             if(noticeLeft>0) Toast();
+        }
+        void PauseSign()
+        {
+            // Over the open shop there is room only on the bottom plank.
+            bool play=panel==Panel.Play;
+            float w=play?380:300, x=width/2-w/2, y=play?height/2-150:panel==Panel.Store?Mathf.Max(2,height/2-378):6;
+            Card(x,y,w,play?92:38,play?dark:brick);
+            if(!play) { Prompt(x+10,y,w-20,37,"Pauza   •   P   Wznów grę",16,cream,true); return; }
+            Symbol(Icon.Pause,x+18,y+18,56);
+            Text(x+88,y+8,w-100,44,"Pauza",30,cream,true);
+            Prompt(x+88,y+50,w-100,32,"P   Wznów grę      Esc   Menu",15,muted);
+        }
+        // Stops and starts the farm. The same button stands in the shop and in the menu.
+        void PauseButton(float x,float y,float w,float h,string label)
+        {
+            if(!Button(x,y,w,h,label,true,paused?leaf:sprout,(int)(paused?Icon.Next:Icon.Pause))) return;
+            Pause(!paused);
+            sound.Click();
         }
         void Toast()
         {
@@ -87,23 +106,24 @@ namespace Potato
             if(task.focus) return task;
             if(f.autoPack && game.PackBlocked)
             {
-                if(!f.autoCourier && game.DispatchQuote(out int queued)>0) return (yard.sale,"Wyślij paczki   × "+queued);
+                if(!f.PacksCollected && game.DispatchQuote(out int queued)>0) return (yard.sale,"Wyślij paczki   × "+queued);
                 if(f.autoCourier && f.courierTimer>0) return (null,DeviceLabel(Farm.Courier));
+                if(f.DriverTakes(Farm.Goods.Packs)) return (null,"Kierowca: "+DriverState().ToLower());
                 return (yard.bins[0],"Zwolnij miejsce na regale");
             }
             int stored=-1;
             for(int i=0;i<Farm.StockCount;i++)
             {
                 Batch b=f.Stock(i);
-                if(b.Empty || ((f.autoCourier || f.Active(Farm.Kiosk)) && b.stage==Stage.Packed)) continue;
+                if(b.Empty || f.PacksCollected && b.stage==Stage.Packed) continue;
                 if(stored<0 || b.stage>f.Stock(stored).stage) stored=i;
             }
-            if(game.DispatchQuote(out int ready)>0 && !f.autoCourier && !f.Active(Farm.Kiosk)) return (yard.sale,"Wyślij paczki   × "+ready);
-            if(!f.rawStock.Empty && (f.workshop?!f.autoIntake && f.HopperFree>0:!f.Active(Farm.Surplus)) && game.PreviewWithdrawal()>0)
+            if(game.DispatchQuote(out int ready)>0 && !f.PacksCollected) return (yard.sale,"Wyślij paczki   × "+ready);
+            if(!f.rawStock.Empty && (f.workshop?!f.autoIntake && f.HopperFree>0:!f.Active(Farm.Surplus) && !f.DriverTakes(Farm.Goods.Potatoes)) && game.PreviewWithdrawal()>0)
                 return (yard.cellarDoors[0],(f.workshop?"Nabierz ziemniaki do leja   × ":"Odbierz z magazynu   × ")+game.PreviewWithdrawal());
             if(stored>=0) return (yard.bins[stored],"Odbierz partię z "+Handling.BinName(stored));
             if(f.Active(Farm.Digger) && f.Active(Farm.Drone) && f.autoPlant && f.owns[Farm.Sprinkler] &&
-                !System.Array.Exists(f.manualField,on=>on) && f.autoIntake && f.autoPack && (f.autoCourier || f.Active(Farm.Kiosk)) &&
+                !System.Array.Exists(f.manualField,on=>on) && f.autoIntake && f.autoPack && f.PacksCollected &&
                 System.Array.IndexOf(f.owns,false,0,6)<0 && f.CellarCount<f.CellarLimit && game.PlanterReady)
                 return (null,"Linia działa   •   Tab   Szczegóły");
             int best=0;
@@ -180,7 +200,7 @@ namespace Potato
             // Once the player knows the basics, keep the bottom of the view clear.
             if(f.sold>=24 || f.stars>0) return;
             Card(cx-262,height-56,524,40,dark);
-            Prompt(cx-250,height-56,500,39,"WASD   Ruch   Shift   Bieg   E / LPM   Praca   Tab   Linia   Esc   Menu",14,cream,true);
+            Prompt(cx-250,height-56,500,39,"WASD   Ruch   Shift   Bieg   E / LPM   Praca   Tab   Linia   P   Pauza   Esc   Menu",14,cream,true);
         }
         // A bouncing price tag that points at the goal. Side is -1 or 1 when the goal is off screen.
         static void Marker(float x,float y,string label,int side)
@@ -252,11 +272,18 @@ namespace Potato
             Text(x+296-wide,y+7,wide+2,30,reward,17,yellow,true);
             Bar(x+78,y+42,218,16,(float)f.orderDone/size,yellow);
             Text(x+78,y+59,218,23,f.orderDone+" / "+size+" paczek",14,muted,true);
-            if(!f.owns[Farm.Courier]) return;
-            Card(x,y-46,310,40,dark);
-            Symbol(Farm.Courier,x+9,y-43,34);
-            Text(x+50,y-46,72,39,"Kurier",15,cream,true);
-            Text(x+110,y-46,188,39,DeviceLabel(Farm.Courier),14,muted,true,TextAnchor.MiddleRight);
+            float top=y;
+            void Seller(int id,string name)
+            {
+                if(!f.owns[id]) return;
+                top-=46;
+                Card(x,top,310,40,dark);
+                Symbol(id,x+9,top+3,34);
+                Text(x+50,top,80,39,name,15,cream,true);
+                Text(x+118,top,180,39,DeviceLabel(id),14,muted,true,TextAnchor.MiddleRight);
+            }
+            Seller(Farm.Courier,"Kurier");
+            Seller(Farm.Driver,"Kierowca");
         }
         void Store()
         {
@@ -266,10 +293,11 @@ namespace Potato
             Symbol(Icon.Shop,x+34,y+61,52);
             Embossed(x+94,y+60,330,52,"Sprzęt i ulepszenia",30,cream);
             Bar(x+446,y+79,200,17,(float)f.mission/Campaign.Count,good);
-            Embossed(x+656,y+66,190,42,"Kampania "+f.mission+" / "+Campaign.Count,18,cream);
-            Card(x+884,y+62,214,50,ink);
-            Symbol(Icon.Coin,x+890,y+65,43);
-            Text(x+940,y+62,148,49,Zl(f.cash),25,yellow,true);
+            Embossed(x+656,y+66,180,42,"Kampania "+f.mission+" / "+Campaign.Count,17,cream);
+            Card(x+836,y+62,200,50,ink);
+            Symbol(Icon.Coin,x+842,y+65,43);
+            Text(x+890,y+62,142,49,Zl(f.cash),25,yellow,true);
+            PauseButton(x+1045,y+62,62,48,"");
             if(Button(x+1114,y+62,62,48,"",true,brick,(int)Icon.Cross)) { Open(Panel.Play); return; }
             ShopTabs(x+28,y+128);
             ShopItems(x+218,y+130);
@@ -281,6 +309,7 @@ namespace Potato
             else if(shopPage==FlavorPage) MarketPanel(x,y);
             else if(shopPage==TownPage && f.workshop) PeelPanel(x,y);
             else if(shopPage==DronePage) FleetPanel(x,y);
+            else if(shopPage==SalePage) SalesPanel(x,y);
             else Ledger(x,y);
         }
         static void Heading(int icon,float x,float y,string label)
@@ -318,7 +347,7 @@ namespace Potato
             Row(x,y+318,"Surowe",f.rawStock.count.ToString(),bark,(int)Icon.Raw);
             Row(x,y+344,"W chipsowni",f.workshop?f.OnLine+" szt.":"—",bark,Farm.Width);
             if(f.transferQueue.Length>0) Row(x,y+370,"Do przeniesienia",f.transferQueue.Length+" part.",brick,(int)Icon.Warning);
-            else Row(x,y+370,"Regał   "+slots+" / 3",units+" szt.",bark,(int)Icon.Packed);
+            else Row(x,y+370,"Regał",units+" / "+3*f.RackLimit,bark,(int)Icon.Packed);
             int quote=game.DispatchQuote(out int ready);
             Row(x,y+396,"Do wysyłki "+ready,"+"+Zl(quote),bark,Farm.Courier);
             Divider(x,y+432);
@@ -359,7 +388,8 @@ namespace Potato
                 if(Button(x,y+348,368,54,"Rozpocznij od nowa",true,brick)) { Enter(new Farm()); Save(true); }
                 return;
             }
-            if(Button(x,y,368,52,"Wróć do gry",true,true,(int)Icon.Farm)) Open(Panel.Play);
+            if(Button(x,y,180,52,"Wróć",true,true,(int)Icon.Farm)) { Open(Panel.Play); return; }
+            PauseButton(x+188,y,180,52,paused?"Wznów":"Pauza");
             if(Button(x,y+60,180,48,"Zapisz (F5)",canSave,false,(int)Icon.Save)) Save(true);
             if(Button(x+188,y+60,180,48,"Wczytaj (F9)",SaveGame.Exists,false,(int)Icon.Clock)) { Load(); return; }
             if(Button(x,y+116,368,48,"Nowa gra",true,sprout,(int)Icon.Level+Farm.Compost)) Open(Panel.New);
@@ -371,7 +401,7 @@ namespace Potato
             Setting(x,y+286,"Czułość myszy",SensitivityKey,ref sensitivity,.25f,3);
             Setting(x,y+332,"Głośność",VolumeKey,ref volume,0,1);
             Setting(x,y+378,"Pole widzenia",ViewKey,ref fieldOfView,60,95);
-            Text(x,y+432,368,26,"Autozapis co 45 sekund gry",14,soft,false,TextAnchor.MiddleCenter);
+            Text(x,y+432,368,26,"Gra toczy się dalej. Zatrzymuje ją tylko pauza.",14,soft,false,TextAnchor.MiddleCenter);
         }
         static readonly Color sprout=Hex("2F9A86");
 

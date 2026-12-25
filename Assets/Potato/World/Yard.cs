@@ -37,6 +37,7 @@ namespace Potato
             BuildExtras();
             BuildGate();
             BuildLandSign();
+            BuildVan();
             m.Merge();
             BuildPaths();
             MakeWorker();
@@ -113,6 +114,7 @@ namespace Potato
             path=Mathf.Max(path,Inside(3.25f,-17.1f,17.4f,2.2f));
             path=Mathf.Max(path,Inside(-1.9f,-6.82f,9.4f,1.4f));
             path=Mathf.Max(path,Inside(12.4f,5.2f,7.6f,2.6f));
+            path=Mathf.Max(path,TrackDepth(x,z));
             if(z<0)
                 for(int field=0;field<RowCount;field++)
                     path=Mathf.Max(path,Inside(FieldLayout.Middle(field)+.45f,FieldLayout.Z(field*3)-1.49f,9.4f,1.4f));
@@ -132,7 +134,7 @@ namespace Potato
             color=Color.Lerp(color,earth,Ramp(.02f,.3f,ragged));
             // Blend into the plain meadow well before the edge of the sheet.
             float edge=Mathf.Min(30-Mathf.Abs(x-3),32-Mathf.Abs(z+10));
-            return Color.Lerp(meadow,color,Mathf.Clamp01(edge/6));
+            return Color.Lerp(meadow,color,Mathf.Clamp01(Mathf.Max(edge/6,TrackDepth(x,z)*3)));
         }
         void Garage()
         {

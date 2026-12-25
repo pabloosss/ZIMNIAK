@@ -6,6 +6,7 @@ namespace Potato
     {
         bool Offering => f.grip.Present || (f.carrying && !f.hand.Empty);
         int stockHighlight=-1;
+        int BinRoom(Batch lot) => lot.Empty || lot.stage==Stage.Packed?f.RackLimit:Farm.Capacity;
         string ProductName(Batch batch) => batch.Empty?"Pusta":
             rules.products[(int)batch.stage].label+(batch.flavor>0?" • "+rules.flavors[batch.flavor].label:"");
 
@@ -54,6 +55,7 @@ namespace Potato
             else
             {
                 Batch before=f.Stock(bin);
+                int held=f.hand.count;
                 if(!game.Retrieve(bin,one))
                 {
                     Notify(before.Empty?"Skrzynia jest pusta":f.grip.Present?"Zwolnij prawą dłoń":
@@ -61,6 +63,7 @@ namespace Potato
                     return;
                 }
                 if(one) before=new Batch(1,f.grip.grade,f.grip.stage){items=new[]{f.grip}};
+                else if(before.stage==Stage.Packed) before.count=f.hand.count-held;
                 showDelivery=.42f;
                 yard.Handoff(bin,before,false);
                 sound.Bucket(before.count);
@@ -106,13 +109,13 @@ namespace Potato
             Card(x,y,480,below-y+(waiting>0?62:34),dark);
             Symbol(b.Empty?Icon.Crate:b.stage==Stage.Packed?Icon.Flavor+b.flavor:Icon.Raw+(int)b.stage,x+9,y+8,58);
             Text(x+76,y+7,310,32,Handling.BinName(i)+"   "+ProductName(b),19,cream,true);
-            Text(x+376,y+7,90,32,b.count+" / "+Farm.Capacity,18,stockHighlight>=0?yellow:bad,true,TextAnchor.MiddleRight);
-            float step=390f/Farm.Capacity;
-            for(int n=0;n<Farm.Capacity;n++) Paint.Box(x+76+n*step,y+43,step-3,11,n<b.count?yellow:track,3);
+            Text(x+376,y+7,90,32,b.count+" / "+(b.Empty && Offering && f.hand.stage!=Stage.Packed?Farm.Capacity:BinRoom(b)),18,stockHighlight>=0?yellow:bad,true,TextAnchor.MiddleRight);
+            Bar(x+76,y+41,388,15,(float)b.count/BinRoom(b),b.count>=BinRoom(b)?bad:yellow);
             Prompt(x+16,y+68,448,34,prompt,18,yellow,true);
             Prompt(x+16,y+101,448,30,next,14,cream,true);
             string detail=f.owns[5]?"F   "+(f.autoPack?"Wstrzymaj":"Włącz")+" odkładanie paczek na regał":
                 "Po zakupie silnika pakowarki paczki same trafią na regał";
+            if(!b.Empty && b.count>=f.RackLimit && !game.Maxed(Farm.Rack)) detail="Skrzynia pełna. Większy regał kupisz w sklepie, zakładka Linia";
             Prompt(x+16,below,448,28,detail,14,muted,true);
             if(waiting>0)
                 Text(x+16,below+28,448,25,"Partie ze starej farmy: "+waiting+". Zwolnij skrzynię.",14,yellow,true,TextAnchor.MiddleCenter);

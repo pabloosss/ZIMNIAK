@@ -33,7 +33,7 @@ namespace Potato
                 {
                     if(empty<0) empty=i;
                 }
-                else if(ReadyToShip(stock) && stock.flavor==packs.flavor && stock.count<Farm.Capacity) return i;
+                else if(ReadyToShip(stock) && stock.flavor==packs.flavor && stock.count<f.RackLimit) return i;
             }
             return empty;
         }
@@ -51,7 +51,7 @@ namespace Potato
             int bin=PackDestination(f.Outbox);
             if(bin<0) return -1;
             ref Batch stock=ref f.Bin(bin);
-            PacksMoved=TakeOut(Math.Min(f.outCount,Farm.Capacity-stock.count));
+            PacksMoved=TakeOut(Math.Min(f.outCount,f.RackLimit-stock.count));
             AddPacks(ref stock,PacksMoved);
             dockDelay=DockInterval;
             return bin;

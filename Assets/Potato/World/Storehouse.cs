@@ -8,6 +8,10 @@ namespace Potato
         public readonly Target[] bins=new Target[Farm.StockCount];
         readonly Cargo.View[] stockViews=System.Array.ConvertAll(new int[Farm.StockCount],_=>new Cargo.View());
         readonly TextMesh[] tags=new TextMesh[Farm.StockCount];
+        readonly TextMesh[] limits=new TextMesh[Farm.StockCount];
+        // One carton on top of the shelf for every level, open while there is nothing to put in.
+        readonly Transform[] cartons=new Transform[12], cartonPacks=new Transform[12];
+        int shownRack=-1;
         TextMesh dockLabel;
         readonly MeshRenderer[,] marks=new MeshRenderer[Farm.StockCount,5];
         readonly MeshRenderer[] strips=new MeshRenderer[Farm.StockCount];
@@ -64,7 +68,7 @@ namespace Potato
                     m.Round(frame,s*.505f,.75f,-.56f,.03f,.03f,.023f,Milk);
                 }
                 m.Sign(frame,Handling.BinName(i),-.296f,.5f,-.585f,.18f,Gold);
-                m.Sign(frame,"do "+Farm.Capacity+" szt.",.14f,.5f,-.585f,.104f);
+                limits[i]=m.Sign(frame,"",.14f,.5f,-.585f,.104f);
                 // Rear labels stay visible above the rim when looking down from the aisle.
                 m.Box(frame,0,1.43f,.50f,1.135f,.42f,.08f,Dark);
                 m.Sign(frame,Handling.BinName(i),-.365f,1.43f,.453f,.166f,Gold);
@@ -93,6 +97,19 @@ namespace Potato
             badge.localRotation=Quaternion.Euler(0,-90,0);
             m.Box(badge,0,0,0,.95f,.49f,.07f,Pine);
             m.Sign(badge,"MAGAZYN",0,0,-.045f,.148f);
+            var top=m.Group(root,"Kartony",new Vector3(Handling.X(1),2.36f,Handling.Z(1)));
+            top.localRotation=Quaternion.Euler(0,90,0);
+            for(int i=0;i<cartons.Length;i++)
+            {
+                var box=cartons[i]=m.Group(top,"Karton",new Vector3(-1.55f+(i%6)*.62f,.2f+i/6*.5f,.42f));
+                m.Box(box,0,0,0,.56f,.38f,.44f,Oak);
+                m.Box(box,0,.02f,-.225f,.1f,.36f,.012f,Milk);
+                m.Box(box,.16f,.02f,-.226f,.15f,.17f,.012f,Red);
+                m.Weld(box);
+                cartonPacks[i]=m.Group(box,"Paczki",Vector3.zero);
+                for(int j=0;j<3;j++) m.Box(cartonPacks[i],(j-1)*.17f,.2f,0,.15f,.13f,.3f,j==1?Gold:Red);
+                m.Weld(cartonPacks[i]);
+            }
             dockRail=m.Group(root,"Odbiór paczek",mouths[0]+Vector3.up*.06f);
             dockRail.localRotation=Quaternion.Euler(8,0,0);
             m.Box(dockRail,0,-.13f,.92f,.51f,.058f,.95f,Dark);
@@ -106,15 +123,25 @@ namespace Potato
             for(int i=0;i<bins.Length;i++)
             {
                 Batch stock=f.Stock(i);
+                int limit=stock.Empty || stock.stage==Stage.Packed?f.RackLimit:Farm.Capacity;
                 int key=stock.count*100000+stock.flavor*10000+(int)stock.stage*1000+stock.quality;
-                if(key!=binKeys[i])
+                if(key!=binKeys[i] || shownRack!=f.RackLimit)
                 {
+                    limits[i].text="do "+limit+" szt.";
                     binKeys[i]=key;
-                    tags[i].text=stock.Empty?"Wolne":(stock.flavor>0?game.rules.flavors[stock.flavor].label:shortLabel[(int)stock.stage])+"\n"+stock.count+" / "+Farm.Capacity;
-                    for(int j=0;j<5;j++) marks[i,j].sharedMaterial=m.Paint(j*Farm.Capacity<stock.count*5?Gold:Dark);
+                    tags[i].text=stock.Empty?"Wolne":(stock.flavor>0?game.rules.flavors[stock.flavor].label:shortLabel[(int)stock.stage])+"\n"+stock.count+" / "+limit;
+                    for(int j=0;j<5;j++) marks[i,j].sharedMaterial=m.Paint(j*limit<stock.count*5?Gold:Dark);
                 }
                 string color=flashBin==i && flash>0?"ADFF99":chosen==i?Gold:hover==i?Milk:Oak;
                 strips[i].sharedMaterial=m.Paint(color);
+            }
+            shownRack=f.RackLimit;
+            // The crates show the first 20 packets, cartons above them the rest.
+            int rank=f.Rank(Farm.Rack), stored=f.PacksStored;
+            for(int i=0;i<cartons.Length;i++)
+            {
+                SetVisible(cartons[i],i<rank);
+                SetVisible(cartonPacks[i],i<rank && stored>150*(i+1));
             }
         }
 
@@ -137,6 +164,7 @@ namespace Potato
             {
                 Batch lot=f.Stock(i);
                 if(receiving && i==incomingIndex) lot.count-=packDelivery.count;
+                lot.count=Mathf.Min(lot.count,Farm.Capacity);
                 Vector3 end=mouths[i]-Vector3.up*.184f;
                 if(passView==stockViews[i] && passTime>0) end=Travel(end);
                 cargo.Show(stockViews[i],lot,root,end,1.32f);

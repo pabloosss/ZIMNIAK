@@ -47,12 +47,14 @@ namespace Potato
             new Mission(3,Goal.Buy,0,1,"Pierwsza maszyna bez korby. Silnik kręci sam, póki w leju są ziemniaki."),
             new Mission(3,Goal.Buy,1,1,"Dwie maszyny z głowy. Obrane ziemniaki same dojadą do krajalnicy."),
             new Mission(3,Goal.Buy,2,1,"Pół taśmy pracuje już bez Ciebie."),
+            new Mission(3,Goal.Buy,Farm.Driver,1,"Sam zabiera paczki z taśmy i regału. W mieście dostaje o 20% więcej niż w skupie."),
             new Mission(3,Goal.Buy,Farm.Worker,1,"Maja sama sadzi, zbiera i nosi plon do magazynu."),
             new Mission(3,Goal.Buy,3,1,"Chipsy same wypływają z oleju."),
             new Mission(3,Goal.Buy,4,1,"Została już tylko jedna korba."),
             new Mission(3,Goal.Buy,5,1,"Cała taśma jedzie sama i nabiera rozpędu: do 30% szybciej."),
+            new Mission(3,Goal.Buy,Farm.Rack,1,"Dwa razy więcej miejsca na paczki. Taśma nie staje, gdy kierowca jest w mieście."),
             new Mission(3,Goal.Buy,Farm.Intake,1,"Ziemniaki z magazynu same wjadą do leja."),
-            new Mission(3,Goal.Buy,Farm.Courier,1,"Kurier sprzedaje paczki z regału, nawet gdy nie grasz."),
+            new Mission(3,Goal.Buy,Farm.Courier,1,"Zabiera to, czego nie zdąży zawieźć kierowca. Po zwykłej cenie, ale cały regał naraz."),
 
             new Mission(4,Goal.Land,0,9,"Linia przerobi więcej, niż daje obecne pole."),
             new Mission(4,Goal.Buy,Farm.Planter,1,"Kopie i sadzi na wszystkich polach."),
@@ -63,6 +65,7 @@ namespace Potato
             new Mission(4,Goal.Buy,Farm.Drone,1,"Zabiera wykopane ziemniaki prosto do magazynu."),
             new Mission(4,Goal.Buy,Farm.Silo,1,"Nadmiar plonu poczeka na linię zamiast blokować pole."),
             new Mission(4,Goal.Buy,Farm.Thermostat,1,"Każda paczka kosztuje mniej oleju."),
+            new Mission(4,Goal.Buy,Farm.Truck,1,"Kierowca szybciej wraca po następny towar."),
             new Mission(4,Goal.Raise,Farm.Tuning,1,"Wszystkie maszyny naraz przyspieszają o 10%."),
 
             new Mission(5,Goal.Buy,Farm.Guard,1,"Sam przepędza stonkę ze wszystkich pól."),

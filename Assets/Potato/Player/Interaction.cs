@@ -11,7 +11,7 @@ namespace Potato
 
         void FixedUpdate()
         {
-            if(scene && panel==Panel.Play) yard.Snapshot();
+            if(scene) yard.Snapshot();
         }
         Target PointAt()
         {

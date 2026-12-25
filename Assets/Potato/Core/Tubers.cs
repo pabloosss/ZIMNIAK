@@ -46,7 +46,8 @@ namespace Potato
         public bool Upgrade()
         {
             if(version==SaveVersion) return Valid();
-            if(version>=1 && version<11) WidenCatalog();
+            if(version>=1 && version<12) WidenCatalog();
+            if(version==11) return UpgradeCampaign();
             if(version==10) return UpgradeLine();
             if(version==9) return UpgradeLine();
             if(version==8) return UpgradeLand();
@@ -151,10 +152,10 @@ namespace Potato
             return UpgradeLine();
         }
         // Up to format 9 the catalog had 54 entries and a single collecting drone.
-        // Format 10 had 61 of them.
+        // Format 10 had 61 of them, format 11 had 62.
         void WidenCatalog()
         {
-            bool Old<T>(T[] list) => list?.Length==54 || list?.Length==61;
+            bool Old<T>(T[] list) => list?.Length==54 || list?.Length==61 || list?.Length==62;
             if(Old(owns)) Array.Resize(ref owns,EquipmentCount);
             if(Old(disabled)) Array.Resize(ref disabled,EquipmentCount);
             if(Old(extra)) Array.Resize(ref extra,EquipmentCount);
@@ -205,6 +206,10 @@ namespace Potato
                 rawStock=new Batch(all.Length,sum/all.Length) {items=all};
             }
             washedStock=default;
+            return UpgradeCampaign();
+        }
+        bool UpgradeCampaign()
+        {
             version=SaveVersion;
             // New steps were added between the old ones, so find the first one still ahead.
             mission=0;
@@ -240,7 +245,7 @@ namespace Potato
                     Math.Abs(p.rx)+Math.Abs(p.ry)+Math.Abs(p.rz)<1200 &&
                     Math.Abs(p.wx)+Math.Abs(p.wy)+Math.Abs(p.wz)<200)) return false;
             }
-            foreach(var b in bins) if(!ValidBatch(b) || !Inspect(b)) return false;
+            foreach(var b in bins) if(!ValidBatch(b,BinLimit(b)) || !Inspect(b)) return false;
             foreach(var b in transferQueue) if(b.Empty || !ValidBatch(b) || !Inspect(b)) return false;
             return CellarValid(Inspect) && Inspect(hand) && Inspect(workerLoad);
         }

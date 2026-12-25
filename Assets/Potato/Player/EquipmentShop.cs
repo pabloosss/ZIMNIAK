@@ -7,18 +7,18 @@ namespace Potato
     {
         // A card is named by its icon: an equipment ID, LandCard, or Icon.Level plus a level index.
         const int LandCard=8, FirstLevel=(int)Icon.Level;
-        const int FieldPage=0, HelpPage=1, DronePage=2, MachinePage=3, LinePage=4, SalePage=5, TownPage=6,
-            FlavorPage=7, FreshPage=8, ControlPage=9;
-        static readonly string[] shopTabs={"Pole","Pomocnicy","Drony","Maszyny","Linia","Sprzedaż","Miasto","Smaki","Nowa farma","Sterowanie"};
+        const int FieldPage=0, HelpPage=1, DronePage=2, MachinePage=3, LinePage=4, SalePage=5, PricePage=6, TownPage=7,
+            FlavorPage=8, FreshPage=9, ControlPage=10;
+        static readonly string[] shopTabs={"Pole","Pomocnicy","Drony","Maszyny","Linia","Sprzedaż","Ceny","Miasto","Smaki","Nowa farma","Sterowanie"};
         static readonly int[] tabIcons={
-            LandCard,Farm.Worker,Farm.Drone,3,Farm.Width,(int)Icon.Coin,Farm.Fame,(int)Icon.Flavor+1,(int)Icon.Golden,(int)Icon.Switch
+            LandCard,Farm.Worker,Farm.Drone,3,Farm.Width,Farm.Driver,(int)Icon.Coin,Farm.Fame,(int)Icon.Flavor+1,(int)Icon.Golden,(int)Icon.Switch
         };
         static readonly Color[] tabTints={
-            Hex("A9D47C"),Hex("F0C17C"),Hex("B9CDF0"),Hex("8FD0C2"),Hex("9CCFE6"),Hex("F6D77A"),Hex("E8B7D0"),Hex("F4B08A"),Hex("F6D77A"),Hex("D8C7A8")
+            Hex("A9D47C"),Hex("F0C17C"),Hex("B9CDF0"),Hex("8FD0C2"),Hex("9CCFE6"),Hex("F2B8A0"),Hex("F6D77A"),Hex("E8B7D0"),Hex("F4B08A"),Hex("F6D77A"),Hex("D8C7A8")
         };
         static readonly string[] tabHints={
             "Więcej ziemi i większy plon","Pracują zamiast Ciebie","Latają nad polem i do miasta","Silnik kręci maszyną zamiast Ciebie",
-            "Więcej chipsów z jednej taśmy","Więcej pieniędzy za to samo","Umowy na paczki i skup obierek","Droższe paczki i codzienna moda",
+            "Więcej chipsów z jednej taśmy","Towar sprzedaje się sam, bez noszenia","Więcej pieniędzy za to samo","Umowy na paczki i skup obierek","Droższe paczki i codzienna moda",
             "Zacznij od nowa ze stałą premią","Włączaj i zatrzymuj automaty"
         };
         static readonly int[][] catalog={
@@ -26,16 +26,17 @@ namespace Potato
             new[]{Farm.Worker,Farm.Planter,Farm.Feeder,Farm.Digger,Farm.Silo,Farm.Intake},
             new[]{Farm.Drone,Farm.Squad,Farm.Station,Farm.Rain,Farm.Guard,Farm.Cargo},
             new[]{0,1,2,3,4,5},
-            new[]{Farm.Triple,Farm.Width,Farm.Thermostat,Farm.Courier,FirstLevel+Farm.Tuning,FirstLevel+Farm.Grid},
-            new[]{Farm.Surplus,FirstLevel+Farm.Brand,FirstLevel+Farm.Orders,Farm.Kiosk,Farm.Premium,Farm.Pallet},
+            new[]{Farm.Triple,Farm.Width,Farm.Thermostat,Farm.Rack,FirstLevel+Farm.Tuning,FirstLevel+Farm.Grid},
+            new[]{Farm.Driver,Farm.Truck,Farm.Courier,Farm.Surplus,Farm.Kiosk,Farm.Pallet},
+            new[]{FirstLevel+Farm.Brand,FirstLevel+Farm.Orders,Farm.Premium},
             new[]{Farm.Fame,Farm.Starch},
             new int[0],
             new[]{FirstLevel+Farm.NightShift},
             new int[0]
         };
         // New tabs open with the chapters of the campaign, so the first visit is not a wall of cards.
-        static readonly int[] opensWith={0,2,4,1,2,1,2,3,4,3};
-        static readonly int[] controls={Farm.Worker,Farm.Planter,Farm.Feeder,Farm.Digger,Farm.Drone,Farm.Intake,5,Farm.Courier,Farm.Surplus,Farm.Kiosk};
+        static readonly int[] opensWith={0,2,4,1,2,1,2,2,3,4,3};
+        static readonly int[] controls={Farm.Worker,Farm.Planter,Farm.Feeder,Farm.Digger,Farm.Drone,Farm.Intake,5};
         static readonly int[] flyers={Farm.Drone,Farm.Rain,Farm.Guard,Farm.Cargo};
         int shopPage, planPage;
 
@@ -79,10 +80,12 @@ namespace Potato
                 case Farm.Rake: return (3.35f+.45f*level).ToString("0.0",digits)+" m";
                 case Farm.Boots: return "+"+10*level+"%";
                 case Farm.Silo: return 100*(1+level)+" szt.";
+                case Farm.Rack: return 150*(1+level)+" szt.";
                 case Farm.Triple: return 1+level+(level==0?" rząd":level<4?" rzędy":" rzędów");
                 case Farm.Width: return 2+level+" szt.";
                 case Farm.Thermostat: return level==0?"pełna cena":"−"+10*level+"%";
             }
+            if(key==Farm.Truck && level==0) return Seconds(rules.machines[Farm.Driver].seconds);
             if(level==0) return key<6?"korba":key==Farm.Sprinkler?"ręcznie":key==Farm.Starch?"2 zł":"brak";
             if(key<6) return PerSecond(f.RowSize*pace*f.LineRate/rules.machines[key].seconds);
             switch(key)
@@ -96,6 +99,8 @@ namespace Potato
                 case Farm.Squad: return "+"+level+(level==1?" dron":level<5?" drony":" dronów");
                 case Farm.Rain: return "+"+6*level+"%";
                 case Farm.Guard: return Seconds(rules.machines[key].seconds/f.DroneRate/(1+.25f*(level-1)));
+                case Farm.Driver: return 10+10*level+" szt.";
+                case Farm.Truck: return Seconds(rules.machines[Farm.Driver].seconds/(1+.15f*level));
                 case Farm.Station: case Farm.Fame: return "+"+10*level+"%";
                 case Farm.Starch: return 2+2*level+" zł";
                 case Farm.Surplus: return 10*level+" szt.";
@@ -118,36 +123,38 @@ namespace Potato
             return n;
         }
 
+        const float tabHeight=50;
         void ShopTabs(float x,float y)
         {
             var page=Hex("F7E6C2");
             int goal=MissionPage(goalNow);
+            const float tabStep=53.4f;
             for(int i=0;i<shopTabs.Length;i++)
             {
-                float top=y+i*59;
-                bool open=shopPage==i, ready=PageOpen(i), over=!open && ready && Paint.Over(x,top,164,54);
+                float top=y+i*tabStep;
+                bool open=shopPage==i, ready=PageOpen(i), over=!open && ready && Paint.Over(x,top,164,tabHeight);
                 // The open tab reaches the sheet of paper beside it.
-                Paint.Box(x,top,open?184:164,54,line,12);
-                Paint.Box(x+2.5f,top+2.5f,open?179:159,49,open?page:over?Hex("9A6536"):ready?Hex("74451F"):Hex("5A3A20"),10);
-                if(open) Paint.Box(x+168,top+2.5f,19,49,page,0);
+                Paint.Box(x,top,open?184:164,tabHeight,line,12);
+                Paint.Box(x+2.5f,top+2.5f,open?179:159,tabHeight-5,open?page:over?Hex("9A6536"):ready?Hex("74451F"):Hex("5A3A20"),10);
+                if(open) Paint.Box(x+168,top+2.5f,19,tabHeight-5,page,0);
                 if(!ready)
                 {
-                    Symbol(Icon.Lock,x+11,top+10,33);
-                    Text(x+54,top+4,104,26,shopTabs[i],16,muted,true);
-                    Text(x+54,top+26,104,22,"rozdział "+(opensWith[i]+1),13,muted,true);
+                    Symbol(Icon.Lock,x+11,top+8,33);
+                    Text(x+54,top+2,104,26,shopTabs[i],16,muted,true);
+                    Text(x+54,top+23,104,22,"rozdział "+(opensWith[i]+1),13,muted,true);
                     continue;
                 }
-                Symbol(tabIcons[i],x+7,top+6,42);
+                Symbol(tabIcons[i],x+7,top+4,42);
                 int count=Affordable(i);
-                Text(x+54,top,count>0?82:106,54,shopTabs[i],count>0 && shopTabs[i].Length>8?15:17,open?bark:cream,true);
+                Text(x+54,top,count>0?82:106,tabHeight,shopTabs[i],count>0 && shopTabs[i].Length>8?15:17,open?bark:cream,true);
                 if(count>0)
                 {
-                    Paint.Box(x+135,top+15,25,25,line,12);
-                    Paint.Box(x+137,top+17,21,21,leaf,10);
-                    Text(x+135,top+15,25,24,count.ToString(),15,Color.white,true,TextAnchor.MiddleCenter);
+                    Paint.Box(x+135,top+12,25,25,line,12);
+                    Paint.Box(x+137,top+14,21,21,leaf,10);
+                    Text(x+135,top+12,25,24,count.ToString(),15,Color.white,true,TextAnchor.MiddleCenter);
                 }
                 if(i==goal && !open) Symbol(Icon.Goal,x+138,top-6,28);
-                if(Paint.Click(x,top,164,54) && !open) { shopPage=i; starConfirm=false; sound.Click(); }
+                if(Paint.Click(x,top,164,tabHeight) && !open) { shopPage=i; starConfirm=false; sound.Click(); }
             }
         }
         const float CardWidth=214, CardHeight=262;
@@ -254,7 +261,7 @@ namespace Potato
             if(blocked)
             {
                 if(!Button(x+12,y+206,CardWidth-24,44,need,true,Hex("8A6A48"),(int)Icon.Lock)) return false;
-                shopPage=need==rules.machines[Farm.Drone].label?DronePage:MachinePage;
+                shopPage=need==rules.machines[Farm.Drone].label?DronePage:need==rules.machines[Farm.Driver].label?SalePage:MachinePage;
                 sound.Click();
                 return true;
             }
@@ -269,7 +276,8 @@ namespace Potato
         void ControlItems(float x,float y)
         {
             for(int i=0;i<controls.Length;i++) DeviceSwitch(controls[i],x+i%2*338,y+46+i/2*85);
-            float top=y+476;
+            float top=y+396;
+            Text(x,top+90,664,28,"Kierowcę, kuriera i resztę sprzedawców włączasz w zakładce Sprzedaż.",14,soft);
             Text(x,top,664,28,"„Połącz linię” włącza podajnik do leja i odkładanie paczek na regał.",14,soft);
             if(Button(x,top+32,326,44,"Połącz linię",game.CanLinkDocks,true,Farm.Intake) && game.LinkDocks())
             {
@@ -326,6 +334,7 @@ namespace Potato
                 case 5: return f.autoPack?"Paczki idą na regał":"Paczki czekają w skrzyni";
                 case Farm.Courier: return !f.autoCourier?"Pauza":f.courierTimer==0?"Czeka na paczki":
                     "Odbiór za "+Mathf.CeilToInt(game.CourierInterval-f.courierTimer)+" s";
+                case Farm.Driver: return DriverState();
                 default: return f.Active(i)?"Działa":"Pauza";
             }
         }

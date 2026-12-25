@@ -1,6 +1,6 @@
 # Potato Empire • postęp
 
-Zaznaczenie oznacza implementację w kodzie. Testy uruchomieniowe mają osobną listę. Projekt jest prototypem na PC. Aktualne zasady i cennik opisuje [projekt gry](GAME_DESIGN.md#ulepszenia-w-wersji-030). Wpisy do 0.1.4 przedstawiają historię wcześniejszych wersji.
+Zaznaczenie oznacza implementację w kodzie. Testy uruchomieniowe mają osobną listę. Projekt jest prototypem na PC. Aktualne zasady i cennik opisuje [projekt gry](GAME_DESIGN.md#ulepszenia-w-wersji-040). Wpisy do 0.1.4 przedstawiają historię wcześniejszych wersji.
 
 ## 0.1 • gospodarstwo i garaż
 
@@ -257,6 +257,25 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 - [x] Przejście od pierwszej grządki do sprzedaży paczek i losowe sterowanie na zastępczym silniku. Podgląd 3D hali i każdej maszyny.
 - [x] Symulacja tempa: pierwsze paczki po około 24 minutach, sześć silników po około 56, wszystkie grządki po około 4,5 godziny.
 - [ ] W Unity 6000.2.5f1: wyczucie rytmu korby, czytelność taśmy, płynność przy pełnej linii, wczytanie zapisu z 0.2.1 oraz **Potato Empire → Sprawdź scenę podczas gry**.
+
+## 0.4.0 • własny kierowca
+
+- [x] Farma pracuje przy otwartym sklepie i menu. Pauza pod klawiszem P oraz przyciski w sklepie i w menu.
+- [x] Kierowca z autem: sam ładuje paczki i ziemniaki, jedzie do miasta przez wschodnią bramę i wraca z pieniędzmi. Ceny o 20% wyższe, wybór towaru, wysłanie auta ręcznie.
+- [x] Dwa ulepszenia po 10 poziomów: Kierowca (ładowność) i Szybsze auto (czas kursu).
+- [x] Zakładka Sprzedaż z listą wszystkich sprzedawców i włącznikami. Osobna zakładka Ceny.
+- [x] Magazyn na chipsy na 150 paczek zamiast 60 i ulepszenie Większy regał, 12 poziomów po 150 miejsc. Kartony na regale rosną z poziomem.
+- [x] Trzy nowe kroki kampanii, razem 69. Format zapisu 12 z migracją z formatu 11.
+
+### Weryfikacja 0.4.0
+
+- [x] 367 testów logiki .NET, w tym załadunek i kursy, rezerwa dla taśmy, bilans towaru przy pięciu sprzedawcach, limity skrzyń i odczyt zapisu 0.3.0.
+- [x] Kompilacja z bibliotekami Unity z NuGet, przejście gry i losowe klikanie na zastępczym silniku z otwartym sklepem i pauzą, bez błędów stanu.
+- [x] Obrazy podglądowe auta, bramy, regału, sklepu i pauzy z kodu gry, poza Unity.
+- [x] Symulacja tempa: kierowca po około 40 minutach, najdłuższa przerwa między zakupami 5 minut, wszystkie grządki po 2 godzinach i 45 minutach. Końcówka jest szybsza niż w 0.3.0.
+- [ ] W Unity 6000.2.5f1 uruchomić Play i **Potato Empire → Sprawdź scenę podczas gry**.
+- [ ] W Play sprawdzić jazdę auta przez bramę, kolizję z graczem, działanie P w sklepie i w menu oraz dźwięk po wznowieniu.
+- [ ] W Play wczytać zapis z 0.3.0 i sprawdzić, czy końcówka gry nie jest za szybka.
 
 ## 0.2 • mały biznes
 

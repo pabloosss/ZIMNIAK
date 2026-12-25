@@ -91,7 +91,7 @@ namespace Potato
         {
             if(!f.workshop) return (null,"");
             bool idle=f.OnLine==f.outCount;
-            if(f.outCount>0 && !f.autoPack && (idle || f.OutBlocked)) return (yard.outbox,"Zabierz gotowe paczki   × "+f.outCount);
+            if(f.outCount>0 && !f.autoPack && !f.DriverTakes(Farm.Goods.Packs) && (idle || f.OutBlocked)) return (yard.outbox,"Zabierz gotowe paczki   × "+f.outCount);
             // A jam holds everything behind it, so it goes first. Then the longest queue,
             // where rows still on their way count a little less.
             int best=game.Bottleneck();
