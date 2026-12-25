@@ -1,5 +1,6 @@
 using UnityEngine;
 using static Potato.Models;
+using static Potato.Words;
 
 namespace Potato
 {
@@ -16,10 +17,10 @@ namespace Potato
             RefreshTips();
             goalNow=game.Advice();
             Save(false);
-            Notify(first?"Garaż otwarty!   Wsyp ziemniaki do żółtego leja":rules.recipes[f.steps-1].station+" stoi przy taśmie   •   "+rules.products[f.steps].label+" po "+Money(f.MadePrice(rules,95)));
+            Notify(first?"Garaż otwarty!   Wsyp ziemniaki do żółtego leja":L(rules.recipes[f.steps-1].station)+L(" stoi przy taśmie   •   ")+L(rules.products[f.steps].label)+L(" po ")+Money(f.MadePrice(rules,95)));
             noticeLeft=5;
             return true;
         }
-        static string Money(double n) => n.ToString("0.0",digits)+" zł";
+        static string Money(double n) => n.ToString("0.0",digits)+L(" zł");
     }
 }

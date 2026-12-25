@@ -1,4 +1,5 @@
 using UnityEngine;
+using static Potato.Words;
 
 namespace Potato
 {
@@ -99,7 +100,7 @@ namespace Potato
         }
         public static float Width(string text,float size,bool heavy)
         {
-            content.text=text;
+            content.text=L(text);
             var style=Style(size,heavy);
             style.wordWrap=false;
             return style.CalcSize(content).x/Scale;
@@ -114,11 +115,12 @@ namespace Potato
             style.clipping=wrap?TextClipping.Clip:TextClipping.Overflow;
             style.alignment=align;
             style.normal.textColor=color;
-            GUI.Label(Pixels(x,y,w,h),text,style);
+            GUI.Label(Pixels(x,y,w,h),L(text),style);
         }
         // Handwriting that wraps. Returns the height it takes.
         public static float Written(float x,float y,float w,string text,float size,Color color)
         {
+            text=L(text);
             hand.fontSize=Mathf.Max(1,Mathf.RoundToInt(size*Scale));
             hand.normal.textColor=color;
             content.text=text;
@@ -128,6 +130,7 @@ namespace Potato
         }
         public static bool Over(float x,float y,float w,float h) =>
             Cursor.visible && Pixels(x,y,w,h).Contains(Event.current.mousePosition);
+        public static float MouseX => Event.current.mousePosition.x/Scale;
         public static bool Held => Input.GetMouseButton(0);
         public static bool Click(float x,float y,float w,float h) =>
             GUI.Button(Pixels(x,y,w,h),GUIContent.none,GUIStyle.none);

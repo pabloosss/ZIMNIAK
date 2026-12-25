@@ -1,5 +1,6 @@
 using UnityEngine;
 using static Potato.Models;
+using static Potato.Words;
 
 namespace Potato
 {
@@ -24,8 +25,8 @@ namespace Potato
                 {
                     goalPop=1;
                     sound.Store();
-                    Notify(f.Chapter>chapter?"Rozdział "+(f.Chapter+1)+":   "+Campaign.Chapters[f.Chapter]+"   +"+Zl(game.RewardFor(done)):
-                        "Cel osiągnięty   •   "+MissionTitle(done)+"   +"+Zl(game.RewardFor(done)));
+                    Notify(f.Chapter>chapter?L("Rozdział ")+(f.Chapter+1)+":   "+L(Campaign.Chapters[f.Chapter])+"   +"+Zl(game.RewardFor(done)):
+                        L("Cel osiągnięty   •   ")+L(MissionTitle(done))+"   +"+Zl(game.RewardFor(done)));
                     Save(false);
                 }
             }
@@ -63,18 +64,18 @@ namespace Potato
             switch(m.goal)
             {
                 case Goal.Dig: return "Zbierz pierwsze ziemniaki";
-                case Goal.SellRaw: return "Sprzedaj "+m.amount+" ziemniaków";
+                case Goal.SellRaw: return L("Sprzedaj ")+m.amount+L(" ziemniaków");
                 case Goal.Feed: return "Obsadź puste miejsce";
-                case Goal.Land: return m.amount==f.Fields+1?"Kup następne wielkie pole":"Miej "+Effect(LandCard,m.amount);
-                case Goal.Buy: return m.id==Farm.Pail?"Kup: "+GearName(m.amount):m.amount==1?"Kup: "+rules.machines[m.id].label:rules.machines[m.id].label+", poziom "+m.amount;
-                case Goal.Raise: return rules.levels[m.id].label+", poziom "+m.amount;
+                case Goal.Land: return m.amount==f.Fields+1?"Kup następne wielkie pole":L("Miej ")+L(Effect(LandCard,m.amount));
+                case Goal.Buy: return m.id==Farm.Pail?L("Kup: ")+L(GearName(m.amount)):m.amount==1?L("Kup: ")+L(rules.machines[m.id].label):L(rules.machines[m.id].label)+L(", poziom ")+m.amount;
+                case Goal.Raise: return L(rules.levels[m.id].label)+L(", poziom ")+m.amount;
                 case Goal.Workshop: return "Otwórz garaż z myjką";
-                case Goal.Station: return "Postaw: "+rules.recipes[m.amount-1].station;
-                case Goal.Goods: return "Sprzedaj "+m.amount+" umytych ziemniaków";
-                case Goal.SellPacks: return "Sprzedaj "+m.amount+" paczek chipsów";
-                case Goal.Order: return m.amount==1?"Zrealizuj zamówienie":"Zrealizuj "+m.amount+" zamówień";
-                case Goal.Contract: return m.amount==1?"Wykonaj umowę z miastem":"Wykonaj "+m.amount+(m.amount<5?" umowy":" umów")+" z miastem";
-                case Goal.Recipe: return "Kup przepis: "+rules.flavors[m.id].label;
+                case Goal.Station: return L("Postaw: ")+L(rules.recipes[m.amount-1].station);
+                case Goal.Goods: return L("Sprzedaj ")+m.amount+L(" umytych ziemniaków");
+                case Goal.SellPacks: return L("Sprzedaj ")+m.amount+L(" paczek chipsów");
+                case Goal.Order: return m.amount==1?"Zrealizuj zamówienie":L("Zrealizuj ")+m.amount+L(" zamówień");
+                case Goal.Contract: return m.amount==1?"Wykonaj umowę z miastem":L("Wykonaj ")+m.amount+(m.amount<5?L(" umowy"):L(" umów"))+L(" z miastem");
+                case Goal.Recipe: return L("Kup przepis: ")+L(rules.flavors[m.id].label);
                 default: return "Załóż nową farmę";
             }
         }
@@ -88,7 +89,7 @@ namespace Potato
             Pill(x+22,y+2,w-22,tall-4);
             Token(LandCard,x+4,y-1,tall+2,ready?good:gold?yellow:Hex("CFE3AF"));
             float left=x+tall+16, room=w-tall-28;
-            string name=(gold?"Złote pole ":"Pole ")+(f.Fields+1), cost=Zl(price);
+            string name=(gold?L("Złote pole "):L("Pole "))+(f.Fields+1), cost=Zl(price);
             float side=Paint.Width(cost,15,true)+4, label=gold?104:62;
             Text(left,y+2,label,tall-5,name,15.5f,ready?good:cream,true);
             if(ready) { Prompt(x+w-46,y+2-3*Mathf.Abs(Mathf.Sin(Time.unscaledTime*4)),36,tall-4,"E",18,cream); return y+tall+8; }
@@ -141,7 +142,7 @@ namespace Potato
                 if(m.chapter<2 && goalOpen>0 && f.stars==0 && m.hint!="")
                 {
                     Pill(x,bottom,w,58,Mathf.Clamp01(goalOpen));
-                    Paint.Label(x+16,bottom+1,w-30,56,m.hint,14.5f,Fade(cream,Mathf.Clamp01(goalOpen)),false,TextAnchor.MiddleLeft,true);
+                    Paint.Label(x+16,bottom+1,w-30,56,Keys.Prose(m.hint),14.5f,Fade(cream,Mathf.Clamp01(goalOpen)),false,TextAnchor.MiddleLeft,true);
                     bottom+=66;
                 }
             }

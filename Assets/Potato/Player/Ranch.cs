@@ -1,4 +1,5 @@
 using UnityEngine;
+using static Potato.Words;
 
 namespace Potato
 {
@@ -50,7 +51,7 @@ namespace Potato
             f=state; game=new Business(f,rules);
             HoldVacuum();
             yard=new Yard(scene,game,paint,cratePrefab);
-            yard.Detail(detail);
+            ShowPicture();
             var player=new GameObject("Gracz").transform;
             player.SetParent(scene,false);
             player.position=new Vector3(Mathf.Clamp(f.playerX,Map.West+.6f,Map.East-.6f),.09f,Mathf.Clamp(f.playerZ,Map.South+.55f,7));
@@ -142,6 +143,7 @@ namespace Potato
         void OnApplicationPause(bool paused) { if(paused) Save(false,true); }
         void OnApplicationFocus(bool focused)
         {
+            AudioListener.volume=focused || !quietAway?volume:0;
             if(!focused && scene && panel==Panel.Play) Open(Panel.Pause);
         }
         void OnDestroy()
@@ -160,6 +162,8 @@ namespace Potato
         void Update()
         {
             if(!scene) return;
+            LanguageTick();
+            if(CatchKey()) return;
             noticeLeft-=Time.unscaledDeltaTime;
             if(SaveGame.TakeFailure()) Notify("Błąd zapisu gry");
             if(pending!=null)
@@ -185,15 +189,15 @@ namespace Potato
             }
             WatchCash(Time.unscaledDeltaTime);
             if(panel==Panel.Ending) EndingTick(Time.unscaledDeltaTime);
-            if((panel==Panel.Store || panel==Panel.Goods) && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Q))) { Open(Panel.Play); return; }
+            if((panel==Panel.Store || panel==Panel.Goods) && (Keys.Down(Act.Use) || Keys.Down(Act.Shop))) { Open(Panel.Play); return; }
             if(escape)
             {
                 Open(panel==Panel.Play || panel==Panel.Options?Panel.Pause:Panel.Play);
                 return;
             }
-            if(Input.GetKeyDown(KeyCode.P)) { Pause(!paused); return; }
-            if(panel==Panel.Play && Input.GetKeyDown(KeyCode.Q)) { Open(Panel.Store); return; }
-            if(panel==Panel.Found && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Space))) { Open(Panel.Play); return; }
+            if(Keys.Down(Act.Pause)) { Pause(!paused); return; }
+            if(panel==Panel.Play && Keys.Down(Act.Shop)) { Open(Panel.Store); return; }
+            if(panel==Panel.Found && (Keys.Down(Act.Use) || Input.GetKeyDown(KeyCode.Space))) { Open(Panel.Play); return; }
             bool playing=panel==Panel.Play;
             if(panel==Panel.Store && shopPage==TreePage) TreeTick(Mathf.Min(.1f,Time.unscaledDeltaTime));
             if(paused) return;
@@ -248,7 +252,7 @@ namespace Potato
                 case Kind.Land:
                     if(Dear(game.LandCost) || !game.BuyLand()) return false;
                     sound.Fanfare();
-                    Notify("Nowe wielkie pole!   Masz "+Effect(LandCard,f.Fields));
+                    Notify(L("Nowe wielkie pole!   Masz ")+L(Effect(LandCard,f.Fields)));
                     RefreshTips();
                     Save(false);
                     return true;
@@ -273,16 +277,16 @@ namespace Potato
         bool Dear(int price)
         {
             if(f.cash>=price) return false;
-            Notify("Brakuje "+Zl(price-f.cash));
+            Notify(L("Brakuje ")+Zl(price-f.cash));
             sound.Deny();
             return true;
         }
         bool RingBell()
         {
-            if(!game.Ring()) { Notify(f.Ringing?"Dzwon już dzwoni":"Dzwon odpoczywa jeszcze "+Mathf.CeilToInt(f.bellRest)+" s"); return false; }
+            if(!game.Ring()) { Notify(f.Ringing?"Dzwon już dzwoni":L("Dzwon odpoczywa jeszcze ")+Mathf.CeilToInt(f.bellRest)+" s"); return false; }
             sound.Bell();
             yard.RingBell();
-            Notify("Wszyscy na pole!   Przez "+Farm.BellSeconds(f.Rank(Farm.Bell))+" s wszystko idzie dwa razy szybciej");
+            Notify(L("Wszyscy na pole!   Przez ")+Farm.BellSeconds(f.Rank(Farm.Bell))+L(" s wszystko idzie dwa razy szybciej"));
             return true;
         }
         // The guard drone has caught something that the player was too late for.

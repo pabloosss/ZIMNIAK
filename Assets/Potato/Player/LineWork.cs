@@ -1,5 +1,6 @@
 using UnityEngine;
 using static Potato.Models;
+using static Potato.Words;
 
 namespace Potato
 {
@@ -22,7 +23,7 @@ namespace Potato
         void CrankTick(float dt)
         {
             int i=MachineHere;
-            bool held=i>=0 && handsBusy && Input.GetMouseButton(0);
+            bool held=i>=0 && handsBusy && Keys.Held(Act.Take);
             if(cranking!=i && (cranking>=0 || held)) StopCrank();
             if(cranking<0)
             {
@@ -51,8 +52,8 @@ namespace Potato
         {
             if(RankOf(key)>=MaxOf(key)) return false;
             string need=NeedOf(key);
-            if(need!="") { Notify("Najpierw: "+need); sound.Deny(); return false; }
-            if(f.cash<CostOf(key)) { Notify(TitleOf(key)+"   •   brakuje "+Zl(CostOf(key)-f.cash)); sound.Deny(); return false; }
+            if(need!="") { Notify(L("Najpierw: ")+L(need)); sound.Deny(); return false; }
+            if(f.cash<CostOf(key)) { Notify(L(TitleOf(key))+L("   •   brakuje ")+Zl(CostOf(key)-f.cash)); sound.Deny(); return false; }
             if(!BuyCard(key)) return false;
             Purchased(key);
             return true;
@@ -73,7 +74,7 @@ namespace Potato
             // A jam holds everything behind it, so it goes first. Then the longest queue,
             // where rows still on their way count a little less.
             int best=game.Bottleneck();
-            if(best>=0 && !f.owns[best]) return (yard.stations[best],"LPM   "+rules.recipes[best].station+": kręć korbą");
+            if(best>=0 && !f.owns[best]) return (yard.stations[best],"LPM   "+L(rules.recipes[best].station)+L(": kręć korbą"));
             best=-1;
             float queue=0;
             for(int i=f.steps-1;i>=0;i--)
@@ -81,7 +82,7 @@ namespace Potato
                 float rows=f.owns[i]?0:f.Queue(i)-(f.Waiting(i)?0:.5f);
                 if(rows>queue) { best=i; queue=rows; }
             }
-            if(best>=0) return (yard.stations[best],"LPM   "+rules.recipes[best].station+": kręć korbą");
+            if(best>=0) return (yard.stations[best],"LPM   "+L(rules.recipes[best].station)+L(": kręć korbą"));
             return (null,"");
         }
 
@@ -102,9 +103,9 @@ namespace Potato
             int queue=f.Queue(i);
             bool jam=game.Bottleneck()==i, motor=f.owns[i];
             float at=motor?Plate(cx,y,i,rules.recipes[i].station,PerSecond(game.Throughput(i)),f.Waiting(i)?Mathf.Clamp01(f.work[i]):0,jam):
-                Plate(cx,y,i,rules.recipes[i].station,queue*f.RowSize+" szt.",(float)queue/Farm.Pile,jam);
+                Plate(cx,y,i,rules.recipes[i].station,queue*f.RowSize+L(" szt."),(float)queue/Farm.Pile,jam);
             at=Tag(MachineKey(i),cx,at);
-            string trouble=f.Full(i)?i==f.steps-1?"Skrzynia na towary jest pełna":"Dalej nie ma miejsca. Zakręć: "+rules.recipes[i+1].station:
+            string trouble=f.Full(i)?i==f.steps-1?"Skrzynia na towary jest pełna":L("Dalej nie ma miejsca. Zakręć: ")+L(rules.recipes[i+1].station):
                 queue>0?motor || cranking==i?"":"LPM   Trzymaj, żeby kręcić":i==0 && !motor?"Wrzuć ziemniaki do żółtego leja":"";
             Hint(cx,at,trouble);
         }

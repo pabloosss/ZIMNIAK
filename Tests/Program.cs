@@ -217,3 +217,4 @@ BoostTests.Run(rules,Check);
 ChronicleTests.Run(rules,Check);
 StationTests.Run(rules,Check);
 VacuumTests.Run(rules,Check);
+LanguageTests.Run(rules,Check);

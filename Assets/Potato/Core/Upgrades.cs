@@ -65,7 +65,7 @@ namespace Potato
             {
                 case Farm.Tools: case Farm.Bell: if(!f.HasFarmers) return "Rolnik"; break;
                 // Another field on the belt makes sense only when there is one.
-                case Farm.Lane: if(f.owns[id] && !Maxed(id) && f.Linked>=f.Fields) return "Pole "+(f.Linked+1); break;
+                case Farm.Lane: if(f.owns[id] && !Maxed(id) && f.Linked>=f.Fields) return Words.L("Pole ")+(f.Linked+1); break;
             }
             return "";
         }

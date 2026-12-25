@@ -123,7 +123,7 @@ namespace Potato
         }
         void PourOut(Vector3 from,int job,int count)
         {
-            if(job==Farm.StoreJob) { Toss(from,CellarMouth,count); sound.Store(); }
+            if(job==Farm.StoreJob) { Toss(from,CellarMouth,count); sound.Drop(); }
             else if(job==Farm.WashJob) PourIntoHopper(from,count);
             else if(job==Farm.SellJob) { Toss(from,stallTop,count); Bought(count); }
             else PourIntoBasket(from,job-Farm.BasketJob,count);

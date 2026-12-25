@@ -1,4 +1,5 @@
 using UnityEngine;
+using static Potato.Words;
 using static Potato.Models;
 
 namespace Potato
@@ -48,18 +49,21 @@ namespace Potato
             offerName=m.Sign(offer,"",0,.55f,-.39f,.125f);
             offerPrice=m.Sign(offer,"",0,.345f,-.39f,.2f,Gold);
         }
+        // The language in which the signs are written now.
+        int told=-1;
         void PlacesView()
         {
             bool open=f.workshop && !f.FullLine;
             SetVisible(offer,open);
-            if(shownStep!=f.steps)
+            if(shownStep!=f.steps || told!=Version)
             {
+                told=Version;
                 shownStep=f.steps;
                 for(int i=0;i<places.Length;i++) SetVisible(places[i],f.workshop && i>f.steps);
                 if(open)
                 {
                     offer.localPosition=new Vector3(MachineX(f.steps),0,BeltZ-.95f);
-                    offerName.text=game.rules.recipes[f.steps].station.ToUpperInvariant();
+                    offerName.text=L(game.rules.recipes[f.steps].station).ToUpperInvariant();
                 }
             }
             if(!open) return;

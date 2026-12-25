@@ -1,5 +1,6 @@
 using UnityEngine;
 using static Potato.Models;
+using static Potato.Words;
 
 namespace Potato
 {
@@ -62,7 +63,7 @@ namespace Potato
             Symbol(key,x+13,y+10,46);
             Embossed(x+70,y+6,CardWidth-84,30,TitleOf(key),20,cream);
             Text(x+70,y+33,CardWidth-84,22,!open?"zamknięte":station?"nowa maszyna przy taśmie":flavor?full?"masz ten przepis":"przepis":
-                key==LandCard?"masz "+rank+" z "+max:max==1?rank>0?"kupione":"kupujesz raz":rank==0?"jeszcze nie masz":"poziom "+rank+" z "+max,14.5f,new Color(1,.96f,.86f,.86f),true);
+                key==LandCard?L("masz ")+rank+L(" z ")+max:max==1?rank>0?"kupione":"kupujesz raz":rank==0?"jeszcze nie masz":L("poziom ")+rank+L(" z ")+max,14.5f,new Color(1,.96f,.86f,.86f),true);
             float left=x+16, at=y+72;
             Paragraph(left,at,inner,about+6,AboutOf(key),15,soft);
             at+=about+14;
@@ -88,15 +89,15 @@ namespace Potato
             if(gift!="")
             {
                 Symbol(Icon.Star,left-2,at-2,24);
-                Text(left+26,at-1,inner-26,22,(level==1?"":"Poziom "+level+": ")+gift,13.5f,bark,true);
+                Text(left+26,at-1,inner-26,22,(level==1?"":L("Poziom ")+level+": ")+L(gift),13.5f,bark,true);
                 at+=28;
             }
 
             // The bottom row says what a click does.
-            if(!open) Tag(left,at,inner,"Otworzy się w rozdziale "+(unlocks[key]+1),fold,soft);
+            if(!open) Tag(left,at,inner,L("Otworzy się w rozdziale ")+(unlocks[key]+1),fold,soft);
             else if(full) Tag(left,at,inner,max==1?"Kupione":"Najwyższy poziom",Hex("CFE3AF"),green);
-            else if(need!="") Tag(left,at,inner,"Najpierw: "+need,Hex("E6D3AC"),brick);
-            else if(CanBuy(key)) Tag(left,at,inner,"Kup za "+Zl(CostOf(key))+(max-rank>1 && rank>0?"   •   trzymaj, by kupować dalej":""),leaf,Color.white);
+            else if(need!="") Tag(left,at,inner,L("Najpierw: ")+L(need),Hex("E6D3AC"),brick);
+            else if(CanBuy(key)) Tag(left,at,inner,L("Kup za ")+Zl(CostOf(key))+(max-rank>1 && rank>0?L("   •   trzymaj, by kupować dalej"):""),leaf,Color.white);
             else Savings(left,at,inner,50,CostOf(key));
             if(person && Button(left,at+60,inner,44,"Praca i przerwy",true,button,Farm.Worker)) { ShowPage(StaffPage); sound.Click(); }
         }
@@ -118,7 +119,7 @@ namespace Potato
             if(!two) return;
             // How long that will take at the present income.
             double wait=game.Pace>.05?(cost-f.cash)/game.Pace:-1;
-            Text(x+6,y+h/2+1,w-12,h/2-5,"brakuje "+Zl(cost-f.cash)+(wait>0 && wait<3600?"   •   około "+(wait<90?Mathf.CeilToInt((float)wait)+" s":Mathf.CeilToInt((float)wait/60)+" min"):""),14,soft,true,TextAnchor.MiddleCenter);
+            Text(x+6,y+h/2+1,w-12,h/2-5,L("brakuje ")+Zl(cost-f.cash)+(wait>0 && wait<3600?L("   •   około ")+(wait<90?Mathf.CeilToInt((float)wait)+" s":Mathf.CeilToInt((float)wait/60)+" min"):""),14,soft,true,TextAnchor.MiddleCenter);
         }
         // The one number that a purchase changes: before, and in green after.
         void Change(int key,int level,float x,float y,float w,float size)

@@ -1,0 +1,909 @@
+# Polski tekst, tabulator, tekst angielski. Po zmianie: menu Potato Empire > Odśwież teksty.
+Cel kampanii	Campaign goal
+Droższy towar	Pricier goods
+Najtańsze ulepszenie	Cheapest upgrade
+Pusty lej	Hopper is empty
+Więcej ziemniaków	More potatoes
+Za mało sprzedajesz	Selling too little
+Zator na taśmie	Jam on the belt
+Cała taśma jedzie sama i nabiera rozpędu: do 30% szybciej.	The whole belt drives itself and picks up speed: up to 30% faster.
+Całe miasto je Twoje chipsy.	The whole town eats your chips.
+Chipsy same wypływają z oleju.	Chips float out of the oil on their own.
+Co jakiś czas kawałek pola w złotej ramie da dwa razy więcej ziemniaków.	Every now and then a patch in a golden frame gives twice as many potatoes.
+Co piąte miejsce na polu da dwa razy więcej.	Every fifth spot in the field gives twice as much.
+Cztery drony naraz sprzątną pole w kilka chwil.	Four drones at once will clear a field in moments.
+Dostawisz ją do taśmy za myjką. Obrane ziemniaki są jeszcze droższe.	You place it on the belt behind the washer. Peeled potatoes are worth even more.
+Dosypuje do leja i sprzedaje nadwyżkę ziemniaków. W wolnej chwili pomaga na polu.	Fills the hopper and sells spare potatoes. Helps in the field in free moments.
+Droższe paczki.	Pricier packets.
+Drugi dron już lata, a każdy unosi więcej.	The second drone is already flying, and each one carries more.
+Drugie pole	Second field
+Drugie wielkie pole, od razu pełne ziemniaków.	A second big field, full of potatoes right away.
+Duża farma	Big farm
+Eskadra dronów	Drone squadron
+Imperium	Empire
+Jeden rolnik na jedno pole. We dwoje z Mają nakarmią taśmę, gdy Ty kręcisz korbą.	One farmer for one field. With Maja, they will feed the belt while you turn the crank.
+Jedno ulepszenie dla całej taśmy: więcej ziemniaków w każdym rzędzie i szybsze maszyny.	One upgrade for the whole belt: more potatoes in every row and faster machines.
+Jedno wielkie pole	One big field
+Każda kolejna umowa jest większa i więcej warta.	Every next deal is bigger and worth more.
+Każda nowa maszyna może od razu dostać tani silnik.	Every new machine can get a cheap motor straight away.
+Każda sprzedana paczka liczy się do zamówienia. Za całe dostajesz nagrodę.	Every packet sold counts towards an order. A finished order pays a reward.
+Każdy kawałek pola da o dziesięć ziemniaków więcej.	Every patch of a field will give ten more potatoes.
+Każdy obrót korby przepuści dwa rzędy zamiast jednego.	Every turn of the crank will pass two rows instead of one.
+Każdy poziom linii przepuszcza prawie o połowę więcej.	Every level of the line lets through almost half as much again.
+Kolejna para rąk na pole. W zakładce Ludzie każdemu wybierzesz zajęcie.	Another pair of hands in the field. On the People page you choose a job for everyone.
+Kolejne zamówienia są coraz większe i lepiej płatne.	The next orders get bigger and pay better.
+Koniec noszenia. Wrzuć plon do kosza przy polu, a taśma zawiezie go do skrzyni.	No more carrying. Throw the crop into the basket by the field and the belt takes it to the crate.
+Krajalnica zrobi więcej plasterków z tych samych ziemniaków.	The slicer will make more slices from the same potatoes.
+Lepsze narzędzia przyspieszają wszystkich rolników naraz.	Better tools speed up all farmers at once.
+Linia ma nadążać za polem. Klawisz Tab zawsze pokaże, co hamuje resztę.	The line has to keep up with the field. The Tab key always shows what holds the rest back.
+Linia znów zostaje w tyle. Przyspiesz ją, a cały plon zamieni się w chipsy.	The line falls behind again. Speed it up and the whole crop will turn into chips.
+Marka podnosi cenę wszystkiego, co schodzi z taśmy.	The brand raises the price of everything that comes off the belt.
+Marka, którą zna cały kraj.	A brand the whole country knows.
+Maszyny zamiast rąk	Machines instead of hands
+Miasto nie wyobraża sobie dnia bez Twoich chipsów.	The town cannot imagine a day without your chips.
+Mniej czasu na bieganie między polem a skupem.	Less time running between the field and the market.
+Myjka i obieraczka pracują same. Ty możesz wrócić na pole.	The washer and the peeler work on their own. You can go back to the field.
+Na ósmym poziomie pola dostają szklarnie, a ziemniaki rosną dużo szybciej.	At level eight the fields get greenhouses and potatoes grow much faster.
+Naciśnij Q i kup wiadro. Zmieści dwadzieścia ziemniaków zamiast pięciu.	Press Q and buy a bucket. It holds twenty potatoes instead of five.
+Nadmiar plonu poczeka na linię zamiast blokować pole.	The extra crop waits for the line instead of blocking the field.
+Najtańsze ulepszenie, jakie zostało.	The cheapest upgrade that is left.
+Największy zbiornik: tysiąc dwieście ziemniaków naraz.	The biggest tank: one thousand two hundred potatoes at once.
+Nowe pola dają więcej, niż linia zdąży przerobić.	New fields give more than the line can process.
+Nowy smak podnosi cenę każdej paczki.	A new flavour raises the price of every packet.
+Od dwunastego poziomu dochodzi dopłata do paczek najlepszej jakości.	From level twelve you also get a bonus for top quality packets.
+Od piątego poziomu dostajesz premię za każde 20 paczek w wysyłce.	From level five you get a bonus for every 20 packets in a shipment.
+Od piątego poziomu lepiej płaci też miasto za umowy.	From level five the town pays better for deals too.
+Od szóstego poziomu rolnik obrabia całe pole naraz.	From level six a farmer works the whole field at once.
+Od trzeciego poziomu rolnik zbiera, sadzi i nawozi za jednym podejściem.	From level three a farmer picks, plants and fertilises in one go.
+Od ziemniaka do chipsa	From potato to chip
+Odkurzacz do ziemniaków. Wciąga całe rzędy, a w zbiorniku mieści czterysta sztuk.	A vacuum for potatoes. It sucks up whole rows and its tank holds four hundred.
+Ostatnia maszyna. Paczki możesz wysyłać na zamówienia i do miasta.	The last machine. You can send packets to orders and to the town.
+Ostre chilli. Każdy smak podnosi cenę wszystkich paczek.	Hot chilli. Every flavour raises the price of all packets.
+Piąty rolnik. Cała załoga razem obsłuży nawet największe pole.	The fifth farmer. The whole crew together can handle even the biggest field.
+Piętnaście paczek z dziesięciu ziemniaków.	Fifteen packets from ten potatoes.
+Plasterki biorą restauracje. Płacą więcej niż za całe ziemniaki.	Restaurants buy the slices. They pay more than for whole potatoes.
+Pobiegnij do SKUPU i trzymaj PPM. Kupiec płaci od ręki.	Run to the MARKET and hold RMB. The buyer pays on the spot.
+Podejdź do pola i trzymaj LPM. Do rąk zmieści się pięć ziemniaków.	Walk up to the field and hold LMB. Your hands hold five potatoes.
+Pole bez rąk	A field without hands
+Pole jest pełne. Wróć po następne.	The field is full. Come back for more.
+Prawdziwa ciężarówka na prawdziwe zakupy.	A real truck for real shopping.
+Pszczoły lecą na pole, które rośnie najdłużej, i całe od razu dojrzewa.	The bees fly to the field that has the longest to grow, and all of it ripens at once.
+Pszczoły wylatują częściej, więc pola dojrzewają szybciej.	The bees come out more often, so fields ripen faster.
+Puste miejsce na polu obsadź od nowa. Trzymaj na nim LPM, aż ziemia dostanie nawóz.	Replant the empty spot in the field. Hold LMB on it until the soil gets its fertiliser.
+Sam zabiera towar ze skrzyni. W mieście dostaje o 20% więcej niż w skupie.	Takes goods from the crate on its own. In town it earns 20% more than at the market.
+Ser i cebula. Paczki znowu drożeją.	Cheese and onion. Packets get pricier again.
+Sól, a później papryka, ser i trufla.	Salt, and later paprika, cheese and truffle.
+Sprzedaje ze skrzyni w Twoim skupie, także wtedy, gdy kierowca jest w drodze.	Sells from the crate at your market, even when the driver is on the road.
+Staje przy maszynie, na którą czeka taśma, i ją przyspiesza.	Stands at the machine the belt is waiting for and speeds it up.
+Stań przy myjce i naciśnij E. Silnik kręci sam, na początku powoli. Korbą możesz mu pomóc.	Stand by the washer and press E. The motor turns by itself, slowly at first. You can help it with the crank.
+Stań przy skrzyni na końcu taśmy i naciśnij E. Zmieści się dwa razy więcej.	Stand by the crate at the end of the belt and press E. It will hold twice as much.
+Stań przy SKUPIE i naciśnij E. Kupiec weźmie całą skrzynię towarów naraz.	Stand by the MARKET and press E. The buyer takes the whole crate of goods at once.
+Szybsza linia nadąży za nowymi polami.	A faster line will keep up with the new fields.
+Szybsze ręce to krótsze zbieranie.	Faster hands mean shorter picking.
+Taczka mieści sto ziemniaków.	The wheelbarrow holds one hundred potatoes.
+Trufla podnosi cenę paczki najbardziej ze wszystkich smaków.	Truffle raises the packet price the most of all flavours.
+Trzeci rolnik. Tylu pracowników, ile pól: wtedy nic nie czeka.	The third farmer. As many workers as fields: then nothing has to wait.
+Trzynaście paczek z dziesięciu ziemniaków.	Thirteen packets from ten potatoes.
+Trzysta zamówień. Twoje chipsy zna już cała okolica.	Three hundred orders. The whole area knows your chips by now.
+Twoja pierwsza rolniczka. Sama sadzi, podlewa, nawozi i zbiera.	Your first farmer. Plants, waters, fertilises and picks without help.
+Twoje pierwsze własne chipsy w paczkach.	Your first own chips in packets.
+W środku czeka taśma i pierwsza maszyna: myjka. Za umyte ziemniaki skup płaci więcej.	Inside, a belt and the first machine are waiting: the washer. The market pays more for washed potatoes.
+Więcej miejsca w skrzyni. Taśma nie staje, gdy nie zdążysz sprzedać.	More room in the crate. The belt does not stop when you are late with selling.
+Więcej ziemniaków dla linii.	More potatoes for the line.
+Większa taczka. Sto pięćdziesiąt ziemniaków na jeden kurs.	A bigger wheelbarrow. One hundred and fifty potatoes in one trip.
+Większe i szybsze auto. Kierowca zabiera więcej i prędzej wraca.	A bigger and faster van. The driver takes more and comes back sooner.
+Wozi paczki ze skrzyni do klientów w mieście.	Carries packets from the crate to customers in town.
+Wrzuć paczki w tablicę MIASTO. Miasto płaci więcej niż skup.	Throw packets into the TOWN board. The town pays more than the market.
+Wrzuć ziemniaki do leja, a potem trzymaj LPM na myjce, żeby kręcić korbą. Umyte sprzedaj w skupie.	Throw potatoes into the hopper, then hold LMB on the washer to turn the crank. Sell the washed ones at the market.
+Wszystkie pola na mapie. Tego nie miał nawet dziadek.	All the fields on the map. Even grandpa never had that.
+Z plasterków powstają chrupiące chipsy. Od teraz zużywasz olej.	The slices become crispy chips. From now on you use up oil.
+Z wiadrem jeden kurs daje cztery razy więcej.	With a bucket one trip gives four times more.
+Za starym płotem	Behind the old fence
+Zabiera to, czego nie zdąży zawieźć kierowca. Po zwykłej cenie, ale całą skrzynię naraz.	Takes what the driver cannot carry in time. At the normal price, but the whole crate at once.
+Zadzwoń klawiszem E, a całe pole przyspieszy dwa razy. Potem dzwon odpoczywa minutę.	Ring with the E key and the whole field will go twice as fast. Then the bell rests for a minute.
+Załóż nową farmę. Złoty ziemniak na stałe podnosi ceny o 10%.	Start a new farm. A golden potato raises prices by 10% for good.
+Zbiera wszystko, co leży na ziemi, i znajduje ziemniaki przeoczone przez rolników. To dodatkowy plon.	Collects everything that lies on the ground and finds potatoes the farmers missed. That is an extra crop.
+Ziemniaki same wjadą do leja, a Bartek zajmie się resztą i polem.	Potatoes ride into the hopper on their own, and Bartek takes care of the rest and the field.
+Złapie uciekiniera, olbrzyma albo kreta, gdy Ty nie zdążysz, i przyniesie część nagrody.	Catches a runaway, a giant or a mole when you are too late, and brings part of the reward.
+Złota ziemia za płotem daje dwa razy więcej. Linia musi to udźwignąć.	The golden soil behind the fence gives twice as much. The line has to cope with it.
+Zostaje już tylko pakowanie.	Only packing is left now.
+Zraszacze same podlewają całe pole.	Sprinklers water the whole field on their own.
+Bez korby	Hands off the crank
+Chipsowy baron	Chip baron
+Chrup!	Crunch!
+Dziesięć pól, jedna taśma	Ten fields, one belt
+Garaż otwarty	Garage open
+Jeszcze raz od zera	Once more from zero
+Karton za kartonem	Box after box
+Kubki smakowe	Taste buds
+Kup silniki do wszystkich maszyn	Buy motors for all machines
+Kup wszystkie przepisy	Buy all recipes
+Łowca okazji	Chance hunter
+Miasto dzwoni	The town is calling
+Miej 6 wielkich pól	Have 6 big fields
+Miej siedem dronów	Have seven drones
+Nic się nie marnuje	Nothing goes to waste
+Oko do rekordów	An eye for records
+Pełna taśma	Full belt
+Pełna załoga	Full crew
+Pierwsza łopata	The first shovel
+Pierwsze sto tysięcy	The first hundred thousand
+Pierwszy tysiąc	The first thousand
+Po horyzont	To the horizon
+Podłącz do taśmy dziesięć pól	Connect ten fields to the belt
+Postaw pierwszą maszynę	Place the first machine
+Postaw wszystkie sześć maszyn	Place all six machines
+Prosto z pola	Straight from the field
+Ruch w powietrzu	Traffic in the air
+Słowny dostawca	A supplier of their word
+Spadek po dziadku	Grandpa's legacy
+Sprzedaj 10 000 paczek	Sell 10,000 packets
+Sprzedaj 100 surowych ziemniaków	Sell 100 raw potatoes
+Sprzedaj 1000 paczek	Sell 1,000 packets
+Sprzedaj 500 obierek	Sell 500 peels
+Sprzedaj pierwszą paczkę chipsów	Sell the first packet of chips
+Stały kurs	A regular run
+Tona szczęścia	A tonne of luck
+Wykonaj 10 umów z miastem	Finish 10 deals with the town
+Wykop swoje pierwsze ziemniaki	Dig up your first potatoes
+Wyślij kierowcę do miasta 50 razy	Send the driver to town 50 times
+Załóż nową farmę ze złotym ziemniakiem	Start a new farm with a golden potato
+Zarób łącznie 100 000 zł	Earn 100,000 zł in total
+Zarób łącznie 1000 zł	Earn 1,000 zł in total
+Zatrudnij pięć osób	Hire five people
+Zbierz 1000 ziemniaków	Pick 1,000 potatoes
+Złap 50 uciekinierów, olbrzymów i kretów	Catch 50 runaways, giants and moles
+Złap pięć rekordowych bulw	Catch five record potatoes
+Znajdź dwanaście pamiątek	Find twelve keepsakes
+Zrealizuj 10 zamówień	Complete 10 orders
+Basen	Pool
+Dworzec	Station
+Festyn	Fair
+Hotel	Hotel
+Kino	Cinema
+Piekarnia	Bakery
+Stadion	Stadium
+Szkoła	School
+Babcia zapisała tu, jak usmażyć najlepsze chipsy na świecie. Ostatnia strona jest w piwnicy.	Grandma wrote down how to fry the best chips in the world. The last page is in the cellar.
+Daleko na południu, za ostatnim polem po stronie stawu.	Far to the south, behind the last field on the pond side.
+Harmonijka	Harmonica
+Kaszkiet	Flat cap
+Klient znajdzie go w starej szufladzie, gdy sprzedasz tysiąc paczek.	A customer will find it in an old drawer when you have sold a thousand packets.
+Klucz trzynastka	Size 13 spanner
+Komisja przyzna go za trzy rekordowe bulwy złapane na taśmie.	The jury will award it for three record potatoes caught on the belt.
+Kto za wcześnie wstaje, ten potem drzemie na słomie.	Those who get up too early nap on the straw later.
+List od burmistrza	Letter from the mayor
+Na samym końcu drogi między polami najdalej niesie się melodia.	At the very end of the road between the fields a tune carries the farthest.
+Najdalszy kąt od garażu, po tej stronie, gdzie zachodzi słońce.	The farthest corner from the garage, on the side where the sun sets.
+Narysowałem tu dwanaście pól, kiedy miałem jedno. Teraz widzisz, że plan był dobry, tylko ja za wolny.	I drew twelve fields here when I had just one. Now you can see the plan was good, only I was too slow.
+Nasze pierwsze zbiory. Trzy worki i jeden odcisk. Babcia mówiła, że to ona kopała.	Our first harvest. Three sacks and one blister. Grandma said she did the digging.
+Pierwsza odmiana, którą wyhodowałem. Miała smakować jak ziemniak i smakowała. Pełny sukces.	The first variety I ever bred. It was meant to taste like a potato, and it did. A full success.
+Pisał, że miasto nie zapomni o moich ziemniakach. Zapomniało. Ale Tobie już nie zapomni.	He wrote that the town would never forget my potatoes. It did. But it won't forget yours.
+Po klaczy Kasztance. Szczęście przynosi temu, kto rano wstaje i zamyka za sobą bramę.	It belonged to Kasztanka, our mare. It brings luck to those who rise early and close the gate behind them.
+Podkowa	Horseshoe
+Pożyczyłem go strachowi na jedną noc. Wyglądał w nim lepiej ode mnie, więc już tak zostało.	I lent it to the scarecrow for one night. It looked better on him than on me, so it stayed that way.
+Proca	Slingshot
+Przyjdzie z miasta po dziesięciu wykonanych umowach.	It will come from the town after ten finished deals.
+Puchar z dożynek	Harvest festival cup
+Słoik nasion	Jar of seeds
+Spóźniał się siedem minut na dobę. Mówiłem wszystkim, że to świat się spieszy.	It ran seven minutes late every day. I told everyone it was the world that was in a hurry.
+Stary plan pola	Old field plan
+Strach na wróble też marznie w głowę.	A scarecrow's head gets cold too.
+Trzynastka ginie zawsze tam, gdzie ostatnio coś warczało.	A size 13 always gets lost where something was growling last.
+Tym jednym kluczem naprawiałem ciągnik, pralkę babci i raz zegar na wieży.	With this one spanner I fixed the tractor, grandma's washing machine and once the tower clock.
+Wisi przy bramie, przez którą wszystko odjeżdża do miasta.	It hangs by the gate through which everything leaves for town.
+Wyjdzie z ziemi, gdy kupisz trzecie pole.	It will come out of the ground when you buy the third field.
+Za skrzynią na plony, gdzie nikt nie zagląda.	Behind the crop crate, where nobody looks.
+Za ziemniaka większego od buta. But był mój, rozmiar 45.	For a potato bigger than a shoe. The shoe was mine, size 45.
+Zabrana sąsiadowi w 1961 roku. Oddam, jak przeprosi.	Taken from the neighbour in 1961. I'll give it back when he says sorry.
+Zdjęcie z babcią	Photo with grandma
+Zegarek na łańcuszku	Pocket watch
+Zeszyt z przepisami	Recipe notebook
+Ziemniaki rosną szybciej, kiedy im się gra. Nie mam dowodów, ale nikt nie udowodnił, że nie.	Potatoes grow faster when you play to them. I have no proof, but nobody has proved they don't.
+Brak pozycji	No such item
+Garaż	Garage
+Rolnik	Farmer
+W zestawie	In the set
+Wycofane	Retired
+Silnik myjki	Washer motor
+Kręci sam. Przyspiesza go ulepszenie „Linia”.	Turns by itself. The “Line” upgrade makes it faster.
+Silnik obieraczki	Peeler motor
+Silnik krajalnicy	Slicer motor
+Silnik frytkownicy	Fryer motor
+Silnik solniczki	Seasoner motor
+Silnik pakowarki	Packer motor
+Zraszacze	Sprinklers
+Podlewają za Ciebie i przyspieszają wzrost.	They water for you and speed up growth.
+Maja, rolniczka	Maja, farmer
+Sadzi, podlewa, nawozi i zbiera.	Plants, waters, fertilises and picks.
+Druga działka	Second plot
+Wycofane w wersji 0.1.9.	Retired in version 0.1.9.
+Narzędzia rolników	Farmers' tools
+Wszyscy rolnicy pracują szybciej.	All farmers work faster.
+Dozownik nawozu	Fertiliser spreader
+Wycofane w wersji 0.9.0.	Retired in version 0.9.0.
+Skrzynia na plony	Crop crate
+Więcej miejsca na ziemniaki.	More room for potatoes.
+Magazyn III	Store III
+Zwinne ręce	Nimble hands
+Szybciej zbierasz ziemniaki i szybciej sadzisz.	You pick and plant potatoes faster.
+Sprawne ręce	Skilled hands
+Więcej na jeden obrót korby.	More for every turn of the crank.
+Podajnik do leja	Hopper feeder
+Sam dosypuje ziemniaki do leja.	Fills the hopper with potatoes on its own.
+Napęd linii	Line drive
+Co chwilę zabiera całą skrzynię towarów.	Takes the whole crate of goods every so often.
+Szklarnia	Greenhouse
+Ziemniaki rosną szybciej.	Potatoes grow faster.
+Własne sadzeniaki	Own seed potatoes
+Pług z siewnikiem	Plough with seeder
+Kompostownik	Compost heap
+Selekcja bulw	Potato selection
+Lampy nocne	Night lamps
+Kopaczka	Digger
+Drony zbieracze	Collector drones
+Zbierają rozsypane ziemniaki i znajdują przeoczone.	They collect scattered potatoes and find the missed ones.
+Radar drona	Drone radar
+Poczwórny chwytak	Four-way gripper
+Taczka dla Mai	Maja's wheelbarrow
+Termos z kawą	Coffee flask
+Dysze ciśnieniowe	Pressure nozzles
+Szczotki polerujące	Polishing brushes
+Podwójne ostrza	Double blades
+Filtr oleju	Oil filter
+Młynek do przypraw	Spice grinder
+Nawijarka folii	Film winder
+Pole 3 • Południe	Field 3 • South
+Pole 4 • Za sadem	Field 4 • Behind the orchard
+Scalacz paczek	Packet joiner
+Podajnik zwrotny	Return feeder
+Robot liniowy	Line robot
+Czujniki zatorów	Jam sensors
+Nadwyżka do skupu	Surplus to market
+Sam sprzedaje nadmiar ziemniaków.	Sells extra potatoes on its own.
+Kurier ekspres	Express courier
+Certyfikat jakości	Quality certificate
+Dopłata do paczek o jakości od 95.	A bonus for packets with quality 95 or more.
+Cena gwarantowana	Guaranteed price
+Wysyłka na paletach	Pallet shipping
+Premia za każde 20 paczek naraz.	A bonus for every 20 packets at once.
+Automat z chipsami	Chip vending machine
+Wycofane w wersji 0.12.0.	Retired in version 0.12.0.
+Buty	Boots
+Szybciej chodzisz i biegasz.	You walk and run faster.
+Chwytak teleskopowy	Telescopic gripper
+Krata zsypowa	Drop grate
+Skaner załadunku	Loading scanner
+Oszczędne maszyny	Thrifty machines
+Ramię odbiorcze	Collecting arm
+Eskadra zbieraczy	Collector squadron
+Jeszcze jeden dron do zbierania.	One more collecting drone.
+Dron deszczowy	Rain drone
+Dron strażnik	Guard drone
+Łapie okazję, gdy nie zdążysz, i przynosi część nagrody.	Catches a chance when you are too late and brings part of the reward.
+Dron dostawczy	Delivery drone
+Stacja dronów	Drone station
+Zaufanie miasta	Town trust
+Miasto płaci więcej za umowy.	The town pays more for deals.
+Skrobiarnia	Starch plant
+Szersza taśma	Wider belt
+Wycofane w wersji 0.14.0.	Retired in version 0.14.0.
+Wozi towar do miasta i sprzedaje o 20% drożej.	Takes goods to town and sells them for 20% more.
+Szybsze auto	Faster van
+Kierowca szybciej wraca.	The driver comes back sooner.
+Większy regał	Bigger shelf
+Bartek, pomocnik	Bartek, helper
+Dosypuje do leja i sprzedaje nadwyżkę. Pomaga na polu.	Fills the hopper and sells the surplus. Helps in the field.
+Olek, rolnik	Olek, farmer
+Kasia, operatorka	Kasia, operator
+Przyspiesza maszynę, na którą czeka taśma.	Speeds up the machine the belt is waiting for.
+Hania, sprzedawczyni	Hania, seller
+Sprzedaje ze skrzyni w Twoim skupie.	Sells from the crate at your market.
+Najpierw wiadro, potem taczka, a na końcu odkurzacz.	First a bucket, then a wheelbarrow, and a vacuum in the end.
+Taśma z pola	Field belt
+Wozi plon prosto do skrzyni.	Carries the crop straight to the crate.
+Więcej miejsca na wszystko, co sprzedajesz.	More room for everything you sell.
+Franek, rolnik	Franek, farmer
+Zosia, rolniczka	Zosia, farmer
+Staszek, rolnik	Staszek, farmer
+Podwójny plon	Double crop
+Niektóre miejsca na polu rodzą dwa razy więcej.	Some spots in the field give twice as much.
+Ule	Beehives
+Co jakiś czas całe pole dojrzewa od razu.	Every so often a whole field ripens at once.
+Dzwon na polu	Field bell
+Zadzwoń, a całe pole przyspieszy. Potem minuta przerwy.	Ring it and the whole field speeds up. Then a minute of rest.
+Cieńsze plasterki	Thinner slices
+Więcej chipsów z tych samych ziemniaków.	More chips from the same potatoes.
+Ziemniaki	Potatoes
+Umyte ziemniaki	Washed potatoes
+Obrane ziemniaki	Peeled potatoes
+Plasterki	Slices
+Chipsy bez soli	Unsalted chips
+Solone chipsy	Salted chips
+Paczki chipsów	Packets of chips
+Marka	Brand
+Droższy cały towar.	All goods cost more.
+Więcej ziemniaków w rzędzie i szybsza cała taśma.	More potatoes in a row and the whole belt goes faster.
+Żyzna gleba	Fertile soil
+Więcej ziemniaków z każdego pola.	More potatoes from every field.
+Oszczędny prąd	Thrifty power
+1 zł prądu wystarcza na dłużej.	1 zł of power lasts longer.
+Zaufanie klientów	Customer trust
+Wyższe nagrody za zamówienia i umowy.	Higher rewards for orders and deals.
+Nocna zmiana	Night shift
+Farma zarabia, gdy nie grasz.	The farm earns while you are away.
+Solone	Salted
+Papryka	Paprika
+Ser i cebula	Cheese and onion
+Ostre chilli	Hot chilli
+Trufla	Truffle
+Myjka	Washer
+Zmywa ziemię. Czyste ziemniaki są droższe.	Washes off the soil. Clean potatoes cost more.
+Obieraczka	Peeler
+Zdejmuje skórkę. Obierki też sprzedasz.	Takes off the skin. You can sell the peels too.
+Krajalnica	Slicer
+Kroi ziemniaki na cienkie plasterki.	Cuts potatoes into thin slices.
+Frytkownica	Fryer
+Smaży plasterki w oleju na złote chipsy.	Fries slices in oil into golden chips.
+Solniczka	Seasoner
+Soli chipsy, a później dodaje smaki.	Salts the chips and later adds flavours.
+Pakowarka	Packer
+Pakuje chipsy w paczki. Otwiera zamówienia i umowy z miastem.	Packs chips into packets. Unlocks orders and deals with the town.
+z	of
+Auto do miasta	Van to town
+Dzwoni	Ringing
+Cała skrzynia towarów	Whole crate of goods
+List dziadka	Grandpa's letter
+Otwórz	Open
+Otwórz piwnicę	Open the cellar
+Piwnica	Cellar
+pamiątki	keepsakes
+Umowy z miastem	Deals with the town
+Zadzwoń	Ring
+pole 2 × szybciej	field 2 × faster
+Garaż z myjką	Garage with washer
+Kosz na plony	Field basket
+Lej na taśmę	Belt hopper
+Linia	Line
+Rekordowa bulwa!	Record potato!
+Trzymaj i zbieraj	Hold and pick
+Miasto czeka na paczki	The town is waiting for packets
+Najpierw zbierz ziemniaki	Pick potatoes first
+Odpoczywa	Resting
+Plony	Crops
+Podlej	Water
+Posadź	Plant
+Trzymaj, żeby sprzedać	Hold to sell
+Bierz	Take
+Wrzucaj surowe ziemniaki	Throw in raw potatoes
+Wrzucaj towar	Throw in goods
+Wrzucaj, taśma zawiezie do skrzyni	Throw in, the belt takes it to the crate
+Przekop	Dig over
+SKUP	MARKET
+Towary	Goods
+Kurier zrealizował zamówienie	The courier completed an order
+ceny towaru z taśmy +	belt goods prices +
+do cen	to prices
+na zawsze	for good
+. Kronika czeka w menu pod Esc.	. The chronicle waits in the menu under Esc.
+A pole dalej czeka. Ono zawsze czeka.	And the field is still waiting. It always is.
+ceny towaru +	goods prices +
+Ceny towaru +	Goods prices +
+Czas gry	Play time
+Dwanaście drobiazgów i jedno porządne gospodarstwo. Wiedziałem, że kto pozbiera moje graty z całego podwórka, ten zadba też o ziemniaki.	Twelve trinkets and one decent farm. I knew that whoever gathered my junk from the whole yard would take good care of the potatoes too.
+Dziadek Stefan	Grandpa Stefan
+Dziękujemy za grę!	Thank you for playing!
+Dzień	Day
+Graj dalej	Keep playing
+Kampania	Campaign
+Kronika	Chronicle
+Kronika rodzinna	Family chronicle
+Kursy kierowcy	Driver trips
+Liczby po lewej sumują wszystkie farmy w tym zapisie, także te sprzed złotego ziemniaka.	The numbers on the left add up all farms in this save, also those from before the golden potato.
+Dalej	Next
+Masz wszystkie. Drzwi piwnicy stoją na wschód od garażu.	You have them all. The cellar door is east of the garage.
+Maszyny	Machines
+Na półce leży ostatnia strona przepisu babci. Sekret jest prosty: dobry ziemniak, gorący olej i ani trochę pośpiechu.	On the shelf lies the last page of grandma's recipe. The secret is simple: a good potato, hot oil and not a bit of hurry.
+Nagroda z piwnicy	Cellar reward
+Nieznana	Unknown
+Nieznana pamiątka	Unknown keepsake
+No i znalazło się wszystko.	Well, everything turned up.
+Od jednego pola do ziemniaczanego imperium	From one field to a potato empire
+Osiągnięcia	Achievements
+Osiągnięcia liczą się ze wszystkich Twoich farm w tym zapisie. Nie dają premii, zostają na pamiątkę.	Achievements count from all your farms in this save. They give no bonus, they stay as a souvenir.
+Pamiątka	Keepsake
+Pamiątka:	Keepsake:
+Pamiątki	Keepsakes
+Pamiątki dziadka	Grandpa's keepsakes
+Piwnica dziadka	Grandpa's cellar
+Piwnica jest otwarta. Przepis babci podnosi ceny na zawsze.	The cellar is open. Grandma's recipe raises prices for good.
+Pola	Fields
+Pola na taśmie	Fields on the belt
+Pomnik stoi obok piwnicy. Farma działa dalej, możesz grać bez końca.	The statue stands next to the cellar. The farm goes on, you can play without end.
+Przepis jest teraz Twój. Możesz mi za to postawić pomnik, byle nieduży.	The recipe is yours now. You may put up a statue of me for it, just not a big one.
+Rekordowe bulwy	Record potatoes
+Sprzedane obierki	Peels sold
+Sprzedane paczki	Packets sold
+Sprzedane paczki chipsów	Packets of chips sold
+Sprzedane surowe ziemniaki	Raw potatoes sold
+Statystyki	Statistics
+Ta farma	This farm
+trzeba zapracować	has to be earned
+ukryta na farmie	hidden on the farm
+Z kompletem otworzysz piwnicę na wschód od garażu.	With the full set you will open the cellar east of the garage.
+Zachowaj	Keep it
+Zarobione	Earned
+Zarobione pieniądze	Money earned
+zdobyte	unlocked
+Zebrane ziemniaki	Potatoes picked
+Złapane okazje	Chances caught
+Złote ziemniaki	Golden potatoes
+Zrealizowane zamówienia	Orders completed
+mln	M
+zł	zł
+Spacja	Space
+poziom	level
+pól	fields
+pola	fields
+pole	field
+rząd	row
+rzędów	rows
+rzędy	rows
+szt.,	pcs,
+szt./s	pcs/s
+brak	none
+całe pole pracuje dwa razy szybciej	the whole field works twice as fast
+całe pole za jednym podejściem	the whole field in one go
+cena każdej paczki chipsów	price of every packet of chips
+cena ziemniaka po tej maszynie	price of a potato after this machine
+co	every
+Czeka na paczki	Waiting for packets
+czwarty dron	fourth drone
+do ceny całego towaru	to the price of all goods
+do nagród za zamówienia	to rewards for orders
+do szybkości chodzenia	to walking speed
+do szybkości wzrostu	to growth speed
+do szybkości zbierania i sadzenia	to picking and planting speed
+do tempa każdego rolnika	to the pace of every farmer
+dopłata za jakość od 95	bonus for quality 95 or more
+drugi dron	second drone
+działa	works
+jedno pole od razu dojrzewa	one field ripens at once
+korba	crank
+Kupiono	Bought
+miasto też płaci więcej	the town pays more too
+miejsc na zwykłych polach daje podwójny plon	of spots in normal fields give a double crop
+mieści skrzynia	fit in the crate
+na jeden kurs	in one trip
+na jeden lot	in one flight
+na jeden obrót korby	for one turn of the crank
+nagrody za okazję, której nie złapiesz	of the reward for a chance you miss
+nikt już nie podlewa ręcznie	nobody waters by hand any more
+Nowe wielkie pole	New big field
+Nowy smak. Każda paczka jest droższa.	A new flavour. Every packet is pricier.
+obsługuje taśma	handled by the belt
+Odbiór za	Pick-up in
+Odkurzacz	Vacuum
+Pełne ziemniaków. Każde pole podnosi też wszystkie ceny.	Full of potatoes. Every field raises all prices too.
+piąty dron	fifth drone
+Pole na złotej ziemi	Field on golden soil
+premia za każde 20 paczek naraz	bonus for every 20 packets at once
+ręcznie	by hand
+szklarnia, od teraz +15% na poziom	greenhouse, now +15% per level
+szybkość maszyny	machine speed
+Taczka	Wheelbarrow
+tempo pracy	work pace
+towaru ze 100 ziemniaków	of goods from 100 potatoes
+trzeci dron	third drone
+tyle dronów i tyle każdy unosi	drones, and what each one carries
+tyle wielkich pól uprawiasz	big fields that you farm
+uniesiesz za jednym razem	you can carry at once
+w każdym rzędzie na taśmie	in every row on the belt
+W powietrzu	In the air
+Wiadro	Bucket
+Większa taczka	Bigger wheelbarrow
+Większy zbiornik	Bigger tank
+wjeżdża do leja	goes into the hopper
+Wozi do:	Delivering to:
+wszystko za jednym podejściem	everything in one go
+z każdego kawałka pola	from every patch of a field
+zabiera całą skrzynię towarów	takes the whole crate of goods
+zarobku, gdy nie grasz, i jak długo	of earnings while you are away, and for how long
+ziemniaków na raz	potatoes at once
+Złota ziemia: dwa razy więcej ziemniaków i wyższe ceny.	Golden soil: twice as many potatoes and higher prices.
+osób	people
+osoby	people
+rodzaje	kinds
+rodzajów	kinds
+1 osoba	1 person
+Brakuje	You need
+Co teraz kupić	What to buy now
+czeka na sprzedaż	waiting for sale
+Droga ziemniaka	The potato's way
+Dron	Drone
+Drony ×	Drones ×
+Kierowca	Driver
+Kurier	Courier
+może	can do
+Ostatnia minuta:	Last minute:
+rośnie	growing
+silniki	motors
+Sprzedaż	Selling
+Trzymaj Tab i naciśnij numer	Hold Tab and press a number
+w leju	in the hopper
+ziemniaki do sprzedania	potatoes to sell
+Dzwon	Bell
+jest już inny towar	already hold other goods
+rodzaje na dnie	more kinds below
+Bierzesz	You take
+Do skrzyni	Into the crate
+i jeszcze	and
+jakość	quality
+Największa skrzynia, jaką można mieć	The biggest crate you can have
+Nie uniesiesz więcej	You can't carry more
+Pusta	Empty
+Skrzynia jest pełna	The crate is full
+Skrzynia jest pusta. Towar z taśmy wpada tu sam, a to, co niesiesz, wrzucisz prawym przyciskiem.	The crate is empty. Goods from the belt fall in here on their own, and you throw in what you carry with the right button.
+Skrzynia jest pusta. Towar z taśmy wpadnie tu sam.	The crate is empty. Goods from the belt will fall in here on their own.
+Skrzynia na towary	Goods crate
+Weź	Take
+Większa skrzynia	Bigger crate
+Włóż wszystko	Put in all
+Włóż wszystko ×	Put in all ×
+Wszystko naraz sprzedasz w SKUPIE klawiszem E	Sell everything at once at the MARKET with the E key
+ceny +	prices +
+/ min	/ min
+0 zł / min	0 zł / min
+gdy nie grasz, najwyżej	while you are away, at most
+Jeszcze za wcześnie	Too early yet
+Każdy złoty ziemniak to na zawsze +10% do cen	Every golden potato is +10% to prices for good
+masz już teraz	you have now
+Na pewno? Kliknij jeszcze raz	Are you sure? Click again
+Następny, gdy zarobisz jeszcze	The next one when you earn another
+Nowa farma!	New farm!
+Złote ziemniaki:	Golden potatoes:
+Zacznij od nowa, ale bogaciej	Start again, but richer
+Zaczynasz od jednego pola. Pamiątki i osiągnięcia zostają.	You start with one field. Keepsakes and achievements stay.
+Załóż nową farmę	Start a new farm
+Zatrudnij kierowcę lub kup kuriera, a farma zarobi bez Ciebie	Hire a driver or buy the courier and the farm will earn without you
+dzień	day
+Kup wielkie pole	Buy a big field
+Otwórz garaż	Open the garage
+Postaw:	Place:
+Farma	Farm
+Gra toczy się dalej. Zatrzymuje ją tylko pauza.	The game goes on. Only the pause stops it.
+Kampania ukończona	Campaign complete
+Kret złodziej!	Mole thief!
+Kup pole na złotej ziemi	Buy a field on golden soil
+Ciągnij, aż wyskoczy	Pull until it pops out
+Podlej ziemniaki	Water the potatoes
+Podnieś ziemniaki	Pick up potatoes
+Posadź ziemniaki	Plant potatoes
+Przekop puste miejsce	Dig over the empty spot
+Trzymaj go	Hold it
+Weź plony do leja	Take crops to the hopper
+Wrzucaj	Throw in
+Ulepszenia	Upgrades
+Menu	Menu
+Zbieraj ziemniaki	Pick potatoes
+Olbrzym w ziemi!	A giant in the ground!
+Wznów grę	Resume the game
+Pauza	Pause
+Potato Empire	Potato Empire
+Do skrzyni na plony	Into the crop crate
+Paczki dla miasta	Packets for the town
+Pełno. Sprzedaj w SKUPIE	Full. Sell at the MARKET
+Rzucaj, gdy wystawi głowę	Throw when it pops its head out
+Skup płaci trzy razy więcej	The market pays three times more
+Sprzedaj w SKUPIE	Sell at the MARKET
+Wrzuć do leja	Throw into the hopper
+Rozdział	Chapter
+Szał zakupów!	Shopping frenzy!
+Wczytaj	Load
+Wczytywanie…	Loading…
+Wznów	Resume
+Zapisz	Save
+Zapisz i wróć do menu głównego	Save and return to the main menu
+Zapisz i wyjdź z gry	Save and quit the game
+Złoty uciekinier!	Golden runaway!
+Skrzynia na towary jest pusta	The goods crate is empty
+Pomiń	Skip
+Cześć!	Hello!
+Garaż dziadka	Grandpa's garage
+Jedno, ale wielkie. Miejsca wystarczy na dwanaście takich.	Just one, but big. There is room for twelve like this.
+Jeśli to czytasz, gospodarstwo jest już Twoje. Zostało niewiele: jedno wielkie pole pełne ziemniaków i pięć złotych w słoiku po ogórkach.	If you are reading this, the farm is yours. There is not much left: one big field full of potatoes and five zlotys in a pickle jar.
+Potem zajrzyj do garażu. Na tej taśmie robiłem najlepsze chipsy w powiecie. Maszyny musiałem sprzedać, ale odkupisz je jedną po drugiej.	Then have a look in the garage. On that belt I used to make the best chips in the world. I had to sell the machines, but you will buy them back one by one.
+PS Poszukaj moich dwunastu pamiątek. Otworzą Ci piwnicę.	PS Look for my twelve keepsakes. They will open the cellar for you.
+Skup	Market
+Tu sprzedasz surowe ziemniaki, a później coraz droższy towar z taśmy.	Here you will sell raw potatoes, and later better and better goods from the belt.
+Twoje pole	Your field
+Podejdź do pola	Walk up to the field
+Wierzę w Ciebie. Ziemniak zawsze się odwdzięczy.	I believe in you. A potato always pays you back.
+Za bramą czeka pusta taśma. Kupisz myjkę, obieraczkę, krajalnicę… aż do paczek chipsów.	Behind the gate an empty belt is waiting. You will buy the washer, the peeler, the slicer… all the way to packets of chips.
+Zacznij tak jak ja kiedyś. Bierz ziemniaki w ręce i biegaj z nimi do skupu. Potem kup wiadro, później taczkę. A kiedyś odkupisz też mój odkurzacz do ziemniaków.	Start the way I once did. Take potatoes in your hands and run with them to the market. Then buy a bucket, later a wheelbarrow. And one day you will buy back my potato vacuum too.
+Brakuje ziemniaków	Not enough potatoes
+Garaż z myjką otworzysz za	You can open the garage with the washer for
+Lej	Hopper
+Lej jest pusty. Dosyp ziemniaków.	The hopper is empty. Add potatoes.
+Najwolniejszy:	Slowest:
+Rozpęd	Speed
+Skrzynia na plony pełna. Linia jest za wolna na te pola.	Crop crate full. The line is too slow for these fields.
+Skrzynia pełna. Kierowca zaraz wróci.	Crate full. The driver will be back soon.
+Skrzynia pełna. Sprzedaj towar.	Crate full. Sell the goods.
+Taśma pracuje równo	The belt runs smoothly
+Towar	Goods
+Wsyp ziemniaki do leja	Pour potatoes into the hopper
+Zakręć:	Crank up:
+brakuje	missing
+szt.	pcs
+: kręć korbą	: turn the crank
+Dalej nie ma miejsca. Zakręć:	No room further on. Crank up:
+Sprzedaj całą skrzynię	Sell the whole crate
+Trzymaj, żeby kręcić	Hold to turn
+Wrzuć ziemniaki do żółtego leja	Throw potatoes into the yellow hopper
+paczek chipsów	packets of chips
+umów	deals
+umowy	deals
+umytych ziemniaków	washed potatoes
+z miastem	with the town
+zamówień	orders
+ziemniaków	potatoes
+, poziom	, level
+Cel osiągnięty	Goal reached
+Kup następne wielkie pole	Buy the next big field
+Kup przepis:	Buy the recipe:
+Kup:	Buy:
+Masz już wszystko. Brawo!	You have everything. Well done!
+Miej	Have
+Obsadź puste miejsce	Replant the empty spot
+Otwórz garaż z myjką	Open the garage with the washer
+Sprzedaj	Sell
+Wykonaj	Finish
+Wykonaj umowę z miastem	Finish a deal with the town
+Zbierz pierwsze ziemniaki	Pick your first potatoes
+Złote pole	Golden field
+Zrealizuj	Complete
+Zrealizuj zamówienie	Complete an order
+po	at
+stoi przy taśmie	stands at the belt
+Garaż otwarty!	Garage open!
+Wsyp ziemniaki do żółtego leja	Pour potatoes into the yellow hopper
+Czułość myszy	Mouse sensitivity
+Niska	Low
+Pełny ekran	Full screen
+Pole widzenia	Field of view
+Rozdzielczość	Resolution
+Średnia	Medium
+Synchronizacja obrazu (VSync)	Vertical sync (VSync)
+Ustawienia	Options
+Wysoka	High
+s wszystko idzie dwa razy szybciej	s everything goes twice as fast
+Błąd zapisu gry	The game could not be saved
+Brak poprawnego zapisu	No valid save
+Dzwon już dzwoni	The bell is already ringing
+Dzwon odpoczywa jeszcze	The bell rests for another
+Nowe wielkie pole!	New big field!
+Masz	You have
+Wczytano gospodarstwo	Farm loaded
+Wszyscy na pole!	Everyone to the field!
+Przez	For
+Zapisano gospodarstwo	Farm saved
+Jedzie do miasta	Driving to town
+Kierowca zrealizował zamówienie	The driver completed an order
+Ładuje	Loading
+Wraca za	Back in
+/ s	/ s
+Kup, trzymaj: kupuj dalej	Buy, hold: keep buying
+Przesuń	Move
+Wróć	Back
+Ludzie	People
+Miasto	Town
+Od nowa	New start
+sztuk	pcs
+, najwyższy poziom	, top level
+, pole	, field
+Czeka na towar	Waiting for goods
+Dba o pole	Tends the field
+Dogląda pola	Watches the field
+Dosypuje do leja	Fills the hopper
+Ma przerwę	On a break
+Najpierw:	First:
+Nawozi	Fertilises
+Nie ma co nosić	Nothing to carry
+Noszenie	Carrying gear
+Pełno, wiezie do skupu	Full, on the way to the market
+Płace dzisiaj	Wages today
+Podlewa	Waters
+Pojawi się w rozdziale	Appears in chapter
+Pole	Field
+Pomaga,	Helps,
+Pomaga:	Helps:
+Przerwa dla wszystkich	Break for everyone
+rolniczka	farmer
+Sadzi	Plants
+Sprzedaje nadwyżkę	Sells the surplus
+Sprzedaje w skupie	Sells at the market
+Stoisko	Stall
+Taśma	Belt
+Taśma radzi sobie sama	The belt copes on its own
+Twoi ludzie	Your people
+W mieście sprzedaje o 20% drożej	Sells in town for 20% more
+Wiezie plon	Carries the crop
+wozi towar	delivers goods
+Wszyscy do pracy!	Everyone to work!
+Zbiera	Picks
+Zbiera rozsypane ziemniaki	Collects scattered potatoes
+Zbieraj	Pick
+Wrzuć do SKUPU	Throw into the MARKET
+Wrzuć	Throw
+Auto jest pełne	The van is full
+Auto jest w drodze	The van is on the road
+Do kosza trafiają surowe ziemniaki	Raw potatoes go into the basket
+Do leja trafiają surowe ziemniaki	Raw potatoes go into the hopper
+Kosz jest pełny	The basket is full
+Kret przegoniony!	Mole chased away!
+Lej jest pełny	The hopper is full
+Masz pełne ręce	Your hands are full
+Masz puste ręce	Your hands are empty
+Miasto kupuje tylko paczki chipsów	The town buys only packets of chips
+Na taczce	In the wheelbarrow
+Olbrzym wyrwany!	Giant pulled out!
+Skrzynia jest pusta	The crate is empty
+Skrzynia na plony jest pełna	The crop crate is full
+Skrzynia na towary jest pełna	The goods crate is full
+Taczka jest pełna	The wheelbarrow is full
+Taczka jest pusta	The wheelbarrow is empty
+Towar wrzuć w SKUP albo do skrzyni	Throw goods into the MARKET or the crate
+Tutaj trafiają surowe ziemniaki	Raw potatoes go here
+Umowa z miastem wykonana!	Deal with the town done!
+W rękach	In your hands
+W wiadrze	In the bucket
+W zbiorniku	In the tank
+Wiadro jest pełne	The bucket is full
+Wiadro jest puste	The bucket is empty
+Zamówienie zrealizowane!	Order completed!
+Zbiornik jest pełny	The tank is full
+Zbiornik jest pusty	The tank is empty
+Złoty uciekinier złapany!	Golden runaway caught!
+min)	min)
+Autorzy	Credits
+Baloo 2, Caveat (SIL OFL)	Baloo 2, Caveat (SIL OFL)
+Czcionki	Fonts
+Dziękujemy, że grasz!	Thank you for playing!
+Gra	Game
+Gra zapisuje się sama co 45 sekund. Każda farma ma własny zapis i kopię zapasową.	The game saves itself every 45 seconds. Every farm has its own save and a backup.
+Graj	Play
+Kontynuuj	Continue
+Nie udało się usunąć zapisu	The save could not be deleted
+Nowa gra	New game
+ostatnia	latest
+pabloosss	pabloosss
+Pieniądze	Money
+Puste miejsce na nową farmę.	An empty place for a new farm.
+Silnik	Engine
+Tego zapisu nie da się odczytać. Kopia zapasowa też jest uszkodzona.	This save cannot be read. The backup is damaged too.
+Unity 6	Unity 6
+Usuń	Delete
+Usunąć tę farmę na zawsze?	Delete this farm forever?
+Usunięto farmę	Deleted farm
+wersja	version
+Witaj z powrotem!	Welcome back!
+Farma zarobiła	The farm earned
+Wolna gra	Free play
+Wszystkie miejsca są zajęte. Usuń jedną farmę, żeby zacząć nową	All places are taken. Delete a farm to start a new one
+Wyjdź z gry	Quit the game
+Zapis	Saved
+Zapisane farmy	Saved farms
+Zostaw	Keep
+paczek	packets
+% ceny w skupie	% of the market price
+% więcej niż skup	% more than the market
+Brak paczek	No packets
+Czekamy na klienta	Waiting for a customer
+Miasto zamawia chipsy	The town orders chips
+Płaci	Pays
+Umowa wykonana!	Deal done!
+Wysłano	Sent
+Wyślij	Send
+Zamówienia. Liczy się każda sprzedana paczka	Orders. Every packet sold counts
+około	about
+trzymaj, by kupować dalej	hold to keep buying
+jeszcze nie masz	you don't have it yet
+Kup za	Buy for
+kupione	bought
+Kupione	Bought
+kupujesz raz	bought once
+masz	you have
+masz ten przepis	you have this recipe
+Najwyższy poziom	Top level
+nowa maszyna przy taśmie	a new machine at the belt
+Otworzy się w rozdziale	Opens in chapter
+po zakupie	after
+Poziom	Level
+Praca i przerwy	Work and breaks
+przepis	recipe
+teraz	now
+zamknięte	locked
+DRONY	DRONES
+LUDZIE	PEOPLE
+MASZYNA	MACHINE
+MASZYNY	MACHINES
+max	max
+NOWE	NEW
+POLE	FIELD
+później	later
+rozdział	chapter
+SMAKI	FLAVOURS
+SPRZEDAŻ	SELLING
+TU ZATOR	JAM HERE
+TY	YOU
+MIASTO	TOWN
+PIWNICA DZIADKA	GRANDPA'S CELLAR
+DLA DZIADKA	FOR GRANDPA
+od ziemniaka do chipsa	from potato to chip
+OTWARTA	OPEN
+OTWÓRZ	OPEN UP
+ZA PŁOTEM	BEHIND THE FENCE
+jeszcze 6 pól	6 more fields
+SÓL	SALT
+CENA	PRICE
+PYRA	SPUD
+Płaci o	Pays
+LPM	LMB
+PPM	RMB
+Kółko	Wheel
+Mysz	Mouse
+Góra	Up
+Dół	Down
+Lewo	Left
+Prawo	Right
+Do przodu	Forward
+Do tyłu	Back
+W lewo	Left
+W prawo	Right
+Bieg	Run
+Zbieraj i kręć korbą	Pick and crank
+Kup i użyj	Buy and use
+Podpowiedź 1	Tip 1
+Podpowiedź 2	Tip 2
+Podpowiedź 3	Tip 3
+Brak	Off
+Proste	Simple
+Miękkie	Soft
+Bez ramki	Borderless
+Okno	Window
+Trzymaj	Hold
+Przełącz	Toggle
+Wideo	Video
+Audio	Audio
+Sterowanie	Controls
+Przywróć domyślne	Restore defaults
+Tryb ekranu	Screen mode
+Jakość obrazu	Picture quality
+Cienie	Shadows
+Trawa	Grass
+Obraz się nie rwie	The picture does not tear
+Limit klatek	Frame limit
+jak w monitorze	same as the monitor
+bez limitu	no limit
+Jasność	Brightness
+Głośność całej gry	Volume of the whole game
+Zbieranie i rzucanie	Picking and throwing
+Maszyny i farma	Machines and farm
+Przyciski i nagrody	Buttons and rewards
+Cisza, gdy gra jest w tle	Silence in the background
+Farma i tak pracuje dalej	The farm keeps working anyway
+Odwrócona mysz	Inverted mouse
+Ruch w górę patrzy w dół	Moving up looks down
+Naciśnij nowy klawisz. Esc zostawia stary.	Press a new key. Esc keeps the old one.
+Kliknij klawisz, żeby go zmienić. Zajęty klawisz zamieni się miejscami.	Click a key to change it. A key already in use swaps places.
+MYJKA	WASHER
+OBIERACZKA	PEELER
+KRAJALNICA	SLICER
+FRYTKOWNICA	FRYER
+SOLNICZKA	SEASONER
+PAKOWARKA	PACKER
+operatorka	operator
+pomocnik	helper
+rolnik	farmer
+sprzedawczyni	seller

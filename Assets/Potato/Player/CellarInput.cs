@@ -1,4 +1,5 @@
 using UnityEngine;
+using static Potato.Words;
 
 namespace Potato
 {
@@ -11,7 +12,7 @@ namespace Potato
             game.TickTrade(dt);
             int orders=f.order, income=game.TickCourier(dt,courierPickup);
             // The balance already shows each pickup. Announce only a finished order.
-            if(income>0 && f.order>orders && f.order<12) Notify("Kurier zrealizował zamówienie    +"+Zl(income));
+            if(income>0 && f.order>orders && f.order<12) Notify(L("Kurier zrealizował zamówienie    +")+Zl(income));
             DriverTick(dt);
             yard.UpdateCellar(aim && aim.kind==Kind.Cellar);
         }

@@ -1,5 +1,6 @@
 using UnityEngine;
 using static Potato.Models;
+using static Potato.Words;
 
 namespace Potato
 {
@@ -63,7 +64,7 @@ namespace Potato
             Card(left,9,wide+44+pace,46,dark);
             Symbol(Icon.Coin,left+5,12,40);
             Text(left+46,9,wide-4,45,money,27,yellow,true);
-            if(pace>0) Text(left+40+wide,9,pace-4,45,"+"+(game.Pace<10?game.Pace.ToString("0.0",digits):Number(game.Pace))+" / s",14.5f,good,true,TextAnchor.MiddleRight);
+            if(pace>0) Text(left+40+wide,9,pace-4,45,"+"+(game.Pace<10?game.Pace.ToString("0.0",digits):Number(game.Pace))+L(" / s"),14.5f,good,true,TextAnchor.MiddleRight);
 
             float x=12;
             for(int i=0;i<shopTabs.Length;i++)

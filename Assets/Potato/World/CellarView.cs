@@ -113,7 +113,7 @@ namespace Potato
             if(game.CatchInCellar(p.item.id))
             {
                 Park(v);
-                sound.Store();
+                sound.Drop();
                 return true;
             }
             position.y=Handling.CellarLip+.04f;

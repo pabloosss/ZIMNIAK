@@ -172,7 +172,7 @@ Jeden obrót przepuszcza jeden rząd. **Sprawne ręce** dodają jeden rząd na o
 
 ### Silniki
 
-**Silnik** kręci maszyną zamiast gracza. To jeden zakup przy każdej maszynie. Bazowe czasy na jeden rząd: myjka 0,9 s, obieraczka 1 s, krajalnica 0,75 s, frytkownica 1,3 s, solniczka 0,7 s, pakowarka 1 s.
+**Silnik** kręci maszyną zamiast gracza. To jeden zakup przy każdej maszynie. Bazowe czasy na jeden rząd: myjka 0,9 s, obieraczka 1 s, krajalnica 0,75 s, frytkownica 1,3 s, solniczka 0,7 s, pakowarka 1 s. Silnik na początku ma 40% tej szybkości, a rozpędza go Linia.
 
 **Linia** to jedyne ulepszenie szybkości. Działa na wszystkie maszyny naraz, dlatego każdy poziom widać w zarobku. W rzędzie jedzie 2 × 1,4^poziom ziemniaków, a taśma jest szybsza o 5 punktów na poziom. Na taśmie widać najwyżej sześć sztuk w rzędzie, a liczbę podaje karta. Lej rośnie razem z rzędem. Wygląd maszyn też zmienia się z poziomem Linii.
 
@@ -524,6 +524,10 @@ Sklep miał 54 jednorazowe zakupy. Zostały 24 urządzenia, każde z jednym dzia
 - `Farm` przechowuje stan, pozycje, partie, rozliczenia i zegary. `Business` obsługuje wspólne reguły pracy ręcznej i automatycznej. Zmiany stanu zachodzą po zakończeniu czynności.
 - `Products`, `Recipes`, `Machines` i `Progress` są katalogami ScriptableObject. Kolejność pozycji odpowiada etapom produkcji i identyfikatorom zakupów. Zmiana kolejności wymaga migracji.
 - Interfejs korzysta z IMGUI. `Paint` rysuje w skali ekranu ramki, tekst i ikony z `Resources/Ui`, a `Controls` zawiera wspólne tablice, karty, przyciski i klawisze w podpowiedziach. Ikony i tła powstają z kodu w `Tools/ui`: po zmianie uruchom `node Tools/ui/build.js`. Kolejność ikon odpowiada numerom urządzeń.
+- Teksty w kodzie i danych są polskie. `Words.L` zamienia je na wybrany język tuż przed rysowaniem: całe zdanie, a przy szerokich odstępach każdą część osobno. Brak tłumaczenia zostawia polski tekst. `Assets/Potato/Resources/Language/Texts.txt` to jedyne miejsce do edycji.
+- `Assets/Language` łączy grę z Unity Localization 1.5.9. Skrypt edytora tworzy z pliku tekstowego ustawienia, dwa języki i tabelę „Gra” (`Assets/Localization`, poza repozytorium). `Library` wczytuje tabelę w grze. Do tego czasu, albo bez biblioteki, słowa pochodzą wprost z pliku.
+- `Keys` trzyma klawisze czynności. Podpowiedzi w kodzie używają klawiszy startowych, na przykład „E   Otwórz”, a rysowany jest klawisz gracza. Zajęty klawisz zamienia się miejscami. Ustawienia leżą w PlayerPrefs, nie w zapisie farmy.
+- `Foley` ma trzy grupy głośności: praca gracza, farma i menu. Gra działa dalej, gdy okno jest w tle.
 - `Ranch` w scenie Farma buduje świat, wiąże zasoby i obsługuje kamerę, sterowanie oraz HUD. `Yard` odpowiada za modele, ścieżki i animacje. Statyczne siatki są łączone według materiału. `PotatoPhysics` przypisuje każdej bulwie obiekt z Rigidbody i SphereCollider poza taśmą. Luźne sztuki mają aktywną fizykę, w czasie przenoszenia obiekty są kinematyczne. `Cargo` wyświetla paczki. Oba rodzaje modeli wracają do swoich pul.
 - `Line` przechowuje taśmę jako listę rzędów (etap, liczba, jakość, smak, położenie) i przesuwa ją krokiem najwyżej 0,05 s. `Crank` liczy rozpęd korby bez silnika Unity. `Conveyor` i `LineMachines` rysują taśmę i maszyny z jednej puli modeli rzędów. `LineWork` łączy je ze sterowaniem i ekranem. `Foley` odtwarza krótkie odgłosy z Resources/Foley.
 - `Staff` liczy pracę zatrudnionych osób, a `Crew` porusza ich postaciami. `Advisor` mierzy przepływ, wskazuje najsłabsze miejsce i wybiera polecane zakupy dla sklepu i planu pod Tabem (`FarmPlan`).

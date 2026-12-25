@@ -1,5 +1,6 @@
 using UnityEngine;
 using static Potato.Models;
+using static Potato.Words;
 
 namespace Potato
 {
@@ -13,14 +14,14 @@ namespace Potato
             if(!game.ShipContract(slot)) return;
             bool complete=f.contractsDone>done;
             if(complete) sound.Fanfare(); else sound.Store();
-            Notify((complete?"Umowa wykonana!   ":"Wysłano "+packs+" paczek   •   ")+client+(f.cash>cash?"   +"+Zl(f.cash-cash):""));
+            Notify((complete?L("Umowa wykonana!   "):L("Wysłano ")+packs+L(" paczek   •   "))+L(client)+(f.cash>cash?"   +"+Zl(f.cash-cash):""));
             Save(false);
         }
 
         void TownItems(float x,float y)
         {
             PageTitle(x,y,TownPage,"Miasto zamawia chipsy");
-            Text(x+PageWidth-420,y,420,34,"Płaci "+(f.ContractFactor(0)-1<.995?"o "+Mathf.RoundToInt((float)(f.ContractFactor(0)-1)*100)+"% więcej niż skup":Mathf.RoundToInt((float)f.ContractFactor(0)*100)+"% ceny w skupie"),16.5f,green,true,TextAnchor.MiddleRight);
+            Text(x+PageWidth-420,y,420,34,(f.ContractFactor(0)-1<.995?L("Płaci o ")+Mathf.RoundToInt((float)(f.ContractFactor(0)-1)*100)+L("% więcej niż skup"):L("Płaci ")+Mathf.RoundToInt((float)f.ContractFactor(0)*100)+L("% ceny w skupie")),16.5f,green,true,TextAnchor.MiddleRight);
             const float w=(PageWidth-2*Gap)/3;
             for(int i=0;i<Farm.ContractCount;i++) OfferCard(i,x+i*(w+Gap),y+46,w,306);
             // The orders come one after another, each larger than the one before.
@@ -56,9 +57,9 @@ namespace Potato
             Symbol(Icon.Packed,x+112,y+66,62);
             Outlined(x+148,y+20,w-172,44,Farm.Clients[c.client],27,cream,TextAnchor.MiddleRight);
             Outlined(x+168,y+80,w-192,44,"+"+Zl(game.ContractReward(slot)),25,yellow,TextAnchor.MiddleRight);
-            Text(x+18,y+149,w-36,38,c.done+" / "+c.size+" paczek",21,bark,true,TextAnchor.MiddleCenter);
+            Text(x+18,y+149,w-36,38,c.done+" / "+c.size+L(" paczek"),21,bark,true,TextAnchor.MiddleCenter);
             Bar(x+20,y+190,w-40,20,(float)c.done/c.size,good);
-            if(Button(x+18,y+230,w-36,56,packs>0?"Wyślij "+packs+" szt.":"Brak paczek",packs>0,leaf,(int)Icon.Packed)) Ship(slot);
+            if(Button(x+18,y+230,w-36,56,packs>0?L("Wyślij ")+packs+L(" szt."):"Brak paczek",packs>0,leaf,(int)Icon.Packed)) Ship(slot);
         }
     }
 }

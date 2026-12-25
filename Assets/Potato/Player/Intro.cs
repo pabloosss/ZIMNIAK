@@ -1,5 +1,6 @@
 using UnityEngine;
 using static Potato.Models;
+using static Potato.Words;
 
 namespace Potato
 {
@@ -45,7 +46,7 @@ namespace Potato
             introTime+=dt;
             Film(tour[introStep],dt);
             ShowFarm(dt);
-            bool next=introTime>.35f && (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Space));
+            bool next=introTime>.35f && (Input.GetMouseButtonDown(0) || Keys.Down(Act.Use) || Input.GetKeyDown(KeyCode.Space));
             if(!next) return;
             // The first press shows the whole letter, the second one puts it away.
             float written=letter.Length*LineTime+.6f;
@@ -60,7 +61,7 @@ namespace Potato
             const float bar=78;
             Paint.Box(0,0,width,bar,Color.black,0);
             Paint.Box(0,height-bar,width,bar,Color.black,0);
-            Prompt(width-420,height-bar+18,392,42,introStep==0?"LPM   Dalej      Esc   Pomiń":"LPM   Dalej   ("+introStep+" z "+stops.Length+")      Esc   Pomiń",15,muted,true);
+            Prompt(width-420,height-bar+18,392,42,introStep==0?"LPM   Dalej      Esc   Pomiń":L("LPM   Dalej   (")+introStep+L(" z ")+stops.Length+L(")      Esc   Pomiń"),15,muted,true);
             // Each view starts from black.
             float dark=Mathf.Clamp01(1-introTime/.7f);
             if(introStep==0) { Letter(letter,"Dziadek Stefan",introTime,"PS Poszukaj moich dwunastu pamiątek. Otworzą Ci piwnicę."); if(viewTime<.7f) Paint.Box(0,0,width,height,new Color(0,0,0,1-viewTime/.7f),0); return; }

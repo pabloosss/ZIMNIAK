@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using static Potato.Models;
+using static Potato.Words;
 
 namespace Potato
 {
@@ -81,10 +82,9 @@ namespace Potato
             if(h>=10) Paint.Box(x+5,y+3.4f,Mathf.Max(h-10,full-6),(h-4)*.3f,shine,h);
         }
 
-        static readonly System.Globalization.NumberFormatInfo digits=new System.Globalization.NumberFormatInfo
-            {NumberGroupSeparator=" ",NumberDecimalSeparator=","};
-        static string Number(double n) => System.Math.Abs(n)>=1e7?(n/1e6).ToString("#,0.0",digits)+" mln":n.ToString("#,0",digits);
-        static string Zl(double n) => Number(n)+" zł";
+        static System.Globalization.NumberFormatInfo digits => Digits;
+        static string Number(double n) => System.Math.Abs(n)>=1e7?(n/1e6).ToString("#,0.0",digits)+L(" mln"):n.ToString("#,0",digits);
+        static string Zl(double n) => Number(n)+L(" zł");
 
         // Shrinks a line that would not fit. Nothing is cut off when a number grows.
         static void Text(float x,float y,float w,float h,string label,float size,Color color,bool bold=false,
@@ -135,12 +135,12 @@ namespace Potato
             return Paint.Click(x,y,58,30);
         }
 
-        // Prompts are written as "E   Odłóż      LPM   Rzuć". Key names become drawn keys.
-        static readonly HashSet<string> keyNames=new HashSet<string>
-            {"E","Q","P","LPM","PPM","Esc","1","2","3","Tab","Spacja","Shift","WASD"};
+        // Prompts are written as "E   Odłóż      LPM   Rzuć". Key names become drawn keys, with the key that the player has chosen.
         static readonly Dictionary<string,List<string>> prompts=new Dictionary<string,List<string>>();
+        static int promptsFrom;
         static List<string> Pieces(string text)
         {
+            if(promptsFrom!=Version+Keys.Version) { promptsFrom=Version+Keys.Version; prompts.Clear(); }
             if(prompts.TryGetValue(text,out var list)) return list;
             if(prompts.Count>300) prompts.Clear();
             list=new List<string>();
@@ -149,8 +149,8 @@ namespace Potato
                 string piece=part.Trim();
                 if(piece=="") continue;
                 var names=piece.Split(new[]{" / "},System.StringSplitOptions.None);
-                if(System.Array.TrueForAll(names,n=>keyNames.Contains(n))) foreach(string name in names) list.Add("#"+name);
-                else list.Add(piece);
+                if(System.Array.TrueForAll(names,n=>Keys.Known(n))) foreach(string name in names) list.Add("#"+Keys.Show(name));
+                else list.Add(L(piece));
             }
             prompts[text]=list;
             return list;

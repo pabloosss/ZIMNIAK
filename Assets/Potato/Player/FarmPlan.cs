@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using static Potato.Models;
+using static Potato.Words;
 
 namespace Potato
 {
@@ -8,7 +9,6 @@ namespace Potato
     // what holds it back and what to buy about it.
     public sealed partial class Ranch
     {
-        static readonly KeyCode[] tipKeys={KeyCode.Alpha1,KeyCode.Alpha2,KeyCode.Alpha3};
         List<Tip> tips=new List<Tip>();
 
         // The shop card of a purchase, or -1 when it has no "now and after".
@@ -18,9 +18,9 @@ namespace Potato
             int key=TipKey(m);
             if(key<0) return MissionTitle(m);
             int level=RankOf(key)+1;
-            return TitleOf(key)+(key!=LandCard && level>1?", poziom "+level:"");
+            return L(TitleOf(key))+(key!=LandCard && level>1?L(", poziom ")+level:"");
         }
-        string TipHint(Mission m) => m.hint!=""?m.hint:m.goal==Goal.Station?rules.recipes[m.amount-1].description:TipKey(m)>=0?AboutOf(TipKey(m)):"";
+        string TipHint(Mission m) => Keys.Prose(m.hint!=""?m.hint:m.goal==Goal.Station?rules.recipes[m.amount-1].description:TipKey(m)>=0?AboutOf(TipKey(m)):"");
         // Recommends only what the shop already shows.
         void RefreshTips()
         {
@@ -32,7 +32,7 @@ namespace Potato
         {
             if(i>=tips.Count) return false;
             var m=tips[i].buy;
-            if(f.cash<game.PriceOf(m)) { Notify("Brakuje "+Zl(game.PriceOf(m)-f.cash)+"   •   "+TipTitle(m)); return false; }
+            if(f.cash<game.PriceOf(m)) { Notify(L("Brakuje ")+Zl(game.PriceOf(m)-f.cash)+"   •   "+L(TipTitle(m))); return false; }
             if(m.goal==Goal.Workshop || m.goal==Goal.Station) return BuyStation();
             if(!game.Buy(m)) return false;
             Purchased(MissionKey(m));
@@ -40,11 +40,11 @@ namespace Potato
         }
         void TipKeys()
         {
-            if(!Input.GetKey(KeyCode.Tab)) return;
-            for(int i=0;i<tipKeys.Length;i++) if(Input.GetKeyDown(tipKeys[i])) BuyTip(i);
+            if(!Keys.Held(Act.Plan)) return;
+            for(int i=0;i<3;i++) if(Keys.Down(Act.Tip1+i)) BuyTip(i);
         }
 
-        static string PerMinute(double n) => (n<10?n.ToString("0.#",digits):Number(n))+" / min";
+        static string PerMinute(double n) => (n<10?n.ToString("0.#",digits):Number(n))+L(" / min");
         // Every place on the way of a potato: how much goes through, how full it is, and who is there.
         const float FlowHeight=122;
         void FarmFlow(float x,float y,float w)
@@ -67,7 +67,7 @@ namespace Potato
                 Paint.Box(left+2.5f,y+2.5f,each-5,FlowHeight-5,slow?Hex("6B2F1C"):Hex("44271A"),9);
                 Symbol(icon,left+6,y+9,narrow?30:42);
                 Text(text,y+8,left+each-text-4,22,name,15,cream,true);
-                Text(text,y+28,left+each-text-4,20,people==0?"":people==1?"1 osoba":people+(people<5?" osoby":" osób"),12.5f,muted,true);
+                Text(text,y+28,left+each-text-4,20,people==0?"":people==1?"1 osoba":people+(people<5?L(" osoby"):L(" osób")),12.5f,muted,true);
                 Text(left+6,y+51,each-12,26,value,17,slow?bad:yellow,true,TextAnchor.MiddleCenter);
                 Bar(left+10,y+79,each-20,12,fill,slow?bad:good);
                 Text(left+6,y+94,each-12,20,detail,12.5f,slow?cream:muted,true,TextAnchor.MiddleCenter);
@@ -75,22 +75,22 @@ namespace Potato
                 at++;
             }
             int sellers=f.PeopleAt(Post.Stall)+(f.Active(Farm.Driver)?1:0);
-            Stage(LandCard,"Pole",PerMinute(game.grown.PerMinute),"rośnie "+busy+" z "+f.Area,(float)busy/f.Area,
+            Stage(LandCard,"Pole",PerMinute(game.grown.PerMinute),L("rośnie ")+busy+L(" z ")+f.Area,(float)busy/f.Area,
                 f.PeopleAt(Post.Field)+(f.owns[Farm.Worker] && !f.workerPaused?1:0));
-            if(lane) Stage(Farm.Lane,"Taśma",f.InTransit+" szt.","pola "+Mathf.Min(f.Linked,f.Fields)+" z "+f.Fields,(float)f.InTransit/(Farm.BasketLimit*Mathf.Max(1,f.Linked)),0);
-            Stage(Farm.Silo,"Plony",f.CellarCount+" / "+f.CellarLimit,f.workshop?"w leju "+f.hopper+" / "+f.HopperLimit:"ziemniaki do sprzedania",
+            if(lane) Stage(Farm.Lane,"Taśma",f.InTransit+L(" szt."),L("pola ")+Mathf.Min(f.Linked,f.Fields)+L(" z ")+f.Fields,(float)f.InTransit/(Farm.BasketLimit*Mathf.Max(1,f.Linked)),0);
+            Stage(Farm.Silo,"Plony",f.CellarCount+" / "+f.CellarLimit,f.workshop?L("w leju ")+f.hopper+" / "+f.HopperLimit:"ziemniaki do sprzedania",
                 (float)f.CellarCount/f.CellarLimit,f.PeopleAt(Post.Store));
             if(f.workshop)
             {
                 float speed=game.LineThroughput;
                 int motors=0;
                 for(int i=0;i<Farm.Machines;i++) if(f.owns[i]) motors++;
-                Stage(FirstLevel+Farm.Tuning,lane?"Maszyny":"Taśma",PerMinute(game.packed.PerMinute),speed>0?"może "+PerMinute(speed*60):"silniki "+motors+" z "+f.steps,
+                Stage(FirstLevel+Farm.Tuning,lane?"Maszyny":"Taśma",PerMinute(game.packed.PerMinute),speed>0?L("może ")+PerMinute(speed*60):L("silniki ")+motors+L(" z ")+f.steps,
                     speed>0?(float)game.packed.PerMinute/(speed*60):(float)motors/f.steps,f.PeopleAt(Post.Belt));
-                Stage(Farm.Depot,"Towary",f.DepotCount+" / "+f.DepotLimit,f.DepotKinds<2?"czeka na sprzedaż":f.DepotKinds+(f.DepotKinds<5?" rodzaje":" rodzajów"),(float)f.DepotCount/f.DepotLimit,0);
+                Stage(Farm.Depot,"Towary",f.DepotCount+" / "+f.DepotLimit,f.DepotKinds<2?"czeka na sprzedaż":f.DepotKinds+(f.DepotKinds<5?L(" rodzaje"):L(" rodzajów")),(float)f.DepotCount/f.DepotLimit,0);
             }
             double made=f.workshop?game.packed.PerMinute:game.grown.PerMinute;
-            Stage((int)Icon.Coin,"Sprzedaż",PerMinute(game.shipped.PerMinute),"+"+Zl(game.earning.PerMinute)+" / min",
+            Stage((int)Icon.Coin,"Sprzedaż",PerMinute(game.shipped.PerMinute),"+"+Zl(game.earning.PerMinute)+L(" / min"),
                 made>0?(float)(game.shipped.PerMinute/made):0,sellers);
         }
 
@@ -100,7 +100,7 @@ namespace Potato
             float tall=66+FlowHeight+(f.workshop?186:0), team=Team(0,0,false), choices=tips.Count>0?132:0;
             Card(x,y,w,tall+team+choices,dark);
             Text(x+17,y+7,420,30,"Droga ziemniaka",20,yellow,true);
-            Text(x+w-437,y+7,420,30,"Ostatnia minuta:  +"+Zl(game.earning.PerMinute),18,game.earning.PerMinute>0?good:muted,true,TextAnchor.MiddleRight);
+            Text(x+w-437,y+7,420,30,L("Ostatnia minuta:  +")+Zl(game.earning.PerMinute),18,game.earning.PerMinute>0?good:muted,true,TextAnchor.MiddleRight);
             FarmFlow(x+14,y+42,w-28);
             float top=y+50+FlowHeight;
             if(f.workshop) { BeltPlan(x,top,w); top+=186; }
@@ -131,7 +131,7 @@ namespace Potato
             for(int i=0;i<Farm.Hires;i++)
                 Member(Farm.HireId(i),First(Farm.HireId(i)),StaffState(i),f.Working(i) && game.staffJob[i]>=0);
             Member(Farm.Driver,"Kierowca",DriverState(),f.Active(Farm.Driver) && (f.TruckCount>0 || !f.TruckHome));
-            Member(Farm.Drone,f.Collectors>1?"Drony × "+f.Collectors:"Dron",DeviceLabel(Farm.Drone),game.FlyingDrones>0);
+            Member(Farm.Drone,f.Collectors>1?L("Drony × ")+f.Collectors:"Dron",DeviceLabel(Farm.Drone),game.FlyingDrones>0);
             Member(Farm.Courier,"Kurier",DeviceLabel(Farm.Courier),f.courierTimer>0);
             if(n==0) return 0;
             if(draw) Rule(x,y,852);
@@ -142,7 +142,7 @@ namespace Potato
         {
             Rule(x,y-6,w);
             Text(x+3,y-1,300,24,"Co teraz kupić",16,yellow,true);
-            Text(x+w-403,y-1,400,24,"Trzymaj Tab i naciśnij numer",13.5f,muted,true,TextAnchor.MiddleRight);
+            Text(x+w-403,y-1,400,24,Keys.Prose("Trzymaj Tab i naciśnij numer"),13.5f,muted,true,TextAnchor.MiddleRight);
             for(int i=0;i<tips.Count;i++)
             {
                 var m=tips[i].buy;
@@ -155,7 +155,7 @@ namespace Potato
                 Symbol(MissionIcon(m),left+6,top+34,38);
                 Text(left+50,top+4,216,18,tips[i].reason,12.5f,muted,true);
                 Text(left+50,top+21,216,24,TipTitle(m),16,cream,true);
-                if(key>=0) Text(left+50,top+46,124,24,"teraz "+Effect(key,RankOf(key)),13,muted,true);
+                if(key>=0) Text(left+50,top+46,124,24,L("teraz ")+L(Effect(key,RankOf(key))),13,muted,true);
                 Text(left+172,top+44,94,28,Zl(price),17,afford?good:yellow,true,TextAnchor.MiddleRight);
             }
         }

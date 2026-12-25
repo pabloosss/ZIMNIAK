@@ -1,5 +1,6 @@
 using UnityEngine;
 using static Potato.Models;
+using static Potato.Words;
 
 namespace Potato
 {
@@ -175,8 +176,8 @@ namespace Potato
                 lastMouse=mouse;
             }
             float slide=560*dt/zoom;
-            aimX+=((Input.GetKey(KeyCode.D)?1:0)-(Input.GetKey(KeyCode.A)?1:0))*slide;
-            aimY+=((Input.GetKey(KeyCode.S)?1:0)-(Input.GetKey(KeyCode.W)?1:0))*slide;
+            aimX+=Keys.Way(Act.Left,Act.Right)*slide;
+            aimY+=Keys.Way(Act.Forward,Act.Back)*slide;
             aimX=Mathf.Clamp(aimX,-720,960); aimY=Mathf.Clamp(aimY,-380,400);
             if(Input.GetKeyDown(KeyCode.Space)) FitTree();
             float wheel=Input.mouseScrollDelta.y;
@@ -370,7 +371,7 @@ namespace Potato
             float size=Mathf.Max(11,Mathf.Round(15.5f*zoom)), wide=138*zoom;
             Embossed(x-wide/2,under-1,wide,20*zoom,name,size,open?cream:muted,TextAnchor.MiddleCenter);
             float pill=under+21*zoom, tall=25*zoom;
-            string price=!open?"rozdział "+(unlocks[key]+1):full?"max":NeedOf(key)!=""?"później":Zl(CostOf(key));
+            string price=!open?L("rozdział ")+(unlocks[key]+1):full?"max":NeedOf(key)!=""?"później":Zl(CostOf(key));
             float text=Mathf.Max(11,Mathf.Round(16*zoom)), room=Mathf.Clamp(Paint.Width(price,text,true)+20*zoom,64*zoom,wide+8*zoom);
             if(full) { Text(x-wide/2,pill-2*zoom,wide,tall,max>1?rank+" / "+max:"kupione",text-1,Hex("FFE48A"),true,TextAnchor.MiddleCenter); }
             else

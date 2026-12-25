@@ -1,4 +1,5 @@
 using UnityEngine;
+using static Potato.Words;
 
 namespace Potato
 {
@@ -48,9 +49,9 @@ namespace Potato
         {
             popRest-=dt;
             complaint-=dt;
-            bool draw=Input.GetMouseButton(0) && !waitRelease && !handsBusy, shoot=Input.GetMouseButton(1) && !waitRelease && !draw;
-            if(Input.GetMouseButtonDown(1)) { shotDebt=1; complaint=0; }
-            if(Input.GetMouseButtonDown(0)) complaint=0;
+            bool draw=Keys.Held(Act.Take) && !waitRelease && !handsBusy, shoot=Keys.Held(Act.Throw) && !waitRelease && !draw;
+            if(Keys.Down(Act.Throw)) { shotDebt=1; complaint=0; }
+            if(Keys.Down(Act.Take)) complaint=0;
             var from=eye.transform.position;
             var dir=eye.transform.forward;
             Vector3 end=from+dir*f.PickupReach;
@@ -111,7 +112,7 @@ namespace Potato
             yard.Sparkle(at,2);
             sound.Fanfare();
             Pop(at+Vector3.up*.6f,"+"+Zl(game.ChanceWon),yellow,46);
-            Notify(text+"   +"+Zl(game.ChanceWon));
+            Notify(L(text)+"   +"+Zl(game.ChanceWon));
         }
         // Work on the ground around the end of the reach: ripe patches are picked, the rest gets its next stage.
         void WorkField(Vector3 end,float dt)
@@ -179,8 +180,8 @@ namespace Potato
         }
 
         // What the player holds, in words.
-        string FullText => !f.hand.Empty && f.hand.stage!=Stage.Raw?HeldIn+" jest już inny towar   •   PPM   Wrzuć":
-            (f.Gear==Gear.Hands?"Masz pełne ręce":f.Gear==Gear.Bucket?"Wiadro jest pełne":f.Gear==Gear.Barrow?"Taczka jest pełna":"Zbiornik jest pełny")+"   •   PPM   Wrzuć do SKUPU";
+        string FullText => !f.hand.Empty && f.hand.stage!=Stage.Raw?L(HeldIn)+L(" jest już inny towar   •   PPM   Wrzuć"):
+            (f.Gear==Gear.Hands?L("Masz pełne ręce"):f.Gear==Gear.Bucket?L("Wiadro jest pełne"):f.Gear==Gear.Barrow?L("Taczka jest pełna"):L("Zbiornik jest pełny"))+L("   •   PPM   Wrzuć do SKUPU");
         string HeldIn => f.Gear==Gear.Hands?"W rękach":f.Gear==Gear.Bucket?"W wiadrze":f.Gear==Gear.Barrow?"Na taczce":"W zbiorniku";
         string EmptyText => f.Gear==Gear.Hands?"Masz puste ręce":f.Gear==Gear.Bucket?"Wiadro jest puste":f.Gear==Gear.Barrow?"Taczka jest pusta":"Zbiornik jest pusty";
 
@@ -204,14 +205,14 @@ namespace Potato
             place==Into.Goods?yard.DepotMouth:place==Into.Town?yard.board.transform.position:place==Into.Van?yard.truck.transform.position:yard.StallTop;
         void ShootOut(Vector3 from,Vector3 dir,float dt)
         {
-            if(f.hand.Empty) { if(Input.GetMouseButtonDown(1)) Complain(EmptyText+"   •   LPM   Zbieraj"); return; }
+            if(f.hand.Empty) { if(Keys.Down(Act.Throw)) Complain(L(EmptyText)+L("   •   LPM   Zbieraj")); return; }
             if(HitMole(from,dir,dt)) return;
             if(Place(aim,out var place) && (place!=Into.Goods || f.workshop))
             {
                 ShootInto(place,aim.index,dt);
                 return;
             }
-            if(f.hand.stage!=Stage.Raw) { if(Input.GetMouseButtonDown(1)) Complain("Towar wrzuć w SKUP albo do skrzyni"); return; }
+            if(f.hand.stage!=Stage.Raw) { if(Keys.Down(Act.Throw)) Complain("Towar wrzuć w SKUP albo do skrzyni"); return; }
             // Into the open one by one. Whatever flies over the rim of a chest falls in.
             if(Portion(ref shotDebt,12,dt)==0) return;
             var speed=dir*13+Vector3.up*1.2f;

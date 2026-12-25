@@ -48,11 +48,14 @@ namespace Potato
         void Explore(float dt)
         {
             f.yaw+=Input.GetAxisRaw("Mouse X")*2.15f*sensitivity;
-            f.pitch=Mathf.Clamp(f.pitch-Input.GetAxisRaw("Mouse Y")*2.15f*sensitivity,-83,85);
+            f.pitch=Mathf.Clamp(f.pitch-Input.GetAxisRaw("Mouse Y")*2.15f*(inverted?-sensitivity:sensitivity),-83,85);
             Look();
-            Vector3 move=new Vector3((Input.GetKey(KeyCode.D)?1:0)-(Input.GetKey(KeyCode.A)?1:0),0,
-                (Input.GetKey(KeyCode.W)?1:0)-(Input.GetKey(KeyCode.S)?1:0));
-            float speed=Input.GetKey(KeyCode.LeftShift)?6.1f:3.85f;
+            Vector3 move=new Vector3(Keys.Way(Act.Left,Act.Right),0,Keys.Way(Act.Back,Act.Forward));
+            // Running is held, or switched on until the player stops.
+            if(!runSwitch) running=Keys.Held(Act.Run);
+            else if(Keys.Down(Act.Run)) running=!running;
+            else if(move.sqrMagnitude==0) running=false;
+            float speed=running?6.1f:3.85f;
             body.Move((body.transform.TransformDirection(move.normalized)*speed*f.WalkRate-Vector3.up*6)*dt);
             f.playerX=body.transform.position.x; f.playerZ=body.transform.position.z;
             aim=PointAt();
@@ -78,12 +81,12 @@ namespace Potato
         // One key does everything that the mouse does not: it buys, opens, rings and picks up.
         void Interact(float dt)
         {
-            bool key=Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F), held=Input.GetKey(KeyCode.E) || Input.GetKey(KeyCode.F);
-            if(!held && !Input.GetMouseButton(0) && !Input.GetMouseButton(1)) waitRelease=handsBusy=false;
+            bool key=Keys.Down(Act.Use), held=Keys.Held(Act.Use);
+            if(!held && !Keys.Held(Act.Take) && !Keys.Held(Act.Throw)) waitRelease=handsBusy=false;
             // The mouse belongs to the vacuum. Only at a machine does it turn the crank,
             // and even there it first picks up what has rolled under the belt.
-            if(Input.GetMouseButtonDown(0)) atMachine=!waitRelease && MachineHere>=0;
-            if(atMachine && Input.GetMouseButton(0) && MachineHere>=0 && !handsBusy)
+            if(Keys.Down(Act.Take)) atMachine=!waitRelease && MachineHere>=0;
+            if(atMachine && Keys.Held(Act.Take) && MachineHere>=0 && !handsBusy)
                 handsBusy=!yard.LooseAhead(eye.transform.position,eye.transform.forward,f.PickupReach,f.StreamWidth);
             CrankTick(dt);
             if(!key || waitRelease || !aim || !near) return;
