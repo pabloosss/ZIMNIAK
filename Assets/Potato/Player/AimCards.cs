@@ -43,8 +43,8 @@ namespace Potato
             return y+h+6;
         }
         // The next level of an upgrade: what it gives now and what it will give.
-        float Tag(int key,float cx,float y) => game.Maxed(key)?y:
-            PriceTag(cx,y,RankOf(key)==0?TitleOf(key):Effect(key,RankOf(key))+"  →  "+Effect(key,RankOf(key)+1),CostOf(key),NeedOf(key));
+        float Tag(int key,float cx,float y) => RankOf(key)>=MaxOf(key)?y:
+            PriceTag(cx,y,RankOf(key)==0?TitleOf(key):(key==FirstLevel+Farm.Tuning?"Linia   ":"")+Effect(key,RankOf(key))+"  →  "+Effect(key,RankOf(key)+1),CostOf(key),NeedOf(key));
         // A key and one word for things without a price.
         static void KeyTag(float cx,float y,string text)
         {
@@ -81,7 +81,7 @@ namespace Potato
                         PriceTag(cx,y,rules.recipes[aim.index].station,game.StationCost,aim.index>f.steps?rules.recipes[f.steps].station:"");
                     return;
                 case Kind.Gate: if(near) PriceTag(cx,y,"Garaż z myjką",rules.workshop); return;
-                case Kind.Land: if(near) PriceTag(cx,y,"Nowe wielkie pole",game.LandCost); return;
+                case Kind.Land: if(near) PriceTag(cx,y,TitleOf(LandCard),game.LandCost); return;
                 case Kind.Sale:
                 {
                     int worth=f.Quote(rules)*(game.chance==Chance.Rush?(int)Business.RushFactor:1), ready=near?game.StockQuote(out int count):0;

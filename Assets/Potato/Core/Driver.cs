@@ -14,7 +14,8 @@ namespace Potato
         public double truckValue;         // What the town will pay for it.
         public float truckWait, truckTrip; // Seconds since the first piece, and the part of the trip behind the van.
 
-        public int TruckLoad => 20+10*extra[Driver];
+        public static int TruckAt(int level) => 10*(int)System.Math.Round(2*System.Math.Pow(1.5,level-1));
+        public int TruckLoad => TruckAt(1+extra[Driver]);
         public int TruckCount => truckPacks+truckRaw+truckHalf;
         public int TruckFree => TruckLoad-TruckCount;
         public bool TruckHome => truckTrip==0;

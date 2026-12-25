@@ -100,12 +100,12 @@ static class GrowthTests
         f.levels[Farm.Compost]=f.levels[Farm.Tuning]=5;
         f.owns[Farm.Sprinkler]=true;
         f.extra[Farm.Sprinkler]=8;
-        check(Math.Abs(f.GrowthTime*1.4f-grow)<.001f && f.YieldFor(false)==90 && Math.Abs(f.MachineRate(0)-rate*1.5f)<.001f && Math.Abs(f.BeltSpeed-belt*1.5f)<.001f,
+        check(Math.Abs(f.GrowthTime*1.4f-grow)<.001f && f.YieldFor(false)==90 && Math.Abs(f.MachineRate(0)-rate*1.25f)<.001f && Math.Abs(f.BeltSpeed-belt*1.25f)<.001f,
             "Gleba daje więcej sztuk, zraszacze skracają wzrost, a napęd przyspiesza maszyny i taśmę");
         f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=6,cash=3000}.Bucket();
         b=new Business(f,rules);
         b.Purchase(0);
-        f.owns[Farm.Width]=true; f.extra[Farm.Width]=3;
+        f.levels[Farm.Tuning]=3;
         f.hand=new Batch(19);
         b.PourIn();
         b.Tick(20);
@@ -172,7 +172,7 @@ static class GrowthTests
         f.savedAt=1;
         check(f.CollectAway(1+100*3600)==36000,"Pełna nocna zmiana daje połowę tempa przez dziesięć godzin");
 
-        f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=6,cash=30000}.Bucket();
+        f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=6,cash=3000000}.Bucket();
         var b=new Business(f,rules);
         for(int i=0;i<18;i++) b.Purchase(i);
         b.Purchase(Farm.Tools);
@@ -216,7 +216,7 @@ static class GrowthTests
         var f=doc.Deserialize<Farm>(Options);
         check(f.Upgrade() && f.version==Farm.SaveVersion && f.cash==321 && f.sold==40 && f.owns[0] &&
             f.Stored()==9 && f.outFlavor==0 && f.order==1 && f.orderDone==0 && f.earned==240 &&
-            f.levels.All(x=>x==0) && f.recipes[0] && f.Valid(),"Zapis w formacie 6 zachowuje farmę i zaczyna serię od drugiego zamówienia");
+            f.levels.Where((x,i)=>i!=Farm.Tuning).All(x=>x==0) && f.recipes[0] && f.Valid(),"Zapis w formacie 6 zachowuje farmę i zaczyna serię od drugiego zamówienia");
         check(Reload(f).Upgrade() && f.CollectAway(5000000)==0,"Pierwsze wczytanie starego zapisu nie wypłaca zaległości");
         old.sold=8;
         doc["sold"]=8;

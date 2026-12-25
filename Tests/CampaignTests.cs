@@ -48,7 +48,7 @@ static class CampaignTests
             var m=b.Advice();
             ordered&=m.chapter>=chapter;
             chapter=m.chapter;
-            for(int n=0;n<200 && !f.Done(m);n++)
+            for(int n=0;n<3000 && !f.Done(m);n++)
             {
                 f.cash=Farm.MaxCash;
                 int price=b.PriceOf(m), before=f.cash;

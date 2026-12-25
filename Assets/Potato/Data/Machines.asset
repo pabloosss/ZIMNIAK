@@ -14,53 +14,53 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   items:
   - label: "Silnik myjki"
-    description: "Kręci sam. Najpierw powoli, z poziomem szybciej."
-    cost: 55
+    description: "Kręci sam. Przyspiesza go ulepszenie „Linia”."
+    cost: 80
     seconds: 0.9
-    max: 24
+    max: 1
     growth: 1.5
   - label: "Silnik obieraczki"
-    description: "Kręci sam. Najpierw powoli, z poziomem szybciej."
-    cost: 70
+    description: "Kręci sam. Przyspiesza go ulepszenie „Linia”."
+    cost: 150
     seconds: 1
-    max: 24
+    max: 1
     growth: 1.5
   - label: "Silnik krajalnicy"
-    description: "Kręci sam. Najpierw powoli, z poziomem szybciej."
-    cost: 90
+    description: "Kręci sam. Przyspiesza go ulepszenie „Linia”."
+    cost: 220
     seconds: 0.75
-    max: 24
+    max: 1
     growth: 1.5
   - label: "Silnik frytkownicy"
-    description: "Kręci sam. Najpierw powoli, z poziomem szybciej."
-    cost: 140
+    description: "Kręci sam. Przyspiesza go ulepszenie „Linia”."
+    cost: 350
     seconds: 1.3
-    max: 24
+    max: 1
     growth: 1.5
   - label: "Silnik solniczki"
-    description: "Kręci sam. Najpierw powoli, z poziomem szybciej."
-    cost: 120
+    description: "Kręci sam. Przyspiesza go ulepszenie „Linia”."
+    cost: 450
     seconds: 0.7
-    max: 24
+    max: 1
     growth: 1.5
   - label: "Silnik pakowarki"
-    description: "Kręci sam. Najpierw powoli, z poziomem szybciej."
-    cost: 280
+    description: "Kręci sam. Przyspiesza go ulepszenie „Linia”."
+    cost: 700
     seconds: 1
-    max: 24
+    max: 1
     growth: 1.5
   - label: "Zraszacze"
     description: "Podlewają za Ciebie i przyspieszają wzrost."
     cost: 110
     seconds: 1
     max: 17
-    growth: 1.7
+    growth: 2.6
   - label: "Maja, rolniczka"
     description: "Sadzi, podlewa, nawozi i zbiera."
     cost: 150
     seconds: 1.8
     max: 10
-    growth: 1.85
+    growth: 3.03
   - label: "Druga działka"
     description: "Wycofane w wersji 0.1.9."
     cost: 1
@@ -69,10 +69,10 @@ MonoBehaviour:
     growth: 2
   - label: "Narzędzia rolników"
     description: "Wszyscy rolnicy pracują szybciej."
-    cost: 950
+    cost: 8000
     seconds: 1
     max: 12
-    growth: 1.75
+    growth: 2.74
   - label: "Dozownik nawozu"
     description: "Wycofane w wersji 0.9.0."
     cost: 1
@@ -81,10 +81,10 @@ MonoBehaviour:
     growth: 2
   - label: "Skrzynia na plony"
     description: "Więcej miejsca na ziemniaki."
-    cost: 600
+    cost: 5000
     seconds: 1
     max: 8
-    growth: 1.9
+    growth: 3.18
   - label: "Magazyn III"
     description: "Wycofane w wersji 0.1.9."
     cost: 1
@@ -96,19 +96,19 @@ MonoBehaviour:
     cost: 60
     seconds: 1
     max: 10
-    growth: 2.1
+    growth: 3.8
   - label: "Sprawne ręce"
     description: "Więcej na jeden obrót korby."
     cost: 110
     seconds: 1
     max: 4
-    growth: 2.4
+    growth: 4.83
   - label: "Podajnik do leja"
     description: "Sam dosypuje ziemniaki do leja."
-    cost: 1100
+    cost: 9200
     seconds: 1.6
     max: 14
-    growth: 1.6
+    growth: 2.33
   - label: "Napęd linii"
     description: "Wycofane w wersji 0.1.9."
     cost: 1
@@ -117,16 +117,16 @@ MonoBehaviour:
     growth: 2
   - label: "Kurier"
     description: "Co chwilę zabiera całą skrzynię towarów."
-    cost: 2000
+    cost: 17000
     seconds: 30
-    max: 14
-    growth: 1.75
+    max: 12
+    growth: 2.74
   - label: "Szklarnia"
     description: "Ziemniaki rosną szybciej."
-    cost: 12000
+    cost: 100000
     seconds: 1
     max: 10
-    growth: 1.7
+    growth: 2.6
   - label: "Własne sadzeniaki"
     description: "Wycofane w wersji 0.1.9."
     cost: 1
@@ -165,10 +165,10 @@ MonoBehaviour:
     growth: 2
   - label: "Drony zbieracze"
     description: "Zbierają rozsypane ziemniaki i znajdują przeoczone."
-    cost: 1000
+    cost: 8400
     seconds: 1.2
     max: 10
-    growth: 1.85
+    growth: 3.03
   - label: "Radar drona"
     description: "Wycofane w wersji 0.1.9."
     cost: 1
@@ -270,7 +270,7 @@ MonoBehaviour:
     cost: 320
     seconds: 12
     max: 10
-    growth: 1.7
+    growth: 2.6
   - label: "Kurier ekspres"
     description: "Wycofane w wersji 0.1.9."
     cost: 1
@@ -279,10 +279,10 @@ MonoBehaviour:
     growth: 2
   - label: "Certyfikat jakości"
     description: "Dopłata do paczek o jakości od 95."
-    cost: 27000
+    cost: 220000
     seconds: 1
-    max: 10
-    growth: 2
+    max: 7
+    growth: 3.48
   - label: "Cena gwarantowana"
     description: "Wycofane w wersji 0.1.9."
     cost: 1
@@ -291,10 +291,10 @@ MonoBehaviour:
     growth: 2
   - label: "Wysyłka na paletach"
     description: "Premia za każde 20 paczek naraz."
-    cost: 42000
+    cost: 350000
     seconds: 1
-    max: 10
-    growth: 1.7
+    max: 9
+    growth: 2.6
   - label: "Automat z chipsami"
     description: "Wycofane w wersji 0.12.0."
     cost: 1
@@ -306,7 +306,7 @@ MonoBehaviour:
     cost: 65
     seconds: 1
     max: 6
-    growth: 1.9
+    growth: 3.18
   - label: "Chwytak teleskopowy"
     description: "Wycofane w wersji 0.1.9."
     cost: 1
@@ -339,10 +339,10 @@ MonoBehaviour:
     growth: 2
   - label: "Eskadra zbieraczy"
     description: "Jeszcze jeden dron do zbierania."
-    cost: 4500
+    cost: 38000
     seconds: 1
     max: 4
-    growth: 2.6
+    growth: 5.58
   - label: "Dron deszczowy"
     description: "Wycofane w wersji 0.9.0."
     cost: 1
@@ -351,16 +351,16 @@ MonoBehaviour:
     growth: 2
   - label: "Dron strażnik"
     description: "Łapie okazję, gdy nie zdążysz, i przynosi część nagrody."
-    cost: 7200
+    cost: 60000
     seconds: 10
     max: 6
-    growth: 1.6
+    growth: 2.33
   - label: "Dron dostawczy"
     description: "Wozi paczki ze skrzyni do klientów w mieście."
-    cost: 14000
+    cost: 120000
     seconds: 10
     max: 10
-    growth: 1.6
+    growth: 2.33
   - label: "Stacja dronów"
     description: "Wycofane w wersji 0.9.0."
     cost: 1
@@ -369,10 +369,10 @@ MonoBehaviour:
     growth: 2
   - label: "Zaufanie miasta"
     description: "Miasto płaci więcej za umowy."
-    cost: 18000
+    cost: 150000
     seconds: 1
     max: 10
-    growth: 1.7
+    growth: 2.6
   - label: "Skrobiarnia"
     description: "Wycofane w wersji 0.12.0."
     cost: 1
@@ -380,23 +380,23 @@ MonoBehaviour:
     max: 1
     growth: 2
   - label: "Szersza taśma"
-    description: "Więcej sztuk w każdym rzędzie."
-    cost: 380
+    description: "Wycofane w wersji 0.14.0."
+    cost: 1
     seconds: 1
-    max: 4
-    growth: 3.2
+    max: 1
+    growth: 2
   - label: "Kierowca"
     description: "Wozi towar do miasta i sprzedaje o 20% drożej."
-    cost: 850
+    cost: 7100
     seconds: 40
     max: 11
-    growth: 1.8
+    growth: 2.88
   - label: "Szybsze auto"
     description: "Kierowca szybciej wraca."
-    cost: 2200
+    cost: 18000
     seconds: 1
     max: 10
-    growth: 1.6
+    growth: 2.33
   - label: "Większy regał"
     description: "Wycofane w wersji 0.9.0."
     cost: 1
@@ -405,85 +405,85 @@ MonoBehaviour:
     growth: 2
   - label: "Bartek, pomocnik"
     description: "Dosypuje do leja i sprzedaje nadwyżkę. Pomaga na polu."
-    cost: 700
+    cost: 5900
     seconds: 8
     max: 10
-    growth: 1.7
+    growth: 2.6
   - label: "Olek, rolnik"
     description: "Sadzi, podlewa, nawozi i zbiera."
     cost: 380
     seconds: 8
     max: 10
-    growth: 1.85
+    growth: 3.03
   - label: "Kasia, operatorka"
     description: "Przyspiesza maszynę, na którą czeka taśma."
-    cost: 7200
+    cost: 60000
     seconds: 8
     max: 10
-    growth: 1.7
+    growth: 2.6
   - label: "Hania, sprzedawczyni"
     description: "Sprzedaje ze skrzyni w Twoim skupie."
-    cost: 24000
+    cost: 200000
     seconds: 8
     max: 10
-    growth: 1.7
+    growth: 2.6
   - label: "Noszenie"
     description: "Najpierw wiadro, potem taczka, a na końcu odkurzacz."
     cost: 40
     seconds: 1
     max: 8
-    growth: 5
+    growth: 3.4
   - label: "Taśma z pola"
     description: "Wozi plon prosto do skrzyni."
-    cost: 600
+    cost: 5000
     seconds: 1
     max: 11
-    growth: 1.9
+    growth: 2.4
   - label: "Skrzynia na towary"
     description: "Więcej miejsca na wszystko, co sprzedajesz."
     cost: 140
     seconds: 1
     max: 12
-    growth: 1.85
+    growth: 3.03
   - label: "Franek, rolnik"
     description: "Sadzi, podlewa, nawozi i zbiera."
-    cost: 1100
+    cost: 9200
     seconds: 8
     max: 10
-    growth: 1.85
+    growth: 3.03
   - label: "Zosia, rolniczka"
     description: "Sadzi, podlewa, nawozi i zbiera."
-    cost: 5400
+    cost: 45000
     seconds: 8
     max: 10
-    growth: 1.85
+    growth: 3.03
   - label: "Staszek, rolnik"
     description: "Sadzi, podlewa, nawozi i zbiera."
-    cost: 36000
+    cost: 310000
     seconds: 8
-    max: 10
-    growth: 1.85
+    max: 8
+    growth: 3.03
   - label: "Podwójny plon"
     description: "Niektóre miejsca na polu rodzą dwa razy więcej."
-    cost: 1800
+    cost: 15000
     seconds: 1
-    max: 10
-    growth: 2.1
+    max: 9
+    growth: 3.8
   - label: "Ule"
     description: "Co jakiś czas całe pole dojrzewa od razu."
-    cost: 7500
+    cost: 63000
     seconds: 200
-    max: 15
-    growth: 1.55
+    max: 13
+    growth: 2.2
   - label: "Dzwon na polu"
     description: "Zadzwoń, a całe pole przyspieszy. Potem minuta przerwy."
     cost: 300
     seconds: 60
     max: 8
-    growth: 1.9
+    growth: 3.18
   - label: "Cieńsze plasterki"
     description: "Więcej chipsów z tych samych ziemniaków."
-    cost: 1200
+    cost: 10000
     seconds: 1
-    max: 10
-    growth: 2.2
+    max: 9
+    growth: 4.13

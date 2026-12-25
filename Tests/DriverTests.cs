@@ -12,7 +12,7 @@ static class DriverTests
     public static void Run(Rules rules, Action<bool,string> check)
     {
         const float dt=.1f;
-        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,cash=1000,orderDone=11}.Bucket();
+        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,cash=20000,orderDone=11}.Bucket();
         var g=new Business(f,rules);
         int Drive(float seconds)
         {
@@ -58,7 +58,7 @@ static class DriverTests
         // Levels.
         f.cash=100000;
         float slow=g.TripTime;
-        check(g.Improve(Farm.Driver) && f.TruckLoad==30 && f.Rank(Farm.Truck)==1 && Math.Abs(g.TripTime-slow/1.15f)<.001f,"Poziomy zwiększają ładunek i skracają kurs");
+        check(g.Improve(Farm.Driver) && f.TruckLoad==30 && f.Rank(Farm.Truck)==1 && Farm.TruckAt(3)==40 && Farm.TruckAt(11)>1000 && Math.Abs(g.TripTime-slow/1.15f)<.001f,"Poziomy zwiększają ładunek i skracają kurs");
         f.Put(new Batch(40,90,Stage.Packed));
         Drive(1.2f);
         check(!f.TruckHome && f.truckPacks==30 && f.Stored()==10 && f.Valid(),"Pełne auto rusza od razu, a reszta czeka");
@@ -94,7 +94,7 @@ static class DriverTests
 
         // Format 11 did not know the driver.
         var old=new Farm {plots=Goods.Bare(),version=11,workshop=true,steps=6,cash=70,land=6,sold=40,order=1,mission=25};
-        old.owns[0]=old.owns[1]=old.owns[2]=old.owns[Farm.Triple]=old.owns[Farm.Width]=true;
+        old.owns[0]=old.owns[1]=old.owns[2]=old.owns[Farm.Triple]=old.owns[61]=true;
         old.dug=old.rawSold=old.fed=old.peelsSold=1000;
         foreach(int i in new[]{Farm.Rake,Farm.Sprinkler,Farm.Boots}) old.owns[i]=true;
         old.levels[Farm.Compost]=old.levels[Farm.Brand]=1;
@@ -104,6 +104,6 @@ static class DriverTests
         foreach(string name in new[]{"owns","extra","disabled"}) while(doc[name].AsArray().Count>62) doc[name].AsArray().RemoveAt(62);
         var now=doc.Deserialize<Farm>(Options);
         check(now.owns.Length==62 && now.Upgrade() && now.Upgrade() && now.Valid() && now.version==Farm.SaveVersion && now.cash==70 && now.hopper==3 &&
-            now.owns[Farm.Width] && !now.owns[Farm.Driver] && Campaign.At(now.mission).id==Farm.Pail && now.Rank(Farm.Pail)==1,"Zapis 0.3.0 zachowuje farmę, a kampania wskazuje taczkę");
+            !now.owns[61] && now.levels[Farm.Tuning]>0 && now.RowSize>=3 && !now.owns[Farm.Driver] && Campaign.At(now.mission).id==Farm.Pail && now.Rank(Farm.Pail)==1,"Zapis 0.3.0 zachowuje farmę, a kampania wskazuje taczkę");
     }
 }

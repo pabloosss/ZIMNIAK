@@ -15,6 +15,7 @@ static class BoostTests
     {
         Land(rules,check);
         Golden(rules,check);
+        Soils(rules,check);
         Bees(rules,check);
         Bell(rules,check);
         Slices(rules,check);
@@ -40,6 +41,25 @@ static class BoostTests
             Enumerable.Range(0,Farm.Rows).Select(i=>(FieldLayout.East(i),FieldLayout.Centre(i))).Distinct().Count()==Farm.Rows,"Każde pole i kosz mają własne miejsce wewnątrz płotu");
     }
 
+    // Behind the fence every patch gives twice as much, and every field raises all prices.
+    static void Soils(Rules rules,Action<bool,string> check)
+    {
+        var f=Ready(36);
+        var g=new Business(f,rules);
+        double price=f.PackPrice(rules,90);
+        f.cash=Farm.MaxCash;
+        check(g.BuyLand() && Enumerable.Range(36,6).All(i=>f.plots[i].golden && f.CropSize(i)==2*f.YieldFor(false)) && f.Valid(),"Siódme pole leży na złotej ziemi i daje dwa razy więcej");
+        check(Math.Abs(f.PackPrice(rules,90)/price-1.6/1.5)<1e-9,"Każde pole podnosi wszystkie ceny");
+        f.plots[36]=new Plot {soil=Soil.Dug};
+        f.owns[Farm.Worker]=true;
+        g.Field(36,true);
+        check(f.plots[36].golden && f.plots[36].soil==Soil.Planted,"Złota ziemia zostaje złota po posadzeniu od nowa");
+        var old=Restore(f);
+        old.version=23; old.owns[61]=true; old.extra[61]=3; old.levels[Farm.Tuning]=15;
+        for(int i=0;i<6;i++) Give(old,i,24);
+        foreach(var p in old.plots) p.golden=false;
+        check(old.Upgrade() && old.Valid() && old.Rank(0)==1 && !old.owns[61] && old.RowSize*old.MachineRate(0)>=6*5*2.5f && old.plots[37].golden && !old.plots[1].golden,"Zapis 0.13.0: silniki i szersza taśma łączą się w linię, która nie jest wolniejsza");
+    }
     static void Golden(Rules rules,Action<bool,string> check)
     {
         int Planted(int rank,out Farm f)
@@ -126,8 +146,9 @@ static class BoostTests
         {
             f=Ready(1);
             f.steps=steps;
-            for(int i=0;i<steps;i++) Give(f,i,18);
-            Give(f,Farm.Depot,4);
+            for(int i=0;i<steps;i++) Give(f,i,1);
+            f.levels[Farm.Tuning]=8;
+            Give(f,Farm.Depot,2);
             if(rank>0) Give(f,Farm.Slices,rank);
             var g=new Business(f,rules);
             for(int n=0;n<25;n++)
@@ -138,9 +159,9 @@ static class BoostTests
             return f.DepotCount;
         }
         int before=Packed(6,0,out _), one=Packed(6,1,out var a), ten=Packed(6,10,out var b), peeled=Packed(2,0,out _);
-        check(before==1000 && one==1100 && ten==1250 && a.Valid() && b.Valid(),"Tysiąc ziemniaków daje 1100 paczek na pierwszym poziomie, a skrzynia nigdy się nie przepełnia");
+        check(before==1000 && one==1100 && ten==1125 && a.Valid() && b.Valid(),"Tysiąc ziemniaków daje 1100 paczek na pierwszym poziomie, a skrzynia nigdy się nie przepełnia");
         Give(b,Farm.Depot,12);
-        check(Packed(3,5,out _)==1250 && peeled==1000 && new Farm {plots=Goods.Bare(),steps=2}.Bucket().SliceBonus(Stage.Peeled)==0,"Zysk dotyczy wszystkiego, co przeszło przez krajalnicę");
+        check(Packed(3,5,out _)==1125 && peeled==1000 && new Farm {plots=Goods.Bare(),steps=2}.Bucket().SliceBonus(Stage.Peeled)==0,"Zysk dotyczy wszystkiego, co przeszło przez krajalnicę");
         check(new Business(new Farm {plots=Goods.Bare(),workshop=true,steps=2,cash=9999}.Bucket(),rules).MissingRequirement(Farm.Slices)=="Krajalnica","Cieńsze plasterki dopiero z krajalnicą");
     }
 
@@ -157,9 +178,9 @@ static class BoostTests
         old.parcels.Add(new Parcel {field=9,count=5,grades=450,left=12});
         var f=Restore(old);
         check(f.Upgrade() && f.Upgrade() && f.Valid() && f.version==Farm.SaveVersion && f.Fields==5 && f.plots.Length==Farm.MaxBeds && f.baskets.Length==Farm.Rows && f.plots[29].soil==Soil.Ripe &&
-            f.cash==500+45+5 && f.parcels.Count==0 && f.Rank(Farm.Lane)==8 && f.Rank(0)==18,"Zapis z 0.9.1 z całą starą farmą otwiera się bez strat");
+            f.cash==500+45+5 && f.parcels.Count==0 && f.Rank(Farm.Lane)==8 && f.Rank(0)==1 && f.RowSize*f.MachineRate(0)>=2*3.8f,"Zapis z 0.9.1 z całą starą farmą otwiera się bez strat");
         var g=new Business(f,rules);
         f.cash=Farm.MaxCash;
-        check(g.BuyLand() && f.Fields==6 && f.Linked==9 && g.Improve(0) && f.Valid(),"Po starej farmie można od razu kupić następne wielkie pole, a taśma już tam sięga");
+        check(g.BuyLand() && f.Fields==6 && f.Linked==9 && g.Raise(Farm.Tuning) && f.Valid() && f.plots.Skip(36).All(p=>p.golden==false),"Po starej farmie można od razu kupić następne wielkie pole, a taśma już tam sięga");
     }
 }

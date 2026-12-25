@@ -11,9 +11,9 @@ public static class ToolsTests
 
     public static void Run(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm {plots=Goods.Bare(),land=6,cash=100000}.Bucket();
+        var f=new Farm {plots=Goods.Bare(),land=6,cash=10000000}.Bucket();
         var g=new Business(f,rules);
-        check(!g.Purchase(Farm.Tools) && g.MissingRequirement(Farm.Tools)=="Rolnik" && f.cash==100000,"Narzędzia bez rolników nie mają sensu, więc sklep ich nie sprzedaje");
+        check(!g.Purchase(Farm.Tools) && g.MissingRequirement(Farm.Tools)=="Rolnik" && f.cash==10000000,"Narzędzia bez rolników nie mają sensu, więc sklep ich nie sprzedaje");
         g.Purchase(Farm.Worker); g.Purchase(Farm.Olek);
         float maja=f.WorkerPace, olek=f.StaffPace(1), store=f.StaffPace(1,Post.Store);
         check(g.Purchase(Farm.Tools) && Math.Abs(f.WorkerPace/maja-1.2f)<.001f && Math.Abs(f.StaffPace(1)/olek-1.2f)<.001f && f.StaffPace(1,Post.Store)==store,

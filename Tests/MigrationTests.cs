@@ -126,7 +126,7 @@ static class MigrationTests
         f=doc.Deserialize<Farm>(Options);
         check(f.Upgrade() && f.Upgrade() && f.Valid() && f.cash==100+4+35 && f.slots.Length==0 && f.OnLine==8 && f.hand.stage==Stage.Packed &&
             f.hand.count==6 && f.hand.done==0 && f.rawStock.count==10 && f.rawStock.quality==92 &&
-            f.Stored(1)==8 && f.grip.stage==Stage.Raw && f.owns[3] && !f.owns[Farm.Width] && f.owns.Length==Farm.EquipmentCount,
+            f.Stored(1)==8 && f.grip.stage==Stage.Raw && f.owns[3] && !f.owns[61] && f.owns.Length==Farm.EquipmentCount,
             "Zapis 0.2 zamienia półprodukty na ziemniaki i paczki, a zawartość starych maszyn wypłaca");
         doc["slots"].AsArray().RemoveAt(5);
         check(!doc.Deserialize<Farm>(Options).Upgrade(),"Niekompletna stara linia nie przechodzi migracji");

@@ -1,6 +1,6 @@
 # Potato Empire • postęp
 
-Zaznaczenie oznacza implementację w kodzie. Testy uruchomieniowe mają osobną listę. Projekt jest prototypem na PC. Aktualne zasady i cennik opisuje [projekt gry](GAME_DESIGN.md#ulepszenia-w-wersji-0120). Wpisy do 0.1.4 przedstawiają historię wcześniejszych wersji.
+Zaznaczenie oznacza implementację w kodzie. Testy uruchomieniowe mają osobną listę. Projekt jest prototypem na PC. Aktualne zasady i cennik opisuje [projekt gry](GAME_DESIGN.md#ulepszenia-w-wersji-0140). Wpisy do 0.1.4 przedstawiają historię wcześniejszych wersji.
 
 ## 0.1 • gospodarstwo i garaż
 
@@ -308,6 +308,34 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 - [ ] W Unity sprawdzić czcionkę listu, ujęcia kamery na ekranie tytułowym i czas wczytywania farmy.
 - [ ] W wersji Windows sprawdzić zmianę rozdzielczości, pełny ekran i trzy poziomy grafiki.
 - [ ] Przed wydaniem na Steam ustalić nazwę firmy i produktu w ustawieniach projektu, a zapisy przenieść do nowego folderu.
+
+## 0.14.0 • ekonomia i rozwój
+
+Analiza pokazała, że od 20. minuty hamowała taśma, więc nowe pola nie dawały prawie nic, a cele stawały na zakupie pola.
+
+- [x] Jedno ulepszenie **Linia** zamiast poziomów sześciu silników, Wszystkich silników i Szerszej taśmy.
+- [x] Każde pole podnosi ceny o 10%. Pola od siódmego rodzą złote ziemniaki i mają złoty wygląd.
+- [x] Pole to osobny, duży cel obok kroku kampanii. Kampania ma 90 kroków.
+- [x] Nowe ceny pól, maszyn, ludzi, smaków, odkurzacza i dronów.
+- [x] Skrzynia na towary i auto kierowcy rosną szybciej, bo po zmianie Linii to one zatrzymywały farmę.
+- [x] Format zapisu 24 z migracją i testem zapisu 0.13.0.
+
+### Weryfikacja 0.14.0
+
+Wykonane poza Unity:
+
+- [x] Testy zasad gry i starych zapisów, kompilacja z bibliotekami Unity.
+- [x] Symulacja tempa trzech godzin. Wyniki są w [projekcie gry](GAME_DESIGN.md#tempo).
+- [x] Dwanaście minut gry prawdziwym sterowaniem i podgląd obrazów w silniku zastępczym.
+
+Do sprawdzenia w Unity i do poprawy:
+
+- [ ] Między 20. a 40. minutą nowe pole daje tylko 3–7% zarobku.
+- [ ] Najdłuższe czekanie na krok kampanii to nadal prawie 16 minut.
+- [ ] Czy tempo z symulacji zgadza się z grą człowieka.
+- [ ] Wczytanie prawdziwego zapisu z 0.13.0 i liczba klatek przy dwunastu polach.
+
+Dalszy krok, jeszcze niezatwierdzony: linia frytek, własny sklep w miasteczku, finał i bogatszy nowy początek.
 
 ## 0.13.0 • wielkie pola: ręce, wiadro, taczka, odkurzacz
 

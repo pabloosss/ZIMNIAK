@@ -21,7 +21,10 @@ namespace Potato
 
         // Pieces that go through a machine for one złoty of power.
         public const int UnitsPerZloty=10;
-        public double PriceFactor => (1+.08*levels[Brand])*(1+.1*stars)*Heritage*ZealFactor;
+        public double PriceFactor => (1+.08*levels[Brand])*(1+.1*stars)*Heritage*ZealFactor*FieldFactor;
+        // A larger farm has a better name in town, so every field raises all prices.
+        public const double FieldBonus=.1;
+        public double FieldFactor => 1+FieldBonus*(Fields-1);
         // Every recipe makes all packets dearer, so the line can make each flavour in turn.
         public int RecipePrice(Rules rules)
         {

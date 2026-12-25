@@ -1,8 +1,8 @@
-# Potato Empire 0.13.0
+# Potato Empire 0.14.0
 
 Jednoosobowy symulator farmy i produkcji chipsów na PC. Zaczynasz z **5 zł** i jednym **wielkim polem**, na którym leży kilkaset ziemniaków. Najpierw nosisz je w rękach, potem w wiadrze, potem na taczce, a na końcu zbierasz całe rzędy odkurzaczem. Dokupujesz następne wielkie pola, a za **190 zł** otwierasz garaż dziadka z pierwszą maszyną. Pięć następnych kupujesz po kolei i z każdą sprzedajesz droższy towar, od umytych ziemniaków po paczki chipsów. Z czasem prowadzisz dwanaście wielkich pól, zatrudniasz ośmioro ludzi i kierowcę i automatyzujesz wszystko od sadzenia po wysyłkę. Po drodze szukasz dwunastu pamiątek po dziadku Stefanie, bo tylko one otwierają jego piwnicę.
 
-**Nie wiesz, co dalej?** Panel w lewym górnym rogu pokazuje następny krok kampanii i jego cenę, a czerwona chorągiewka w drzewku ulepszeń (**Q**) wskazuje, co kupić. Żółta strzałka na farmie prowadzi na miejsce. W każdej chwili możesz też zbierać z pola i łapać okazje.
+**Nie wiesz, co dalej?** Panel w lewym górnym rogu pokazuje następny krok kampanii i jego cenę, a czerwona chorągiewka w drzewku ulepszeń (**Q**) wskazuje, co kupić. Żółta strzałka na farmie prowadzi na miejsce. Obok zawsze wisi drugi, większy cel: następne pole. W każdej chwili możesz też zbierać z pola i łapać okazje.
 
 ## Instrukcja gry
 
@@ -38,7 +38,7 @@ Cała gra to dwa przyciski myszy i jeden klawisz: **LPM zbiera i uprawia, PPM wr
 3. **Obsadź puste miejsce.** Trzymaj na nim LPM: po kolei przekopiesz ziemię, posadzisz, podlejesz i nawieziesz. Sadzeniaki i nawóz kosztują po 1 zł. Po 130 sekundach znów wyrośnie co najmniej 40 ziemniaków. Bez pieniędzy sadzisz własne ziemniaki.
 4. **Kupuj ulepszenia.** Naciśnij **Q**. Zielona cena oznacza, że Cię stać. Kliknij kółko, a przytrzymane kupuje kolejne poziomy.
 5. **Otwórz garaż** za 190 zł klawiszem **E** przy bramie. W środku stoi taśma z pierwszą maszyną, myjką. Wrzuć ziemniaki do żółtego leja, a potem trzymaj LPM na myjce, żeby kręcić korbą. Czyste ziemniaki wpadną do skrzyni na końcu taśmy. Stań przy skupie i naciśnij **E**, a kupiec weźmie całą skrzynię naraz.
-6. **Kupuj następne maszyny i silniki** klawiszem **E** na miejscu albo w drzewku. Z silnikiem maszyna kręci się sama.
+6. **Kupuj następne maszyny i silniki** klawiszem **E** na miejscu albo w drzewku. Z silnikiem maszyna kręci się sama. Potem **E** przy dowolnej maszynie kupuje **Linię**, która przyspiesza wszystkie naraz.
 7. **Zapakuj chipsy.** Szósta maszyna, pakowarka, robi paczki. Od tej chwili przyjmujesz zamówienia i umowy z miastem.
 
 **Czy przerabianie się opłaca?** Każda maszyna podnosi cenę tego samego ziemniaka. Ceny przy jakości od 95:
@@ -47,11 +47,11 @@ Cała gra to dwa przyciski myszy i jeden klawisz: **LPM zbiera i uprawia, PPM wr
 | --- | --- | ---: | ---: | ---: |
 | Surowe ziemniaki | – | – | 1,50 zł | – |
 | Umyte ziemniaki | Myjka z garażem | 190 zł | 2,25 zł | – |
-| Obrane ziemniaki | Obieraczka | 120 zł | 2,90 zł | – |
-| Plasterki | Krajalnica | 180 zł | 3,50 zł | – |
-| Chipsy bez soli | Frytkownica | 260 zł | 4,40 zł | 0,40 zł |
-| Solone chipsy | Solniczka | 310 zł | 5 zł | 0,60 zł |
-| Paczki chipsów | Pakowarka | 410 zł | 7 zł | 1,60 zł |
+| Obrane ziemniaki | Obieraczka | 250 zł | 2,90 zł | – |
+| Plasterki | Krajalnica | 400 zł | 3,50 zł | – |
+| Chipsy bez soli | Frytkownica | 600 zł | 4,40 zł | 0,40 zł |
+| Solone chipsy | Solniczka | 800 zł | 5 zł | 0,60 zł |
+| Paczki chipsów | Pakowarka | 1 200 zł | 7 zł | 1,60 zł |
 
 Przy obróbce silnikami dochodzi prąd, najwyżej 60 gr na paczkę. Surowe ziemniaki możesz sprzedawać zawsze.
 
@@ -109,16 +109,16 @@ Cała produkcja jedzie po jednej taśmie, od lewej do prawej. Niczego nie przeno
 
 **Miejsce między maszynami.** Przed maszyną z korbą mieści się 20 rzędów. Możesz umyć cały lej, a dopiero potem podejść do obieraczki. Gdy miejsca zabraknie, podpowiedź pokaże, którą maszyną zakręcić.
 
-**Silnik** kupisz klawiszem **E** przy maszynie albo w drzewku pod **Q**. Kręci sam, na początku powoli: ma 40% pełnej szybkości. Każdy poziom dodaje 20 punktów, więc pełną szybkość ma czwarty. Korbą możesz mu w każdej chwili pomóc.
+**Silnik** kupisz klawiszem **E** przy maszynie albo w drzewku pod **Q**. Kręci sam. To jeden zakup przy każdej maszynie, a szybkość podnosi potem wspólna **Linia**. Korbą możesz mu w każdej chwili pomóc.
 
-| Silnik | Pierwszy poziom |
+| Silnik | Cena |
 | --- | ---: |
-| Myjka | 55 zł |
-| Obieraczka | 70 zł |
-| Krajalnica | 90 zł |
-| Frytkownica | 140 zł |
-| Solniczka | 120 zł |
-| Pakowarka | 280 zł |
+| Myjka | 80 zł |
+| Obieraczka | 150 zł |
+| Krajalnica | 220 zł |
+| Frytkownica | 350 zł |
+| Solniczka | 450 zł |
+| Pakowarka | 700 zł |
 
 **Rozpęd.** Gdy paczki spadają bez przerwy, cała linia przyspiesza, najwyżej o 30%. Pokazuje to zegar na ścianie.
 
@@ -132,18 +132,20 @@ Pole kupujesz w całości. Naciśnij **E** przy tabliczce z plusem na drodze alb
 
 **Co widać na polu.** Pole ma sześć części i każda rośnie osobno. Trawa i chwasty: trzeba przekopać. Równe bruzdy: czas sadzić. Suche sadzonki: podlej. Krzaki rosną skokami, a gdy ziemniaki wystają z ziemi, są gotowe. Jedna część daje 40 ziemniaków, z nawozem 50. W miarę zbierania krzaki znikają rząd po rzędzie.
 
-**Za starym płotem.** Po szóstym polu płot na końcu farmy znika i odsłania sześć następnych.
+**Za starym płotem.** Po szóstym polu płot na końcu farmy znika i odsłania sześć następnych. To **złote pola**: zawsze rodzą złote ziemniaki, dwa razy więcej niż zwykłe.
+
+**Każde pole podnosi ceny.** Cały towar drożeje o 10% z każdym kolejnym polem.
 
 **Więcej z tych samych pól.** Każde z tych ulepszeń działa inaczej:
 
 - **Dzwon na polu** (300 zł): stań przy nim i naciśnij **E**, a całe pole pracuje dwa razy szybciej przez 15 sekund. Każdy poziom to 5 sekund więcej. Potem dzwon odpoczywa minutę. Gdy jest gotowy, nad dzwonem wisi jego znaczek.
-- **Podwójny plon** (1 800 zł): część pola rodzi dwa razy więcej. Poznasz je po złotej ramie.
-- **Ule** (7 500 zł): pszczoły co chwilę kończą wzrost całego pola.
-- **Cieńsze plasterki** (1 200 zł): więcej chipsów z tych samych ziemniaków, 10% na poziom.
+- **Podwójny plon** (15 000 zł): część pola rodzi dwa razy więcej. Poznasz je po złotej ramie.
+- **Ule** (63 000 zł): pszczoły co chwilę kończą wzrost całego pola.
+- **Cieńsze plasterki** (10 000 zł): więcej chipsów z tych samych ziemniaków, 10% na poziom.
 
 ## Taśma z pola
 
-**Taśma z pola** to koniec biegania do skrzyni. Kosztuje 600 zł i pojawia się w połowie czwartego rozdziału. Przy każdym podłączonym polu staje kosz. Wrzuć do niego ziemniaki, a podnośnik wciągnie je na taśmę nad drogą i zawiezie prosto do skrzyni na plony.
+**Taśma z pola** to koniec biegania do skrzyni. Kosztuje 5 000 zł i pojawia się w połowie czwartego rozdziału. Przy każdym podłączonym polu staje kosz. Wrzuć do niego ziemniaki, a podnośnik wciągnie je na taśmę nad drogą i zawiezie prosto do skrzyni na plony.
 
 - Pierwszy zakup podłącza dwa pola, każdy następny poziom kolejne. Jedenaście poziomów wystarcza na wszystkie dwanaście.
 - Kosz mieści **600 ziemniaków**. Na tabliczce widać, ile w nim jest.
@@ -161,7 +163,7 @@ Na końcu taśmy stoi jedna duża skrzynia na towary. Wpada do niej wszystko, co
 
 - **LPM** zabiera towar, a **PPM** wrzuca go z powrotem.
 - **E** otwiera **listę**: rodzaj towaru, liczba sztuk, jakość i przycisk **Weź**. Tam też powiększysz skrzynię.
-- Na początku mieści **250 sztuk**, a każdy poziom dodaje 250, do 3250. Skrzynia robi się wtedy dłuższa. Pierwszy poziom kosztuje 140 zł.
+- Na początku mieści **250 sztuk**, a z poziomami coraz więcej, do 13 000. Skrzynia robi się wtedy dłuższa. Pierwszy poziom kosztuje 140 zł.
 
 Z tej samej skrzyni biorą kierowca, kurier, dron dostawczy i Hania. Nikt nie musi niczego przenosić między magazynami.
 
@@ -216,13 +218,13 @@ Zakładka **Ludzie** pod **Q** pokazuje całą załogę i to, co kto teraz robi.
 | --- | ---: | --- |
 | **Maja** | 150 zł | Od drugiego rozdziału. Zawsze dba o pole: kopie, sadzi, podlewa, nawozi i zbiera |
 | **Olek** | 380 zł | Pole, od trzeciego rozdziału |
-| **Franek** | 1 100 zł | Pole, od czwartego rozdziału |
-| **Zosia** | 5 400 zł | Pole, od piątego rozdziału |
-| **Staszek** | 36 000 zł | Pole, od siódmego rozdziału |
-| **Bartek** | 700 zł | Noszenie: robi to, czego nie robi jeszcze maszyna. Dosypuje do leja, sprzedaje nadwyżkę ziemniaków i zbiera rozsypane |
-| **Kasia** | 7 200 zł | Taśma: kręci korbą albo przyspiesza maszynę, na którą czeka reszta |
-| **Hania** | 24 000 zł | Stoisko: sprzedaje towar ze skrzyni i nadmiar ziemniaków |
-| **Kierowca** | 850 zł | Wozi towar do miasta |
+| **Franek** | 9 200 zł | Pole, od czwartego rozdziału |
+| **Zosia** | 45 000 zł | Pole, od piątego rozdziału |
+| **Staszek** | 310 000 zł | Pole, od siódmego rozdziału |
+| **Bartek** | 5 900 zł | Noszenie: robi to, czego nie robi jeszcze maszyna. Dosypuje do leja, sprzedaje nadwyżkę ziemniaków i zbiera rozsypane |
+| **Kasia** | 60 000 zł | Taśma: kręci korbą albo przyspiesza maszynę, na którą czeka reszta |
+| **Hania** | 200 000 zł | Stoisko: sprzedaje towar ze skrzyni i nadmiar ziemniaków |
+| **Kierowca** | 7 100 zł | Wozi towar do miasta |
 
 Wszyscy poza Mają i kierowcą mogą robić każdą z czterech rzeczy. Wybierasz ją jednym z czterech obrazków na karcie. Swoją ulubioną, z gwiazdką, wykonują o połowę szybciej. Szkolenie dodaje 20% szybkości. Za każde skończone zadanie dostają 1 zł. Kto nie ma nic do roboty na swoim miejscu, idzie pomagać na pole i wraca, gdy praca się pojawi.
 
@@ -240,22 +242,22 @@ Przytrzymaj **Tab**, żeby zobaczyć całą drogę ziemniaka: pole, taśmę z po
 
 | Kto | Co sprzedaje | Cena | Tempo | Ograniczenie |
 | --- | --- | --- | --- | --- |
-| **Kierowca** | Wszystko ze skrzyni na towary i ziemniaki ze skrzyni na plony | O 20% wyższa | Kurs do miasta trwa 40 s, z każdym poziomem krócej | Mieści 20 sztuk, z każdym poziomem o 10 więcej |
+| **Kierowca** | Wszystko ze skrzyni na towary i ziemniaki ze skrzyni na plony | O 20% wyższa | Kurs do miasta trwa 40 s, z każdym poziomem krócej | Mieści 20 sztuk, z każdym poziomem o połowę więcej |
 | **Kurier** | Wszystko ze skrzyni na towary naraz | Zwykła, od piątego poziomu z premią | Co 30 s | Nie bierze plonów z pola |
 | **Nadwyżka do skupu** | Tylko surowe ziemniaki | Zwykła | Co 12 s | 10 sztuk na poziom |
 | **Dron dostawczy** | Paczki na umowy z miastem | Według umowy | Co 10 s | Nie sprzedaje niczego poza umowami |
 
 Wszystkich możesz mieć naraz.
 
-**Co przyspieszyć?** Przytrzymaj **Tab** i sprawdź, które miejsce jest czerwone. Najwolniejsza maszyna wyznacza tempo całej linii.
+**Co przyspieszyć?** Przytrzymaj **Tab** i sprawdź, które miejsce jest czerwone. Gdy to taśma, kup następny poziom Linii.
 
 **Koszt prądu.** Za każde 10 sztuk obrobionych przez silnik płacisz 1 zł. Praca ręczna i postój maszyn nie zużywają prądu.
 
-**Szersza taśma.** Na początku w rzędzie jadą dwie sztuki. Każdy poziom dodaje jedną, a cała linia robi więcej w tym samym czasie.
+**Linia.** Na początku w rzędzie jadą dwie sztuki. Każdy poziom to o 40% więcej ziemniaków w rzędzie i trochę szybsza taśma, na wszystkich maszynach naraz.
 
 ## Drony i miasto
 
-**Drony zbieracze.** Pierwszy dron kosztuje 1 000 zł i pojawia się w kampanii po kierowcy. Zbiera ziemniaki rozsypane na polach i w całym obejściu, także te, które Ci wypadły. Omija tylko wnętrze garażu. Każdy poziom daje większy ładunek i szybszy lot, a co drugi następnego drona, razem pięć.
+**Drony zbieracze.** Pierwszy dron kosztuje 8 400 zł i pojawia się w kampanii po kierowcy. Zbiera ziemniaki rozsypane na polach i w całym obejściu, także te, które Ci wypadły. Omija tylko wnętrze garażu. Każdy poziom daje większy ładunek i szybszy lot, a co drugi następnego drona, razem pięć.
 
 **Dron strażnik.** Gdy okazja za chwilę zniknie, leci po nią i przynosi część nagrody: połowę na pierwszym poziomie, całą na szóstym.
 
@@ -300,7 +302,7 @@ Masz **trzy miejsca na farmy**. Na ekranie tytułowym **Kontynuuj** otwiera osta
 
 **F5** albo **Zapisz** w menu zapisuje grę, a **F9** albo **Wczytaj** otwiera ostatni zapis tej samej farmy. Po wczytaniu stracisz niezapisane zmiany.
 
-Gra wczytuje zapisy ze wszystkich wcześniejszych wersji. Stara farma dostaje w 0.13.0 wielkie pola: każde sześć grządek zamienia się w jedno pole pełne ziemniaków. Gracz zachowuje sprzęt do noszenia, w którym mieści się co najmniej tyle co dotąd, a ziemniaki z koszy, taśmy z pola i ziemi zamieniają się w pieniądze. Reszta zostaje. Nowy początek najlepiej zobaczysz w **nowej grze**. Farma z 0.11.0 zachowuje pola, ludzi, poziomy, przepisy i zapasy. Za automat z chipsami, skrobiarnię i oszczędne maszyny, których już nie ma, gra zwraca pieniądze. Farma z 0.10.0 zachowuje wszystko: wiadro staje się zbiornikiem, a zbierak mocą ssania na tym samym poziomie. W 0.9.0 towar z regału i stojaka trafia do jednej skrzyni, a jeśli się nie mieści, gra powiększa ją za darmo. Poziomy sadzarki, dozownika, kopaczki, drona deszczowego, stacji i regału zamieniają się w poziomy tego, co je zastąpiło. Zatrudnieni ludzie zostają na swoich stanowiskach. Towar ze starej skrzyni na końcu taśmy zostaje. Silniki kupione przed 0.7.1 dostają trzy dodatkowe poziomy, więc pracują tak szybko jak dotąd. Zapis z 0.6.0 zachowuje wszystko i zaczyna kronikę od znanych liczb. Zapis sprzed 0.6.0 to Farma 1, z kompletem sześciu maszyn, jeśli chipsownia była otwarta. Kupione maszyny stają się silnikami na tym samym poziomie. Towar ze starych stanowisk gra odkupuje, umyte i obrane ziemniaki wracają do surowych, a chipsy w wiadrze i na regale zmieniają się w paczki. Zachowujesz pola, zapasy i sprzęt, a za ulepszenia wycofane w 0.1.9 gra zwraca pełną cenę. W zapisach sprzed 0.1.8 chipsownia jest już otwarta. Przy przejściu z wersji 0.1–0.1.5 dotychczasowa sprzedaż zalicza się do pierwszego zamówienia. Po usunięciu magazynu B gra przenosi jego partie do wolnych skrzyń. Gdy wszystkie są zajęte, towar czeka w zapisanej kolejce. Wystarczy zwolnić miejsce. Za cztery usunięte urządzenia z poprzedniej wersji gra zwraca jednorazowo ich dotychczasowe ceny, łącznie do 422 zł.
+Gra wczytuje zapisy ze wszystkich wcześniejszych wersji. W 0.14.0 poziomy silników i szerokość taśmy zamieniają się w jedną Linię, co najmniej tak szybką jak dotąd, a pola od siódmego stają się złote. Stara farma dostaje w 0.13.0 wielkie pola: każde sześć grządek zamienia się w jedno pole pełne ziemniaków. Gracz zachowuje sprzęt do noszenia, w którym mieści się co najmniej tyle co dotąd, a ziemniaki z koszy, taśmy z pola i ziemi zamieniają się w pieniądze. Reszta zostaje. Nowy początek najlepiej zobaczysz w **nowej grze**. Farma z 0.11.0 zachowuje pola, ludzi, poziomy, przepisy i zapasy. Za automat z chipsami, skrobiarnię i oszczędne maszyny, których już nie ma, gra zwraca pieniądze. Farma z 0.10.0 zachowuje wszystko: wiadro staje się zbiornikiem, a zbierak mocą ssania na tym samym poziomie. W 0.9.0 towar z regału i stojaka trafia do jednej skrzyni, a jeśli się nie mieści, gra powiększa ją za darmo. Poziomy sadzarki, dozownika, kopaczki, drona deszczowego, stacji i regału zamieniają się w poziomy tego, co je zastąpiło. Zatrudnieni ludzie zostają na swoich stanowiskach. Towar ze starej skrzyni na końcu taśmy zostaje. Silniki kupione przed 0.7.1 dostają trzy dodatkowe poziomy, więc pracują tak szybko jak dotąd. Zapis z 0.6.0 zachowuje wszystko i zaczyna kronikę od znanych liczb. Zapis sprzed 0.6.0 to Farma 1, z kompletem sześciu maszyn, jeśli chipsownia była otwarta. Kupione maszyny stają się silnikami na tym samym poziomie. Towar ze starych stanowisk gra odkupuje, umyte i obrane ziemniaki wracają do surowych, a chipsy w wiadrze i na regale zmieniają się w paczki. Zachowujesz pola, zapasy i sprzęt, a za ulepszenia wycofane w 0.1.9 gra zwraca pełną cenę. W zapisach sprzed 0.1.8 chipsownia jest już otwarta. Przy przejściu z wersji 0.1–0.1.5 dotychczasowa sprzedaż zalicza się do pierwszego zamówienia. Po usunięciu magazynu B gra przenosi jego partie do wolnych skrzyń. Gdy wszystkie są zajęte, towar czeka w zapisanej kolejce. Wystarczy zwolnić miejsce. Za cztery usunięte urządzenia z poprzedniej wersji gra zwraca jednorazowo ich dotychczasowe ceny, łącznie do 422 zł.
 
 Zapisy to `farma-v1.json`, `farma-v1-2.json` i `farma-v1-3.json` w katalogu Unity `Application.persistentDataPath`. Gra trzyma poprzednią kopię każdego z nich z rozszerzeniem `.bak`. Autozapis działa co 45 sekund gry, po zakupie i przy zamykaniu. Pliki zapisują się w tle, żeby gra się nie zatrzymywała.
 
@@ -308,4 +310,4 @@ Zapisy to `farma-v1.json`, `farma-v1-2.json` i `farma-v1-3.json` w katalogu Unit
 
 - W katalogu głównym uruchom `dotnet run --project Tests/Logic.csproj` z .NET 8. Testy korzystają z tych samych definicji co scena. SDK .NET 8 potrzebne jest tylko do tych testów.
 - W Unity po starcie Play wybierz **Potato Empire → Sprawdź scenę podczas gry**. Test sprawdza URP, kamerę, trafianie w cele, trasę NavMesh, siedem odgłosów i serializację Unity. W osobnej scenie fizycznej wykonuje rzuty do kopii obu skrzyń bez ingerencji w stan farmy.
-- [Projekt gry](GAME_DESIGN.md) · [Wyniki symulacji i testy ręczne](ROADMAP.md#weryfikacja-0130) · [Zasady rozwoju](AGENTS.md)
+- [Projekt gry](GAME_DESIGN.md) · [Wyniki symulacji i testy ręczne](ROADMAP.md#weryfikacja-0140) · [Zasady rozwoju](AGENTS.md)

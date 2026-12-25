@@ -32,7 +32,7 @@ namespace Potato
                 if(i==jam) Paint.Box(at-46,y+7,92,142,Fade(bad,.28f),12);
                 Paint.Symbol(i,at-29,y+9,58,on || f.Waiting(i)?Color.white:new Color(1,1,1,.72f));
                 Paint.Box(at-2,y+69,4,14,on?good:yellow,2);
-                Text(at-44,belt+16,88,20,rules.recipes[i].station+(on?"  "+f.Rank(i):""),12.5f,cream,true,TextAnchor.MiddleCenter);
+                Text(at-44,belt+16,88,20,rules.recipes[i].station,12.5f,cream,true,TextAnchor.MiddleCenter);
                 Text(at-44,belt+34,88,20,on?PerSecond(game.Throughput(i)):"korba",12.5f,on?good:muted,true,TextAnchor.MiddleCenter);
             }
             foreach(var row in f.line)

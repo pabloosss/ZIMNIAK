@@ -33,7 +33,7 @@ static class StaffTests
 
     static void Posts(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,cash=100000}.Bucket();
+        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,cash=10000000}.Bucket();
         var g=new Business(f,rules);
         check(!g.Assign(0,Post.Field) && f.PeopleAt(Post.Store)==0,"Niezatrudnionej osoby nie da się przydzielić");
         for(int i=0;i<Farm.Hires;i++) if(!g.Purchase(Farm.HireId(i))) throw new Exception("Zatrudnienie "+i);
@@ -175,7 +175,7 @@ static class StaffTests
     }
     static void Pail(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,cash=100000}.Bucket();
+        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,cash=10000000}.Bucket();
         var g=new Business(f,rules);
         f.owns[Farm.Pail]=false;
         check(f.PailLimit==5 && g.Purchase(Farm.Pail) && f.PailLimit==20 && g.Improve(Farm.Pail) && f.PailLimit==100,"Ręce, wiadro i taczka mieszczą coraz więcej");
@@ -204,6 +204,7 @@ static class StaffTests
     {
         var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=6,cash=5000,mission=Campaign.Count}.Bucket();
         for(int i=0;i<Farm.Machines;i++) f.owns[i]=true;
+        f.owns[Farm.Boots]=true;
         var g=new Business(f,rules);
         var tips=g.Tips();
         check(tips.Count==3 && tips.All(t=>g.PriceOf(t.buy)>0) && tips.Select(t=>(t.buy.goal,t.buy.id)).Distinct().Count()==3,"Plan podaje trzy różne zakupy");

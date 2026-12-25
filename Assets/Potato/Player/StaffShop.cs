@@ -8,7 +8,7 @@ namespace Potato
     {
         const float StaffWidth=(PageWidth-2*Gap)/3, StaffHeight=152;
         static readonly string[] postNames={"Pole","Taśma","Noszenie","Stoisko"};
-        static readonly int[] postIcons={FirstLevel+Farm.Compost,Farm.Width,Farm.Silo,(int)Icon.Coin};
+        static readonly int[] postIcons={FirstLevel+Farm.Compost,FirstLevel+Farm.Tuning,Farm.Silo,(int)Icon.Coin};
         static readonly int[] order={1,4,5,6,0,2,3};
 
         void StaffItems(float x,float y)

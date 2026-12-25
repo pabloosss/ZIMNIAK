@@ -10,7 +10,7 @@ namespace Potato
         const int Weeds=0, Planted=1, Sprouts=2, Ripe=5, Bloomings=3, Shares=8, Shrubs=20;
         // The last stage comes in three colours of flowers, one for each field in turn, and in eight
         // sizes: the more potatoes have been picked from a patch, the fewer plants are left on it.
-        readonly Mesh[] cropMeshes=new Mesh[Ripe+Bloomings*Shares];
+        readonly Mesh[] cropMeshes=new Mesh[Ripe+(Bloomings+1)*Shares];
         readonly MeshFilter[] plants=new MeshFilter[Farm.MaxBeds];
         readonly MeshRenderer[] soils=new MeshRenderer[Farm.MaxBeds];
         readonly Transform[] sprinklers=new Transform[Farm.MaxBeds], sprays=new Transform[Farm.MaxBeds], pellets=new Transform[Farm.MaxBeds];
@@ -65,7 +65,7 @@ namespace Potato
                     soilShown[i]=soil;
                     soils[i].sharedMaterial=m.Paint(soilPaint[soil]);
                 }
-                int look=stage<Ripe?stage:Ripe+Farm.FieldOf(i)%Bloomings*Shares+ShareOf(i)-1;
+                int look=stage<Ripe?stage:Ripe+(f.plots[i].golden?Bloomings:Farm.FieldOf(i)%Bloomings)*Shares+ShareOf(i)-1;
                 if(cropShown[i]!=look)
                 {
                     // Time zero means a farm that has just been opened: everything stands still.
@@ -168,7 +168,9 @@ namespace Potato
                 bool ripe=stage>=Ripe;
                 int rings=Mathf.Min(3,stage-Sprouts+1), colour=(stage-Ripe)/Shares, share=ripe?(stage-Ripe)%Shares+1:Shares;
                 float size=stage==Sprouts?.86f:stage==Sprouts+1?1.12f:!ripe?1.45f:1.62f;
-                var petal=Tone(colour==0?"FFFDF4":colour==1?"E3C4FF":"FFD0DC");
+                // The last look belongs to golden patches: yellow flowers and golden potatoes.
+                bool gold=colour==Bloomings;
+                var petal=Tone(gold?"FFD84A":colour==0?"FFFDF4":colour==1?"E3C4FF":"FFD0DC");
                 for(int k=0;k<Mathf.CeilToInt(Shrubs*(float)share/Shares);k++)
                 {
                     // Seven steps through twenty places, so gaps open all over the patch. Every plant keeps its shape.
@@ -185,9 +187,9 @@ namespace Potato
                         Flower(s,at+new Vector3(.12f*Mathf.Cos(a),.40f*big+.035f*j,.12f*Mathf.Sin(a)),new Vector3(Mathf.Cos(a)*.5f,1,Mathf.Sin(a)*.5f),.075f,5,petal,yellow,low);
                     }
                     float side=n%2==0?1:-1;
-                    Tuber(s,own,at+new Vector3(.30f*side,.03f,-.34f),1.75f);
-                    Tuber(s,own,at+new Vector3(-.24f*side,.03f,-.40f),1.5f);
-                    Tuber(s,own,at+new Vector3(-.05f*side,.05f,.42f),1.6f);
+                    Tuber(s,own,at+new Vector3(.30f*side,.03f,-.34f),1.75f,gold);
+                    Tuber(s,own,at+new Vector3(-.24f*side,.03f,-.40f),1.5f,gold);
+                    Tuber(s,own,at+new Vector3(-.05f*side,.05f,.42f),1.6f,gold);
                 }
                 cropMeshes[stage]=m.Own(s.Build("Krzaki"));
             }
@@ -283,10 +285,10 @@ namespace Potato
             }
         }
         // A potato half in the ground.
-        static void Tuber(Sculpt s,System.Random dice,Vector3 at,float size)
+        static void Tuber(Sculpt s,System.Random dice,Vector3 at,float size,bool gold=false)
         {
             var radius=new Vector3(Between(dice,.074f,.092f),Between(dice,.056f,.066f),Between(dice,.060f,.074f))*size;
-            s.Lump(at,radius,9,14,Tone("7E4F28"),Tone("C48F54"),.05f,Between(dice,0,6));
+            s.Lump(at,radius,9,14,Tone(gold?"B86A00":"7E4F28"),Tone(gold?"FFD23C":"C48F54"),.05f,Between(dice,0,6));
         }
 
         // A blue post with a golden cross-piece that spins.

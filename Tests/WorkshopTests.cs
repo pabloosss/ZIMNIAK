@@ -10,7 +10,7 @@ static class WorkshopTests
 
     public static void Run(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm{cash=100000};
+        var f=new Farm{cash=100000000};
         var b=new Business(f,rules);
         check(!f.workshop && f.Valid(),"Nowa gra zaczyna się z zamkniętą chipsownią");
         // The first stage must still offer something to buy, and nothing for the closed line.
