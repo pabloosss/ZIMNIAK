@@ -2,7 +2,7 @@ using System;
 
 namespace Potato
 {
-    public enum Goal { Dig, SellRaw, Feed, Land, Buy, Raise, Workshop, SellPacks, Order, Recipe, Star, Brush, Contract, Peels, Goods, Station }
+    public enum Goal { Dig, SellRaw, Feed, Land, Buy, Raise, Workshop, SellPacks, Order, Recipe, Star, Contract, Peels, Goods, Station }
 
     // One step of the campaign: something to do or to buy, and why it is worth it.
     public sealed class Mission
@@ -44,6 +44,7 @@ namespace Potato
             new Mission(2,Goal.Peels,0,10,"Obierki wpadają do beczki obok leja. Podejdź i oddaj je rolnikowi za parę złotych.",10),
             new Mission(2,Goal.Station,0,3,"Plasterki biorą restauracje. Płacą więcej niż za całe ziemniaki."),
             new Mission(2,Goal.Buy,2,1,"Każda nowa maszyna może od razu dostać tani silnik."),
+            new Mission(2,Goal.Buy,Farm.Depot,1,"Stań przy regale TOWARY na końcu taśmy i naciśnij F. Zmieści się dwa razy więcej."),
             new Mission(2,Goal.Buy,Farm.Width,1,"Trzy ziemniaki w każdym rzędzie. Więcej towaru z tej samej pracy."),
             new Mission(2,Goal.Station,0,4,"Z plasterków powstają chrupiące chipsy. Od teraz zużywasz olej."),
             new Mission(2,Goal.Buy,3,1,"Chipsy same wypływają z oleju."),
@@ -56,7 +57,6 @@ namespace Potato
             new Mission(2,Goal.Order,0,1,"Każda sprzedana paczka liczy się do zamówienia w prawym dolnym rogu.",20),
 
             new Mission(3,Goal.Land,0,6,"Dwa pełne pola wykarmią maszyny."),
-            new Mission(3,Goal.Brush,0,3,"Pasiasta stonka zjada ziemniaki z grządki. Podejdź i strząśnij ją, zanim plon dojrzeje.",30),
             new Mission(3,Goal.Buy,3,4,"Najwolniejsza maszyna hamuje całą taśmę. Przyspiesz ją klawiszem F."),
             new Mission(3,Goal.Buy,5,4,"Teraz czeka pakowarka. Klawisz Tab zawsze pokaże, co hamuje resztę."),
             new Mission(3,Goal.Buy,Farm.Lane,1,"Koniec biegania z wiadrem. Wsyp plon do kosza przy polu, a taśma zawiezie go do magazynu."),
@@ -80,7 +80,7 @@ namespace Potato
             new Mission(4,Goal.Buy,Farm.Truck,1,"Kierowca szybciej wraca po następny towar."),
             new Mission(4,Goal.Raise,Farm.Tuning,1,"Wszystkie maszyny naraz przyspieszają o 10%."),
 
-            new Mission(5,Goal.Buy,Farm.Guard,1,"Sam przepędza stonkę ze wszystkich pól."),
+            new Mission(5,Goal.Buy,Farm.Guard,1,"Sam przepędza stonkę, która zjada ziemniaki z grządek."),
             new Mission(5,Goal.Buy,Farm.Squad,1,"Drugi zbieracz lata obok pierwszego."),
             new Mission(5,Goal.Buy,Farm.FirstHire+2,1,"Staje przy maszynie, na którą czeka taśma, i ją przyspiesza."),
             new Mission(5,Goal.Buy,Farm.Starch,1,"Przerabia obierki na skrobię i sam ją sprzedaje."),
@@ -144,7 +144,6 @@ namespace Potato
                 case Goal.SellPacks: return sold;
                 case Goal.Order: return order;
                 case Goal.Recipe: return recipes[m.id]?1:0;
-                case Goal.Brush: return brushed;
                 case Goal.Contract: return contractsDone;
                 case Goal.Peels: return peelsSold;
                 default: return stars;

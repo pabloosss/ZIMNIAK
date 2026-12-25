@@ -172,9 +172,9 @@ namespace Potato
                 waitRelease=true;
                 return;
             }
-            if(aim && aim.kind==Kind.Station && aim.index<f.steps && Input.GetKeyDown(KeyCode.F))
+            if(aim && (aim.kind==Kind.Station && aim.index<f.steps || aim.kind==Kind.Outbox && f.workshop) && Input.GetKeyDown(KeyCode.F))
             {
-                BuyMotor(aim.index);
+                BuyHere(aim.kind==Kind.Outbox?Farm.Depot:aim.index);
                 return;
             }
             if(aim && aim.kind==Kind.Cellar && !secondary)

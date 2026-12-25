@@ -7,7 +7,7 @@ namespace Potato
     public sealed partial class Farm
     {
         public int steps;                              // Machines standing at the belt, counted from the washer.
-        public int outStage=(int)Stage.Packed;         // What lies in the crate at the end of the belt.
+        public int outStage=(int)Stage.Packed;         // What lies in front of the store at the end of the belt.
         public int goodsSold;                          // Processed potatoes sold before they became packets.
         public double played;                          // Seconds spent on this farm and on those before it.
 
@@ -26,7 +26,7 @@ namespace Potato
                 case Starch: return 2;
                 case Thermostat: return 4;
                 case Premium: case Pallet: case Kiosk: case Cargo: case Fame: return Machines;
-                case Triple: case Intake: case Courier: case Width: case Rack: case Guard:
+                case Triple: case Intake: case Courier: case Width: case Rack: case Depot: case Guard:
                 case FirstHire: case FirstHire+2: return 1;   // The store keeper and the belt operator
                 default: return 0;
             }

@@ -155,10 +155,10 @@ namespace Potato
         int StoreJob(int hire)
         {
             if(!f.workshop) return -1;
-            bool packs=!f.autoPack && f.outCount>0 && PackDestination(f.Outbox)>=0;
+            bool packs=!f.autoPack && ShelfLot()>=0;
             bool crop=!f.rawStock.Empty && Intact(f.rawStock) && f.HopperFree>=Math.Min(StaffLoad,f.rawStock.count);
             if(staffJob[hire]==0 && crop) return 0;
-            if(packs && (f.outCount>=StaffLoad || !crop)) return 1;
+            if(packs && (f.DepotCount>=StaffLoad || !crop)) return 1;
             return crop?0:-1;
         }
         bool Haul(int job)
@@ -170,11 +170,7 @@ namespace Potato
                 ToHopper(ref f.rawStock,count);
                 return true;
             }
-            int bin=f.outCount>0?PackDestination(f.Outbox):-1;
-            if(bin<0) return false;
-            ref Batch stock=ref f.Bin(bin);
-            AddPacks(ref stock,TakeOut(Math.Min(StaffLoad,Math.Min(f.outCount,f.RackLimit-stock.count))));
-            return true;
+            return ToShelf(StaffLoad)>=0;
         }
 
         int StallBin()

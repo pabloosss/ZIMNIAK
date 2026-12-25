@@ -24,13 +24,13 @@ Na starcie skup kupuje tylko surowe ziemniaki. Garaż otwiera się razem z myjk�
 | Solniczka | 130 zł | Solone chipsy | 4 / 5 zł | Sól 0,20 zł za sztukę, smaki |
 | Pakowarka | 170 zł | Paczki chipsów | 5 / 7 zł | Folia 1 zł za paczkę, zamówienia, umowy z miastem |
 
-Rząd mija puste miejsca bez zatrzymania i wpada do skrzyni na końcu. Umyte, obrane i pokrojone ziemniaki leżą na regale, w wiadrze i na aucie kierowcy tak samo jak paczki. Zamówienia i miasto przyjmują tylko paczki.
+Rząd mija puste miejsca bez zatrzymania i trafia do magazynu towarów na końcu. Umyte, obrane i pokrojone ziemniaki leżą na regale, w wiadrze i na aucie kierowcy tak samo jak paczki. Zamówienia i miasto przyjmują tylko paczki.
 
 Nowa farma po zdobyciu złotych ziemniaków też zaczyna od jednej grządki.
 
 ### Kampania
 
-Panel w lewym górnym rogu zawsze pokazuje jeden następny krok: co zrobić lub kupić, dlaczego warto, ile już uzbierano i gdzie to kupić. Pod nim widać czynność do wykonania w tej chwili. Kampania ma 85 kroków w ośmiu rozdziałach: Jedna grządka (6), Małe pole (6), Od ziemniaka do chipsa (18), Maszyny zamiast rąk (12), Pole bez rąk (11), Eskadra dronów (8), Duża farma (14), Imperium (10).
+Panel w lewym górnym rogu zawsze pokazuje jeden następny krok: co zrobić lub kupić, dlaczego warto, ile już uzbierano i gdzie to kupić. Pod nim widać czynność do wykonania w tej chwili. Kampania ma 85 kroków w ośmiu rozdziałach: Jedna grządka (6), Małe pole (6), Od ziemniaka do chipsa (19), Maszyny zamiast rąk (11), Pole bez rąk (11), Eskadra dronów (8), Duża farma (14), Imperium (10).
 
 - Za każdy krok jest nagroda, przy zakupach 10% ceny.
 - Krok wykonany wcześniej zalicza się od razu.
@@ -85,7 +85,7 @@ Wszystkie nowe pola zaczynają od Złotej. **Żyzna gleba** dodaje jednego ziemn
 
 ## Taśma
 
-Produkcja to jedna taśma w garażu: lej po lewej, od jednej do sześciu maszyn, skrzynia z towarem po prawej. Gracz wsypuje surowe ziemniaki, a one jadą rzędami i zatrzymują się przed maszyną, która ich jeszcze nie obrobiła. Nic nie trzeba nosić między maszynami. Na taśmie widać każdą sztukę: brudną, umytą, obraną, plastry, chipsy i paczkę.
+Produkcja to jedna taśma w garażu: lej po lewej, od jednej do sześciu maszyn, magazyn towarów po prawej. Gracz wsypuje surowe ziemniaki, a one jadą rzędami i zatrzymują się przed maszyną, która ich jeszcze nie obrobiła. Nic nie trzeba nosić między maszynami. Na taśmie widać każdą sztukę: brudną, umytą, obraną, plastry, chipsy i paczkę.
 
 ### Korba
 
@@ -117,9 +117,13 @@ Silnik i jego następne poziomy kupuje się klawiszem **F** przy maszynie albo w
 
 Co 45. rząd wiezie **rekordową bulwę**. Kliknięta daje premię równą wartości czterech rzędów najlepszych paczek wybranego smaku. Nieklikniętej nic nie zabiera: rząd daje zwykłe paczki.
 
-### Skrzynia z towarem
+### Magazyn towarów
 
-Na końcu taśmy mieści się 20 sztuk jednego towaru i smaku. Gdy skrzynia jest pełna albo leży w niej inny smak, taśma czeka. Paczki zabiera gracz wiadrem albo, po zakupie silnika pakowarki, regał.
+Na końcu taśmy stoi duży stojak **TOWARY**. Mieści 100 sztuk, a każdy z dziewięciu poziomów dodaje 100, do 1000. Przyjmuje każdy rodzaj towaru i każdy smak naraz, więc nowa maszyna ani zmiana smaku nie zatrzymują taśmy. Taśma staje dopiero, gdy stojak jest pełny.
+
+Towar zabiera gracz wiadrem, kierowca, Bartek albo, po zakupie silnika pakowarki, regał. Najpierw wychodzi najstarszy rodzaj. Wiadro z towarem dobiera ten sam rodzaj, a regał bierze pierwszy, na który ma miejsce.
+
+Winda wozi towar z końca taśmy na skośne półki. Na starcie jest 11 skrzynek, z każdym poziomem przybywa ich do 21. Wypełnienie i kolor skrzynek pokazują, ile czego leży. Szyld podaje zapas, a lampka świeci na zielono, od 80% na żółto, a przy pełnym stojaku na czerwono. Klawisz **F** przy stojaku kupuje następny poziom.
 
 ## Taśma z pola
 
@@ -149,7 +153,7 @@ W garażu jest **jeden regał po prawej**, z trzema skrzyniami **S1, S2 i S3**. 
 
 Przy odkładaniu gra sprawdza wskazaną skrzynię, potem dwie pozostałe. Podświetlenie pokazuje docelowe miejsce. Gdy brakuje miejsca, gracz zachowuje ładunek. Przy rzucie liczy się otwór konkretnej skrzyni. Jeśli skrzynia jest pełna lub zawiera niezgodny produkt, ziemniak odbije się od obrzeża.
 
-Całe bulwy można łączyć. Jakość partii wynika z ocen poszczególnych sztuk. Paczki tego samego smaku trafiają do jednej skrzyni bez względu na jakość, a gra liczy średnią. Jeśli w skrzyni na 50 jest już 48 paczek, z pięciu przyjmie dwie. Trzy poczekają na końcu taśmy.
+Całe bulwy można łączyć. Jakość partii wynika z ocen poszczególnych sztuk. Paczki tego samego smaku trafiają do jednej skrzyni bez względu na jakość, a gra liczy średnią. Jeśli w skrzyni na 50 jest już 48 paczek, z pięciu przyjmie dwie. Trzy poczekają w magazynie towarów.
 
 W skupie **E** sprzedaje surowe ziemniaki lub gotowe paczki z wiadra. **F** wysyła wszystkie gotowe paczki z trzech skrzyń. Każda partia ma własną cenę zależną od jakości. Ręczna wysyłka, kurier, automat z chipsami i sprzedaż z wiadra zaliczają paczki do jednej serii zamówień.
 
@@ -230,7 +234,7 @@ Gra mierzy w krokach po 5 s, ile ziemniaków wykopano, ile paczek spadło z taś
 
 | Miejsce | Kiedy hamuje farmę |
 | --- | --- |
-| Regał i sprzedaż | Skrzynia na końcu taśmy jest pełna, bo nie ma dokąd odłożyć paczek. Przed otwarciem garażu: magazyn jest pełny |
+| Regał i sprzedaż | Magazyn towarów jest pełny albo na regale nie ma miejsca na paczki. Przed otwarciem garażu: magazyn jest pełny |
 | Taśma | Przed maszyną stoi zator albo magazyn przy polu jest pełny |
 | Lej | Jest pusty, choć w magazynie leżą ziemniaki |
 | Pole | Lej i magazyn są puste |
@@ -291,6 +295,8 @@ Wszystkie drony startują z pomostu **DRONY** przy magazynie. Każdy ma własny 
 
 ### Stonka
 
+To dodatek, nie zadanie: od 0.7.2 nie ma jej w kampanii ani wśród podpowiedzi, co robić dalej.
+
 Pojawia się po otwarciu garażu, gdy farma ma dwa pełne pola. Rój trzech owadów siada na jednej rosnącej grządce i każdy zjada jednego ziemniaka z najbliższego zbioru. Zostaje zawsze co najmniej jeden. Przy dwóch polach rój nadlatuje co minutę, a z każdym polem częściej, przy dziesięciu co około 7 s. Gracz strząsa stonkę jednym kliknięciem i dostaje 1 zł za owada. Po dojrzeniu plonu strat nie da się już cofnąć. Stonka nie niszczy grządek ani maszyn.
 
 ### Umowy z miastem
@@ -307,7 +313,7 @@ Na tablicy **MIASTO** i w zakładce **Miasto** są zawsze trzy oferty. Pierwszy 
 
 Każdy obrany ziemniak zostawia jedną obierkę w beczce obok leja. Beczka mieści 500 sztuk i po zapełnieniu nie zatrzymuje pracy. Rolnik płaci 2 zł za każde 10 obierek. **Skrobiarnia** skupuje je sama co 6 s i płaci 4 zł za 10 sztuk, a każdy kolejny poziom dodaje 2 zł.
 
-## Ulepszenia w wersji 0.7.1
+## Ulepszenia w wersji 0.7.2
 
 | Zakładka | Zakup | Pierwszy poziom | Wzrost ceny | Poziomy | Działanie |
 | --- | --- | ---: | ---: | ---: | --- |
@@ -344,6 +350,7 @@ Każdy obrany ziemniak zostawia jedną obierkę w beczce obok leja. Beczka mieś
 | Przetwórnia | Szersza taśma | 150 zł | ×3,2 | 4 | Więcej sztuk obok siebie na taśmie. Każdy poziom: jedna. |
 | Przetwórnia | Sprawne ręce | 60 zł | ×2,4 | 4 | Każdy poziom: jeden rząd więcej na jeden obrót korby. |
 | Przetwórnia | Termostat | 110 zł | ×2,2 | 5 | Mniej oleju w każdej paczce. Każdy poziom: 10% mniej. |
+| Przetwórnia | Magazyn towarów | 60 zł | ×1,75 | 9 | Więcej miejsca na końcu taśmy. Każdy poziom: +100 sztuk. |
 | Przetwórnia | Większy regał | 260 zł | ×1,9 | 12 | Magazyn na chipsy. Każdy poziom: 150 paczek więcej. |
 | Przetwórnia | Napęd linii | 2 200 zł | ×1,5 | 20 | Każdy poziom: wszystkie maszyny i taśmy +10% szybkości. |
 | Przetwórnia | Oszczędny prąd | 900 zł | ×1,7 | 10 | Każdy poziom: 1 zł prądu wystarcza na 5 sztuk więcej. |
@@ -389,6 +396,7 @@ Sklep miał 54 jednorazowe zakupy. Zostały 24 urządzenia, każde z jednym dzia
 - `SaveGame` ma trzy miejsca: `farma-v1.json`, `farma-v1-2.json` i `farma-v1-3.json`. Pierwsze zachowuje dawną nazwę, więc zapis sprzed 0.6.0 jest po prostu Farmą 1. Folder zależy od nazwy firmy i produktu w ustawieniach projektu, dlatego ich zmiana wymaga przeniesienia zapisów.
 - `TitleScreen`, `Intro` i `Options` to osobne ekrany gracza, a `Cinema` prowadzi kamerę. W tym czasie postać stoi, a gra nie zapisuje stanu.
 - `Lane` liczy kosze i porcje na taśmie z pola, a `LaneView` ją rysuje. `Keepsakes` i `Chronicle` zawierają pamiątki, osiągnięcia i statystyki, `Heirlooms` kryjówki i piwnicę, a okno kroniki jest w `Player/Chronicle`.
+- Format 17 dodaje pozycję 71 (Magazyn towarów) i listę rodzajów towaru na końcu taśmy (`outMore`). Najstarszy rodzaj zostaje w polach `outCount`, `outGrades`, `outStage` i `outFlavor`, więc zawartość dawnej skrzyni przechodzi bez zmian. Reguły są w `Core/Depot`, a wygląd w `World/DepotView`.
 - Format 16 zmienia szybkość silników. Silnik ze starszego zapisu dostaje trzy poziomy, więc pracuje tak samo szybko, a jego następny poziom kosztuje mniej niż wcześniej.
 - Format 15 dodaje pozycję 70 (Taśma z pola), kosze, porcje na taśmie, pamiątki, piwnicę, osiągnięcia i statystyki. Zapis z formatu 14 zachowuje wszystko, a licznik zebranych ziemniaków zaczyna od znanej sprzedaży.
 - Format 14 dodaje liczbę kupionych maszyn (`steps`), rodzaj towaru w skrzyni na końcu taśmy, licznik sprzedanego towaru i czas gry. Otwarta chipsownia ze starszych zapisów ma od razu sześć maszyn, a towar na taśmie i regale zostaje. Umyte i obrane ziemniaki z formatów 11–13 stają się towarem bez osobnych bulw.

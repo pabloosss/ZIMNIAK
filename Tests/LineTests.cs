@@ -85,8 +85,12 @@ static class LineTests
         f.cash=1000;
         check(g.Improve(0) && g.Improve(0) && g.Improve(0) && Near(f.LevelRate(0),1) && g.Turn(0,1)>=0,"Czwarty poziom ma pełną szybkość");
         var aged=Reload(f);
-        aged.version=15; aged.extra[0]=2; aged.harvested=77; aged.keepsakes=1; aged.mission=20;
-        check(aged.Upgrade() && aged.Rank(0)==6 && Near(aged.MachineRate(0),1.4f*aged.Boost) && aged.harvested==77 && aged.keepsakes==1,"Silnik z wersji 0.7.0 zachowuje szybkość, a kronika postęp");
+        aged.version=15; Array.Resize(ref aged.owns,71); Array.Resize(ref aged.disabled,71); Array.Resize(ref aged.extra,71); aged.outCount=7; aged.outGrades=630; aged.outStage=1; aged.extra[0]=2; aged.harvested=77; aged.keepsakes=1; aged.mission=20;
+        check(aged.Upgrade() && aged.Rank(0)==6 && Near(aged.MachineRate(0),1.4f*aged.Boost) && aged.harvested==77 && aged.keepsakes==1 && aged.DepotLimit==100 && aged.DepotCount==7 && aged.DepotKinds==1,"Silnik z wersji 0.7.0 zachowuje szybkość, a kronika postęp");
+
+        aged=Reload(f);
+        aged.version=16; Array.Resize(ref aged.owns,71); Array.Resize(ref aged.disabled,71); Array.Resize(ref aged.extra,71); aged.cash=321;
+        check(aged.Upgrade() && aged.Rank(0)==4 && aged.cash==321 && !aged.owns[Farm.Depot] && aged.DepotLimit==100 && aged.Valid(),"Zapis 0.7.1 zachowuje silniki, a nowy magazyn towarów zaczyna od stu miejsc");
 
         // The measured output has to match the number shown in the shop.
         foreach(int level in new[]{1,4,15})
@@ -133,22 +137,54 @@ static class LineTests
 
         // A full crate stops the belt from its end and nothing is lost.
         Reset(0,1,2,3,4,5);
+        f.outCount=80; f.outGrades=80*90;
         for(int i=0;i<2;i++) Fill(20);
         Run(60);
-        check(f.outCount==20 && f.OnLine==40 && f.line[0].at==Farm.Length && g.PreviewPacks()==20 && f.produced>20 && f.Valid(),"Pełna skrzynia zatrzymuje paczki na taśmie");
+        check(f.DepotCount==100 && f.OnLine==120 && f.line[0].at==Farm.Length && g.PreviewPacks()==20 && f.produced>20 && f.Valid(),"Pełny magazyn towarów zatrzymuje paczki na taśmie");
         f.recipes[1]=true; f.flavor=1;
         g.TakePacks();
         f.hand=default;
         Fill(6);
         Run(60);
-        check(f.OnLine==26 && f.outFlavor==0 && f.outCount==20 && f.Valid(),"Skrzynia zbiera najpierw paczki starego smaku");
-        f.outCount=5; f.outGrades=450;
-        Run(10);
-        check(f.OnLine==11 && f.outFlavor==0 && f.line[0].flavor==1,"Nowy smak czeka, aż ktoś zabierze paczki poprzedniego");
+        check(f.DepotCount==100 && f.OnLine==106 && f.outFlavor==0 && f.DepotKinds==1 && f.Valid(),"Zwolnione miejsce od razu się zapełnia");
         g.TakePacks();
         f.hand=default;
-        Run(10);
-        check(f.outFlavor==1 && f.outCount==f.OnLine && f.Valid(),"Po opróżnieniu skrzyni spadają paczki nowego smaku");
+        Run(20);
+        check(f.OnLine==86 && f.DepotCount==86 && f.outFlavor==0 && f.outCount==80 && f.DepotKinds==2 && f.DepotLot(1).flavor==1 && f.Valid(),"Nowy smak wjeżdża obok starego i nie zatrzymuje taśmy");
+
+        // The pail takes the kind it already holds. Otherwise the oldest one goes first.
+        f.hand=new Batch(3,90,Stage.Packed) {flavor=1};
+        check(g.PreviewGoods().flavor==1 && g.TakePacks()==6 && f.hand.count==9 && f.DepotKinds==1 && f.outCount==80 && f.outFlavor==0 && f.Valid(),"Wiadro dobiera towar, który już w nim leży");
+        f.hand=new Batch(3,90,Stage.Packed) {flavor=2};
+        check(g.PreviewPacks()==0 && g.TakePacks()==0,"Innego towaru nie da się domieszać");
+        f.hand=default;
+        f.outMore.Add(new Lot {stage=5,flavor=1,count=4,grades=320}); f.outMore.Add(new Lot {stage=2,flavor=0,count=2,grades=180});
+        check(f.Valid() && Reload(f).DepotCount==86 && Reload(f).Valid(),"Zapis pamięta każdy rodzaj towaru");
+        f.outCount=5; f.outGrades=450;
+        g.TakePacks();
+        check(f.hand.count==5 && (Stage)f.outStage==Stage.Salted && f.outFlavor==1 && f.outCount==4 && f.outGrades==320 && f.DepotKinds==2 && f.Valid(),"Gdy skończy się pierwszy rodzaj, z przodu staje następny");
+        f.hand=default; g.TakePacks(); f.hand=default; g.TakePacks(); f.hand=default;
+        check(f.DepotCount==0 && f.DepotKinds==0 && f.Valid(),"Magazyn towarów da się opróżnić do zera");
+        Func<Farm,bool>[] spoiled={x => { x.outMore.Add(new Lot {stage=6,count=1,grades=90}); return true; },
+            x => { x.Store(6,0,5,450); x.outMore.Add(new Lot {stage=6,count=1,grades=90}); return true; },x => { x.Store(6,0,101,9000); return true; },
+            x => { x.Store(6,0,5,450); x.outMore.Add(new Lot {stage=3,flavor=2,count=1,grades=90}); return true; },
+            x => { x.Store(6,0,5,450); x.outMore.Add(new Lot {stage=3,count=0,grades=0}); return true; },x => { x.outMore=null; return true; }};
+        bool rejected=true;
+        for(int i=0;i<spoiled.Length;i++) { var x=Reload(f); spoiled[i](x); rejected&=!x.Valid(); }
+        check(rejected,"Uszkodzony magazyn towarów nie przechodzi walidacji");
+
+        // Every level adds a hundred places.
+        int paid=f.cash, price=g.PriceOf(Farm.Depot);
+        check(price==60 && g.Purchase(Farm.Depot) && f.cash==paid-60 && f.DepotLimit==200,"Pierwsze powiększenie kosztuje 60 zł i podwaja miejsce");
+        while(g.Improve(Farm.Depot)) {}
+        check(f.DepotLimit==1000 && g.Maxed(Farm.Depot) && f.Valid(),"Ostatni poziom mieści tysiąc sztuk");
+        f.Store(6,0,700,63000);
+        check(f.Valid() && g.PreviewPacks()==20 && Reload(f).Valid(),"Pełne wiadro nie zależy od wielkości magazynu");
+        // The shelf refuses one flavour, but another one still has room.
+        f.outMore.Add(new Lot {stage=6,flavor=1,count=30,grades=2700});
+        for(int i=0;i<Farm.StockCount;i++) f.Bin(i)=new Batch(i==2?10:f.RackLimit,90,Stage.Packed) {flavor=i==2?1:2};
+        f.autoPack=true;
+        check(!g.PackBlocked && g.TickDocks(1)==2 && f.Stock(2).count==40 && f.Stock(2).flavor==1 && f.DepotCount==700 && f.outFlavor==0 && g.PackBlocked && g.TickDocks(1)==-1 && f.Valid(),"Regał bierze ten towar, na który ma miejsce");
 
         // A jam grows back from the slow machine.
         Reset(0,1,2);
@@ -187,9 +223,9 @@ static class LineTests
             if(f.hopperGrades>100*f.hopper || !f.Valid()) throw new Exception("Jakość w leju w kroku "+n);
         }
         Reset(0,1,2,3,4,5);
-        f.outCount=20; f.outGrades=1800; Fill(20);
+        f.outCount=100; f.outGrades=9000; Fill(20);
         for(int k=0;k<400;k++) g.Tick(.1f);
-        check(f.OutBlocked && g.Bottleneck()==-1 && f.OnLine==40,"Pełna skrzynia zatrzymuje taśmę i nie obwinia pakowarki");
+        check(f.OutBlocked && g.Bottleneck()==-1 && f.OnLine==120,"Pełny magazyn towarów zatrzymuje taśmę i nie obwinia pakowarki");
 
         var random=new Random(11);
         Reset(0,2,5,Farm.Triple,Farm.Width);

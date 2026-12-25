@@ -26,13 +26,12 @@ namespace Potato
         readonly float[] fallTime=new float[4];
         readonly Mesh[,] portions=new Mesh[(int)Stage.Packed+1,Farm.MaxRow+1], trims=new Mesh[(int)Stage.Packed+1,Farm.MaxRow+1];
         readonly Transform[] drums=new Transform[2], lifted=new Transform[9], sparks=new Transform[14];
-        readonly Cargo.View outView=new Cargo.View();
         Transform slats, heap, elevator, gaugeNeedle, prizeModel;
         MeshRenderer elevatorLamp;
-        TextMesh hopperText, outboxText, gaugeText;
-        int shownHopper=-1, shownOutbox=-1, shownBoost=-1, seenDelivered, nextFall;
+        TextMesh hopperText, gaugeText;
+        int shownHopper=-1, shownBoost=-1, seenDelivered, nextFall;
         bool lineShown;
-        float beltShift, beltPace, heapHeight, hopperKnock, outboxKnock, sparkTime;
+        float beltShift, beltPace, heapHeight, hopperKnock, sparkTime;
         Vector3 sparkFrom;
 
         void BuildConveyor()
@@ -62,7 +61,6 @@ namespace Potato
             }
             BuildFloor();
             BuildHopper();
-            BuildOutbox();
             BuildElevator();
             BuildGauge();
             // Every row the belt can carry, ready before the game starts.
@@ -71,6 +69,7 @@ namespace Potato
                 Portion(stage,size,false);
                 if(stage>=(int)Stage.Salted) Portion(stage,size,true);
             }
+            BuildDepot();
             for(int i=0;i<falling.Length;i++) falling[i]=NewRow();
             for(int i=0;i<sparks.Length;i++)
             {
@@ -104,8 +103,8 @@ namespace Potato
                 if(i<2) m.Soft(set,-3.65f+.5f*i,.24f,7.06f,.56f,.44f,.5f,i%2==0?"EFE2C6":"D9C49A");
                 m.Can(set,2.15f+.42f*i,.36f,7.1f,.38f,.68f,i==1?Gold:"5B6670");
                 m.Can(set,2.15f+.42f*i,.71f,7.1f,.4f,.04f,Dark);
-                m.Can(set,5.35f+.3f*i,.36f,7.1f,.27f,.66f,i==0?Red:i==1?Gold:Blue);
-                m.Can(set,5.35f+.3f*i,.36f,7.1f,.09f,.72f,Milk);
+                m.Can(set,5.02f+.3f*i,.36f,7.1f,.27f,.66f,i==0?Red:i==1?Gold:Blue);
+                m.Can(set,5.02f+.3f*i,.36f,7.1f,.09f,.72f,Milk);
             }
             for(int i=0;i<2;i++)
             {
@@ -152,31 +151,6 @@ namespace Potato
                     new Vector3(.082f+.02f*Hash(i,1),.066f,.07f+.018f*Hash(i,2)),6,8,Fade(tone,.8f),tone,.05f,i);
             }
             heap=m.Piece(root,m.Own(pile.Build("Zasyp")),m.Paint("C4803A"),at);
-        }
-
-        void BuildOutbox()
-        {
-            var at=new Vector3(Handling.OutboxX,0,BeltZ);
-            outbox=Hit(Kind.Outbox,0,at+Vector3.up*.55f,new Vector3(1.12f,1.1f,1.3f),true);
-            var t=m.Group(set,"Skrzynia paczek",at);
-            m.Box(t,0,.06f,0,1,.12f,1.14f,"5A4135");
-            m.Box(t,0,.16f,0,.94f,.05f,1.08f,Wood);
-            for(int s=-1;s<=1;s+=2)
-            {
-                for(int j=0;j<3;j++)
-                {
-                    m.Box(t,0,.25f+.14f*j,s*.54f,.98f,.13f,.045f,j%2==0?Pine:"2E8577");
-                    m.Box(t,s*.47f,.25f+.14f*j,0,.045f,.13f,1.1f,j%2==0?Pine:"2E8577");
-                }
-                m.Box(t,0,.625f,s*.54f,1.04f,.045f,.08f,Gold);
-                m.Box(t,s*.47f,.625f,0,.08f,.045f,1.12f,Gold);
-            }
-            // Goods slide down from the belt.
-            m.Box(t,-.5f,.78f,0,.34f,.035f,.7f,Tin,-32);
-            var label=m.Group(root,"Napis skrzyni",at+new Vector3(-.12f,.39f,-.585f));
-            m.Box(label,0,0,.012f,.66f,.3f,.03f,Dark);
-            m.Sign(label,"TOWAR",0,.065f,-.01f,.12f);
-            outboxText=m.Sign(label,"",0,-.065f,-.01f,.12f,Gold);
         }
 
         // Carries potatoes from the store by the field straight into the hopper.
@@ -336,7 +310,7 @@ namespace Potato
             }
             Falling(dt);
             HopperView(dt);
-            OutboxView(dt);
+            DepotView(dt);
             ElevatorView();
             Sparks(dt);
             int boost=Mathf.RoundToInt(30*f.momentum);
@@ -360,14 +334,14 @@ namespace Potato
             int layer=((game.Fed-f.line.Count+i)%4+4)%4;
             return dense*edge*layer*(row.stage<=Stage.Peeled?.095f:row.stage==Stage.Salted || row.stage==Stage.Fried || row.stage==Stage.Sliced?.07f:.08f);
         }
-        // Goods that have just left the belt drop into the crate.
+        // Goods that have just left the belt drop onto the lift of the store.
         void Falling(float dt)
         {
             if(game.Delivered!=seenDelivered)
             {
                 int count=Mathf.Clamp(game.Delivered-seenDelivered,1,f.RowSize);
                 seenDelivered=game.Delivered;
-                fallen[nextFall]=new Row {stage=(Stage)f.outStage,count=count,flavor=f.outFlavor};
+                fallen[nextFall]=new Row {stage=game.LastOut.stage,count=count,flavor=game.LastOut.flavor};
                 fallTime[nextFall]=.34f;
                 nextFall=(nextFall+1)%falling.Length;
             }
@@ -380,9 +354,9 @@ namespace Potato
                 fallTime[i]-=dt;
                 float t=1-Mathf.Clamp01(fallTime[i]/.34f);
                 Dress(v,fallen[i]);
-                v.root.localPosition=Vector3.Lerp(OnBelt(Farm.Length),new Vector3(Handling.OutboxX-.1f,.42f,BeltZ),t)+Vector3.up*(.16f*Mathf.Sin(t*Mathf.PI*.9f));
+                v.root.localPosition=Vector3.Lerp(OnBelt(Farm.Length),DepotDrop,t)+Vector3.up*(.16f*Mathf.Sin(t*Mathf.PI*.9f));
                 v.root.localRotation=Quaternion.Euler(0,0,-150*t);
-                if(fallTime[i]<=0) outboxKnock=1;
+                if(fallTime[i]<=0) DepotLanded();
             }
         }
         void HopperView(float dt)
@@ -398,14 +372,6 @@ namespace Potato
             if(key==shownHopper) return;
             shownHopper=key;
             hopperText.text=f.hopper==0?"wsyp ziemniaki":f.hopper+" / "+f.HopperLimit;
-        }
-        void OutboxView(float dt)
-        {
-            outboxKnock=Mathf.Max(0,outboxKnock-dt*4);
-            cargo.Show(outView,f.Outbox,root,new Vector3(Handling.OutboxX,.2f-.02f*Mathf.Sin(outboxKnock*Mathf.PI),BeltZ),1.18f);
-            if(f.outCount==shownOutbox) return;
-            shownOutbox=f.outCount;
-            outboxText.text=f.outCount==Farm.Capacity?"pełna":f.outCount+" / "+Farm.Capacity;
         }
         void ElevatorView()
         {
@@ -454,11 +420,10 @@ namespace Potato
             hopperKnock=1;
             Toss(from,new Vector3(Handling.HopperX,1.2f,BeltZ),count);
         }
-        // Goods fly between the crate and the bucket.
+        // Goods fly from the shelves into the bucket.
         public void CollectPacks()
         {
-            outboxKnock=1;
-            TransferEffect(f.hand,false,new Vector3(Handling.OutboxX,.6f,BeltZ),inHands);
+            TransferEffect(f.hand,false,new Vector3(5.8f,1.5f,5.4f),inHands);
         }
         bool CatchHopper(Loose p,Bulb v,ref Vector3 position)
         {

@@ -19,7 +19,7 @@ namespace Potato
                 if(game.ToggleDock(0))
                 {
                     sound.Click();
-                    Notify(f.autoPack?"Towar sam trafia na regał":"Towar zostaje w skrzyni przy taśmie");
+                    Notify(f.autoPack?"Towar sam trafia na regał":"Towar zostaje w magazynie przy taśmie");
                 }
                 else Notify("Najpierw kup silnik pakowarki");
                 return;

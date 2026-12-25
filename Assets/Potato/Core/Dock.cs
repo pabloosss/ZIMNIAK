@@ -38,22 +38,18 @@ namespace Potato
             return empty;
         }
 
-        public bool PackBlocked => f.autoPack && f.outCount>0 && PackDestination(f.Outbox)<0;
+        public bool PackBlocked => f.autoPack && f.outCount>0 && ShelfLot()<0;
 
         // The returned index identifies the single receiving crate this frame.
-        // Whatever does not fit stays at the end of the belt and stops it.
+        // Whatever does not fit waits in the store at the end of the belt.
         public int TickDocks(float dt)
         {
             PacksMoved=default;
             if(!(dt>0) || float.IsInfinity(dt) || !f.autoPack || !f.owns[5]) return -1;
             dockDelay=Math.Max(0,dockDelay-dt);
             if(dockDelay>0 || f.outCount==0) return -1;
-            int bin=PackDestination(f.Outbox);
-            if(bin<0) return -1;
-            ref Batch stock=ref f.Bin(bin);
-            PacksMoved=TakeOut(Math.Min(f.outCount,f.RackLimit-stock.count));
-            AddPacks(ref stock,PacksMoved);
-            dockDelay=DockInterval;
+            int bin=ToShelf(int.MaxValue);
+            if(bin>=0) dockDelay=DockInterval;
             return bin;
         }
     }

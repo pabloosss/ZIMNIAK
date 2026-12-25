@@ -309,6 +309,21 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 - [ ] W wersji Windows sprawdzić zmianę rozdzielczości, pełny ekran i trzy poziomy grafiki.
 - [ ] Przed wydaniem na Steam ustalić nazwę firmy i produktu w ustawieniach projektu, a zapisy przenieść do nowego folderu.
 
+## 0.7.2 • duży magazyn towarów
+
+- [x] Stojak **TOWARY** na końcu taśmy zamiast małej skrzyni: 100 miejsc zamiast 20, winda, skośne półki, szyld z zapasem i lampka.
+- [x] Ulepszenie Magazyn towarów, 9 poziomów po 100 miejsc, także klawiszem F przy stojaku. Z poziomem przybywa skrzynek.
+- [x] Różne towary i smaki leżą obok siebie i nie zatrzymują taśmy.
+- [x] Zadanie ze stonką usunięte z kampanii i z podpowiedzi. Zamiast niego krok z magazynem towarów, razem dalej 85.
+- [x] Format zapisu 17 z migracją. Towar ze starej skrzyni zostaje.
+
+### Weryfikacja 0.7.2
+
+- [x] Testy logiki .NET: wiele rodzajów towaru, kolejność wydawania, dobieranie do wiadra, pełny magazyn, regał z innym smakiem, poziomy, uszkodzone zapisy, migracja z formatów 15 i 16.
+- [x] Kompilacja skryptów gry poza Unity. W silniku zastępczym: przejście gry, ekran tytułowy, zapisy, trzy serie losowego klikania, podgląd pustego i pełnego stojaka.
+- [x] Symulacja tempa: sześć silników po 40 minutach, wszystkie grządki po 2 godzinach i 56 minutach, najdłuższa przerwa między zakupami 6,6 minuty.
+- [ ] W Unity sprawdzić dojście do stojaka, celowanie obok skrzyni S1 i oświetlenie półek.
+
 ## 0.7.1 • tanie silniki i miejsce na taśmie
 
 - [x] Przed maszyną z korbą mieści się 20 rzędów zamiast pięciu lub sześciu. Rzędy układają się w stos.

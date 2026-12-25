@@ -85,7 +85,7 @@ namespace Potato
                 for(int i=0;i<Farm.Machines;i++) if(f.owns[i]) motors++;
                 Stage(Farm.Width,lane?"Maszyny":"Taśma",PerMinute(game.packed.PerMinute),speed>0?"może "+PerMinute(speed*60):"silniki "+motors+" z "+f.steps,
                     speed>0?(float)game.packed.PerMinute/(speed*60):(float)motors/f.steps,f.PeopleAt(Post.Belt));
-                Stage(Farm.Rack,"Regał",f.GoodsStored+" / "+3*f.RackLimit,"z taśmy "+f.outCount+" / "+Farm.Capacity,(float)f.GoodsStored/(3*f.RackLimit),0);
+                Stage(Farm.Rack,"Regał",f.GoodsStored+" / "+3*f.RackLimit,"z taśmy "+f.DepotCount+" / "+f.DepotLimit,(float)f.GoodsStored/(3*f.RackLimit),0);
             }
             double made=f.workshop?game.packed.PerMinute:game.grown.PerMinute;
             Stage((int)Icon.Coin,"Sprzedaż",PerMinute(game.shipped.PerMinute),"+"+Zl(game.earning.PerMinute)+" / min",

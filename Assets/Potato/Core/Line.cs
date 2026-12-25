@@ -29,7 +29,7 @@ namespace Potato
         public int hopper, hopperGrades;                  // Raw potatoes waiting in the hopper and their summed grades.
         public List<Row> line=new List<Row>();            // The row nearest the packets comes first.
         public float[] work=new float[Machines];          // Part of the next row already done by each machine.
-        public int outCount, outGrades, outFlavor;        // The crate at the end of the belt.
+        public int outCount, outGrades, outFlavor;        // The goods in front of the store, see Depot.
         public float momentum, flow;                      // Speed gained by an unbroken stream of packets.
         public int groszy, sincePrize;                    // Hundredths of a złoty not yet paid for materials.
 
@@ -67,7 +67,7 @@ namespace Potato
             int k=line.FindIndex(row => (int)row.stage==machine && !Rides(row));
             return OutBlocked && k>0 && line[k-1].at<Gate(machine)+Gap-.01f;
         }
-        // Goods stand at the very end, because the crate is full or holds something else.
+        // Goods stand at the very end, because the store is full.
         public bool OutBlocked => line.Count>0 && line[0].at>=Length-.01f;
         public int Prize => line.FindIndex(row => row.prize);
         // Everything on the belt and at both of its ends.
@@ -75,7 +75,7 @@ namespace Potato
         {
             get
             {
-                int sum=hopper+outCount;
+                int sum=hopper+DepotCount;
                 foreach(var row in line) sum+=row.count;
                 return sum;
             }
@@ -85,7 +85,7 @@ namespace Potato
         {
             if(line==null || line.Count>200 || work?.Length!=Machines || Array.Exists(work,w => !(w>=0 && w<=64)) ||
                 hopper<0 || hopper>HopperLimit || hopperGrades<hopper || hopperGrades>100*hopper ||
-                outCount<0 || outCount>Capacity || outGrades<0 || outGrades>100*outCount || outFlavor<0 || outFlavor>=FlavorCount ||
+                !DepotValid() ||
                 !(momentum>=0 && momentum<=1) || !(flow>=0 && flow<=60) || groszy<0 || groszy>=100 || sincePrize<0 || sincePrize>PrizeEvery) return false;
             float ahead=Length+Tight;
             foreach(var row in line)
@@ -107,6 +107,8 @@ namespace Potato
         const int GoldenFry=5;
         const float LongestStep=.05f, FlowMemory=4;
         int golden;
+        Row lastOut;
+        public Row LastOut => lastOut;
         // Counters for effects. They only ever grow while the farm is loaded.
         public readonly int[] processed=new int[Farm.Machines];
         public int Delivered { get; private set; }
@@ -195,16 +197,12 @@ namespace Potato
             return true;
         }
 
-        public int PreviewPacks()
-        {
-            if(!f.carrying || f.grip.Present || f.outCount==0) return 0;
-            if(f.hand.Empty) return f.outCount;
-            return (int)f.hand.stage==f.outStage && f.hand.flavor==f.outFlavor?Math.Min(f.outCount,f.PailLimit-f.hand.count):0;
-        }
+        public int PreviewPacks() => PreviewGoods().count;
         public int TakePacks()
         {
             int count=PreviewPacks();
             if(count==0) return 0;
+            f.BringForward(WantedLot);
             AddPacks(ref f.hand,TakeOut(count));
             return count;
         }
@@ -220,6 +218,7 @@ namespace Potato
         {
             var packs=new Batch(count,Share(ref f.outGrades,f.outCount,count),(Stage)f.outStage) {flavor=f.outFlavor};
             f.outCount-=count;
+            if(f.outCount==0 && f.outMore.Count>0) f.BringForward(1);
             return packs;
         }
         // Goods of one kind share a crate whatever their quality. The average is kept.
@@ -332,16 +331,13 @@ namespace Potato
             Pay(units/f.UnitsPerZloty);
         }
 
-        // Goods drop into the crate. True when the whole row has left the belt.
+        // Goods drop into the store. True when the whole row has left the belt.
         bool Deliver(ref Row row)
         {
-            if(f.outCount>0 && (f.outFlavor!=row.flavor || f.outStage!=(int)row.stage)) return false;
-            int count=Math.Min(row.count,Farm.Capacity-f.outCount);
+            int count=Math.Min(row.count,f.DepotLimit-f.DepotCount);
             if(count<=0) return false;
-            f.outFlavor=row.flavor;
-            f.outStage=(int)row.stage;
-            f.outCount+=count;
-            f.outGrades+=count*row.quality;
+            f.Store((int)row.stage,row.flavor,count,count*row.quality);
+            lastOut=row;
             row.count-=count;
             f.flow=FlowMemory;
             Delivered+=count;

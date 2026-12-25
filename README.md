@@ -1,4 +1,4 @@
-# Potato Empire 0.7.1
+# Potato Empire 0.7.2
 
 Jednoosobowy symulator farmy i produkcji chipsów na PC. Zaczynasz z **5 zł**, jedną grządką i wiadrem na **20 ziemniaków**. Sprzedajesz ziemniaki po złotówce, dokupujesz grządki, a za **80 zł** otwierasz garaż dziadka z pierwszą maszyną. Pięć następnych kupujesz po kolei i z każdą sprzedajesz droższy towar, od umytych ziemniaków po paczki chipsów. Z czasem prowadzisz dziesięć pól, zatrudniasz pięcioro pracowników i kierowcę, i automatyzujesz wszystko od sadzenia po wysyłkę. Po drodze szukasz dwunastu pamiątek po dziadku Stefanie, bo tylko one otwierają jego piwnicę.
 
@@ -12,13 +12,13 @@ Jednoosobowy symulator farmy i produkcji chipsów na PC. Zaczynasz z **5 zł**, 
 
 Na początku: grządka → wiadro → **SKUP**
 
-Po otwarciu garażu: grządka → wiadro → lej → maszyny, które już masz → skrzynia z towarem → **SKUP**
+Po otwarciu garażu: grządka → wiadro → lej → maszyny, które już masz → magazyn towarów → **SKUP**
 
 Z taśmą z pola: grządka → kosz przy polu → taśma nad drogą → magazyn → podajnik → lej → maszyny → regał → kierowca
 
 Pierwszą partię zanieś prosto z pola do skupu. Jeśli chcesz najpierw zebrać więcej plonów, w magazynie na lewo od grządek masz **100 miejsc** na nieobrane ziemniaki.
 
-[Sprawdź ceny i efekty wszystkich ulepszeń](GAME_DESIGN.md#ulepszenia-w-wersji-071)
+[Sprawdź ceny i efekty wszystkich ulepszeń](GAME_DESIGN.md#ulepszenia-w-wersji-072)
 
 ## Uruchomienie na PC
 
@@ -38,7 +38,7 @@ Na początek wystarczy jedna grządka odmiany **Złota**. LPM i PPM oznaczają l
 3. **Zbierz pięć ziemniaków.** Gdy na tablicy zaświeci się złota lampka, przytrzymaj LPM lub E i puść. Krótkie naciśnięcie zostawi bulwy blisko grządki. Ruch myszą w górę wyrzuci je dalej. Przytrzymaj E i przesuń celownik po ziemniakach, żeby zebrać je do wiadra.
 4. **Sprzedaj ziemniaki.** Zanieś wiadro do czerwonego stoiska **SKUP** i naciśnij E. Zwykły ziemniak kosztuje 1 zł, a nawożony 1,50 zł. Pasek w prawym dolnym rogu pokazuje, ile brakuje do garażu z myjką.
 5. **Otwórz garaż.** Kupuj kolejne grządki przy tabliczce na polu i pierwszy sprzęt w sklepie. Gdy masz 80 zł, podejdź do drewnianej bramy garażu i naciśnij E. W środku stoi taśma z pierwszą maszyną, myjką.
-6. **Umyj ziemniaki.** Wyceluj w żółty lej po lewej i naciśnij E. Podejdź do myjki i klikaj LPM, gdy wskaźnik jest na zielonym polu. Czyste ziemniaki wpadną do skrzyni po prawej. Zabierz je klawiszem E i sprzedaj w **SKUPIE**.
+6. **Umyj ziemniaki.** Wyceluj w żółty lej po lewej i naciśnij E. Podejdź do myjki i klikaj LPM, gdy wskaźnik jest na zielonym polu. Czyste ziemniaki wjadą na stojak **TOWARY** po prawej. Zabierz je klawiszem E i sprzedaj w **SKUPIE**.
 7. **Kupuj następne maszyny.** Przy taśmie czeka skrzynia z nazwą i ceną kolejnej maszyny. Naciśnij przy niej E albo kup ją w sklepie **SPRZĘT**, w zakładce **Przetwórnia**. Kręcisz nią tak samo jak myjką.
    Nie chcesz kręcić? Naciśnij przy maszynie **F** i kup tani silnik. Pierwszy kosztuje 30 zł.
 8. **Zapakuj chipsy.** Szósta maszyna, pakowarka, robi paczki. Od tej chwili przyjmujesz zamówienia i umowy z miastem.
@@ -77,7 +77,8 @@ Wyceluj w przedmiot, żeby zobaczyć dostępne czynności. Przy magazynie i skrz
 | W skupie | E / F | Sprzedaj towar z wiadra / wyślij wszystkie gotowe paczki z regału |
 | Na farmie | Przytrzymaj Tab | Sprawdź obciążenie maszyn, blokady i wartość paczek na regale |
 | Przy maszynie na taśmie | LPM lub E | Kręć korbą. Trafiaj w zielone pole albo przytrzymaj |
-| Przy leju / skrzyni z towarem | E | Wsyp ziemniaki / zabierz towar do wiadra |
+| Przy leju / magazynie towarów | E | Wsyp ziemniaki / zabierz towar do wiadra |
+| Przy maszynie / magazynie towarów | F | Kup silnik lub jego następny poziom / powiększ magazyn |
 | Przy skrzyni z następną maszyną | E | Kup i postaw maszynę |
 | Wszędzie | P | Zatrzymaj lub wznów grę. Ten sam przycisk jest w sklepie i w menu |
 | Przy aucie kierowcy | E | Przełóż towar z wiadra na auto. Bez towaru w wiadrze wyślij auto od razu |
@@ -103,7 +104,7 @@ Każdego ziemniaka możesz podnieść i rzucić osobno. Do wiadra mieszczą się
 
 ## Taśma w przetwórni
 
-Cała produkcja jedzie po jednej taśmie, od lewej do prawej. Niczego nie przenosisz między maszynami. Na początku stoi tylko myjka. Ziemniaki przejeżdżają obok pustych miejsc prosto do skrzyni.
+Cała produkcja jedzie po jednej taśmie, od lewej do prawej. Niczego nie przenosisz między maszynami. Na początku stoi tylko myjka. Ziemniaki przejeżdżają obok pustych miejsc prosto do magazynu towarów.
 
 | Kolejność | Co robi | Co widać |
 | --- | --- | --- |
@@ -114,7 +115,7 @@ Cała produkcja jedzie po jednej taśmie, od lewej do prawej. Niczego nie przeno
 | 4. Frytkownica | Smaży na złoto | Olej, para i komin |
 | 5. Solniczka | Nadaje wybrany smak | Potrząsany pojemnik |
 | 6. Pakowarka | Zamyka w folii | Rolka folii i prasa |
-| Skrzynia | Zbiera do 20 sztuk gotowego towaru | Towar spada z taśmy |
+| Magazyn towarów | Zbiera 100 sztuk gotowego towaru, po ulepszeniach do 1000 | Winda wozi towar na skośne półki |
 
 **Korba.** Klikaj LPM, gdy wskaźnik jest na zielonym polu. Trzy dobre obroty z rzędu dodają jeden rząd na obrót, najwyżej trzy. Za wczesne kliknięcie zeruje serię. Możesz też trzymać przycisk, wtedy maszyna pracuje wolniej i bez serii. Dobry obrót frytkownicy dodaje 5 punktów jakości. Chipsy się nie przypalają.
 
@@ -130,6 +131,8 @@ Cała produkcja jedzie po jednej taśmie, od lewej do prawej. Niczego nie przeno
 | Frytkownica | 80 zł |
 | Solniczka | 65 zł |
 | Pakowarka | 110 zł |
+
+**Magazyn towarów.** Duży stojak **TOWARY** na końcu taśmy mieści od razu 100 sztuk i przyjmuje różne towary naraz, więc nowa maszyna ani nowy smak nie zatrzymają taśmy. Naciśnij przy nim **F**, żeby go powiększyć: pierwszy poziom kosztuje 60 zł, a każdy dodaje 100 miejsc i nowe skrzynki. Klawisz **E** zabiera najstarszy towar albo dobiera ten, który już masz w wiadrze.
 
 **Rozpęd.** Gdy paczki spadają bez przerwy, cała linia przyspiesza, najwyżej o 30%. Pokazuje to zegar na ścianie.
 
@@ -259,7 +262,7 @@ Wszystkich możesz mieć naraz. Każdego włączysz i zatrzymasz osobno w zakła
 
 ## Drony, stonka i miasto
 
-**Stonka.** Od dwóch pełnych pól na grządkach siada stonka i zjada ziemniaki z najbliższego zbioru. Czerwony wykrzyknik pokazuje, gdzie. Podejdź i kliknij, zanim plon dojrzeje. Dostaniesz złotówkę za owada. **Dron strażnik** robi to za Ciebie.
+**Stonka.** Od dwóch pełnych pól na grządkach siada stonka i zjada ziemniaki z najbliższego zbioru. Czerwony wykrzyknik pokazuje, gdzie. Podejdź i kliknij, zanim plon dojrzeje. Dostaniesz złotówkę za owada. Kampania tego nie wymaga. **Dron strażnik** robi to za Ciebie.
 
 **Drony zbieracze.** Pierwszy dron kosztuje 420 zł i pojawia się w kampanii po kierowcy. Zbiera ziemniaki rozsypane obok grządek i w całym obejściu, także te, które Ci wypadły. Omija pola w trybie ręcznym i wnętrze garażu. **Eskadra zbieraczy** dodaje cztery kolejne. **Dron deszczowy** przyspiesza wzrost, a **stacja** wszystkie loty. Drony włączasz i zatrzymujesz w zakładce **Drony**.
 
@@ -294,7 +297,7 @@ Dziadek zostawił po sobie **dwanaście pamiątek**. Osiem leży ukrytych na far
 | Sadzarka lub dozownik stoi | Sprawdź tryb pola, przełączniki w zakładce **Pole**, miejsce na plon i gotówkę. Po opłaceniu sadzeniaków lub nawozu musi Ci zostać co najmniej 2 zł |
 | Taśma z pola stoi z ziemniakami | Magazyn jest pełny. Kup podajnik do leja, poziom silosu albo sprzedaj nadmiar |
 | Maja czeka z plonem | Zrób miejsce na całą partię w magazynie lub w leju. Po trzech dostawach Maja robi też krótką przerwę |
-| Taśma stoi, a skrzynia na końcu jest pełna | Zabierz paczki wiadrem albo włącz odkładanie na regał klawiszem F przy regale. Pełny regał opróżnisz klawiszem F w skupie, a **Większy regał** zmieści więcej. Taśma czeka też wtedy, gdy zmienisz smak, a w skrzyni leżą paczki poprzedniego |
+| Taśma stoi, a magazyn towarów jest pełny | Zabierz paczki wiadrem albo włącz odkładanie na regał klawiszem F przy regale. Pełny regał opróżnisz klawiszem F w skupie, a **Większy regał** zmieści więcej. Magazyn towarów powiększysz klawiszem F przy stojaku |
 | Maszyna nie kręci się mimo klikania | Nic przed nią nie czeka albo zator jest dalej. Podpowiedź pod wskaźnikiem poda właściwą maszynę |
 | Brakuje pieniędzy na sadzenie | Sprzedaj surowe ziemniaki lub paczki. Gdy nie masz ani złotówki i nic do sprzedaży w wiadrze, przytrzymaj E przez 3 sekundy w skupie, żeby zarobić 3 zł za rozładunek |
 
@@ -304,7 +307,7 @@ Masz **trzy miejsca na farmy**. Na ekranie tytułowym **Kontynuuj** otwiera osta
 
 **F5** zapisuje grę, a **F9** wczytuje ostatni zapis tej samej farmy. Po wczytaniu stracisz niezapisane zmiany.
 
-Format 16 wczytuje zapisy ze wszystkich wcześniejszych wersji. Kupione wcześniej silniki dostają trzy dodatkowe poziomy, więc pracują tak szybko jak dotąd. Zapis z 0.6.0 zachowuje wszystko i zaczyna kronikę od znanych liczb. Zapis sprzed 0.6.0 to Farma 1, z kompletem sześciu maszyn, jeśli chipsownia była otwarta. Kupione maszyny stają się silnikami na tym samym poziomie. Towar ze starych stanowisk gra odkupuje, umyte i obrane ziemniaki wracają do surowych, a chipsy w wiadrze i na regale zmieniają się w paczki. Zachowujesz pola, zapasy i sprzęt, a za ulepszenia wycofane w 0.1.9 gra zwraca pełną cenę. W zapisach sprzed 0.1.8 chipsownia jest już otwarta. Przy przejściu z wersji 0.1–0.1.5 dotychczasowa sprzedaż zalicza się do pierwszego zamówienia. Po usunięciu magazynu B gra przenosi jego partie do wolnych skrzyń. Gdy wszystkie są zajęte, towar czeka w zapisanej kolejce. Wystarczy zwolnić miejsce. Za cztery usunięte urządzenia z poprzedniej wersji gra zwraca jednorazowo ich dotychczasowe ceny, łącznie do 422 zł.
+Format 17 wczytuje zapisy ze wszystkich wcześniejszych wersji. Towar ze starej skrzyni na końcu taśmy zostaje. Silniki kupione przed 0.7.1 dostają trzy dodatkowe poziomy, więc pracują tak szybko jak dotąd. Zapis z 0.6.0 zachowuje wszystko i zaczyna kronikę od znanych liczb. Zapis sprzed 0.6.0 to Farma 1, z kompletem sześciu maszyn, jeśli chipsownia była otwarta. Kupione maszyny stają się silnikami na tym samym poziomie. Towar ze starych stanowisk gra odkupuje, umyte i obrane ziemniaki wracają do surowych, a chipsy w wiadrze i na regale zmieniają się w paczki. Zachowujesz pola, zapasy i sprzęt, a za ulepszenia wycofane w 0.1.9 gra zwraca pełną cenę. W zapisach sprzed 0.1.8 chipsownia jest już otwarta. Przy przejściu z wersji 0.1–0.1.5 dotychczasowa sprzedaż zalicza się do pierwszego zamówienia. Po usunięciu magazynu B gra przenosi jego partie do wolnych skrzyń. Gdy wszystkie są zajęte, towar czeka w zapisanej kolejce. Wystarczy zwolnić miejsce. Za cztery usunięte urządzenia z poprzedniej wersji gra zwraca jednorazowo ich dotychczasowe ceny, łącznie do 422 zł.
 
 Zapisy to `farma-v1.json`, `farma-v1-2.json` i `farma-v1-3.json` w katalogu Unity `Application.persistentDataPath`. Gra trzyma poprzednią kopię każdego z nich z rozszerzeniem `.bak`. Autozapis działa co 45 sekund gry, po zakupie i przy zamykaniu. Pliki zapisują się w tle, żeby gra się nie zatrzymywała.
 
