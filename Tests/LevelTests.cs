@@ -14,7 +14,7 @@ static class LevelTests
         var active=Enumerable.Range(0,Farm.EquipmentCount).Where(i=>!Farm.Retired(i)).ToArray();
         check(active.Length==40 && active.Select(i=>rules.machines[i].label).Distinct().Count()==40 &&
             active.Count(i=>rules.machines[i].max>=4)==39,"40 ulepszeń, w tym 39 z wieloma poziomami");
-        var f=new Farm {workshop=true,cash=1000};
+        var f=new Farm {workshop=true,steps=6,cash=1000};
         var g=new Business(f,rules);
         check(!g.Purchase(Farm.Squad) && !g.Purchase(16) && !g.Purchase(12) && !g.Improve(Farm.Boots) && !g.Improve(-1) && !g.Improve(Farm.EquipmentCount) &&
             f.cash==1000,"Zablokowany lub wycofany zakup nie pobiera opłaty");
@@ -48,7 +48,7 @@ static class LevelTests
     static void Automation(Rules rules,int[] active,Action<bool,string> check)
     {
         const float dt=.0625f;
-        var f=new Farm {workshop=true,land=12,cash=200000,workerPaused=true};
+        var f=new Farm {workshop=true,steps=6,land=12,cash=200000,workerPaused=true};
         var g=new Business(f,rules);
         foreach(int i in active) if(!g.Purchase(i)) throw new Exception("Zakup "+i);
         int spent=f.cash;

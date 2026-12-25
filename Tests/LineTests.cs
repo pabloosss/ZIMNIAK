@@ -17,7 +17,7 @@ static class LineTests
         Business g=null;
         void Reset(params int[] devices)
         {
-            f=new Farm {workshop=true,land=6,cash=100000};
+            f=new Farm {workshop=true,steps=6,land=6,cash=100000};
             g=new Business(f,rules);
             foreach(int id in devices) if(!g.Purchase(id)) throw new Exception("Nie można kupić "+id);
         }
@@ -78,7 +78,7 @@ static class LineTests
         check(true,"Zmierzona wydajność linii zgadza się z zapowiadaną na niskich i najwyższych poziomach");
 
         Reset(0,1,2,3,4,5,Farm.Thermostat,Farm.Width);
-        check(f.RowSize==3 && f.HopperLimit==60 && f.OilCost==36 && Math.Abs(g.PacketCost-1.56)<1e-9,"Szersza taśma niesie trzy sztuki, termostat oszczędza dziesiątą część oleju");
+        check(f.RowSize==3 && f.HopperLimit==60 && f.OilCost==36 && Math.Abs(g.PieceCost-1.56)<1e-9,"Szersza taśma niesie trzy sztuki, termostat oszczędza dziesiątą część oleju");
         int start=f.cash;
         Fill(20);
         for(int i=0;i<30;i++) { Run(1); if(i%7==0) { f=Reload(f); if(!f.Upgrade()) throw new Exception("Odczyt w ruchu"); g=new Business(f,rules); } }
@@ -138,7 +138,7 @@ static class LineTests
         f.Identify(ref f.hand);
         g.Withdraw();
         check(g.PourIn()==0 && f.grip.Present && f.hand.count==4,"Zamknięta chipsownia nie przyjmuje ziemniaków do leja");
-        f.workshop=true;
+        f.workshop=true; f.steps=6;
         check(g.PourIn()==1 && !f.grip.Present && f.hopper==1 && g.PourIn(true)==1 && g.PourIn()==3 && f.hopper==5 && f.Valid(),"Do leja trafia sztuka z dłoni, jedna z wiadra albo całe wiadro");
         f.loose.Add(new Loose {item=new Tuber {id=f.nextId++,grade=80}});
         int id=f.loose[0].item.id;

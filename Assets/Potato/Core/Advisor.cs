@@ -44,7 +44,7 @@ namespace Potato
         Choke lately;
         public Choke Weakest { get; private set; }
 
-        double Shipped => (double)f.sold+f.rawSold;
+        double Shipped => (double)f.sold+f.rawSold+f.goodsSold;
         void Watch(float dt)
         {
             if(flowClock<0)
@@ -113,6 +113,7 @@ namespace Potato
                 if(m!=null && m.Paid && !f.Done(m) && list.Count<3 && !list.Exists(t => t.buy.goal==m.goal && t.buy.id==m.id)) list.Add(new Tip(m,why));
             }
             if(f.mission<Campaign.Count) Add(Campaign.At(f.mission),"Cel kampanii");
+            if(f.workshop && !f.FullLine) Add(new Mission(0,Goal.Station,0,f.steps+1,""),"Droższy towar");
             Add(Remedy(),Weakest==Choke.Field?"Więcej ziemniaków":Weakest==Choke.Hopper?"Pusty lej":Weakest==Choke.Belt?"Zator na taśmie":"Za mało sprzedajesz");
             var rest=new List<Mission>();
             if(f.land<Farm.MaxBeds) rest.Add(new Mission(0,Goal.Land,0,f.land+1,""));
@@ -136,6 +137,7 @@ namespace Potato
                 case Goal.Buy: return f.owns[m.id]?Improve(m.id):Purchase(m.id);
                 case Goal.Raise: return Raise(m.id);
                 case Goal.Workshop: return OpenWorkshop();
+                case Goal.Station: return BuildStation();
                 case Goal.Recipe: return ChooseFlavor(m.id);
                 default: return false;
             }

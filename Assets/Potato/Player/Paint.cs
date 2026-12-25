@@ -10,16 +10,16 @@ namespace Potato
         Lock, Check, Goal, Crate, Clock, LeftClick, RightClick, Gear, Star, Switch, Warning,
         Shop, Chart, Cross, Next, Rise, Order, Save, Farm, Beetle, Peels, Pause, Count
     }
-    enum Art { Icons, Shop, Menu }
+    enum Art { Icons, Shop, Menu, Logo, Letter }
 
     // The only place that talks to IMGUI. Positions are in interface units, 1250 × 760 or more.
     // They are scaled here instead of through GUI.matrix, so text stays sharp at every resolution.
     static class Paint
     {
         const int Columns=10, Rows=12;
-        static readonly Texture2D[] art=new Texture2D[3];
+        static readonly Texture2D[] art=new Texture2D[5];
         static readonly GUIContent content=new GUIContent();
-        static GUIStyle regular,bold;
+        static GUIStyle regular,bold,hand;
         public static float Scale=1;
         public static bool Repaint => Event.current.type==EventType.Repaint;
 
@@ -30,6 +30,7 @@ namespace Potato
             for(int i=0;i<art.Length;i++) art[i]=Resources.Load<Texture2D>("Ui/"+(Art)i);
             regular=new GUIStyle {font=Resources.Load<Font>("Ui/Baloo2-Regular"),richText=false};
             bold=new GUIStyle {font=Resources.Load<Font>("Ui/Baloo2-Bold"),richText=false};
+            hand=new GUIStyle {font=Resources.Load<Font>("Ui/Caveat"),richText=false,wordWrap=true};
         }
         static Rect Pixels(float x,float y,float w,float h) => new Rect(x*Scale,y*Scale,w*Scale,h*Scale);
 
@@ -74,6 +75,16 @@ namespace Potato
             style.alignment=align;
             style.normal.textColor=color;
             GUI.Label(Pixels(x,y,w,h),text,style);
+        }
+        // Handwriting that wraps. Returns the height it takes.
+        public static float Written(float x,float y,float w,string text,float size,Color color)
+        {
+            hand.fontSize=Mathf.Max(1,Mathf.RoundToInt(size*Scale));
+            hand.normal.textColor=color;
+            content.text=text;
+            float tall=hand.CalcHeight(content,w*Scale)/Scale;
+            if(Repaint && color.a>0) GUI.Label(Pixels(x,y,w,tall),text,hand);
+            return tall;
         }
         public static bool Over(float x,float y,float w,float h) =>
             Cursor.visible && Pixels(x,y,w,h).Contains(Event.current.mousePosition);

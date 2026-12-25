@@ -209,6 +209,7 @@ namespace Potato
             m.Can(can,0,-.02f,.2f,.27f,.24f,Pine);
             m.Box(can,-.07f,.032f,.42f,.069f,.066f,.32f,Pine).localEulerAngles=Vector3.left*28;
         }
+        public void ShowHands(bool on) => SetVisible(arms,on);
         public void Animate(Target aim,float progress,bool moving)
         {
             float wave=Mathf.Sin(progress*Mathf.PI);

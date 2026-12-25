@@ -57,8 +57,18 @@ namespace Potato
             cam.farClipPlane=430;
             cam.clearFlags=skyPaint?CameraClearFlags.Skybox:CameraClearFlags.SolidColor;
             var extra=cam.GetUniversalAdditionalCameraData();
-            extra.renderPostProcessing=true;
+            extra.renderPostProcessing=detail>0;
             extra.dithering=true;
+            cam.allowMSAA=detail>0;
+        }
+        // 0 is the fastest picture, 2 the finest. Grass and shadows cost the most.
+        int detail=2;
+        public void Detail(int level)
+        {
+            detail=level;
+            sun.shadows=level==0?LightShadows.None:level==1?LightShadows.Hard:LightShadows.Soft;
+            SetVisible(grass,level>0);
+            if(seenBy) SetCamera(seenBy);
         }
 
         static Color Through(string dark,string dusk,string day,float daylight) => daylight<.5f?

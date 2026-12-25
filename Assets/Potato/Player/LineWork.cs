@@ -82,8 +82,8 @@ namespace Potato
                     "Lej   "+f.hopper+" / "+f.HopperLimit+"   •   przynieś surowe ziemniaki",0);
             }
             int take=game.PreviewPacks();
-            if(take>0) return ("Zabierz paczki   × "+take,.01f);
-            return (f.outCount==0?"Tutaj spadają gotowe paczki":!f.carrying?"Podnieś wiadro, żeby zabrać paczki":"Zwolnij miejsce w wiadrze",0);
+            if(take>0) return ("Zabierz   "+ProductName(f.Outbox)+"   × "+take,.01f);
+            return (f.outCount==0?"Tutaj spada gotowy towar":!f.carrying?"Podnieś wiadro, żeby zabrać towar":!f.hand.Empty && (int)f.hand.stage!=f.outStage?"Najpierw opróżnij wiadro":"Zwolnij miejsce w wiadrze",0);
         }
 
         // What the line needs from the player right now.
@@ -91,14 +91,14 @@ namespace Potato
         {
             if(!f.workshop) return (null,"");
             bool idle=f.OnLine==f.outCount;
-            if(f.outCount>0 && !f.autoPack && !f.DriverTakes(Farm.Goods.Packs) && (idle || f.OutBlocked)) return (yard.outbox,"Zabierz gotowe paczki   × "+f.outCount);
+            if(f.outCount>0 && !f.autoPack && !f.DriverTakes(Farm.Goods.Products) && (idle || f.OutBlocked)) return (yard.outbox,"Zabierz gotowy towar   × "+f.outCount);
             // A jam holds everything behind it, so it goes first. Then the longest queue,
             // where rows still on their way count a little less.
             int best=game.Bottleneck();
             if(best>=0 && !f.owns[best]) return (yard.stations[best],"Kręć korbą   •   "+rules.recipes[best].station);
             best=-1;
             float queue=0;
-            for(int i=Farm.Machines-1;i>=0;i--)
+            for(int i=f.steps-1;i>=0;i--)
             {
                 float rows=f.owns[i]?0:f.Queue(i)-(f.Waiting(i)?0:.5f);
                 if(rows>queue) { best=i; queue=rows; }
@@ -111,7 +111,7 @@ namespace Potato
         void LineSounds()
         {
             float Near(Vector3 at,float reach) => Mathf.Clamp01(1-Vector3.Distance(eye.transform.position,at)/reach);
-            sound.Sizzle(yard.Frying*Near(yard.stations[3].transform.position,7));
+            if(f.steps>3) sound.Sizzle(yard.Frying*Near(yard.stations[3].transform.position,7));
             if(game.Delivered==heardPackets) return;
             heardPackets=game.Delivered;
             float near=Near(yard.outbox.transform.position,8);

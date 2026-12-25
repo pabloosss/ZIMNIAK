@@ -9,7 +9,7 @@ namespace Potato
         // A card is named by its icon: an equipment ID, LandCard, or Icon.Level plus a level index.
         const int LandCard=8, FirstLevel=(int)Icon.Level;
         const int TopPage=0, FieldPage=1, StaffPage=2, MachinePage=3, SalePage=4, DronePage=5, FlavorPage=6, TownPage=7, FreshPage=8;
-        static readonly string[] shopTabs={"Polecane","Pole","Pracownicy","Chipsownia","Sprzedaż","Drony","Smaki","Miasto","Nowa farma"};
+        static readonly string[] shopTabs={"Polecane","Pole","Pracownicy","Przetwórnia","Sprzedaż","Drony","Smaki","Miasto","Nowa farma"};
         static readonly int[] tabIcons={
             (int)Icon.Star,LandCard,Farm.Worker,(int)Icon.Packed,(int)Icon.Coin,Farm.Drone,(int)Icon.Flavor+1,Farm.Fame,(int)Icon.Golden
         };
@@ -17,7 +17,7 @@ namespace Potato
             Hex("F6D77A"),Hex("A9D47C"),Hex("F0C17C"),Hex("8FD0C2"),Hex("F2B8A0"),Hex("B9CDF0"),Hex("F4B08A"),Hex("E8B7D0"),Hex("F6D77A")
         };
         static readonly string[] tabHints={
-            "Trzy zakupy, które teraz dadzą Ci najwięcej","Więcej ziemniaków i lżejsza praca na polu","Kto gdzie pracuje","Szybsza taśma i miejsce na paczki",
+            "Trzy zakupy, które teraz dadzą Ci najwięcej","Więcej ziemniaków i lżejsza praca na polu","Kto gdzie pracuje","Maszyny przy taśmie i miejsce na towar",
             "Kto sprzedaje za Ciebie i za ile","Latają nad polem i do miasta","Droższe paczki i codzienna moda","Umowy na paczki i skup obierek","Zacznij od nowa ze stałą premią"
         };
         static readonly int[][] catalog={
@@ -33,7 +33,7 @@ namespace Potato
         };
         // Tabs and single upgrades appear together with the chapters of the campaign,
         // so the shop never shows more than the player can make sense of.
-        static readonly int[] opensWith={0,0,3,1,1,3,4,2,5};
+        static readonly int[] opensWith={0,0,3,1,1,3,4,3,5};
         static readonly Dictionary<int,int> unlocks=Unlocks();
         static Dictionary<int,int> Unlocks()
         {
@@ -67,7 +67,7 @@ namespace Potato
         string AboutOf(int key) => key==LandCard?"Kolejne miejsce na ziemniaki.":
             key>=FirstLevel?rules.levels[key-FirstLevel].description:rules.machines[key].description;
         string NeedOf(int key) => key==LandCard?"":key<FirstLevel?f.owns[key]?"":game.MissingRequirement(key):
-            !f.workshop && Farm.LevelNeedsWorkshop(key-FirstLevel)?"Chipsownia":"";
+            f.steps<Farm.LevelStep(key-FirstLevel)?f.workshop?rules.recipes[Farm.LevelStep(key-FirstLevel)-1].station:"Przetwórnia":"";
         bool CanBuy(int key) => RankOf(key)<MaxOf(key) && f.cash>=CostOf(key) && NeedOf(key)=="";
         bool BuyCard(int key) => key==LandCard?game.BuyLand():key>=FirstLevel?game.Raise(key-FirstLevel):
             f.owns[key]?game.Improve(key):game.Purchase(key);
@@ -125,13 +125,14 @@ namespace Potato
             }
         }
         static string PerSecond(float n) => n.ToString("0.0",digits)+" szt./s";
-        static bool NeedsGarage(int page) => page==MachinePage || page==FlavorPage || page==TownPage;
+        // Machines that must stand before a page makes sense.
+        static int StepFor(int page) => page==MachinePage?1:page==FlavorPage?Farm.SaltStep:page==TownPage?Farm.Machines:0;
         // How many purchases on a page the player can make right now.
         int Affordable(int page)
         {
             int n=0;
-            if(!f.workshop && page==MachinePage) return f.cash>=rules.workshop?1:0;
-            if(!f.workshop && NeedsGarage(page)) return 0;
+            if(f.steps<StepFor(page)) return page==MachinePage && f.cash>=game.StationCost?1:0;
+            if(page==MachinePage && !f.FullLine && f.cash>=game.StationCost) n++;
             if(page==TownPage) for(int i=0;i<Farm.ContractCount;i++) if(game.PacksFor(i)>0) n++;
             if(page==FlavorPage) { for(int i=0;i<Farm.FlavorCount;i++) if(!f.recipes[i] && f.cash>=rules.flavors[i].cost) n++; }
             else if(page==TopPage) n=tips.FindAll(tip=>f.cash>=game.PriceOf(tip.buy)).Count;
@@ -217,14 +218,14 @@ namespace Potato
             Symbol(tabIcons[shopPage],x-4,y-3,40);
             Text(x+42,y,220,36,shopTabs[shopPage],24,bark,true);
             float left=x+60+Paint.Width(shopTabs[shopPage],24,true);
-            string hint=!f.workshop && NeedsGarage(shopPage)?"Najpierw otwórz garaż":tabHints[shopPage];
+            string hint=f.steps<StepFor(shopPage)?"Czeka na maszynę: "+rules.recipes[StepFor(shopPage)-1].station.ToLower():tabHints[shopPage];
             Text(left,y+3,x+664-left,34,hint,14,soft);
         }
 
         void ShopItems(float x,float y)
         {
             PageTitle(x,y);
-            if(!f.workshop && NeedsGarage(shopPage)) { WorkshopOffer(x,y); return; }
+            if(f.steps<StepFor(shopPage)) { StationOffer(x,y); return; }
             if(shopPage==TopPage) { TopItems(x,y); return; }
             if(shopPage==FlavorPage) { FlavorItems(x,y); return; }
             if(shopPage==TownPage) { TownItems(x,y); return; }
@@ -232,7 +233,11 @@ namespace Potato
             int first=0;
             if(shopPage==MachinePage)
             {
-                for(int i=0;i<Farm.Machines;i++) Motor(i,x+i*111,top);
+                for(int i=0;i<Farm.Machines;i++)
+                {
+                    if(i<f.steps) Motor(i,x+i*111,top);
+                    else if(StationCard(i,x+i*111,top)) return;
+                }
                 for(int i=0;i<Farm.Machines-1;i++) Symbol(Icon.Next,x+i*111+97,top+22,25);
                 first=Farm.Machines;
                 top+=146;
@@ -378,10 +383,10 @@ namespace Potato
             Heading(Farm.Width,x,y,"Taśma");
             Paint.Box(x,y+44,250,74,game.Weakest==Choke.Belt?Hex("FFE0CC"):Hex("F0D9A8"),11);
             Paragraph(x+12,y+50,226,64,LineAdvice(),15,bark,TextAnchor.MiddleLeft);
-            Row(x,y+128,"Ostatnia minuta",Mathf.RoundToInt((float)game.packed.PerMinute)+" pacz.",bark);
-            Row(x,y+154,"Koszt paczki",Money(game.PacketCost),bark);
+            Row(x,y+128,"Ostatnia minuta",Mathf.RoundToInt((float)game.packed.PerMinute)+" szt.",bark);
+            Row(x,y+154,"Koszt sztuki",Money(game.PieceCost),bark);
             Row(x,y+180,"Prąd dzisiaj",Zl(f.powerBill),bark);
-            Row(x,y+206,"Na regale",f.PacksStored+" / "+3*f.RackLimit,bark);
+            Row(x,y+206,"Na regale",f.GoodsStored+" / "+3*f.RackLimit,bark);
             Divider(x,y+244);
             Text(x,y+252,250,28,"Co działa samo",16,bark,true);
             LineSwitch(Farm.Intake,"Dosypywanie do leja",f.autoIntake,x,y+286);
@@ -436,8 +441,8 @@ namespace Potato
                 case Farm.Feeder: return !f.autoFeed?"Pauza":game.FeederReady?"Włączony":"Brak środków lub miejsca";
                 case Farm.Worker: return f.workerToCellar || !f.workshop?"Nosi plon do magazynu":"Nosi plon do leja";
                 case Farm.Intake: return f.autoIntake?"Włączony":"Pauza";
-                case 5: return f.autoPack?"Paczki idą na regał":"Paczki czekają w skrzyni";
-                case Farm.Courier: return !f.autoCourier?"Pauza":f.courierTimer==0?"Czeka na paczki":
+                case 5: return f.autoPack?"Towar idzie na regał":"Towar czeka w skrzyni";
+                case Farm.Courier: return !f.autoCourier?"Pauza":f.courierTimer==0?"Czeka na towar":
                     "Odbiór za "+Mathf.CeilToInt(game.CourierInterval-f.courierTimer)+" s";
                 case Farm.Driver: return DriverState();
                 default: return f.Active(i)?"Działa":"Pauza";

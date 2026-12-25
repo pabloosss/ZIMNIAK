@@ -43,7 +43,7 @@ namespace Potato
             for(int i=0;i<Farm.StockCount;i++)
             {
                 Batch lot=f.Stock(i);
-                if(lot.Empty || lot.stage!=Stage.Packed || lot.done!=0) continue;
+                if(lot.Empty || lot.stage==Stage.Raw) continue;
                 freight[i]=lot;
                 travelTime[i]=.001f;
             }
@@ -62,7 +62,7 @@ namespace Potato
             if(amount!=previousAmount || count!=previousCount)
             {
                 previousAmount=amount; previousCount=count;
-                receipt.text=count==0?"BRAK PACZEK":"WYSYŁKA   "+count+" szt.    +"+amount.ToString("#,0",System.Globalization.CultureInfo.InvariantCulture).Replace(',',' ')+" zł";
+                receipt.text=count==0?"BRAK TOWARU":"WYSYŁKA   "+count+" szt.    +"+amount.ToString("#,0",System.Globalization.CultureInfo.InvariantCulture).Replace(',',' ')+" zł";
             }
             for(int j=0;j<freight.Length;j++)
             {

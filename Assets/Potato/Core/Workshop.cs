@@ -8,21 +8,8 @@ namespace Potato
     {
         public bool workshop;
 
-        public static bool NeedsWorkshop(int id) => id>=0 && id<6 || id==Triple || id==Intake || id==Thermostat ||
-            id==Courier || id==Premium || id==Pallet || id==Kiosk ||
-            id==Width || id==Rack || id==Guard || id==Cargo || id==Fame || id==Starch ||
-            id==FirstHire || id==FirstHire+2;   // The store keeper and the belt operator
-        public static bool LevelNeedsWorkshop(int i) => i==Brand || i==Tuning || i==Grid || i==Orders;
         // Without a chip line there is nothing to keep raw potatoes for.
         public int RawKept => workshop?RawReserve:0;
-
-        bool WorkshopValid()
-        {
-            if(workshop) return true;
-            for(int i=0;i<EquipmentCount;i++) if(owns[i] && NeedsWorkshop(i)) return false;
-            for(int i=0;i<LevelCount;i++) if(levels[i]>0 && LevelNeedsWorkshop(i)) return false;
-            return flavor==0 && OnLine==0 && sold==0;
-        }
 
         // Fertilized potatoes bring half as much again. Golden potatoes raise this price too.
         public double RawPrice(Rules rules,int quality) =>
@@ -34,12 +21,7 @@ namespace Potato
 
     public sealed partial class Business
     {
-        public bool OpenWorkshop()
-        {
-            if(f.workshop || f.cash<rules.workshop) return false;
-            Invest(rules.workshop);
-            f.workshop=true;
-            return true;
-        }
+        // The garage opens together with its first machine.
+        public bool OpenWorkshop() => !f.workshop && BuildStation();
     }
 }

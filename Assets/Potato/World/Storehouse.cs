@@ -123,7 +123,7 @@ namespace Potato
             for(int i=0;i<bins.Length;i++)
             {
                 Batch stock=f.Stock(i);
-                int limit=stock.Empty || stock.stage==Stage.Packed?f.RackLimit:Farm.Capacity;
+                int limit=stock.Empty || stock.stage!=Stage.Raw?f.RackLimit:Farm.Capacity;
                 int key=stock.count*100000+stock.flavor*10000+(int)stock.stage*1000+stock.quality;
                 if(key!=binKeys[i] || shownRack!=f.RackLimit)
                 {
@@ -137,7 +137,7 @@ namespace Potato
             }
             shownRack=f.RackLimit;
             // The crates show the first 20 packets, cartons above them the rest.
-            int rank=f.Rank(Farm.Rack), stored=f.PacksStored;
+            int rank=f.Rank(Farm.Rack), stored=f.GoodsStored;
             for(int i=0;i<cartons.Length;i++)
             {
                 SetVisible(cartons[i],i<rank);
@@ -157,7 +157,7 @@ namespace Potato
             // The packer can top up an existing lot. Only the added packets travel.
             // If a customer has already taken some, show the current stock immediately.
             bool receiving=passView==incomingPacks && passTime>0 &&
-                f.Stock(incomingIndex).count==countAfterDelivery && f.Stock(incomingIndex).stage==Stage.Packed;
+                f.Stock(incomingIndex).count==countAfterDelivery && f.Stock(incomingIndex).stage!=Stage.Raw;
             cargo.Show(incomingPacks,receiving?packDelivery:default,root,
                 receiving?Travel(mouths[incomingIndex]-Vector3.up*.184f):Vector3.zero,1.32f);
             for(int i=0;i<bins.Length;i++)
@@ -207,7 +207,7 @@ namespace Potato
                         v.flight=v.duration=(automatic?.48f:.25f)+i*.012f;
                         v.arc=automatic?.16f:.29f;
                     }
-            if(moved.stage<=Stage.Peeled && moved.done==0) return;
+            if(moved.stage==Stage.Raw) return;
             packOrigin=from;
             passTime=.37f;
             intoPail=target==inHands;
@@ -219,12 +219,10 @@ namespace Potato
             for(int i=0;i<bins.Length;i++)
             {
                 var b=f.Stock(i);
-                if(b.Empty || b.stage>Stage.Peeled) continue;
+                if(b.Empty || b.stage!=Stage.Raw) continue;
                 for(int j=0;j<b.count;j++)
                 {
                     Tuber t=b.items[j];
-                    if(j<b.done) t.stage++;
-                    if(t.stage>Stage.Peeled) continue;
                     Vector3 pos=Cargo.TrayPoint(j,b.count)*1.32f-Vector3.up*.148f;
                     Place(t,mouths[i]+pos,Quaternion.Euler(3,t.id*61%360,2),.9f);
                 }

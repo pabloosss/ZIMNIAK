@@ -143,7 +143,7 @@ namespace Potato
             int jam=f.OutBlocked?-1:Bottleneck();
             if(jam>=0 && f.Waiting(jam) && !Taken(jam)) return jam;
             int best=-1;
-            for(int i=0;i<Farm.Machines;i++)
+            for(int i=0;i<f.steps;i++)
             {
                 if(!f.Waiting(i) || Taken(i)) continue;
                 if(best<0 || f.owns[best] && !f.owns[i] || f.owns[best]==f.owns[i] && MotorRate(i)<MotorRate(best)) best=i;
@@ -179,20 +179,21 @@ namespace Potato
 
         int StallBin()
         {
-            for(int i=0;i<Farm.StockCount;i++) if(ReadyToShip(f.Stock(i)) && Spare(f.Stock(i).flavor)>0) return i;
+            for(int i=0;i<Farm.StockCount;i++) if(ReadyToShip(f.Stock(i)) && Spare(f.Stock(i))>0) return i;
             return -1;
         }
         int StallJob() => StallBin()>=0 || f.rawStock.count>f.RawKept && Intact(f.rawStock)?0:-1;
-        // Packets first. Without them the seller offers potatoes that the line will not miss.
+        // Goods first. Without them the seller offers potatoes that the line will not miss.
         bool SellAtStall()
         {
-            int bin=StallBin(), money, packs=0;
+            int bin=StallBin(), money;
+            Batch lot=default;
             if(bin>=0)
             {
                 ref Batch stock=ref f.Bin(bin);
-                packs=Math.Min(StaffLoad,Math.Min(stock.count,Spare(stock.flavor)));
-                money=f.LotPrice(rules,new Batch(packs,stock.quality,Stage.Packed) {flavor=stock.flavor})+f.BonusAt(packs);
-                stock.count-=packs;
+                lot=new Batch(Math.Min(StaffLoad,Spare(stock)),stock.quality,stock.stage) {flavor=stock.flavor};
+                money=f.LotPrice(rules,lot)+(IsPacks(lot)?f.BonusAt(lot.count):0);
+                stock.count-=lot.count;
                 if(stock.count==0) stock=default;
                 if(DispatchQuote(out _)==0) f.courierTimer=0;
             }
@@ -205,7 +206,7 @@ namespace Potato
                 money=f.RawValue(rules,crop);
                 f.CountRaw(crop.count);
             }
-            RecordSale(money,packs);
+            RecordSale(money,lot);
             unattended+=money;
             return true;
         }

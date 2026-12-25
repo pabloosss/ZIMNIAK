@@ -84,6 +84,7 @@ namespace Potato.Editor
             sample.owns[5]=true;
             sample.autoPack=true;
             sample.workshop=true;
+            sample.steps=Farm.Machines;
             sample.hopper=4;
             sample.hopperGrades=360;
             sample.line.Add(new Row {count=2,quality=90,stage=Stage.Fried,at=Farm.Gate(4),prize=true});

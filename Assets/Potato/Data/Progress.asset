@@ -12,12 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2ff530729022b3175875787781536173, type: 3}
   m_Name: Progress
   m_EditorClassIdentifier:
-  workshop: 140
   land: 10
   landGrowth: 1.36
   levels:
   - label: "Marka"
-    description: "Droższe wszystkie paczki."
+    description: "Droższy cały towar."
     cost: 120
     max: 40
     growth: 1.42

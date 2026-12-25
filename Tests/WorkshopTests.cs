@@ -17,8 +17,9 @@ static class WorkshopTests
         int open=0;
         for(int i=0;i<Farm.EquipmentCount;i++)
         {
-            bool locked=Farm.NeedsWorkshop(i);
-            if(locked && (b.MissingRequirement(i)!="Chipsownia" || b.Purchase(i))) throw new Exception("Zakup przed otwarciem "+i);
+            int need=Farm.StepNeeded(i);
+            bool locked=need>0;
+            if(locked && (b.MissingRequirement(i)!=(need==1?"Przetwórnia":rules.recipes[need-1].station) || b.Purchase(i))) throw new Exception("Zakup przed otwarciem "+i);
             if(!locked && b.Purchase(i)) open++;
         }
         check(open==19 && f.Valid(),"Przed otwarciem działa sprzęt do pola i sprzedaży, a linia chipsów jest zablokowana");
@@ -45,22 +46,24 @@ static class WorkshopTests
         check(f.workshop && f.Upgrade(),"Otwarta chipsownia przechodzi przez zapis");
 
         // Chips must beat raw potatoes after all costs, at every grade that is not burnt and on every day.
+        f=new Farm{workshop=true,steps=6};
         b=new Business(f,rules);
-        check(Math.Abs(b.PacketCost-1.6)<1e-9,"Folia kosztuje 1 zł za paczkę, a olej i sól 60 groszy");
+        check(Math.Abs(b.PieceCost-1.6)<1e-9,"Folia kosztuje 1 zł za paczkę, a olej i sól 60 groszy");
         bool better=true;
         for(f.day=1;f.day<=4;f.day++)
-            for(int q=60;q<=100;q++) better&=f.PackPrice(rules,q)-b.PacketCost-.6>f.RawPrice(rules,q)*1.4;
+            for(int q=60;q<=100;q++) better&=f.PackPrice(rules,q)-b.PieceCost-.6>f.RawPrice(rules,q)*1.4;
         check(better,"Chipsy zostawiają więcej z każdego ziemniaka niż sprzedaż na surowo");
 
-        f=new Farm{workshop=true,land=3,stars=3,earned=15000};
+        f=new Farm{workshop=true,steps=6,land=3,stars=3,earned=15000};
         var next=f.Successor();
         check(!next.workshop && next.stars==4 && next.Valid() && Math.Abs(next.RawPrice(rules,90)-1.4)<1e-9,
             "Nowa farma znów zaczyna od ziemniaków, a złote ziemniaki podnoszą ich cenę");
 
-        var old=new Farm{version=7,cash=44,sold=12,order=1,levels=new[]{2,0,0,0,0,0},workshop=true};
+        var old=new Farm{version=7,cash=44,sold=12,order=1,levels=new[]{2,0,0,0,0,0},workshop=true,steps=6};
         old.owns[2]=true;
         var doc=JsonSerializer.SerializeToNode(old,Options).AsObject();
         doc.Remove("workshop");
+        doc.Remove("steps");
         f=doc.Deserialize<Farm>(Options);
         check(!f.workshop && f.Upgrade() && f.workshop && f.version==Farm.SaveVersion && f.cash==44 && f.owns[2] &&
             f.levels[0]==2 && f.order==1,"Zapis w formacie 7 zachowuje otwarty garaż i postęp");

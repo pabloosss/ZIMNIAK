@@ -12,7 +12,7 @@ namespace Potato
         List<Tip> tips=new List<Tip>();
 
         // The shop card of a purchase, or -1 when it has no "now and after".
-        static int TipKey(Mission m) => m.goal==Goal.Recipe || m.goal==Goal.Workshop?-1:MissionKey(m);
+        static int TipKey(Mission m) => m.goal==Goal.Recipe || m.goal==Goal.Workshop || m.goal==Goal.Station?-1:MissionKey(m);
         string TipTitle(Mission m)
         {
             int key=TipKey(m);
@@ -20,7 +20,7 @@ namespace Potato
             int level=RankOf(key)+1;
             return TitleOf(key)+(key!=LandCard && level>1?", poziom "+level:"");
         }
-        string TipHint(Mission m) => m.hint!=""?m.hint:TipKey(m)>=0?AboutOf(TipKey(m)):"";
+        string TipHint(Mission m) => m.hint!=""?m.hint:m.goal==Goal.Station?rules.recipes[m.amount-1].description:TipKey(m)>=0?AboutOf(TipKey(m)):"";
         // Recommends only what the shop already shows.
         void RefreshTips()
         {
@@ -33,7 +33,7 @@ namespace Potato
             if(i>=tips.Count) return;
             var m=tips[i].buy;
             if(f.cash<game.PriceOf(m)) { Notify("Brakuje "+Zl(game.PriceOf(m)-f.cash)+"   •   "+TipTitle(m)); return; }
-            if(m.goal==Goal.Workshop) { OpenWorkshop(); RefreshTips(); return; }
+            if(m.goal==Goal.Workshop || m.goal==Goal.Station) { BuyStation(); return; }
             if(game.Buy(m)) Purchased(MissionKey(m));
         }
         void TipKeys()
@@ -80,9 +80,9 @@ namespace Potato
                 float speed=game.LineThroughput;
                 int motors=0;
                 for(int i=0;i<Farm.Machines;i++) if(f.owns[i]) motors++;
-                Stage(Farm.Width,"Taśma",PerMinute(game.packed.PerMinute),speed>0?"może "+PerMinute(speed*60):"silniki "+motors+" z 6",
-                    speed>0?(float)game.packed.PerMinute/(speed*60):motors/6f,f.PeopleAt(Post.Belt));
-                Stage(Farm.Rack,"Regał",f.PacksStored+" / "+3*f.RackLimit,"z taśmy "+f.outCount+" / "+Farm.Capacity,(float)f.PacksStored/(3*f.RackLimit),0);
+                Stage(Farm.Width,"Taśma",PerMinute(game.packed.PerMinute),speed>0?"może "+PerMinute(speed*60):"silniki "+motors+" z "+f.steps,
+                    speed>0?(float)game.packed.PerMinute/(speed*60):(float)motors/f.steps,f.PeopleAt(Post.Belt));
+                Stage(Farm.Rack,"Regał",f.GoodsStored+" / "+3*f.RackLimit,"z taśmy "+f.outCount+" / "+Farm.Capacity,(float)f.GoodsStored/(3*f.RackLimit),0);
             }
             double made=f.workshop?game.packed.PerMinute:game.grown.PerMinute;
             Stage((int)Icon.Coin,"Sprzedaż",PerMinute(game.shipped.PerMinute),"+"+Zl(game.earning.PerMinute)+" / min",
@@ -129,7 +129,7 @@ namespace Potato
             Member(Farm.Drone,f.Collectors>1?"Drony × "+f.Collectors:"Dron",FlyerState(Farm.Drone),System.Array.Exists(f.droneTargets,id=>id>0));
             Member(Farm.Digger,"Kopaczka",!f.Active(Farm.Digger)?"Pauza":game.diggingBed>=0?"Kopie":"Czeka na plony",game.diggingBed>=0);
             Member(Farm.Courier,"Kurier",DeviceLabel(Farm.Courier),f.autoCourier && f.courierTimer>0);
-            Member(Farm.Kiosk,"Automat",!f.Active(Farm.Kiosk)?"Pauza":f.kioskTimer>0?"Sprzedaje":"Czeka na paczki",f.kioskTimer>0);
+            Member(Farm.Kiosk,"Automat",!f.Active(Farm.Kiosk)?"Pauza":f.kioskTimer>0?"Sprzedaje":"Czeka na towar",f.kioskTimer>0);
             if(n==0) return 0;
             if(draw) Rule(x,y,852);
             return 16+(n+4)/5*40;

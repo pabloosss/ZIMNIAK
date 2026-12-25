@@ -28,7 +28,7 @@ namespace Potato
             m.Box(shutter,0,-1.62f,-.13f,4.5f,1.36f,.08f,Pine);
             m.Box(shutter,0,-.92f,-.14f,4.62f,.08f,.11f,Gold);
             m.Box(shutter,0,-2.32f,-.14f,4.62f,.08f,.11f,Gold);
-            m.Sign(shutter,"CHIPSOWNIA",0,-1.36f,-.18f,.5f);
+            m.Sign(shutter,"PRZETWÓRNIA",0,-1.36f,-.18f,.46f);
             gatePrice=m.Sign(shutter,"",0,-1.94f,-.18f,.27f,Gold);
             gateLift=f.workshop?1:0;
             GateView(0);

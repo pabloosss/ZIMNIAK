@@ -36,7 +36,7 @@ namespace Potato
 
         static int MissionKey(Mission m) => m==null?-1:m.goal==Goal.Land?LandCard:m.goal==Goal.Buy?m.id:
             m.goal==Goal.Raise?FirstLevel+m.id:m.goal==Goal.Recipe?(int)Icon.Flavor+m.id:-1;
-        static int MissionPage(Mission m) => m==null?-1:m.goal==Goal.Recipe?FlavorPage:m.goal==Goal.Workshop?MachinePage:
+        static int MissionPage(Mission m) => m==null?-1:m.goal==Goal.Recipe?FlavorPage:m.goal==Goal.Workshop || m.goal==Goal.Station?MachinePage:
             m.goal==Goal.Star?FreshPage:m.goal==Goal.Contract?TownPage:MissionKey(m)>=0?PageFor(MissionKey(m)):-1;
         bool IsGoal(int key) => goalNow!=null && !f.Done(goalNow) && MissionKey(goalNow)==key;
         int MissionIcon(Mission m)
@@ -46,7 +46,10 @@ namespace Potato
                 case Goal.Dig: return (int)Icon.Raw;
                 case Goal.SellRaw: return (int)Icon.Coin;
                 case Goal.Feed: return Farm.Feeder;
-                case Goal.Workshop: case Goal.SellPacks: return (int)Icon.Packed;
+                case Goal.SellPacks: return (int)Icon.Packed;
+                case Goal.Goods: return (int)Icon.Washed;
+                case Goal.Workshop: return 0;
+                case Goal.Station: return m.amount-1;
                 case Goal.Order: return (int)Icon.Order;
                 case Goal.Star: return (int)Icon.Golden;
                 case Goal.Brush: return (int)Icon.Beetle;
@@ -65,7 +68,9 @@ namespace Potato
                 case Goal.Land: return m.amount==f.land+1?"Kup następną grządkę":"Miej "+Effect(LandCard,m.amount);
                 case Goal.Buy: return m.amount==1?"Kup: "+rules.machines[m.id].label:rules.machines[m.id].label+", poziom "+m.amount;
                 case Goal.Raise: return rules.levels[m.id].label+", poziom "+m.amount;
-                case Goal.Workshop: return "Otwórz chipsownię";
+                case Goal.Workshop: return "Otwórz garaż z myjką";
+                case Goal.Station: return "Postaw: "+rules.recipes[m.amount-1].station;
+                case Goal.Goods: return "Sprzedaj "+m.amount+" umytych ziemniaków";
                 case Goal.SellPacks: return "Sprzedaj "+m.amount+" paczek chipsów";
                 case Goal.Order: return m.amount==1?"Zrealizuj zamówienie":"Zrealizuj "+m.amount+" zamówień";
                 case Goal.Brush: return "Strząśnij stonkę z grządki";
@@ -76,7 +81,7 @@ namespace Potato
             }
         }
         // Where to go with the money.
-        string MissionPlace(Mission m) => m.goal==Goal.Workshop?"brama garażu":
+        string MissionPlace(Mission m) => m.goal==Goal.Workshop?"brama garażu":m.goal==Goal.Station?"skrzynia przy taśmie lub sklep":
             m.goal==Goal.Land?"tabliczka na polu lub sklep":"sklep SPRZĘT, "+shopTabs[MissionPage(m)];
 
         void CampaignPanel()

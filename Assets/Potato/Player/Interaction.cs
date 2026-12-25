@@ -70,7 +70,7 @@ namespace Potato
             Vector3 p=eye.WorldToViewportPoint(aim.transform.position);
             gainX=p.x; gainY=1-p.y;
         }
-        string FitError() => f.hand.done>0?"Dokończ rozpoczętą partię":
+        string FitError() =>
             f.hand.count>=f.PailLimit?"Wiadro jest pełne":"W wiadrze jest inny produkt";
         bool AimedThrow => aim && (aim.kind==Kind.Stock || aim.kind==Kind.Cellar || aim.kind==Kind.Hopper || aim.kind==Kind.Bucket && !f.carrying);
         bool ClearToCatch => aim.kind==Kind.Cellar?game.PreviewDeposit()>0:aim.kind==Kind.Hopper?game.PreviewPour()>0:
@@ -165,9 +165,9 @@ namespace Potato
                     yard.ShowShipment();
                     int orders=f.order, money=game.Dispatch();
                     sound.Store();
-                    Notify((f.order>orders?"Zamówienie zrealizowane!   ":"")+"Wysłano "+count+" paczek   +"+Zl(money));
+                    Notify((f.order>orders?"Zamówienie zrealizowane!   ":"")+"Wysłano "+count+" szt.   +"+Zl(money));
                 }
-                else Notify("Brak gotowych paczek na regale");
+                else Notify("Regał jest pusty");
                 waitRelease=true;
                 return;
             }
@@ -209,7 +209,7 @@ namespace Potato
                 progress=0; waitRelease=true;
                 return;
             }
-            if(aim && aim.kind==Kind.Station && !secondary)
+            if(aim && aim.kind==Kind.Station && aim.index<f.steps && !secondary)
             {
                 progress=0;
                 CrankInput(dt,tap || key,pressed && !waitRelease);

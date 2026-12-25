@@ -21,14 +21,14 @@ double Setting(string name) => double.Parse(File.ReadAllLines(Path.Combine(AppCo
     .First(x=>x.StartsWith("  "+name+": ")).Split(": ")[1],System.Globalization.CultureInfo.InvariantCulture);
 var rules = new Rules(Read<Product>("Products"), Read<Machine>("Machines"), Read<Recipe>("Recipes"),
     Read<Level>("Progress","levels"), Read<Flavor>("Progress","flavors"),
-    (int)Setting("workshop"), (int)Setting("land"), Setting("landGrowth"));
+    (int)Setting("land"), Setting("landGrowth"));
 int checks=0;
 void Check(bool valid, string name)
 {
     if (!valid) throw new Exception(name);
     Console.WriteLine($"OK {++checks}  {name}");
 }
-Farm f = new() {workshop=true,land=3,cash=18};
+Farm f = new() {workshop=true,steps=6,land=3,cash=18};
 Business b = new(f,rules);
 Check(!b.Sell() && !b.Purchase(0) && !b.Field(3), "Blokady startowe");
 Check(b.Field(0) && b.Field(0) && b.Field(0) && b.Field(0) && !b.Field(0), "Kopanie, sadzenie, woda, nawóz tylko raz");
@@ -83,7 +83,7 @@ Check(f.day==2 && f.income==0 && f.expenses==0 && f.todaySold==0 && f.sold==29,"
 f.version=0;
 Check(!f.Valid(),"Odrzucenie złej wersji");
 
-f=new Farm {workshop=true,land=3,cash=900};
+f=new Farm {workshop=true,steps=6,land=3,cash=900};
 b=new Business(f,rules);
 b.Purchase(Farm.Worker);
 f.workerToCellar=true;
@@ -101,7 +101,7 @@ f.carrying=false;
 Check(!b.Sell() && b.PourIn()==0,"Obowiązkowe wiadro");
 
 // Exercise backpressure, interrupted transfers and resuming after serialization.
-f=new Farm {workshop=true,land=6,cash=30000};
+f=new Farm {workshop=true,steps=6,land=6,cash=30000};
 b=new Business(f,rules);
 for(int i=0;i<8;i++) b.Purchase(i);
 f.workerToCellar=false;
@@ -140,7 +140,7 @@ Check(f.sold>400 && f.xp>100 && f.cash>start && paid>=f.cash-start,"80 minut sym
 Console.WriteLine($"Dostawy {f.xp}, sprzedane paczki {f.sold}, saldo początkowe {start} zł, końcowe {f.cash} zł.");
 
 Farm Restore(Farm data) => JsonSerializer.Deserialize<Farm>(JsonSerializer.Serialize(data,json),json);
-f=new Farm {workshop=true,land=3,version=1,hand=new Batch(3,90,Stage.Washed),crate=new Batch(4),workerLoad=new Batch(5)};
+f=new Farm {workshop=true,steps=6,land=3,version=1,hand=new Batch(3,90,Stage.Washed),crate=new Batch(4),workerLoad=new Batch(5)};
 f.owns[0]=true;
 f.slots=Enumerable.Range(0,6).Select(_=>new Slot()).ToArray();
 f.slots[0].batch=new Batch(4);
@@ -149,7 +149,7 @@ Check(f.Upgrade() && f.nextId==17 && f.hand.items.Length==3 && f.hand.items[0].s
 Check(f.Upgrade() && f.nextId==17,"Ponowny odczyt zachowuje identyfikatory");
 f.hand.items[0]=f.hand.items[1];
 Check(!f.Valid(),"Odrzucenie powtórzonej bulwy w zapisie");
-f=new Farm {workshop=true,land=3};
+f=new Farm {workshop=true,steps=6,land=3};
 b=new Business(f,rules);
 f.plots[0].soil=f.plots[1].soil=Soil.Ripe;
 f.plots[1].enriched=true;
@@ -180,7 +180,7 @@ Check(Business.ThroughRim(-.6f,.2f,0,.6f,-.2f,0) && !Business.ThroughRim(0,.1f,.
 f.carrying=true;
 int grab=f.loose[0].item.id;
 Check(b.Pick(grab,false) && Restore(f).grip.id==grab && Restore(f).Valid(),"Zapis ziemniaka trzymanego w prawej dłoni");
-f=new Farm {workshop=true,land=3};
+f=new Farm {workshop=true,steps=6,land=3};
 b=new Business(f,rules);
 f.plots[0].soil=Soil.Ripe;
 b.Field(0);
@@ -212,3 +212,4 @@ FarmExpansionTests.Run(rules,Check);
 GrowthTests.Run(rules,Check);
 WorkshopTests.Run(rules,Check);
 StaffTests.Run(rules,Check);
+StationTests.Run(rules,Check);

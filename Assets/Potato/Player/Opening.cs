@@ -3,75 +3,82 @@ using static Potato.Models;
 
 namespace Potato
 {
-    // The step from selling potatoes to making chips.
+    // The way from selling raw potatoes to making chips, one machine at a time.
     public sealed partial class Ranch
     {
-        static readonly string[] stepNames={"Mycie","Obieranie","Krojenie","Smażenie","Solenie","Pakowanie"};
-        static readonly string[] stepGoods={"","","","olej","sól","folia"};
-
-        bool OpenWorkshop()
+        // The garage opens with its first machine. The other five are bought one by one.
+        bool BuyStation()
         {
-            if(!game.OpenWorkshop()) return false;
+            bool first=!f.workshop;
+            if(!game.BuildStation()) return false;
             sound.Store();
+            yard.StationArrived();
+            RefreshTips();
+            goalNow=game.Advice();
             Save(false);
-            Notify("Chipsownia otwarta!   Wsyp ziemniaki do żółtego leja");
+            Notify(first?"Garaż otwarty!   Wsyp ziemniaki do żółtego leja":rules.recipes[f.steps-1].station+" stoi przy taśmie   •   "+rules.products[f.steps].label+" po "+Money(f.MadePrice(rules,95)));
             noticeLeft=5;
             return true;
         }
-        void WorkshopGoal(float x,float y)
+        // The next machine in the bottom right corner, until orders for packets take its place.
+        void StationGoal(float x,float y)
         {
-            bool ready=f.cash>=rules.workshop;
+            int cost=game.StationCost;
+            bool ready=f.cash>=cost;
             Card(x,y,310,88,dark);
-            Symbol(Icon.Packed,x+8,y+11,64);
-            Text(x+78,y+7,130,30,"Chipsownia",18,cream,true);
-            Text(x+190,y+7,106,30,Zl(rules.workshop),17,yellow,true,TextAnchor.MiddleRight);
-            Bar(x+78,y+42,218,16,(float)f.cash/rules.workshop,ready?good:yellow);
-            Text(x+78,y+59,218,23,ready?"Otwórz bramę garażu":"brakuje "+Zl(rules.workshop-f.cash),14,ready?good:muted,true);
-        }
-        void Offer(float x,float y,int icon,string title,double price,double cost,string note,Color tint)
-        {
-            Paint.Box(x,y,312,164,line,12);
-            Paint.Box(x+2.6f,y+2.6f,306.8f,158.8f,tint,10);
-            Symbol(icon,x+10,y+12,92);
-            Text(x+110,y+10,192,28,title,18,bark,true);
-            Row(x+110,y+42,192,"Cena",price);
-            Row(x+110,y+66,192,"Koszty",-cost);
-            Paint.Box(x+110,y+95,190,2.4f,fold,1);
-            Text(x+110,y+99,90,34,"Zostaje",17,bark,true);
-            Text(x+190,y+99,110,34,Money(price-cost),24,Hex("3F7F24"),true,TextAnchor.MiddleRight);
-            Text(x+12,y+134,290,24,note,13,soft,true,TextAnchor.MiddleCenter);
+            Symbol(f.steps,x+8,y+11,64);
+            Text(x+78,y+7,146,30,f.workshop?rules.recipes[f.steps].station:"Garaż z myjką",18,cream,true);
+            Text(x+206,y+7,90,30,Zl(cost),17,yellow,true,TextAnchor.MiddleRight);
+            Bar(x+78,y+42,218,16,(float)f.cash/cost,ready?good:yellow);
+            Text(x+78,y+59,218,23,ready?f.workshop?"Podejdź do skrzyni przy taśmie":"Otwórz bramę garażu":"brakuje "+Zl(cost-f.cash),14,ready?good:muted,true);
         }
         static string Money(double n) => n.ToString("0.0",digits)+" zł";
-        static void Row(float x,float y,float w,string title,double value)
+
+        // An empty place on the page of machines. True when the click has bought the machine.
+        bool StationCard(int i,float x,float y)
         {
-            Text(x,y,90,24,title,15,soft,true);
-            Text(x+80,y,w-82,24,value==0?"0 zł":Money(value).Replace("-","−"),16,value<0?brick:bark,true,TextAnchor.MiddleRight);
+            const float w=104;
+            bool next=i==f.steps, afford=next && f.cash>=game.StationCost, wanted=next && goalNow!=null && goalNow.goal==Goal.Station;
+            Sheet(x,y,w,138,next?Hex("FFF3CF"):Hex("E6D3AC"),wanted?yellow:afford?leaf:line,wanted||afford?4:2.6f);
+            Paint.Symbol(i,x+25,y+5,54,new Color(1,1,1,next?.85f:.3f));
+            Text(x+4,y+57,w-8,20,rules.recipes[i].station,14.5f,next?bark:soft,true,TextAnchor.MiddleCenter);
+            if(!next) { Symbol(Icon.Lock,x+w/2-15,y+88,30); return false; }
+            Text(x+4,y+75,w-8,18,"+"+Money(game.StationGain)+"/szt.",12.5f,Hex("3F7F24"),true,TextAnchor.MiddleCenter);
+            if(afford) return Button(x+8,y+98,w-16,31,Zl(game.StationCost),true,leaf) && BuyStation();
+            Paint.Box(x+8,y+98,w-16,29,Hex("B99763"),9);
+            Paint.Box(x+10,y+100,w-20,25,fold,7);
+            float part=Mathf.Clamp01((float)f.cash/game.StationCost)*(w-20);
+            if(part>8) Paint.Box(x+10,y+100,part,25,Hex("F2CE77"),7);
+            Text(x+12,y+98,w-24,28,Zl(game.StationCost),14.5f,bark,true,TextAnchor.MiddleCenter);
+            return false;
         }
-        void WorkshopOffer(float x,float y)
+
+        // The whole ladder from a raw potato to a packet, shown until the page has the machine it needs.
+        void StationOffer(float x,float y)
         {
             Sheet(x,y+44,664,533,sheet,line);
-            Text(x+20,y+54,624,38,"Rób chipsy zamiast sprzedawać surowe",24,bark,true,TextAnchor.MiddleCenter);
-            Paragraph(x+40,y+92,584,42,"Z jednego ziemniaka powstaje jedna paczka. Sprzedasz ją drożej, ale zapłacisz za materiały i sam zakręcisz sześcioma maszynami na taśmie albo kupisz do nich silniki.",14,soft,TextAnchor.UpperCenter);
-            Offer(x+14,y+142,(int)Icon.Raw,"Ziemniak",f.RawPrice(rules,100),0,"Jakość od 95. Sprzedajesz od razu.",Hex("F0D9A8"));
-            Offer(x+338,y+142,(int)Icon.Packed,"Paczka chipsów",f.PackPrice(rules,100),game.PacketCost,"Jakość od 95. Praca przy taśmie.",Hex("DCEBBE"));
-            for(int i=0;i<6;i++)
+            Text(x+20,y+54,624,38,"Od ziemniaka do paczki chipsów",24,bark,true,TextAnchor.MiddleCenter);
+            Paragraph(x+50,y+92,564,42,"Każda maszyna podnosi cenę tego samego ziemniaka. Kupujesz je po kolei, a towar sprzedajesz już od pierwszej.",14.5f,soft,TextAnchor.UpperCenter);
+            double best=f.PackPrice(rules,95);
+            for(int i=0;i<=Farm.Machines;i++)
             {
-                float left=x+16+i*107;
-                double cost=game.MaterialCost(i);
-                Paint.Box(left,y+322,97,122,Hex("F0D9A8"),10);
-                Symbol(i,left+15,y+326,66);
-                Text(left+3,y+392,91,24,stepNames[i],14,bark,true,TextAnchor.MiddleCenter);
-                Text(left+3,y+414,91,22,cost>0?stepGoods[i]+" "+Money(cost):"bez kosztu",13,cost>0?brick:soft,true,TextAnchor.MiddleCenter);
-                if(i<5) Symbol(Icon.Next,left+89,y+350,27);
+                // Steps of a staircase: the higher, the more expensive.
+                double price=f.GoodsPrice(rules,(Stage)i,95);
+                float left=x+15+i*91, tall=62+128*(float)(price/best), top=y+430-tall;
+                bool have=i<=f.steps, next=i==f.steps+1;
+                Paint.Box(left,top,86,tall+34,next?yellow:line,11);
+                Paint.Box(left+3,top+3,80,tall+28,have?Hex("DCEBBE"):next?Hex("FFF3CF"):Hex("EAD9B4"),9);
+                Paint.Symbol((int)Icon.Raw+i,left+13,top+5,60,have || next?Color.white:new Color(1,1,1,.55f));
+                Text(left+2,top+63,82,24,Money(price),16.5f,have?Hex("3F7F24"):bark,true,TextAnchor.MiddleCenter);
+                Text(left+2,y+437,82,22,i==0?"z pola":rules.recipes[i-1].station,13,have?bark:soft,true,TextAnchor.MiddleCenter);
+                if(have && i>0) Symbol(Icon.Star,left+58,top-12,26);
             }
-            Text(x+20,y+448,624,24,"Koszty jednej paczki. Silniki zużywają też prąd.",13.5f,soft,false,TextAnchor.MiddleCenter);
-            bool ready=f.cash>=rules.workshop;
-            if(!ready)
-            {
-                Bar(x+132,y+482,400,16,(float)f.cash/rules.workshop,yellow);
-                Text(x+132,y+500,400,24,"brakuje "+Zl(rules.workshop-f.cash),14,soft,true,TextAnchor.MiddleCenter);
-            }
-            if(Button(x+132,y+(ready?496:526),400,ready?56:42,"Otwórz chipsownię   "+Zl(rules.workshop),ready,yellow,ready?(int)Icon.Coin:(int)Icon.Lock) && OpenWorkshop())
+            Text(x+20,y+470,624,22,"Cena za sztukę o jakości od 95. Olej, przyprawy i folia kosztują razem 1,6 zł.",13,soft,false,TextAnchor.MiddleCenter);
+            int cost=game.StationCost;
+            bool ready=f.cash>=cost;
+            if(!ready) Bar(x+132,y+500,400,14,(float)f.cash/cost,yellow);
+            string name=f.workshop?"Postaw: "+rules.recipes[f.steps].station:"Otwórz garaż z myjką";
+            if(Button(x+132,y+(ready?500:520),400,ready?58:46,name+"   "+(ready?Zl(cost):"brakuje "+Zl(cost-f.cash)),ready,yellow,ready?(int)Icon.Coin:(int)Icon.Lock) && BuyStation())
                 UpdateEquipment(0);
         }
     }

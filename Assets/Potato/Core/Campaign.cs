@@ -2,7 +2,7 @@ using System;
 
 namespace Potato
 {
-    public enum Goal { Dig, SellRaw, Feed, Land, Buy, Raise, Workshop, SellPacks, Order, Recipe, Star, Brush, Contract, Peels }
+    public enum Goal { Dig, SellRaw, Feed, Land, Buy, Raise, Workshop, SellPacks, Order, Recipe, Star, Brush, Contract, Peels, Goods, Station }
 
     // One step of the campaign: something to do or to buy, and why it is worth it.
     public sealed class Mission
@@ -12,13 +12,13 @@ namespace Potato
         public readonly string hint;
         public Mission(int part, Goal what, int which, int count, string why, int prize=0)
         { chapter=part; goal=what; id=which; amount=count; hint=why; reward=prize; }
-        public bool Paid => goal==Goal.Land || goal==Goal.Buy || goal==Goal.Raise || goal==Goal.Workshop || goal==Goal.Recipe;
+        public bool Paid => goal==Goal.Land || goal==Goal.Buy || goal==Goal.Raise || goal==Goal.Workshop || goal==Goal.Station || goal==Goal.Recipe;
     }
 
     public static class Campaign
     {
         public static readonly string[] Chapters={
-            "Jedna grządka","Małe pole","Pierwsze chipsy","Maszyny zamiast rąk","Pole bez rąk","Eskadra dronów","Duża farma","Imperium"
+            "Jedna grządka","Małe pole","Od ziemniaka do chipsa","Maszyny zamiast rąk","Pole bez rąk","Eskadra dronów","Duża farma","Imperium"
         };
         static readonly Mission[] missions=
         {
@@ -34,28 +34,34 @@ namespace Potato
             new Mission(1,Goal.Buy,Farm.Pail,1,"Trzydzieści ziemniaków zamiast dwudziestu na jeden kurs."),
             new Mission(1,Goal.Buy,Farm.Boots,1,"Mniej czasu na chodzenie między polem a skupem."),
             new Mission(1,Goal.Raise,Farm.Compost,1,"Każda grządka da o jednego ziemniaka więcej."),
-            new Mission(1,Goal.Workshop,0,1,"Paczka chipsów jest warta kilka razy więcej niż ziemniak."),
+            new Mission(1,Goal.Workshop,0,1,"W środku czeka taśma i pierwsza maszyna: myjka. Za umyte ziemniaki skup płaci więcej."),
 
-            new Mission(2,Goal.SellPacks,0,5,"Wsyp ziemniaki do leja i kręć korbami. Klikaj, gdy wskaźnik jest na zielonym.",15),
+            new Mission(2,Goal.Goods,0,6,"Wsyp ziemniaki do leja i kręć korbą. Klikaj, gdy wskaźnik jest na zielonym. Umyte zanieś do skupu.",10),
+            new Mission(2,Goal.Station,0,2,"Dostawisz ją do taśmy za myjką. Obrane ziemniaki są jeszcze droższe."),
             new Mission(2,Goal.Buy,Farm.Triple,1,"Każdy obrót korby przepuści dwa rzędy zamiast jednego."),
+            new Mission(2,Goal.Peels,0,10,"Obierki wpadają do beczki obok leja. Podejdź i oddaj je rolnikowi za parę złotych.",10),
+            new Mission(2,Goal.Station,0,3,"Plasterki biorą restauracje. Płacą więcej niż za całe ziemniaki."),
+            new Mission(2,Goal.Buy,Farm.Width,1,"Trzy ziemniaki w każdym rzędzie. Więcej towaru z tej samej pracy."),
+            new Mission(2,Goal.Station,0,4,"Z plasterków powstają chrupiące chipsy. Od teraz zużywasz olej."),
+            new Mission(2,Goal.Raise,Farm.Brand,1,"Marka podnosi cenę wszystkiego, co schodzi z taśmy."),
+            new Mission(2,Goal.Station,0,5,"Sól, a później papryka, ser i trufla. Tu dodajesz smaki."),
+            new Mission(2,Goal.Station,0,6,"Ostatnia maszyna. Paczki możesz wysyłać na zamówienia i do miasta."),
+            new Mission(2,Goal.SellPacks,0,5,"Twoje pierwsze własne chipsy w paczkach.",25),
             new Mission(2,Goal.Order,0,1,"Każda sprzedana paczka liczy się do zamówienia w prawym dolnym rogu.",20),
-            new Mission(2,Goal.Peels,0,20,"Obierki wpadają do beczki obok leja. Podejdź i oddaj je rolnikowi za parę złotych.",15),
-            new Mission(2,Goal.Buy,Farm.Width,1,"Trzy ziemniaki w każdym rzędzie. Więcej paczek z tej samej pracy."),
-            new Mission(2,Goal.Raise,Farm.Brand,1,"Marka podnosi cenę wszystkich paczek."),
 
             new Mission(3,Goal.Land,0,6,"Dwa pełne pola wykarmią maszyny."),
             new Mission(3,Goal.Brush,0,3,"Pasiasta stonka zjada ziemniaki z grządki. Podejdź i strząśnij ją, zanim plon dojrzeje.",30),
             new Mission(3,Goal.Buy,0,1,"Pierwsza maszyna bez korby. Silnik kręci sam, póki w leju są ziemniaki."),
             new Mission(3,Goal.Buy,1,1,"Dwie maszyny z głowy. Obrane ziemniaki same dojadą do krajalnicy."),
             new Mission(3,Goal.Buy,2,1,"Pół taśmy pracuje już bez Ciebie."),
-            new Mission(3,Goal.Buy,Farm.Driver,1,"Sam zabiera paczki z taśmy i regału. W mieście dostaje o 20% więcej niż w skupie."),
+            new Mission(3,Goal.Buy,Farm.Driver,1,"Sam zabiera towar z taśmy i regału. W mieście dostaje o 20% więcej niż w skupie."),
             new Mission(3,Goal.Buy,Farm.Drone,1,"Zbiera ziemniaki rozsypane obok grządek i w całym obejściu, prosto do magazynu."),
-            new Mission(3,Goal.Buy,Farm.FirstHire,1,"Dosypuje ziemniaki do leja i odkłada paczki na regał. Klawisz K otwiera okno pracowników."),
+            new Mission(3,Goal.Buy,Farm.FirstHire,1,"Dosypuje ziemniaki do leja i odkłada towar na regał. Klawisz K otwiera okno pracowników."),
             new Mission(3,Goal.Buy,Farm.Worker,1,"Maja sama sadzi, zbiera i nosi plon do magazynu."),
             new Mission(3,Goal.Buy,3,1,"Chipsy same wypływają z oleju."),
             new Mission(3,Goal.Buy,4,1,"Została już tylko jedna korba."),
             new Mission(3,Goal.Buy,5,1,"Cała taśma jedzie sama i nabiera rozpędu: do 30% szybciej."),
-            new Mission(3,Goal.Buy,Farm.Rack,1,"Dwa razy więcej miejsca na paczki. Taśma nie staje, gdy kierowca jest w mieście."),
+            new Mission(3,Goal.Buy,Farm.Rack,1,"Dwa razy więcej miejsca na towar. Taśma nie staje, gdy kierowca jest w mieście."),
             new Mission(3,Goal.Buy,Farm.Intake,1,"Ziemniaki z magazynu same wjadą do leja."),
             new Mission(3,Goal.Buy,Farm.Courier,1,"Zabiera to, czego nie zdąży zawieźć kierowca. Po zwykłej cenie, ale cały regał naraz."),
 
@@ -128,6 +134,8 @@ namespace Potato
                 case Goal.Buy: return Rank(m.id);
                 case Goal.Raise: return levels[m.id];
                 case Goal.Workshop: return workshop?1:0;
+                case Goal.Station: return steps;
+                case Goal.Goods: return (int)Math.Min(MaxCash,(long)goodsSold+sold);
                 case Goal.SellPacks: return sold;
                 case Goal.Order: return order;
                 case Goal.Recipe: return recipes[m.id]?1:0;
@@ -157,7 +165,7 @@ namespace Potato
                 case Goal.Land: return LandCost;
                 case Goal.Buy: return PriceOf(m.id);
                 case Goal.Raise: return LevelCost(m.id);
-                case Goal.Workshop: return rules.workshop;
+                case Goal.Workshop: case Goal.Station: return StationCost;
                 case Goal.Recipe: return rules.flavors[m.id].cost;
                 default: return 0;
             }
@@ -172,6 +180,7 @@ namespace Potato
                 case Goal.Buy: price=PriceAt(m.id,m.amount-1); break;
                 case Goal.Raise: price=LevelPrice(m.id,m.amount-1); break;
                 case Goal.Workshop: price=rules.workshop; break;
+                case Goal.Station: price=rules.recipes[m.amount-1].cost; break;
                 case Goal.Recipe: price=rules.flavors[m.id].cost; break;
             }
             return m.reward>0?m.reward:Math.Max(2,price/10);

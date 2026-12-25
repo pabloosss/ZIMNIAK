@@ -16,14 +16,14 @@ MonoBehaviour:
   - label: "Ziemniaki"
     price: 1
   - label: "Umyte ziemniaki"
-    price: 0
+    price: 1.8
   - label: "Obrane ziemniaki"
-    price: 0
+    price: 2.3
   - label: "Plasterki"
-    price: 0
+    price: 2.8
   - label: "Chipsy bez soli"
-    price: 0
+    price: 3.5
   - label: "Solone chipsy"
-    price: 0
+    price: 4
   - label: "Paczki chipsów"
     price: 5

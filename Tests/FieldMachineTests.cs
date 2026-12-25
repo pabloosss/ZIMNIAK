@@ -8,7 +8,7 @@ public static class FieldMachineTests
     public static void Run(Rules rules, Action<bool,string> check)
     {
         float plant=rules.machines[Farm.Planter].seconds;
-        var f=new Farm {workshop=true,land=3,cash=30};
+        var f=new Farm {workshop=true,steps=6,land=3,cash=30};
         var game=new Business(f,rules);
         f.autoPlant=f.autoFeed=true;
         f.plots[0].soil=Soil.Wet;
@@ -55,7 +55,7 @@ public static class FieldMachineTests
         check(f.cash==18 && f.plots[0].enriched && f.plots[2].soil==Soil.Planted,
             "Zwolnienie miejsca w magazynie wznawia pracę pola");
 
-        f=new Farm {workshop=true,land=3,cash=50,autoPlant=true};
+        f=new Farm {workshop=true,steps=6,land=3,cash=50,autoPlant=true};
         f.owns[Farm.Planter]=true;
         f.extra[Farm.Planter]=5;
         game=new Business(f,rules);
@@ -64,7 +64,7 @@ public static class FieldMachineTests
         f.land=9;
         check(f.FieldRate==1.5f,"Maszyny polowe przyspieszają z każdym kolejnym polem");
 
-        f=new Farm {workshop=true,land=3,cash=50, autoPlant=true, autoFeed=true};
+        f=new Farm {workshop=true,steps=6,land=3,cash=50, autoPlant=true, autoFeed=true};
         f.owns[Farm.Planter]=f.owns[Farm.Feeder]=f.owns[Farm.Sprinkler]=true;
         game=new Business(f,rules);
         for(int i=0;i<60;i++) { game.Tick(.25f); game.TickFieldMachines(.25f,-1); }

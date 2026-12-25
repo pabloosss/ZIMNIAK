@@ -33,7 +33,7 @@ namespace Potato
                 {
                     if(empty<0) empty=i;
                 }
-                else if(ReadyToShip(stock) && stock.flavor==packs.flavor && stock.count<f.RackLimit) return i;
+                else if(ReadyToShip(stock) && Alike(stock,packs) && stock.count<f.RackLimit) return i;
             }
             return empty;
         }

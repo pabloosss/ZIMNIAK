@@ -1,29 +1,29 @@
-# Potato Empire 0.5.0
+# Potato Empire 0.6.0
 
-Jednoosobowy symulator farmy i produkcji chipsów na PC. Zaczynasz z **5 zł**, jedną grządką i wiadrem na **20 ziemniaków**. Sprzedajesz ziemniaki po złotówce, dokupujesz grządki, a za **140 zł** otwierasz w garażu chipsownię. Z czasem prowadzisz dziesięć pól, zatrudniasz pięcioro pracowników i kierowcę, i automatyzujesz wszystko od sadzenia po wysyłkę.
+Jednoosobowy symulator farmy i produkcji chipsów na PC. Zaczynasz z **5 zł**, jedną grządką i wiadrem na **20 ziemniaków**. Sprzedajesz ziemniaki po złotówce, dokupujesz grządki, a za **80 zł** otwierasz garaż dziadka z pierwszą maszyną. Pięć następnych kupujesz po kolei i z każdą sprzedajesz droższy towar, od umytych ziemniaków po paczki chipsów. Z czasem prowadzisz dziesięć pól, zatrudniasz pięcioro pracowników i kierowcę, i automatyzujesz wszystko od sadzenia po wysyłkę.
 
 **Nie wiesz, co dalej?** Panel w lewym górnym rogu pokazuje następny krok kampanii, jego cenę i miejsce zakupu.
 
 ## Instrukcja gry
 
-[Uruchomienie](#uruchomienie-na-pc) · [Pierwsza sprzedaż](#pierwsza-partia) · [Sterowanie](#sterowanie) · [Taśma w chipsowni](#taśma-w-chipsowni) · [Pola](#rozbudowa-gospodarstwa) · [Magazyn](#magazyn-przy-polu) · [Regał i wysyłka](#regał-i-wysyłka) · [Sklep](#ulepszenia-i-automatyzacja) · [Pracownicy](#pracownicy) · [Plan pod Tabem](#plan-farmy-pod-tabem) · [Rozwój](#rozwój-smaki-i-złote-ziemniaki) · [Pomoc](#gdy-produkcja-stoi) · [Zapis](#zapis)
+[Uruchomienie](#uruchomienie-na-pc) · [Pierwsza sprzedaż](#pierwsza-partia) · [Sterowanie](#sterowanie) · [Taśma w przetwórni](#taśma-w-przetwórni) · [Pola](#rozbudowa-gospodarstwa) · [Magazyn](#magazyn-przy-polu) · [Regał i wysyłka](#regał-i-wysyłka) · [Sklep](#ulepszenia-i-automatyzacja) · [Pracownicy](#pracownicy) · [Plan pod Tabem](#plan-farmy-pod-tabem) · [Rozwój](#rozwój-smaki-i-złote-ziemniaki) · [Pomoc](#gdy-produkcja-stoi) · [Zapis](#zapis)
 
 **Droga ziemniaka**
 
 Na początku: grządka → wiadro → **SKUP**
 
-Po otwarciu chipsowni: grządka → wiadro → lej → taśma z sześcioma maszynami → skrzynia z paczkami → **SKUP**
+Po otwarciu garażu: grządka → wiadro → lej → taśma z tyloma maszynami, ile masz → skrzynia z towarem → **SKUP**
 
 Pierwszą partię zanieś prosto z pola do skupu. Jeśli chcesz najpierw zebrać więcej plonów, w magazynie na lewo od grządek masz **100 miejsc** na nieobrane ziemniaki.
 
-[Sprawdź ceny i efekty wszystkich ulepszeń](GAME_DESIGN.md#ulepszenia-w-wersji-050)
+[Sprawdź ceny i efekty wszystkich ulepszeń](GAME_DESIGN.md#ulepszenia-w-wersji-060)
 
 ## Uruchomienie na PC
 
 1. Pobierz [projekt Unity w pliku ZIP](https://github.com/pabloosss/ZIMNIAK/archive/refs/heads/main.zip) i rozpakuj archiwum. Możesz też sklonować repozytorium.
 2. W Unity Hub dodaj folder zawierający jednocześnie `Assets`, `Packages` i `ProjectSettings`. Wybierz Unity **6000.2.5f1**. Przy pierwszym imporcie edytor pobierze pakiety, w tym URP 17.
 3. Poczekaj na kompilację i utworzenie ustawień renderowania. Otwórz scenę [Farma.unity](Assets/Scenes/Farma.unity) w folderze **Assets → Scenes** i kliknij **Play**. Świat powstaje w chwili startu. Przed włączeniem Play scena zawiera kontroler gry.
-4. Kliknij widok Game, aby przejąć mysz. Po ponownym uruchomieniu gra odtwarza zapis. Nową rozgrywkę można rozpocząć w menu Esc.
+4. Kliknij widok Game, aby przejąć mysz. Na ekranie tytułowym wybierz **Nowa gra** albo **Kontynuuj**.
 
 Jeżeli po imporcie w projekcie brakuje ustawień URP, wybierz **Potato Empire → Przygotuj projekt**. Od wersji 0.2.1 to samo polecenie włącza liniową przestrzeń kolorów, poświatę i miękkie cienie w zagłębieniach. Dzieje się to samo przy pierwszym otwarciu, dlatego Unity może raz przetworzyć tekstury na nowo. Do zbudowania wersji Windows wybierz File → Build Settings → PC, Mac & Linux Standalone → Windows → Build. Scena Farma jest już na liście.
 
@@ -34,22 +34,25 @@ Na początek wystarczy jedna grządka odmiany **Złota**. LPM i PPM oznaczają l
 1. **Posadź.** Wyceluj w grządkę przed sobą. Kliknij LPM, żeby przekopać ziemię. Przytrzymaj LPM lub E, wyceluj w bruzdę i puść przycisk. Sadzeniaki kosztują 1 zł.
 2. **Podlej i użyźnij.** Przytrzymaj LPM lub E i przeprowadź strumień przez trzy bruzdy. Kiedy ziemia ściemnieje i pojawi się podpowiedź o nawozie, kliknij jeszcze raz. Nawóz kosztuje 1 zł. Od podlania do zbioru miną 22 sekundy.
 3. **Zbierz pięć ziemniaków.** Gdy na tablicy zaświeci się złota lampka, przytrzymaj LPM lub E i puść. Krótkie naciśnięcie zostawi bulwy blisko grządki. Ruch myszą w górę wyrzuci je dalej. Przytrzymaj E i przesuń celownik po ziemniakach, żeby zebrać je do wiadra.
-4. **Sprzedaj ziemniaki.** Zanieś wiadro do czerwonego stoiska **SKUP** i naciśnij E. Zwykły ziemniak kosztuje 1 zł, a nawożony 1,50 zł. Pasek w prawym dolnym rogu pokazuje, ile brakuje do chipsowni.
-5. **Otwórz chipsownię.** Kupuj kolejne grządki przy tabliczce na polu i pierwszy sprzęt w sklepie. Gdy masz 140 zł, podejdź do drewnianej bramy garażu i naciśnij E. Możesz też kliknąć przycisk w sklepie **SPRZĘT**, w zakładce **Chipsownia**. Znajdziesz tam porównanie zysku z ziemniaka i z paczki.
-6. **Uruchom taśmę.** W garażu wyceluj w żółty lej po lewej i naciśnij E. Ziemniaki same wjadą na taśmę i staną przed pierwszą maszyną.
-7. **Kręć korbami.** Podejdź do myjki i klikaj LPM, gdy wskaźnik jest na zielonym polu. Potem przejdź do obieraczki, krajalnicy, frytkownicy, solniczki i pakowarki. Po prawej stronie spadną gotowe paczki. Zabierz je klawiszem E.
-8. **Sprzedaj paczki.** Z paczkami w wiadrze wróć do **SKUPU**. Sprawdź wycenę i naciśnij E. W niebieskim sklepie **SPRZĘT** znajdziesz pierwsze maszyny.
+4. **Sprzedaj ziemniaki.** Zanieś wiadro do czerwonego stoiska **SKUP** i naciśnij E. Zwykły ziemniak kosztuje 1 zł, a nawożony 1,50 zł. Pasek w prawym dolnym rogu pokazuje, ile brakuje do garażu z myjką.
+5. **Otwórz garaż.** Kupuj kolejne grządki przy tabliczce na polu i pierwszy sprzęt w sklepie. Gdy masz 80 zł, podejdź do drewnianej bramy garażu i naciśnij E. W środku stoi taśma z pierwszą maszyną, myjką.
+6. **Umyj ziemniaki.** Wyceluj w żółty lej po lewej i naciśnij E. Podejdź do myjki i klikaj LPM, gdy wskaźnik jest na zielonym polu. Czyste ziemniaki wpadną do skrzyni po prawej. Zabierz je klawiszem E i sprzedaj w **SKUPIE**.
+7. **Kupuj następne maszyny.** Przy taśmie czeka skrzynia z nazwą i ceną kolejnej maszyny. Naciśnij przy niej E albo kup ją w sklepie **SPRZĘT**, w zakładce **Przetwórnia**. Kręcisz nią tak samo jak myjką.
+8. **Zapakuj chipsy.** Szósta maszyna, pakowarka, robi paczki. Od tej chwili przyjmujesz zamówienia i umowy z miastem.
 
-**Czy chipsy się opłacają?** Z jednego ziemniaka powstaje jedna paczka. Pierwszego dnia, przy najwyższej jakości i 5 sztukach:
+**Czy przerabianie się opłaca?** Każda maszyna podnosi cenę tego samego ziemniaka. Ceny pierwszego dnia, przy jakości od 95:
 
-| | Surowe ziemniaki | Paczki chipsów |
-| --- | ---: | ---: |
-| Sprzedaż | 7 zł | 35 zł |
-| Sadzenie i nawóz | 2 zł | 2 zł |
-| Olej 2 zł, sól 1 zł, folia 5 × 1 zł | – | 8 zł |
-| Zostaje | **5 zł** | **25 zł** |
+| Towar | Potrzebna maszyna | Cena maszyny | Cena za sztukę | Materiały na sztukę |
+| --- | --- | ---: | ---: | ---: |
+| Surowe ziemniaki | – | – | 1,50 zł | – |
+| Umyte ziemniaki | Myjka z garażem | 80 zł | 2,25 zł | – |
+| Obrane ziemniaki | Obieraczka | 50 zł | 2,90 zł | – |
+| Plasterki | Krajalnica | 75 zł | 3,50 zł | – |
+| Chipsy bez soli | Frytkownica | 110 zł | 4,40 zł | 0,40 zł |
+| Solone chipsy | Solniczka | 130 zł | 5 zł | 0,60 zł |
+| Paczki chipsów | Pakowarka | 170 zł | 7 zł | 1,60 zł |
 
-Przy obróbce maszynami dochodzi prąd, 60 gr na paczkę. Surowe ziemniaki możesz sprzedawać także po otwarciu chipsowni.
+Przy obróbce silnikami dochodzi prąd, najwyżej 60 gr na paczkę. Surowe ziemniaki możesz sprzedawać zawsze.
 
 ## Sterowanie
 
@@ -68,10 +71,12 @@ Wyceluj w przedmiot, żeby zobaczyć dostępne czynności. Przy magazynie i skrz
 | W skupie | E / F | Sprzedaj towar z wiadra / wyślij wszystkie gotowe paczki z regału |
 | Na farmie | Przytrzymaj Tab | Sprawdź obciążenie maszyn, blokady i wartość paczek na regale |
 | Przy maszynie na taśmie | LPM lub E | Kręć korbą. Trafiaj w zielone pole albo przytrzymaj |
-| Przy leju / skrzyni z paczkami | E | Wsyp ziemniaki / zabierz paczki do wiadra |
+| Przy leju / skrzyni z towarem | E | Wsyp ziemniaki / zabierz towar do wiadra |
+| Przy skrzyni z następną maszyną | E | Kup i postaw maszynę |
 | Wszędzie | P | Zatrzymaj lub wznów grę. Ten sam przycisk jest w sklepie i w menu |
 | Przy aucie kierowcy | E | Przełóż towar z wiadra na auto. Bez towaru w wiadrze wyślij auto od razu |
-| Na farmie | Esc / F5 / F9 | Menu z ustawieniami myszy, głośności i pola widzenia / zapis / wczytanie |
+| Na farmie | Esc / F5 / F9 | Menu z ustawieniami i powrotem na ekran tytułowy / zapis / wczytanie |
+| We wstępie | LPM, E lub spacja / Esc | Dalej / pomiń |
 
 **Farma nie czeka.** Kiedy kupujesz ulepszenia albo otwierasz menu, ziemniaki rosną, taśma jedzie, a kierowca wozi towar. Grę zatrzymuje tylko pauza.
 
@@ -90,9 +95,9 @@ Każdego ziemniaka możesz podnieść i rzucić osobno. Do wiadra mieszczą się
 | E na odstawionym wiadrze | Podniesienie całego wiadra |
 | LPM na podświetlonej bulwie w odstawionym wiadrze | Wyjęcie tej konkretnej sztuki |
 
-## Taśma w chipsowni
+## Taśma w przetwórni
 
-Cała produkcja jedzie po jednej taśmie, od lewej do prawej. Niczego nie przenosisz między maszynami.
+Cała produkcja jedzie po jednej taśmie, od lewej do prawej. Niczego nie przenosisz między maszynami. Na początku stoi tylko myjka. Ziemniaki przejeżdżają obok pustych miejsc prosto do skrzyni.
 
 | Kolejność | Co robi | Co widać |
 | --- | --- | --- |
@@ -103,7 +108,7 @@ Cała produkcja jedzie po jednej taśmie, od lewej do prawej. Niczego nie przeno
 | 4. Frytkownica | Smaży na złoto | Olej, para i komin |
 | 5. Solniczka | Nadaje wybrany smak | Potrząsany pojemnik |
 | 6. Pakowarka | Zamyka w folii | Rolka folii i prasa |
-| Skrzynia | Zbiera do 20 gotowych paczek | Paczki spadają z taśmy |
+| Skrzynia | Zbiera do 20 sztuk gotowego towaru | Towar spada z taśmy |
 
 **Korba.** Klikaj LPM, gdy wskaźnik jest na zielonym polu. Trzy dobre obroty z rzędu dodają jeden rząd na obrót, najwyżej trzy. Za wczesne kliknięcie zeruje serię. Możesz też trzymać przycisk, wtedy maszyna pracuje wolniej i bez serii. Dobry obrót frytkownicy dodaje 5 punktów jakości. Chipsy się nie przypalają.
 
@@ -148,7 +153,7 @@ Paczki odkładaj na regał w garażu.
 
 ## Regał i wysyłka
 
-Po prawej stronie garażu stoi regał ze skrzyniami **S1, S2 i S3**. Każda mieści **50 paczek**, czyli razem 150. Ulepszenie **Większy regał** z zakładki **Chipsownia** dodaje 150 miejsc na poziom, a na regale przybywa kartonów. Surowych ziemniaków skrzynia mieści 20. Podejdź do skrzyni i wyceluj w nią. Podświetlona krawędź i podpowiedź wskazują, dokąd trafi towar.
+Po prawej stronie garażu stoi regał ze skrzyniami **S1, S2 i S3**. Każda mieści **50 paczek**, czyli razem 150. Ulepszenie **Większy regał** z zakładki **Przetwórnia** dodaje 150 miejsc na poziom, a na regale przybywa kartonów. Surowych ziemniaków skrzynia mieści 20. Podejdź do skrzyni i wyceluj w nią. Podświetlona krawędź i podpowiedź wskazują, dokąd trafi towar.
 
 | Przycisk | Przy skrzyni |
 | --- | --- |
@@ -175,7 +180,7 @@ Każde ulepszenie to jedno pole: nazwa, jedno krótkie zdanie, zmiana „teraz �
 | Polecane | Trzy najlepsze zakupy i skrót tego, jak działa farma |
 | Pole | Grządki, żyzna gleba, zraszacze, wiadro, zbierak, buty, silos, sadzarka, dozownik, kopaczka, szklarnia. Obok plan zasiewów |
 | Pracownicy | Zatrudnianie, szkolenia, przydział pracy i przerwy |
-| Chipsownia | Sześć silników w kolejności taśmy, szerokość, regał, podajnik, napęd, termostat, prąd |
+| Przetwórnia | Sześć maszyn, silniki w kolejności taśmy, szerokość, regał, podajnik, napęd, termostat, prąd |
 | Sprzedaż | Kierowca, kurier, skup, automat, palety, marka, zamówienia, certyfikat |
 | Drony | Zbieracze, strażnik, dron deszczowy i dostawczy, stacja |
 | Smaki | Droższe przepisy i moda dnia |
@@ -207,7 +212,7 @@ Przytrzymaj **Tab**, żeby zobaczyć całą drogę ziemniaka: pole, magazyn, ta�
 
 ### Kto sprzedaje za Ciebie
 
-**Kierowca** ma własne auto przy wschodniej bramie. Sam ładuje towar, jedzie do miasta i wraca z pieniędzmi. Rusza z pełnym autem albo po 12 sekundach czekania. W panelu obok zakładki **Sprzedaż** wybierzesz, czy ma wozić wszystko, tylko paczki, czy tylko ziemniaki. Po otwarciu chipsowni zostawia w magazynie 60 ziemniaków dla taśmy.
+**Kierowca** ma własne auto przy wschodniej bramie. Sam ładuje towar, jedzie do miasta i wraca z pieniędzmi. Rusza z pełnym autem albo po 12 sekundach czekania. W panelu obok zakładki **Sprzedaż** wybierzesz, czy ma wozić wszystko, tylko paczki, czy tylko ziemniaki. Po otwarciu garażu zostawia w magazynie 60 ziemniaków dla taśmy.
 
 | Kto | Co sprzedaje | Cena | Tempo | Ograniczenie |
 | --- | --- | --- | --- | --- |
@@ -259,14 +264,16 @@ Wszystkich możesz mieć naraz. Każdego włączysz i zatrzymasz osobno w zakła
 
 ## Zapis
 
-**F5** zapisuje grę, a **F9** wczytuje ostatni zapis. Po wczytaniu stracisz niezapisane zmiany.
+Masz **trzy miejsca na farmy**. Na ekranie tytułowym **Kontynuuj** otwiera ostatnią, a **Zapisane farmy** pokazują rozdział, pieniądze, czas gry i datę zapisu każdej z nich. **Nowa gra** zajmuje wolne miejsce, więc niczego nie nadpisze. Zapis usuniesz czerwonym przyciskiem, po potwierdzeniu.
 
-Format 13 wczytuje zapisy ze wszystkich wcześniejszych wersji. Kupione maszyny stają się silnikami na tym samym poziomie. Towar ze starych stanowisk gra odkupuje, umyte i obrane ziemniaki wracają do surowych, a chipsy w wiadrze i na regale zmieniają się w paczki. Zachowujesz pola, zapasy i sprzęt, a za ulepszenia wycofane w 0.1.9 gra zwraca pełną cenę. W zapisach sprzed 0.1.8 chipsownia jest już otwarta. Przy przejściu z wersji 0.1–0.1.5 dotychczasowa sprzedaż zalicza się do pierwszego zamówienia. Po usunięciu magazynu B gra przenosi jego partie do wolnych skrzyń. Gdy wszystkie są zajęte, towar czeka w zapisanej kolejce. Wystarczy zwolnić miejsce. Za cztery usunięte urządzenia z poprzedniej wersji gra zwraca jednorazowo ich dotychczasowe ceny, łącznie do 422 zł.
+**F5** zapisuje grę, a **F9** wczytuje ostatni zapis tej samej farmy. Po wczytaniu stracisz niezapisane zmiany.
 
-Zapis lokalny to `farma-v1.json` w katalogu Unity `Application.persistentDataPath`. Gra trzyma poprzednią kopię z rozszerzeniem `.bak`. Autozapis działa co 45 sekund gry, po zakupie i przy zamykaniu. Pliki zapisują się w tle, żeby gra się nie zatrzymywała.
+Format 14 wczytuje zapisy ze wszystkich wcześniejszych wersji. Dotychczasowy zapis to Farma 1, z kompletem sześciu maszyn, jeśli chipsownia była otwarta. Kupione maszyny stają się silnikami na tym samym poziomie. Towar ze starych stanowisk gra odkupuje, umyte i obrane ziemniaki wracają do surowych, a chipsy w wiadrze i na regale zmieniają się w paczki. Zachowujesz pola, zapasy i sprzęt, a za ulepszenia wycofane w 0.1.9 gra zwraca pełną cenę. W zapisach sprzed 0.1.8 chipsownia jest już otwarta. Przy przejściu z wersji 0.1–0.1.5 dotychczasowa sprzedaż zalicza się do pierwszego zamówienia. Po usunięciu magazynu B gra przenosi jego partie do wolnych skrzyń. Gdy wszystkie są zajęte, towar czeka w zapisanej kolejce. Wystarczy zwolnić miejsce. Za cztery usunięte urządzenia z poprzedniej wersji gra zwraca jednorazowo ich dotychczasowe ceny, łącznie do 422 zł.
+
+Zapisy to `farma-v1.json`, `farma-v1-2.json` i `farma-v1-3.json` w katalogu Unity `Application.persistentDataPath`. Gra trzyma poprzednią kopię każdego z nich z rozszerzeniem `.bak`. Autozapis działa co 45 sekund gry, po zakupie i przy zamykaniu. Pliki zapisują się w tle, żeby gra się nie zatrzymywała.
 
 ## Sprawdzenie projektu
 
 - W katalogu głównym uruchom `dotnet run --project Tests/Logic.csproj` z .NET 8. Testy korzystają z tych samych definicji co scena. SDK .NET 8 potrzebne jest tylko do tych testów.
 - W Unity po starcie Play wybierz **Potato Empire → Sprawdź scenę podczas gry**. Test sprawdza URP, kamerę, trafianie w cele, trasę NavMesh, siedem odgłosów i serializację Unity. W osobnej scenie fizycznej wykonuje 40 rzutów do kopii skrzyń i komór magazynu bez ingerencji w stan farmy.
-- [Projekt gry](GAME_DESIGN.md) · [Wyniki symulacji i testy ręczne](ROADMAP.md#weryfikacja-050) · [Zasady rozwoju](AGENTS.md)
+- [Projekt gry](GAME_DESIGN.md) · [Wyniki symulacji i testy ręczne](ROADMAP.md#weryfikacja-060) · [Zasady rozwoju](AGENTS.md)

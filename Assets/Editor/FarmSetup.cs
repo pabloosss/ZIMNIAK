@@ -97,6 +97,8 @@ namespace Potato.Editor
             Tune(pipeline);
             Dress(AssetDatabase.LoadAssetAtPath<UniversalRendererData>("Assets/PipelineRenderer.asset"));
             // Colours, bloom and lamps are balanced for linear light. Unity reimports textures once.
+            // Saves live in a folder named after the company and the product, so only the version changes here.
+            if (PlayerSettings.bundleVersion != Farm.GameVersion) PlayerSettings.bundleVersion = Farm.GameVersion;
             if (PlayerSettings.colorSpace != ColorSpace.Linear) PlayerSettings.colorSpace = ColorSpace.Linear;
             if (GraphicsSettings.defaultRenderPipeline != pipeline)
                 GraphicsSettings.defaultRenderPipeline = pipeline;

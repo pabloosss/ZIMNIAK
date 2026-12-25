@@ -101,7 +101,7 @@ namespace Potato
             // Supplies along the back wall.
             for(int i=0;i<3;i++)
             {
-                m.Soft(set,-3.65f+.03f*i,.24f+.36f*i,7.06f,.62f-.05f*i,.42f,.5f,i%2==0?"EFE2C6":"D9C49A");
+                if(i<2) m.Soft(set,-3.65f+.5f*i,.24f,7.06f,.56f,.44f,.5f,i%2==0?"EFE2C6":"D9C49A");
                 m.Can(set,2.15f+.42f*i,.36f,7.1f,.38f,.68f,i==1?Gold:"5B6670");
                 m.Can(set,2.15f+.42f*i,.71f,7.1f,.4f,.04f,Dark);
                 m.Can(set,5.35f+.3f*i,.36f,7.1f,.27f,.66f,i==0?Red:i==1?Gold:Blue);
@@ -171,11 +171,11 @@ namespace Potato
                 m.Box(t,0,.625f,s*.54f,1.04f,.045f,.08f,Gold);
                 m.Box(t,s*.47f,.625f,0,.08f,.045f,1.12f,Gold);
             }
-            // Packets slide down from the belt.
+            // Goods slide down from the belt.
             m.Box(t,-.5f,.78f,0,.34f,.035f,.7f,Tin,-32);
             var label=m.Group(root,"Napis skrzyni",at+new Vector3(-.12f,.39f,-.585f));
             m.Box(label,0,0,.012f,.66f,.3f,.03f,Dark);
-            m.Sign(label,"PACZKI",0,.065f,-.01f,.12f);
+            m.Sign(label,"TOWAR",0,.065f,-.01f,.12f);
             outboxText=m.Sign(label,"",0,-.065f,-.01f,.12f,Gold);
         }
 
@@ -346,14 +346,14 @@ namespace Potato
             gaugeText.text="+"+boost+"%";
         }
 
-        // Packets that have just left the belt drop into the crate.
+        // Goods that have just left the belt drop into the crate.
         void Falling(float dt)
         {
             if(game.Delivered!=seenDelivered)
             {
                 int count=Mathf.Clamp(game.Delivered-seenDelivered,1,f.RowSize);
                 seenDelivered=game.Delivered;
-                fallen[nextFall]=new Row {stage=Stage.Packed,count=count,flavor=f.outFlavor};
+                fallen[nextFall]=new Row {stage=(Stage)f.outStage,count=count,flavor=f.outFlavor};
                 fallTime[nextFall]=.34f;
                 nextFall=(nextFall+1)%falling.Length;
             }
@@ -462,7 +462,7 @@ namespace Potato
                 pouring[i].rotation=Quaternion.Euler(t*300,i*50,0);
             }
         }
-        // Packets fly between the crate and the bucket.
+        // Goods fly between the crate and the bucket.
         public void CollectPacks()
         {
             outboxKnock=1;

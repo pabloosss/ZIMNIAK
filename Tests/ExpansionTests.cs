@@ -9,7 +9,7 @@ static class ExpansionTests
     {
         var options=new JsonSerializerOptions { IncludeFields=true, IgnoreReadOnlyProperties=true };
         Farm Restore(Farm f) => JsonSerializer.Deserialize<Farm>(JsonSerializer.Serialize(f,options),options);
-        var old=new Farm {workshop=true,land=3,version=3,owns=new bool[9],cash=71,autoPack=true,autoWash=true};
+        var old=new Farm {workshop=true,steps=6,land=3,version=3,owns=new bool[9],cash=71,autoPack=true,autoWash=true};
         old.owns[0]=old.owns[5]=old.owns[7]=true;
         old.shelves[1]=new Batch(5,98,Stage.Peeled){done=3};
         old.Identify(ref old.shelves[1]);
@@ -38,7 +38,7 @@ static class ExpansionTests
         bad.rawStock=bad.hand;
         check(!bad.Valid(),"Zapis nie może zawierać tej samej sztuki w wiadrze i magazynie");
 
-        f=new Farm {workshop=true,land=3,cash=20000};
+        f=new Farm {workshop=true,steps=6,land=3,cash=20000};
         var b=new Business(f,rules);
         check(!b.Purchase(-1) && !b.Purchase(Farm.EquipmentCount) && !b.Purchase(16) && !b.Purchase(Farm.Squad) &&
             !b.Improve(Farm.Silo) && f.cash==20000,"Wymagania ulepszeń bez pobierania opłaty");

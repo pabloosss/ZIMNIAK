@@ -10,7 +10,7 @@ static class EmpireTests
     {
         const int opening=20000, hz=8;
         const float dt=1f/hz;
-        var f=new Farm {workshop=true,land=6,cash=opening };
+        var f=new Farm {workshop=true,steps=6,land=6,cash=opening };
         var game=new Business(f,rules);
         var json=new JsonSerializerOptions { IncludeFields=true, IgnoreReadOnlyProperties=true };
         int[] devices=Enumerable.Range(0,18).Where(i=>!Farm.Retired(i)).ToArray();
@@ -82,7 +82,7 @@ static class EmpireTests
                 Require(lot.stage==Stage.Packed && lot.done==0,"Niedokończona paczka na wysyłce");
                 count+=lot.count;
                 int quality=lot.quality>=95?2:1;
-                amount+=lot.count*(rules.products[6].price+f.Demand+quality);
+                amount+=lot.count*((int)rules.products[6].price+f.Demand+quality);
             }
             Require(count>0 && f.autoCourier,"Pusty lub wstrzymany odbiór");
             amount+=book.Deliver(count);

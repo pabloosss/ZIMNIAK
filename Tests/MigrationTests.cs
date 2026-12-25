@@ -20,7 +20,7 @@ static class MigrationTests
     }
     static Farm Old(int version,int beds)
     {
-        var f=new Farm {version=version,workshop=true,plots=new Plot[beds],plantingPlan=new int[4],manualField=new bool[4]};
+        var f=new Farm {version=version,workshop=true,steps=6,plots=new Plot[beds],plantingPlan=new int[4],manualField=new bool[4]};
         for(int i=0;i<beds;i++) f.plots[i]=new Plot();
         return f;
     }
@@ -86,7 +86,7 @@ static class MigrationTests
         check(f.Upgrade() && f.land==9,"Trzy pola z zapisu 0.1.8 to dziewięć grządek");
 
         // Format 9 knew 54 catalog entries and one collecting drone caught in flight.
-        old=new Farm {version=9,workshop=true,land=9,cash=500,dug=90,rawSold=80,fed=20,sold=70,order=4,mission=31};
+        old=new Farm {version=9,workshop=true,steps=6,land=9,cash=500,dug=90,rawSold=80,fed=20,sold=70,order=4,mission=31};
         foreach(int i in new[]{0,1,2,3,4,5,Farm.Sprinkler,Farm.Rake,Farm.Boots,Farm.Triple,Farm.Thermostat,Farm.Worker,Farm.Intake,Farm.Courier,Farm.Planter,Farm.Feeder,Farm.Digger,Farm.Drone}) old.owns[i]=true;
         old.extra[Farm.Drone]=2;
         old.disabled[Farm.Digger]=true;
@@ -109,7 +109,7 @@ static class MigrationTests
         check(Campaign.At(f.mission).id==Farm.Pail,"Kampania zapisu 0.1.9 wraca do pierwszego nowego kroku");
 
         // Format 10: lots at six separate stations, some of them half done.
-        old=new Farm {version=10,workshop=true,land=6,cash=100,hand=new Batch(6,80,Stage.Fried){done=2},mission=20};
+        old=new Farm {version=10,workshop=true,steps=6,land=6,cash=100,hand=new Batch(6,80,Stage.Fried){done=2},mission=20};
         old.owns[0]=old.owns[3]=old.owns[Farm.Worker]=true;
         old.slots=Enumerable.Range(0,6).Select(_=>new Slot()).ToArray();
         old.slots[0].batch=new Batch(4,90,Stage.Washed); old.Identify(ref old.slots[0].batch);

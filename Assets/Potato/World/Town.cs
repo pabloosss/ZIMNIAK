@@ -84,11 +84,11 @@ namespace Potato
 
         public void TownView(float dt)
         {
-            SetVisible(board.transform,f.workshop);
-            SetVisible(boardModel,f.workshop);
-            SetVisible(barrel.transform,f.workshop);
-            SetVisible(barrelModel,f.workshop);
-            for(int i=0;i<Farm.ContractCount && f.workshop;i++)
+            SetVisible(board.transform,f.FullLine);
+            SetVisible(boardModel,f.FullLine);
+            SetVisible(barrel.transform,f.steps>1);
+            SetVisible(barrelModel,f.steps>1);
+            for(int i=0;i<Farm.ContractCount && f.FullLine;i++)
             {
                 var c=f.contracts[i];
                 int key=c.Empty?0:c.size*1000+c.done+c.client*1000000;

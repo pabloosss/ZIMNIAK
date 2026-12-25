@@ -8,7 +8,7 @@ static class DroneTests
 {
     static readonly JsonSerializerOptions Options=new() {IncludeFields=true,IgnoreReadOnlyProperties=true};
     static Farm Restore(Farm f) => JsonSerializer.Deserialize<Farm>(JsonSerializer.Serialize(f,Options),Options);
-    static Farm Open(int land=3) => new Farm {workshop=true,land=land,cash=1000};
+    static Farm Open(int land=3) => new Farm {workshop=true,steps=6,land=land,cash=1000};
 
     public static void Run(Rules rules, Action<bool,string> check)
     {

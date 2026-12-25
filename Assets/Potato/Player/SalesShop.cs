@@ -8,9 +8,9 @@ namespace Potato
     {
         static readonly int[] sellers={Farm.Driver,Farm.Courier,Farm.Surplus,Farm.Kiosk,Farm.Cargo};
         static readonly string[] sellerRules={
-            "Do miasta, o 20% drożej","Cały regał, zwykła cena","Ziemniaki, zwykła cena","Po jednej paczce, +2 zł","Tylko umowy z miastem"
+            "Do miasta, o 20% drożej","Cały regał, zwykła cena","Ziemniaki, zwykła cena","Po jednej sztuce, +2 zł","Tylko umowy z miastem"
         };
-        static readonly string[] goodsNames={"Wszystko","Paczki","Ziemniaki"};
+        static readonly string[] goodsNames={"Wszystko","Towar","Ziemniaki"};
 
         void SalesPanel(float x,float y)
         {
@@ -32,8 +32,12 @@ namespace Potato
         }
         string GoodsOnBoard()
         {
-            string packs=f.truckPacks+" pacz.", raw=f.truckRaw+" ziemn.";
-            return f.truckRaw==0?packs:f.truckPacks==0?raw:packs+" i "+raw;
+            string all="";
+            void Add(int count,string unit) { if(count>0) all+=(all==""?"":" i ")+count+unit; }
+            Add(f.truckPacks," pacz.");
+            Add(f.truckHalf," tow.");
+            Add(f.truckRaw," ziemn.");
+            return all;
         }
         void SellerRow(int id,string rule,float x,float y)
         {

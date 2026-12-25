@@ -15,7 +15,7 @@ public static class FieldTests
             "Podlewanie bez ruchu działa i nowy zasiew zaczyna na sucho");
         check(HarvestLift.Strength(.8f,0)==1 && HarvestLift.Strength(.04f,19)==1 &&
             HarvestLift.Strength(.11f,-2)<.3f, "Ruch w górę lub dłuższe podważenie wzmacnia wyrzut");
-        var data=new Farm {workshop=true,land=3};
+        var data=new Farm {workshop=true,steps=6,land=3};
         data.loose.Add(new Loose { vy=2 });
         data.loose.Add(new Loose { vy=1, wx=3 });
         HarvestLift.Apply(data,1,1,1,0);

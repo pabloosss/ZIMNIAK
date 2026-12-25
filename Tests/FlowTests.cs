@@ -10,7 +10,7 @@ static class FlowTests
         const float dt=.125f;
         const int opening=5000, perCrop=4;
         var json=new JsonSerializerOptions { IncludeFields=true, IgnoreReadOnlyProperties=true };
-        var f=new Farm {workshop=true,land=6,cash=opening };
+        var f=new Farm {workshop=true,steps=6,land=6,cash=opening };
         var b=new Business(f,rules);
         int investments=rules.machines.Take(8).Sum(m=>m.cost);
         for(int i=0;i<8;i++)
@@ -46,7 +46,7 @@ static class FlowTests
             int amount=f.Stock(0).count+f.Stock(2).count+f.Stock(1).count;
             int bonus=book.Deliver(amount);
             // Each harvest is unfertilized. Its grade is 90, adding 1 zł per pack.
-            int price=rules.products[6].price+1+market[(f.day-1)%4];
+            int price=(int)rules.products[6].price+1+market[(f.day-1)%4];
             int value=amount*price+bonus;
             Require(b.DispatchQuote(out int count)==value && count==amount &&
                     b.Dispatch()==value && b.Dispatch()==0,"Niezgodna wycena lub podwójna sprzedaż");

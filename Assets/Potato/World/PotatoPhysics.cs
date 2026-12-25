@@ -74,15 +74,12 @@ namespace Potato
                 bodies.Add(t.id,v);
             }
             v.frame=frame;
-            string tint=highlight?"FFCF5C":t.stage==Stage.Raw?
-                (t.id%2==0?"B66B32":"C4803A"):t.stage==Stage.Washed?"E8AF59":"FFE8A1";
+            string tint=highlight?"FFCF5C":t.id%2==0?"B66B32":"C4803A";
             if(v.paint!=tint)
             {
                 v.skin.sharedMaterial=m.Paint(tint);
                 v.paint=tint;
             }
-            if(v.marks.gameObject.activeSelf!=(t.stage!=Stage.Peeled))
-                v.marks.gameObject.SetActive(t.stage!=Stage.Peeled);
             return v;
         }
         void Free(Loose p,Target aim)
@@ -141,14 +138,12 @@ namespace Potato
         const float PailScale=.7f;
         void DisplayBatch(Batch b,Transform holder,Vector3 offset,bool inPail=false)
         {
-            if(b.Empty || b.stage>Stage.Peeled) return;
+            if(b.Empty || b.stage!=Stage.Raw) return;
             // A larger pail is fuller only on paper. More than three layers would stick out of it.
             int shown=inPail?Mathf.Min(b.count,Farm.Capacity):b.count;
             for(int i=0;i<shown;i++)
             {
                 var t=b.items[i];
-                if(i<b.done) t.stage++;
-                if(t.stage>Stage.Peeled) continue;
                 Vector3 p=inPail?Cargo.PailPoint(i):Cargo.TrayPoint(i,b.count);
                 Quaternion spin=Quaternion.Euler(3,t.id*71%360,2);
                 Place(t,holder.TransformPoint(offset+p),holder.rotation*spin,inPail?PailScale:.75f);
@@ -158,7 +153,7 @@ namespace Potato
         public int SelectFromPail(Ray ray)
         {
             selected=0;
-            if(f.carrying || f.hand.Empty || f.hand.stage>Stage.Peeled || f.hand.done!=0 || f.grip.Present) return 0;
+            if(f.carrying || f.hand.Empty || f.hand.stage!=Stage.Raw || f.grip.Present) return 0;
             // Keep the side of the bucket available for picking up the whole container.
             if(ray.direction.y>=-.01f) return 0;
             Vector3 rim=ray.GetPoint((Handling.BucketLip-ray.origin.y)/ray.direction.y);
