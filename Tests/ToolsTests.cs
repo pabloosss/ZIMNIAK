@@ -11,6 +11,17 @@ public static class ToolsTests
 
     public static void Run(Rules rules, Action<bool,string> check)
     {
+        // Stop pouring halfway and restore the save. Every ID must survive exactly once.
+        var bucket=new Farm {plots=Goods.Bare(),land=6}.Bucket();
+        var pouring=new Business(bucket,rules);
+        bucket.hand=new Batch(20,95);
+        bucket.Identify(ref bucket.hand);
+        var ids=bucket.hand.items.Select(t=>t.id).OrderBy(id=>id).ToArray();
+        for(int i=0;i<9;i++) check(pouring.Eject(new Loose {y=1,vy=-.7f}),"Wysypanie jednej bulwy");
+        var loaded=Restore(bucket);
+        var after=loaded.hand.items.Concat(loaded.loose.Select(p=>p.item)).ToArray();
+        check(loaded.hand.count==11 && loaded.loose.Count==9 && after.All(t=>t.grade==95)
+            && ids.SequenceEqual(after.Select(t=>t.id).OrderBy(id=>id)),"Zapis podczas wysypywania zachowuje bulwy i jakość");
         var f=new Farm {plots=Goods.Bare(),land=6,cash=10000000}.Bucket();
         var g=new Business(f,rules);
         check(!g.Purchase(Farm.Tools) && g.MissingRequirement(Farm.Tools)=="Rolnik" && f.cash==10000000,"Narzędzia bez rolników nie mają sensu, więc sklep ich nie sprzedaje");

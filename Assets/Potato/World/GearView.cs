@@ -31,7 +31,25 @@ namespace Potato
         Barrow playerBarrow;
         Load cupLoad, pailLoad, cartLoad;
         int shownGear=-1;
-        float pickTime, cartRoll;
+        float pickTime, cartRoll, pourAngle, pourHold;
+        readonly Transform[] bucketCrop=new Transform[Farm.TankAt(1)];
+        public void TipBucket() => pourHold=.16f;
+
+        // Four staggered rings. All meshes are reused, even during rapid pickup.
+        void BuildBucketCrop()
+        {
+            for(int i=0;i<bucketCrop.Length;i++)
+            {
+                var t=m.Piece(pail,m.Tuber,m.Paint(i%2==0?"B66B32":"C4803A"),Vector3.zero,0,.052f,false);
+                int layer=i/5;
+                float angle=i*1.256637f+layer*.63f;
+                float radius=.045f+layer*.005f;
+                t.localPosition=new Vector3(radius*Mathf.Cos(angle),.055f+layer*.043f,radius*Mathf.Sin(angle));
+                t.localRotation=Quaternion.Euler(i*37,i*23,i*17);
+                bucketCrop[i]=t;
+                SetVisible(t,false);
+            }
+        }
         Vector3 lastEye;
 
         void BuildGear()
@@ -59,6 +77,7 @@ namespace Potato
             for(int e=-1;e<=1;e+=2) s.Lump(new Vector3(.119f*e,.150f,0),new Vector3(.012f,.016f,.016f),8,10,ink,ink,0,1);
             m.Piece(pail,m.Own(s.Build("Wiadro")),m.ClayPaint,Vector3.zero,0,1,false);
             m.Piece(pail,m.Own(FreeGlove(false,-1)),m.ClayPaint,new Vector3(0,.302f,-.030f),0,1,false);
+            BuildBucketCrop();
             pailLoad=new Load(m,pail,Vector3.zero,Heap.Pack(new Vector3(-.12f,.05f,-.12f),new Vector3(.12f,.235f,.12f),.0225f,
                 p => p.x*p.x+p.z*p.z<(p.y<.16f?.0068f:.0068f-.10f*(p.y-.16f)),4),.054f);
 
@@ -111,7 +130,7 @@ namespace Potato
                 switch(f.Gear)
                 {
                     case Gear.Hands: return cup.TransformPoint(0,.05f,.01f);
-                    case Gear.Bucket: return pail.TransformPoint(0,.17f,0);
+                    case Gear.Bucket: return pail.TransformPoint(0,.17f,.095f*pourAngle);
                     case Gear.Barrow: return playerBarrow.root.TransformPoint(0,.72f,.78f);
                     default: return horn.TransformPoint(0,0,.15f);
                 }
@@ -131,7 +150,15 @@ namespace Potato
             }
             if(gear==Gear.Vacuum) { SetVisible(picker,false); return; }
             var paint=m.Paint(f.hand.stage==Stage.Packed?game.rules.flavors[f.hand.flavor].color:stagePaint[(int)f.hand.stage]);
-            (gear==Gear.Hands?cupLoad:gear==Gear.Bucket?pailLoad:cartLoad).Fill(f.hand,f.PailLimit,paint);
+            bool bucketRaw=gear==Gear.Bucket && f.hand.stage==Stage.Raw;
+            if(gear==Gear.Bucket)
+            {
+                SetVisible(pailLoad.root,!bucketRaw);
+                for(int i=0;i<bucketCrop.Length;i++) SetVisible(bucketCrop[i],bucketRaw && i<f.hand.count);
+            }
+            if(!bucketRaw) (gear==Gear.Hands?cupLoad:gear==Gear.Bucket?pailLoad:cartLoad).Fill(f.hand,f.PailLimit,paint);
+            pourHold=Mathf.Max(0,pourHold-dt);
+            pourAngle=Mathf.MoveTowards(pourAngle,pourHold>0?1:0,dt*5);
             pickTime=suction>.02f?pickTime+dt*13:0;
             // Down a little while the left hand is busy at a crank, forward with every throw.
             float push=kick*kick, reach=suction*(.5f-.5f*Mathf.Cos(pickTime)), hop=.022f*gulp;
@@ -147,8 +174,10 @@ namespace Potato
             }
             else if(gear==Gear.Bucket)
             {
-                pail.localPosition=new Vector3(.215f,-.415f+.02f*suction,.60f)+off;
-                pail.localRotation=Quaternion.Euler(-10-24*push,-14,4*Mathf.Sin(Time.time*1.6f)*.4f);
+                float load=Mathf.Clamp01((float)f.hand.count/f.PailLimit);
+                float tip=Mathf.SmoothStep(0,1,pourAngle);
+                pail.localPosition=new Vector3(.215f-.06f*tip,-.39f+.02f*suction-.026f*load+.19f*tip,.60f-.07f*tip)+off;
+                pail.localRotation=Quaternion.Euler(-14+94*tip,-14,1.6f*Mathf.Sin(Time.time*1.6f));
             }
             else
             {

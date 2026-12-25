@@ -100,7 +100,7 @@ namespace Potato
         // Round whole lots, not single packets. Otherwise small bonuses would vanish.
         public double PackPrice(Rules rules, int quality)
         {
-            int price = (int)rules.products[6].price + (quality >= 95 ? 2 : quality >= 80 ? 1 : quality >= 60 ? 0 : -3);
+            int price = (int)rules.products[6].price + (quality == 100 ? 3 : quality >= 95 ? 2 : quality >= 80 ? 1 : quality >= 60 ? 0 : -3);
             return TradePrice(price + RecipePrice(rules), quality) * PriceFactor;
         }
         bool BaseValid()

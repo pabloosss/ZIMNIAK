@@ -31,8 +31,8 @@ namespace Potato
         {
             player=controller;
             sound=effects;
-            dirt=new PhysicsMaterial("Ziemniak") {dynamicFriction=.72f,staticFriction=.77f,
-                bounciness=.23f,bounceCombine=PhysicsMaterialCombine.Maximum};
+            dirt=new PhysicsMaterial("Ziemniak") {dynamicFriction=.56f,staticFriction=.64f,
+                bounciness=.32f,bounceCombine=PhysicsMaterialCombine.Maximum};
             BuildDirt();
         }
         Bulb CreateBulb()
@@ -52,7 +52,7 @@ namespace Potato
             view.body=tr.gameObject.AddComponent<Rigidbody>();
             view.body.mass=.18f;
             view.body.linearDamping=Handling.Drag;
-            view.body.angularDamping=1.48f;
+            view.body.angularDamping=1.05f;
             view.body.isKinematic=true;
             return view;
         }
@@ -62,6 +62,11 @@ namespace Potato
             {
                 v=pool.Count>0?pool.Pop():CreateBulb();
                 v.target.index=t.id;
+                // Repeatable variation on pooled bodies, including after reload.
+                float size=.91f+.03f*(t.id%7);
+                v.body.mass=.18f*size*size*size;
+                v.hull.radius=Handling.Radius*size;
+                v.model.localScale=Vector3.one*(.205f*size);
                 v.target.gameObject.SetActive(true);
                 bodies.Add(t.id,v);
             }

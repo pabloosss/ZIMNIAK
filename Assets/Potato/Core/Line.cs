@@ -303,6 +303,10 @@ namespace Potato
 
         void Process(ref Row row,int machine)
         {
+            // The fryer only processes each row once. A hand-finished batch keeps
+            // the grade of its crop and gains up to five points before seasoning.
+            if(row.stage==Stage.Sliced && !f.owns[machine] && help[machine]<=0)
+                row.quality=Math.Min(100,row.quality+5);
             row.stage++;
             processed[machine]++;
             if(machine==1) f.peels=Math.Min(Farm.PeelLimit,f.peels+row.count);
