@@ -20,6 +20,8 @@ static class LineTests
             f=new Farm {workshop=true,steps=6,land=6,cash=100000};
             g=new Business(f,rules);
             foreach(int id in devices) if(!g.Purchase(id)) throw new Exception("Nie można kupić "+id);
+            // The rhythm below is counted for motors of the fourth level, which run at the base speed.
+            foreach(int id in devices) if(id<Farm.Machines) f.extra[id]=3;
         }
         void Fill(int count,int grade=90)
         {
@@ -55,6 +57,36 @@ static class LineTests
         }
         g.Raise(Farm.Tuning);
         check(Near(f.MachineRate(0),1.4f*1.1f) && Near(f.BeltSpeed,1.3f*1.1f) && f.Valid(),"Poziom silnika dodaje 20%, a napęd linii 10% maszynom i taśmie");
+
+        // One machine can work through a whole hopper before the next crank is touched.
+        Reset();
+        for(int i=0;i<2;i++) Fill(20);
+        int washed=0;
+        for(int i=0;i<400 && washed<20;i++) { washed+=g.Turn(0,1); Run(.4f); if(!f.Valid() || !Reload(f).Valid()) throw new Exception("Stos przed obieraczką "+i); }
+        Run(4);
+        check(washed==20 && f.Queue(1)==20 && f.hopper==0 && f.OnLine==40 && f.Full(0) && g.Bottleneck()==1,"Cały lej da się umyć, zanim ktoś zakręci obieraczką");
+        for(int m=1;m<6;m++) for(int i=0;i<400 && g.processed[m]<20;i++) { g.Turn(m,4); Run(.3f); if(f.outCount==20) f.outCount=f.outGrades=0; }
+        check(g.processed.All(n => n==20) && f.Valid(),"Stos schodzi przez wszystkie maszyny bez strat");
+        Fill(20); Fill(20);
+        for(int i=0;i<400;i++) { g.Turn(0,4); Run(.1f); }
+        int stood=g.processed[0];
+        for(int i=0;i<40;i++) { g.Turn(0,4); Run(.1f); }
+        check(f.Full(0)==(g.processed[0]==stood) && f.Valid(),"Pełne miejsce za maszyną jest zgłaszane");
+
+        // The first motor is cheap and slow. The crank still helps it.
+        f=new Farm {workshop=true,steps=1,cash=30};
+        g=new Business(f,rules);
+        check(g.Purchase(0) && f.cash==0 && Near(f.MachineRate(0),Farm.FirstMotor),"Pierwszy silnik kosztuje 30 zł i pracuje powoli");
+        Fill(20);
+        Run(12);
+        int alone=g.processed[0];
+        for(int i=0;i<4;i++) { g.Turn(0,1); Run(.8f); }
+        check(alone>=3 && alone<=5 && g.processed[0]>=alone+4,"Korba przyspiesza tani silnik");
+        f.cash=1000;
+        check(g.Improve(0) && g.Improve(0) && g.Improve(0) && Near(f.LevelRate(0),1) && g.Turn(0,1)>=0,"Czwarty poziom ma pełną szybkość");
+        var aged=Reload(f);
+        aged.version=15; aged.extra[0]=2; aged.harvested=77; aged.keepsakes=1; aged.mission=20;
+        check(aged.Upgrade() && aged.Rank(0)==6 && Near(aged.MachineRate(0),1.4f*aged.Boost) && aged.harvested==77 && aged.keepsakes==1,"Silnik z wersji 0.7.0 zachowuje szybkość, a kronika postęp");
 
         // The measured output has to match the number shown in the shop.
         foreach(int level in new[]{1,4,15})

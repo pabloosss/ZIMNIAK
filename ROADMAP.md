@@ -309,6 +309,23 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 - [ ] W wersji Windows sprawdzić zmianę rozdzielczości, pełny ekran i trzy poziomy grafiki.
 - [ ] Przed wydaniem na Steam ustalić nazwę firmy i produktu w ustawieniach projektu, a zapisy przenieść do nowego folderu.
 
+## 0.7.1 • tanie silniki i miejsce na taśmie
+
+- [x] Przed maszyną z korbą mieści się 20 rzędów zamiast pięciu lub sześciu. Rzędy układają się w stos.
+- [x] Podpowiedź przy pełnym miejscu nazywa maszynę, którą trzeba zakręcić.
+- [x] Silniki od 30 zł, na początku wolne (40% szybkości), 18 poziomów.
+- [x] Zakup silnika i jego poziomów klawiszem F przy maszynie.
+- [x] Korba pomaga także maszynie z silnikiem.
+- [x] Kampania proponuje silnik od razu po każdej maszynie. Razem 85 kroków.
+- [x] Format zapisu 16 z migracją. Silniki ze starszych zapisów zachowują szybkość.
+
+### Weryfikacja 0.7.1
+
+- [x] Testy logiki .NET: cały lej umyty bez ruszania obieraczki, zgłaszanie pełnego miejsca, cena i szybkość silnika, pomoc korbą, migracja z formatu 15.
+- [x] Kompilacja skryptów gry poza Unity. W silniku zastępczym: przejście gry, trzy serie losowego klikania, zapisy, zakup klawiszem F i podgląd stosu.
+- [x] Symulacja tempa: pierwszy silnik po 19 minutach, sześć silników po 39, wszystkie grządki po 2 godzinach i 53 minutach, najdłuższa przerwa między zakupami 5,2 minuty.
+- [ ] W Unity sprawdzić wygląd stosu na taśmie i czytelność karty maszyny.
+
 ## 0.7.0 • tajemnica dziadka
 
 - [x] Taśma z pola: kosz i podnośnik przy każdym polu, taśma nad drogą, przejazd prosto do magazynu. Osiem poziomów na dziesięć pól.

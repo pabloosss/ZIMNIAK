@@ -16,7 +16,7 @@ namespace Potato
                 // Roofs would hide the crops.
                 if(Retired(i) || i==Greenhouse) continue;
                 f.owns[i]=true;
-                f.extra[i]=System.Math.Min(rules.machines[i].max-1,3);
+                f.extra[i]=System.Math.Min(rules.machines[i].max-1,i<Machines?6:3);
             }
             f.extra[Lane]=rules.machines[Lane].max-1;
             for(int i=0;i<Rows;i++) { f.baskets[i]=8+i*5%17; f.basketGrades[i]=95*f.baskets[i]; }

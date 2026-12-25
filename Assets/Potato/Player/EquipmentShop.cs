@@ -76,7 +76,7 @@ namespace Potato
         string Effect(int key,int level)
         {
             string Seconds(float n) => "co "+n.ToString("0.#",digits)+" s";
-            float pace=1+.2f*(level-1);
+            float pace=Farm.RateAt(key<FirstLevel && key>=0?key:Farm.Machines,level);
             if(key==LandCard) return level+(level==1?" grządka":level<5?" grządki":" grządek");
             if(key>=FirstLevel)
                 switch(key-FirstLevel)

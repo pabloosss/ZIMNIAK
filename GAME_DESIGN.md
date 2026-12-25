@@ -30,7 +30,7 @@ Nowa farma po zdobyciu złotych ziemniaków też zaczyna od jednej grządki.
 
 ### Kampania
 
-Panel w lewym górnym rogu zawsze pokazuje jeden następny krok: co zrobić lub kupić, dlaczego warto, ile już uzbierano i gdzie to kupić. Pod nim widać czynność do wykonania w tej chwili. Kampania ma 83 kroki w ośmiu rozdziałach: Jedna grządka (6), Małe pole (6), Od ziemniaka do chipsa (12), Maszyny zamiast rąk (16), Pole bez rąk (11), Eskadra dronów (9), Duża farma (14), Imperium (9).
+Panel w lewym górnym rogu zawsze pokazuje jeden następny krok: co zrobić lub kupić, dlaczego warto, ile już uzbierano i gdzie to kupić. Pod nim widać czynność do wykonania w tej chwili. Kampania ma 85 kroków w ośmiu rozdziałach: Jedna grządka (6), Małe pole (6), Od ziemniaka do chipsa (18), Maszyny zamiast rąk (12), Pole bez rąk (11), Eskadra dronów (8), Duża farma (14), Imperium (10).
 
 - Za każdy krok jest nagroda, przy zakupach 10% ceny.
 - Krok wykonany wcześniej zalicza się od razu.
@@ -103,9 +103,13 @@ Każda maszyna zaczyna z korbą. Jeden obrót trwa 0,8 s i przepuszcza jeden rz�
 
 ### Silniki
 
-**Silnik** kręci maszyną zamiast gracza. Bazowe czasy na jeden rząd: myjka 0,9 s, obieraczka 1 s, krajalnica 0,75 s, frytkownica 1,3 s, solniczka 0,7 s, pakowarka 1 s. Każdy poziom dodaje 20% bazowej szybkości. **Napęd linii** przyspiesza maszyny i taśmę o 10% za poziom. **Szersza taśma** dodaje jedną sztukę w rzędzie, z dwóch do sześciu, i tyle samo razy powiększa lej (20 miejsc na sztukę w rzędzie).
+**Silnik** kręci maszyną zamiast gracza. Bazowe czasy na jeden rząd: myjka 0,9 s, obieraczka 1 s, krajalnica 0,75 s, frytkownica 1,3 s, solniczka 0,7 s, pakowarka 1 s. Pierwszy poziom pracuje z 40% bazowej szybkości, a każdy następny dodaje 20 punktów, więc bazową szybkość ma czwarty. Dzięki temu automat jest tani i dostępny zaraz po zakupie maszyny, a szybki dopiero po ulepszeniach. **Napęd linii** przyspiesza maszyny i taśmę o 10% za poziom. **Szersza taśma** dodaje jedną sztukę w rzędzie, z dwóch do sześciu, i tyle samo razy powiększa lej (20 miejsc na sztukę w rzędzie).
 
-Najwolniejsza maszyna wyznacza tempo. Zator rośnie do tyłu, dlatego gra zawsze wskazuje maszynę najbliżej paczek, przed którą czeka pięć rzędów.
+Najwolniejsza maszyna wyznacza tempo. Zator rośnie do tyłu, dlatego gra zawsze wskazuje maszynę najbliżej paczek, przed którą czeka kolejka: pięć rzędów przy silniku albo piętnaście przy korbie.
+
+Silnik i jego następne poziomy kupuje się klawiszem **F** przy maszynie albo w sklepie. Kampania proponuje go od razu po każdej maszynie. Korba działa także przy maszynie z silnikiem i dodaje swoje rzędy do jego pracy.
+
+**Miejsce przed maszyną.** Gdy maszyna albo ta przed nią działa na korbę, rzędy układają się w stos i mieści się ich 20, czyli cały lej. Gracz obrabia całą porcję na jednej maszynie i przechodzi do następnej. Między dwoma silnikami rzędy jadą w zwykłych odstępach. Przy pełnym miejscu karta maszyny mówi, którą korbą zakręcić.
 
 ### Rozpęd i rekordowa bulwa
 
@@ -174,7 +178,7 @@ Pierwszego dnia pięć nawożonych ziemniaków daje na surowo 7 zł, a jako pacz
 
 ### Tempo
 
-Symulacja z powolnym graczem, który trzyma się kampanii: garaż z myjką po około 18 minutach, obieraczka po 19, krajalnica po 22, frytkownica po 30, solniczka po 35, pakowarka po 39, taśma z pola po 50, kierowca po 57, pierwszy dron, Bartek i Maja po 61–64, kurier po 89, Olek po 92, Kasia po 108, Hania po 121, wszystkie grządki po około 2 godzinach i 50 minutach. Najdłuższa przerwa między zakupami to około 5 minut. Liczby są orientacyjne, bo symulacja nie zna ruchów prawdziwego gracza.
+Symulacja z powolnym graczem, który trzyma się kampanii: garaż z myjką po około 18 minutach, pierwszy silnik i obieraczka po 19, krajalnica po 24, frytkownica po 31, solniczka po 35, pakowarka po 38, szósty silnik po 39, taśma z pola po 56, kierowca po 58, pierwszy dron, Bartek i Maja po 62–65, kurier po 86, Olek po 89, Kasia po 107, wszystkie grządki po około 2 godzinach i 50 minutach. Najdłuższa przerwa między zakupami to około 5 minut. Liczby są orientacyjne, bo symulacja nie zna ruchów prawdziwego gracza.
 
 ## Rozwój długoterminowy
 
@@ -216,7 +220,7 @@ Farma pracuje także wtedy, gdy sklep lub menu jest otwarte. Zatrzymuje ją tylk
 
 Sklep **SPRZĘT** ma dziewięć zakładek: Polecane, Pole, Pracownicy, Przetwórnia, Sprzedaż, Drony, Smaki, Miasto i Nowa farma. Zakładka i każde ulepszenie pojawiają się razem z rozdziałem kampanii, który je wprowadza. Wcześniej sklep pisze tylko, ile ulepszeń jeszcze dojdzie.
 
-Zasada pola z ulepszeniem: nazwa, jedno zdanie, jedna liczba „teraz → po zakupie”, cena. Włącznik urządzenia jest tam, gdzie jego zakup. Silnik można kupić w każdej chwili, także gdy na taśmie jedzie towar. **Sprawne ręce** znikają, gdy każda maszyna ma silnik.
+Zasada pola z ulepszeniem: nazwa, jedno zdanie, jedna liczba „teraz → po zakupie”, cena. Włącznik urządzenia jest tam, gdzie jego zakup. Silnik można kupić w każdej chwili, także gdy na taśmie jedzie towar. **Sprawne ręce** znikają ze sklepu, gdy każda maszyna ma silnik.
 
 **Polecane** podaje najwyżej trzy różne zakupy: krok kampanii, najtańszy zakup, który pomaga najsłabszemu miejscu farmy, i najtańsze ulepszenie posiadanego sprzętu. Przy każdym jest powód. Te same trzy zakupy są na planie pod Tabem.
 
@@ -303,7 +307,7 @@ Na tablicy **MIASTO** i w zakładce **Miasto** są zawsze trzy oferty. Pierwszy 
 
 Każdy obrany ziemniak zostawia jedną obierkę w beczce obok leja. Beczka mieści 500 sztuk i po zapełnieniu nie zatrzymuje pracy. Rolnik płaci 2 zł za każde 10 obierek. **Skrobiarnia** skupuje je sama co 6 s i płaci 4 zł za 10 sztuk, a każdy kolejny poziom dodaje 2 zł.
 
-## Ulepszenia w wersji 0.7.0
+## Ulepszenia w wersji 0.7.1
 
 | Zakładka | Zakup | Pierwszy poziom | Wzrost ceny | Poziomy | Działanie |
 | --- | --- | ---: | ---: | ---: | --- |
@@ -331,12 +335,12 @@ Każdy obrany ziemniak zostawia jedną obierkę w beczce obok leja. Beczka mieś
 | Drony | Dron deszczowy | 3 200 zł | ×1,6 | 10 | Przyspiesza najmłodszą grządkę. Każdy poziom: +6% wzrostu. |
 | Drony | Dron strażnik | 2 400 zł | ×1,6 | 8 | Przepędza stonkę z pól. Każdy poziom: +25% szybkości. |
 | Drony | Dron dostawczy | 4 500 zł | ×1,6 | 10 | Wozi paczki z regału na umowy. Każdy poziom: 3 paczki więcej. |
-| Przetwórnia | Silnik myjki | 180 zł | ×1,5 | 15 | Kręci zamiast Ciebie. Każdy poziom: +20% szybkości. |
-| Przetwórnia | Silnik obieraczki | 230 zł | ×1,5 | 15 | Kręci zamiast Ciebie. Każdy poziom: +20% szybkości. |
-| Przetwórnia | Silnik krajalnicy | 290 zł | ×1,5 | 15 | Kręci zamiast Ciebie. Każdy poziom: +20% szybkości. |
-| Przetwórnia | Silnik frytkownicy | 480 zł | ×1,5 | 15 | Kręci zamiast Ciebie. Każdy poziom: +20% szybkości. |
-| Przetwórnia | Silnik solniczki | 380 zł | ×1,5 | 15 | Kręci zamiast Ciebie. Każdy poziom: +20% szybkości. |
-| Przetwórnia | Silnik pakowarki | 650 zł | ×1,5 | 15 | Kręci zamiast Ciebie. Każdy poziom: +20% szybkości. |
+| Przetwórnia | Silnik myjki | 30 zł | ×1,5 | 18 | Kręci sam. Pierwszy poziom ma 40% szybkości, każdy następny dodaje 20 punktów. |
+| Przetwórnia | Silnik obieraczki | 40 zł | ×1,5 | 18 | Kręci sam. Pierwszy poziom ma 40% szybkości, każdy następny dodaje 20 punktów. |
+| Przetwórnia | Silnik krajalnicy | 50 zł | ×1,5 | 18 | Kręci sam. Pierwszy poziom ma 40% szybkości, każdy następny dodaje 20 punktów. |
+| Przetwórnia | Silnik frytkownicy | 80 zł | ×1,5 | 18 | Kręci sam. Pierwszy poziom ma 40% szybkości, każdy następny dodaje 20 punktów. |
+| Przetwórnia | Silnik solniczki | 65 zł | ×1,5 | 18 | Kręci sam. Pierwszy poziom ma 40% szybkości, każdy następny dodaje 20 punktów. |
+| Przetwórnia | Silnik pakowarki | 110 zł | ×1,5 | 18 | Kręci sam. Pierwszy poziom ma 40% szybkości, każdy następny dodaje 20 punktów. |
 | Przetwórnia | Szersza taśma | 150 zł | ×3,2 | 4 | Więcej sztuk obok siebie na taśmie. Każdy poziom: jedna. |
 | Przetwórnia | Sprawne ręce | 60 zł | ×2,4 | 4 | Każdy poziom: jeden rząd więcej na jeden obrót korby. |
 | Przetwórnia | Termostat | 110 zł | ×2,2 | 5 | Mniej oleju w każdej paczce. Każdy poziom: 10% mniej. |
@@ -385,6 +389,7 @@ Sklep miał 54 jednorazowe zakupy. Zostały 24 urządzenia, każde z jednym dzia
 - `SaveGame` ma trzy miejsca: `farma-v1.json`, `farma-v1-2.json` i `farma-v1-3.json`. Pierwsze zachowuje dawną nazwę, więc zapis sprzed 0.6.0 jest po prostu Farmą 1. Folder zależy od nazwy firmy i produktu w ustawieniach projektu, dlatego ich zmiana wymaga przeniesienia zapisów.
 - `TitleScreen`, `Intro` i `Options` to osobne ekrany gracza, a `Cinema` prowadzi kamerę. W tym czasie postać stoi, a gra nie zapisuje stanu.
 - `Lane` liczy kosze i porcje na taśmie z pola, a `LaneView` ją rysuje. `Keepsakes` i `Chronicle` zawierają pamiątki, osiągnięcia i statystyki, `Heirlooms` kryjówki i piwnicę, a okno kroniki jest w `Player/Chronicle`.
+- Format 16 zmienia szybkość silników. Silnik ze starszego zapisu dostaje trzy poziomy, więc pracuje tak samo szybko, a jego następny poziom kosztuje mniej niż wcześniej.
 - Format 15 dodaje pozycję 70 (Taśma z pola), kosze, porcje na taśmie, pamiątki, piwnicę, osiągnięcia i statystyki. Zapis z formatu 14 zachowuje wszystko, a licznik zebranych ziemniaków zaczyna od znanej sprzedaży.
 - Format 14 dodaje liczbę kupionych maszyn (`steps`), rodzaj towaru w skrzyni na końcu taśmy, licznik sprzedanego towaru i czas gry. Otwarta chipsownia ze starszych zapisów ma od razu sześć maszyn, a towar na taśmie i regale zostaje. Umyte i obrane ziemniaki z formatów 11–13 stają się towarem bez osobnych bulw.
 - Format 13 dodaje pozycje 65–69 (Bartek, Olek, Kasia, Hania, Większe wiadro), stanowiska, postęp i liczbę zadań pracowników oraz dzienne płace. Zapis z formatu 12 zachowuje wszystko, a kampania wraca do pierwszego nowego kroku. Sklep nie chowa przy tym niczego, co gracz już odblokował.

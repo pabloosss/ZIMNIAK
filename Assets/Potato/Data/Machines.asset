@@ -14,40 +14,40 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   items:
   - label: "Silnik myjki"
-    description: "Kręci korbą zamiast Ciebie."
-    cost: 180
+    description: "Kręci sam. Najpierw powoli, z poziomem szybciej."
+    cost: 30
     seconds: 0.9
-    max: 15
+    max: 18
     growth: 1.5
   - label: "Silnik obieraczki"
-    description: "Kręci korbą zamiast Ciebie."
-    cost: 230
+    description: "Kręci sam. Najpierw powoli, z poziomem szybciej."
+    cost: 40
     seconds: 1
-    max: 15
+    max: 18
     growth: 1.5
   - label: "Silnik krajalnicy"
-    description: "Kręci korbą zamiast Ciebie."
-    cost: 290
+    description: "Kręci sam. Najpierw powoli, z poziomem szybciej."
+    cost: 50
     seconds: 0.75
-    max: 15
+    max: 18
     growth: 1.5
   - label: "Silnik frytkownicy"
-    description: "Kręci korbą zamiast Ciebie."
-    cost: 480
+    description: "Kręci sam. Najpierw powoli, z poziomem szybciej."
+    cost: 80
     seconds: 1.3
-    max: 15
+    max: 18
     growth: 1.5
   - label: "Silnik solniczki"
-    description: "Kręci korbą zamiast Ciebie."
-    cost: 380
+    description: "Kręci sam. Najpierw powoli, z poziomem szybciej."
+    cost: 65
     seconds: 0.7
-    max: 15
+    max: 18
     growth: 1.5
   - label: "Silnik pakowarki"
-    description: "Kręci korbą zamiast Ciebie."
-    cost: 650
+    description: "Kręci sam. Najpierw powoli, z poziomem szybciej."
+    cost: 110
     seconds: 1
-    max: 15
+    max: 18
     growth: 1.5
   - label: "Zraszacze"
     description: "Podlewają za Ciebie. Szybszy wzrost."

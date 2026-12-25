@@ -322,7 +322,7 @@ namespace Potato
                     at.y+=.008f;
                     v.root.localRotation=Quaternion.identity;
                 }
-                at.y+=RowLift(row);
+                at.y+=RowLift(row)+PileLift(i);
                 v.root.localPosition=at;
             }
 
@@ -346,6 +346,20 @@ namespace Potato
             gaugeText.text="+"+boost+"%";
         }
 
+        // Rows waiting close together lie in four layers. The pile gets lower next to the machines.
+        float PileLift(int i)
+        {
+            var row=f.line[i];
+            int stage=(int)row.stage;
+            if(stage==0 || f.Rides(row)) return 0;
+            float near=9;
+            if(i>0 && f.line[i-1].stage==row.stage) near=f.line[i-1].at-row.at;
+            if(i+1<f.line.Count && f.line[i+1].stage==row.stage) near=Mathf.Min(near,row.at-f.line[i+1].at);
+            float dense=Mathf.Clamp01((Farm.Gap-near)/(Farm.Gap-Farm.Tight));
+            float edge=Mathf.Clamp01(Mathf.Min(Farm.Gate(stage)-row.at-.3f,row.at-Farm.Gate(stage-1)-.3f)/.25f);
+            int layer=((game.Fed-f.line.Count+i)%4+4)%4;
+            return dense*edge*layer*(row.stage<=Stage.Peeled?.095f:row.stage==Stage.Salted || row.stage==Stage.Fried || row.stage==Stage.Sliced?.07f:.08f);
+        }
         // Goods that have just left the belt drop into the crate.
         void Falling(float dt)
         {

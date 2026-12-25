@@ -50,7 +50,7 @@ namespace Potato
         {
             if(version==SaveVersion) return Valid();
             if(version>=1 && version<15) WidenCatalog();
-            if(version>=11 && version<=14) return UpgradeCampaign();
+            if(version>=11 && version<=15) return UpgradeCampaign();
             if(version==10) return UpgradeLine();
             if(version==9) return UpgradeLine();
             if(version==8) return UpgradeLand();
@@ -216,8 +216,10 @@ namespace Potato
             // Up to format 13 the garage came with all six machines.
             if(version<14) steps=workshop?Machines:0;
             SettleLots();
+            // Up to format 15 a motor started at the speed of the present fourth level.
+            if(version<16) for(int i=0;i<Machines;i++) if(owns[i]) extra[i]+=3;
+            if(version<15) StartChronicle();
             version=SaveVersion;
-            StartChronicle();
             // New steps were added between the old ones, so find the first one still ahead.
             mission=0;
             SkipMissions();
