@@ -13,8 +13,8 @@ namespace Potato
     // The belt runs above the lane, so nobody has to walk around it.
     public static class LaneLayout
     {
-        public const float X=2.6f, Height=2.62f, TurnZ=-5.1f, EndX=-7.4f, StoreZ=-3.05f, Drop=.9f, BasketLip=.92f;
-        public const float Run=X-EndX, Slope=2.22f;
+        public const float X=2.6f, Height=2.62f, TurnZ=-5.1f, EndX=-7.4f, StoreZ=-3.05f, Drop=1.25f, BasketLip=.92f;
+        public const float Run=X-EndX, Slope=2.4f;
         public static float BasketX(int field) => FieldLayout.East(field)?4.85f:1.75f;
         // Baskets stand on the outer side of each pair of fields and leave the way between them free.
         public static float BasketZ(int field) => FieldLayout.Z(field*3)+(field==0?-.95f:field==1?.95f:field%2==0?.95f:-.95f);
@@ -61,9 +61,8 @@ namespace Potato
 
     public sealed partial class Business
     {
-        // For the view: beds whose crop went straight into a basket, and potatoes that fell into the store.
+        // For the view: potatoes that fell into the store.
         internal int laneArrived;
-        internal readonly Queue<int> reaped=new Queue<int>();
         internal bool laneMoving;
         // The bed of the crop that Maja carries, so that she uses the nearest basket.
         int carriedFrom=-1;
@@ -79,13 +78,6 @@ namespace Potato
             int sum=0;
             foreach(var t in b.items) sum+=t.grade;
             return sum;
-        }
-        bool LoadCrop(int bed,Batch crop)
-        {
-            if(!f.OnLane(bed) || f.BasketRoom(bed/3)<crop.count) return false;
-            Load(bed/3,crop.count,GradesOf(crop));
-            if(reaped.Count<8) reaped.Enqueue(bed);
-            return true;
         }
 
         public int PreviewLoad(int field)
@@ -112,15 +104,6 @@ namespace Potato
             return count;
         }
 
-        internal const float ShortFlight=1.5f;
-        // The basket of the field on which the potato lies, or -1 when the store is the way to go.
-        int BasketNear(Loose p)
-        {
-            if(!f.Active(Farm.Lane)) return -1;
-            for(int i=0;i<f.Linked;i++)
-                if(Math.Abs(p.x-FieldLayout.Middle(i))<4.6f && Math.Abs(p.z-FieldLayout.Z(i*3))<1.75f) return f.BasketRoom(i)>0?i:-1;
-            return -1;
-        }
         public bool CatchInBasket(int field,int id)
         {
             var p=Find(id);
@@ -167,10 +150,7 @@ namespace Potato
         bool Store(Parcel p)
         {
             if(p.count>f.CellarLimit-f.CellarCount) return false;
-            var items=new Tuber[p.count];
-            for(int i=0;i<items.Length;i++)
-                items[i]=new Tuber {id=f.nextId++,grade=p.grades/p.count+(i<p.grades%p.count?1:0),stage=Stage.Raw};
-            var crop=StackOf(items);
+            var crop=Numbered(p.count,p.grades);
             Move(ref crop,ref f.rawStock,false);
             return true;
         }

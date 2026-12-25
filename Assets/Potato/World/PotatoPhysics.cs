@@ -249,7 +249,6 @@ namespace Potato
             if(f.grip.Present)
                 Place(f.grip,GripPosition,right.rotation);
             DisplayBatch(f.hand,pail,Vector3.zero,true);
-            DisplayBatch(f.workerLoad,workerPail,Vector3.zero,true);
             RestingStock();
             RestingCellar();
             retired.Clear();

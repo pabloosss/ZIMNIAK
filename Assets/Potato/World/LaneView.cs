@@ -94,6 +94,7 @@ namespace Potato
             Pole(stretches[2],-16.4f); Pole(stretches[2],-18.6f);
             Pole(stretches[3],-22.15f); Pole(stretches[3],-25.3f);
             for(int i=0;i<3;i++) Leg(a,new Vector3(-.4f-i*2.9f,0,LaneLayout.TurnZ),true);
+            Leg(a,new Vector3(-7.12f,0,LaneLayout.TurnZ),true);
             foreach(var part in stretches) m.Weld(part);
             laneLamp=m.Round(a,turn.x,turn.y+.25f,turn.z,.14f,.14f,.14f,Gold).GetComponent<MeshRenderer>();
             for(int i=0;i<baskets.Length;i++) baskets[i]=BuildBasket(i);
@@ -120,7 +121,9 @@ namespace Potato
         {
             float length=(to-from).magnitude;
             var way=(to-from)/length;
-            var t=m.Group(parent,"Odcinek",(from+to)*.5f);
+            // The ends are points in the world, also for a belt that belongs to a basket.
+            var t=m.Group(parent,"Odcinek",Vector3.zero);
+            t.position=(from+to)*.5f;
             t.rotation=Quaternion.LookRotation(way);
             m.Box(t,0,-.09f,0,.44f,.05f,length,"3E4C55");
             for(int s=-1;s<=1;s+=2)
@@ -255,12 +258,6 @@ namespace Potato
             Hops(dt);
             SetLane();
             if(shownLinks<=0) return;
-            while(game.reaped.Count>0)
-            {
-                int bed=game.reaped.Dequeue();
-                DirtBurst(bed);
-                PourIntoBasket(beds[bed].transform.position+Vector3.up*.3f,bed/3,f.YieldFor(bed,false));
-            }
             lanePace=Mathf.MoveTowards(lanePace,game.laneMoving?Farm.LaneSpeed:0,dt*6);
             laneShift=Mathf.Repeat(laneShift+lanePace*dt,LinkStep);
             if(lanePace>0 || dt<=0)

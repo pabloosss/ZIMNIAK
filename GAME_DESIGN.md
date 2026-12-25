@@ -136,7 +136,7 @@ Druga taśma w grze wiezie plon z pól do magazynu. Biegnie na słupach nad drog
 | Szybkość | 2,4 m/s, około 6 s z najbliższego i 15 s z najdalszego pola |
 | Pełny magazyn | Cała taśma staje, ładunek czeka |
 
-Do kosza wsypują gracz (E albo rzut), Maja, Olek i drony. Dron z koszem przy polu robi krótszy kurs, więc zbiera o połowę szybciej. Ziemniaki na taśmie są liczone jako sztuki z sumą jakości, a w magazynie dostają nowe numery. Następny poziom czeka, aż gracz kupi grządkę na kolejnym polu, żeby nie dało się zapłacić za nic.
+Do kosza wsypują gracz (E albo rzut), Maja, Olek i drony. Dron leci do najbliższego kosza, więc z koszem przy polu robi krótszy kurs. Ziemniaki na taśmie są liczone jako sztuki z sumą jakości, a w magazynie dostają nowe numery. Następny poziom czeka, aż gracz kupi grządkę na kolejnym polu, żeby nie dało się zapłacić za nic.
 
 ## Magazyn
 
@@ -256,9 +256,9 @@ Podane czasy dotyczą pierwszego poziomu. Każdy poziom szkolenia dodaje 20% szy
 
 ### Od grządki do garażu
 
-Sadzarka i dozownik nawozu zostawiają 2 zł na zbiór. Urządzenia omijają grządkę obsługiwaną przez gracza i sprawdzają miejsce na przewidywany plon. Dozownik najpierw nawozi podlane grządki, na których plon jest najbliżej dojrzałości. Sadzarka i kopaczka rozpoczynają kolejne poszukiwanie od następnej grządki, żeby regularnie obsługiwać także dalsze pola. Kopaczka i sadzarka omijają cel Mai. Kopaczka uwzględnia wolne miejsce w magazynie oraz limit luźnych surowych ziemniaków (20, a z eskadrą o 8 więcej na każdego dodatkowego drona) na polach automatycznych i w pasie do metra wokół ich grządek. Jeśli gracz podniesie bulwę, po którą leciał dron, dron szuka kolejnej.
+Sadzarka i dozownik nawozu zostawiają 2 zł na zbiór. Urządzenia omijają grządkę obsługiwaną przez gracza i sprawdzają miejsce na przewidywany plon. Dozownik najpierw nawozi podlane grządki, na których plon jest najbliżej dojrzałości. Sadzarka i kopaczka rozpoczynają kolejne poszukiwanie od następnej grządki, żeby regularnie obsługiwać także dalsze pola. Kopaczka i sadzarka omijają cel Mai. Kopaczka czeka tylko wtedy, gdy na ziemi leży za dużo ziemniaków: 40, a z każdym dronem o 10 więcej. Jeśli gracz podniesie bulwę, po którą leciał dron, dron szuka kolejnej.
 
-Maja wybiera grządkę według tej samej kolejności co inni rolnicy: zbiór, stonka, podlewanie, sadzenie, nawożenie. Zostaje przy niej, dopóki jest tam coś do zrobienia, i nie zawraca w pół drogi. Omija grządki zajęte przez gracza, ludzi i kopaczkę. Dostarcza zbiory do kosza przy polu, a bez taśmy z pola do magazynu lub do leja. Gracz wybiera priorytet w oknie pracowników. Gdy pierwszy cel nie przyjmie całej partii, Maja sprawdza drugi. Przy obu zajętych sprzedaje ładunek w skupie. Po otwarciu garażu sama przestawia się na lej, a po zakupie taśmy z pola na kosz. Każda dostawa zwiększa tempo pracy i ruchu o 4,5 punktu procentowego, maksymalnie o 60%. Od 0.8.0 nie robi przerw po dostawach.
+Maja wybiera grządkę według tej samej kolejności co inni rolnicy: zbiór, stonka, podlewanie, sadzenie, nawożenie. Zostaje przy niej, dopóki jest tam coś do zrobienia, i nie zawraca w pół drogi. Omija grządki zajęte przez gracza, ludzi i kopaczkę. Po zbiorze od razu kopie, sadzi i podlewa tę samą grządkę, a plon wozi w **taczce**. Taczka mieści plon z sześciu grządek, najmniej 30 sztuk. Do kosza, magazynu lub leja jedzie dopiero z pełną albo wtedy, gdy nie ma już nic do zrobienia. Jeśli jakaś grządka dojrzeje w ciągu 5 sekund, czeka na nią. Gracz wybiera cel w oknie pracowników. Przy pełnym magazynie sprzedaje ładunek w skupie. Pozostali rolnicy robią to samo i mają własne taczki. Dopóki nie działa żaden dron zbieracz, rolnicy zabierają też ziemniaki leżące przy grządkach. Każda dostawa zwiększa tempo pracy i ruchu Mai o 10 punktów procentowych, maksymalnie o 60%. Od 0.8.0 nie robi przerw po dostawach.
 
 ### Linia i wysyłka
 
@@ -286,7 +286,7 @@ Wszystkie drony startują z pomostu **DRONY** przy magazynie. Każdy ma własny 
 
 | Dron | Co robi |
 | --- | --- |
-| Zbieracz | Zabiera do najbliższego kosza albo magazynu ziemniaki rozsypane obok grządek i w całym obejściu. Omija pola w trybie ręcznym (z metrowym pasem wokół), grządkę, przy której pracuje gracz, i wnętrze garażu. Poziom to liczba sztuk w jednym locie. **Eskadra zbieraczy** dodaje kolejne drony, najwyżej pięć naraz. Dwa drony nigdy nie lecą po tę samą sztukę. |
+| Zbieracz | Zabiera do najbliższego kosza albo magazynu ziemniaki rozsypane obok grządek i w całym obejściu. Omija pola w trybie ręcznym (z metrowym pasem wokół), grządkę, przy której pracuje gracz, i wnętrze garażu. Dolatuje na miejsce, zabiera wszystko w promieniu półtora metra i dopiero wtedy wraca z ładunkiem. Pierwszy poziom unosi 4 sztuki, każdy następny o 2 więcej. Zbiera też ziemniaki leżące na innych ziemniakach. Przy pełnym magazynie oddaje ładunek w skupie, więc nic nie zostaje na ziemi. **Eskadra zbieraczy** dodaje kolejne drony, najwyżej pięć naraz. Dwa drony nigdy nie lecą w to samo miejsce. |
 | Deszczowy | Leci nad najmłodszą rosnącą grządkę i przyspiesza ją o 6% pełnego wzrostu na poziom. |
 | Strażnik | Przepędza stonkę. Bez pracy patroluje pola. |
 | Dostawczy | Co 10 s zabiera z regału 3 paczki na poziom i wiezie je klientowi, który zamówił ten smak. |
@@ -338,7 +338,7 @@ Każdy obrany ziemniak zostawia jedną obierkę w beczce obok leja. Beczka mieś
 | Pole | Silos | 240 zł | ×1,9 | 8 | Każdy poziom to miejsce na 100 ziemniaków więcej. |
 | Pole | Taśma z pola | 240 zł | ×1,6 | 8 | Wozi plon prosto do magazynu. Pierwszy poziom: trzy pola, każdy następny: jedno więcej. |
 | Przetwórnia | Podajnik do leja | 450 zł | – | 1 | Sam przenosi ziemniaki z magazynu przy polu do leja. |
-| Drony | Dron zbieracz | 420 zł | ×1,85 | 10 | Zbiera rozsypane ziemniaki. Każdy poziom: jedna sztuka więcej. |
+| Drony | Dron zbieracz | 420 zł | ×1,85 | 10 | Zbiera rozsypane ziemniaki. Każdy poziom: dwie sztuki więcej w jednym locie. |
 | Drony | Eskadra zbieraczy | 1 500 zł | ×2,6 | 4 | Każdy poziom: jeszcze jeden dron zbieracz na polu. |
 | Drony | Stacja dronów | 5 000 zł | ×1,7 | 10 | Każdy poziom: wszystkie drony latają szybciej o 10%. |
 | Drony | Dron deszczowy | 3 200 zł | ×1,6 | 10 | Przyspiesza najmłodszą grządkę. Każdy poziom: +6% wzrostu. |
@@ -400,6 +400,7 @@ Sklep miał 54 jednorazowe zakupy. Zostały 24 urządzenia, każde z jednym dzia
 - `TitleScreen`, `Intro` i `Options` to osobne ekrany gracza, a `Cinema` prowadzi kamerę. W tym czasie postać stoi, a gra nie zapisuje stanu.
 - `Lane` liczy kosze i porcje na taśmie z pola, a `LaneView` ją rysuje. `Keepsakes` i `Chronicle` zawierają pamiątki, osiągnięcia i statystyki, `Heirlooms` kryjówki i piwnicę, a okno kroniki jest w `Player/Chronicle`.
 - Format 18 dodaje pozycje 72–74 (Franek, Zosia, Staszek) i miejsca dla siedmiu pracowników w listach stanowisk, postępu i zadań. Przerwa Mai (`rest`) znika z zapisu.
+- Format 19 dodaje ładunki taczek rolników i dronów. Zegary i cele dronów znikają z zapisu. Dawny plon Mai jedzie dalej w taczce.
 - Format 17 dodaje pozycję 71 (Magazyn towarów) i listę rodzajów towaru na końcu taśmy (`outMore`). Najstarszy rodzaj zostaje w polach `outCount`, `outGrades`, `outStage` i `outFlavor`, więc zawartość dawnej skrzyni przechodzi bez zmian. Reguły są w `Core/Depot`, a wygląd w `World/DepotView`.
 - Format 16 zmienia szybkość silników. Silnik ze starszego zapisu dostaje trzy poziomy, więc pracuje tak samo szybko, a jego następny poziom kosztuje mniej niż wcześniej.
 - Format 15 dodaje pozycję 70 (Taśma z pola), kosze, porcje na taśmie, pamiątki, piwnicę, osiągnięcia i statystyki. Zapis z formatu 14 zachowuje wszystko, a licznik zebranych ziemniaków zaczyna od znanej sprzedaży.

@@ -50,7 +50,7 @@ namespace Potato
         {
             if(version==SaveVersion) return Valid();
             if(version>=1 && version<18) { WidenCatalog(); WidenStaff(); }
-            if(version>=11 && version<=17) return UpgradeCampaign();
+            if(version>=11 && version<=18) return UpgradeCampaign();
             if(version==10) return UpgradeLine();
             if(version==9) return UpgradeLine();
             if(version==8) return UpgradeLand();

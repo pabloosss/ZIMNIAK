@@ -101,7 +101,7 @@ namespace Potato
         {
             switch(id)
             {
-                case Farm.Drone: return "W powietrzu "+System.Array.FindAll(f.droneTargets,n=>n>0).Length+" z "+f.Collectors;
+                case Farm.Drone: return "W powietrzu "+game.FlyingDrones+" z "+f.Collectors;
                 case Farm.Rain: return game.rainBed>=0?"Podlewa pole "+(game.rainBed/3+1):"Czeka na uprawy";
                 case Farm.Guard: return game.guardBed>=0?"Goni stonkę":"Patroluje pola";
                 default: return game.cargoSlot>=0?"Wozi do: "+Farm.Clients[f.contracts[game.cargoSlot].client]:"Brak paczek na umowy";

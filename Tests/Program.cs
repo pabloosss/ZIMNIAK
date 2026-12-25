@@ -64,7 +64,7 @@ f.land=6;
 for(int i=1;i<8;i++) Check(b.Purchase(i), "Zakup "+i);
 Check(f.Area==6 && b.WorkerAction(0) && b.WorkerAction(0),"Pracownik przygotowuje pole");
 b.Tick(23);
-Check(f.plots[0].soil==Soil.Ripe && b.WorkerAction(0) && b.WorkerAction(Farm.WashJob) && f.xp==1,"Zraszacze i dostawa pracownika");
+Check(f.plots[0].soil==Soil.Ripe && b.WorkerAction(0) && BarrowTests.Unloads(b,Farm.WashJob) && f.xp==1,"Zraszacze i dostawa pracownika");
 Check(f.hopper==4,"Maja wsypuje plon prosto do leja");
 b.Tick(3.2f);
 var copy=JsonSerializer.Deserialize<Farm>(JsonSerializer.Serialize(f,json),json);
@@ -91,7 +91,7 @@ f.workerPaused=true;
 Check(b.WorkerTarget()<0 && !b.WorkerAction(0),"Wstrzymanie pracy");
 f.workerPaused=false;
 f.plots[2].soil=Soil.Ripe;
-Check(b.WorkerAction(2) && b.WorkerAction(Farm.StoreJob) && f.CellarCount==4,"Dostawa do magazynu przy polu");
+Check(b.WorkerAction(2) && BarrowTests.Unloads(b,Farm.StoreJob) && f.CellarCount==4,"Dostawa do magazynu przy polu");
 Check(b.FromCellar()==4 && b.FromCellar()==0 && b.Sell(),"Odbiór tylko raz");
 f.hand=default;
 f.cash=0;
@@ -136,7 +136,7 @@ for(int n=0;n<48000;n++)
     if(!f.Valid() || harvested!=f.sold+f.OnLine+f.workerLoad.count+f.hand.count+f.CellarCount)
         throw new Exception("Lost lot at tick "+n);
 }
-Check(f.sold>400 && f.xp>100 && f.cash>start && paid>=f.cash-start,"80 minut symulacji bez utraty ani powielenia towaru");
+Check(f.sold>400 && f.xp>20 && f.cash>start && paid>=f.cash-start,"80 minut symulacji bez utraty ani powielenia towaru");
 Console.WriteLine($"Dostawy {f.xp}, sprzedane paczki {f.sold}, saldo początkowe {start} zł, końcowe {f.cash} zł.");
 
 Farm Restore(Farm data) => JsonSerializer.Deserialize<Farm>(JsonSerializer.Serialize(data,json),json);
@@ -212,6 +212,7 @@ FarmExpansionTests.Run(rules,Check);
 GrowthTests.Run(rules,Check);
 WorkshopTests.Run(rules,Check);
 StaffTests.Run(rules,Check);
+BarrowTests.Run(rules,Check);
 LaneTests.Run(rules,Check);
 ChronicleTests.Run(rules,Check);
 StationTests.Run(rules,Check);

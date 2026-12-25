@@ -84,17 +84,19 @@ static class CellarTests
         bad.extra[Farm.Silo] = 1;
         check(!bad.Valid(), "Odrzucenie zapasu powyżej pojemności z zapisu");
 
-        f = new Farm {workshop=true,steps=6,land=3,workerLoad=new Batch(5,100) };
+        f = new Farm {workshop=true,steps=6,land=3,cash=0,workerLoad=new Batch(5,100),workerToCellar=true };
+        f.owns[Farm.Worker] = true;
         b = new Business(f, rules);
         f.Identify(ref f.workerLoad);
         for (int i = 0; i < 4; i++) Store(20, 90);
         Store(16, 98);
-        check(!b.CanStoreCrop(5) && !b.StoreCrop() && f.workerLoad.count == 5 && f.CellarCount == 96 &&
-            b.FromCellar(true) == 1 && b.CanStoreCrop(5) && b.StoreCrop() &&
-            f.workerLoad.Empty && f.rawStock.count == 100 && f.rawStock.items[99].id == 5 && f.Valid(),
-            "Maja czeka z pełną dostawą, aż wystarczy miejsca na cały zbiór");
+        f.hopper = f.HopperLimit; f.hopperGrades = 90*f.hopper;
+        check(b.WorkerAction(Farm.StoreJob) && f.workerLoad.count == 1 && f.CellarCount == 100 && b.WorkerTarget() == Farm.SellJob &&
+            b.FromCellar(true) == 1 && b.WorkerTarget() == Farm.StoreJob && b.WorkerAction(Farm.StoreJob) &&
+            f.workerLoad.Empty && f.rawStock.count == 100 && f.rawStock.items[99].id == 1 && f.Valid(),
+            "Maja wsypuje tyle, ile się zmieści, a resztę, gdy tylko zwolni się miejsce");
         f.carrying = false;
-        check(!b.StoreCrop() && b.FromCellar() == 0 && b.FromCellar(true) == 0 &&
+        check(b.FromCellar() == 0 && b.FromCellar(true) == 0 &&
             b.Release(new Loose()) && b.FromCellar(true) == 1 && b.ToCellar() == 1 && f.Valid(),
             "Z odstawionym wiadrem nadal można przekładać po sztuce");
         f.carrying = true;

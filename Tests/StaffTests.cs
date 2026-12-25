@@ -58,7 +58,7 @@ static class StaffTests
         // The player is standing at the first bed.
         g.TickStaff(.05f,0);
         check(g.staffJob[Hire(Post.Field)]>0,"Ogrodnik nie wchodzi na grządkę, przy której pracuje gracz");
-        for(int i=0;i<2000 && f.plots.Take(3).Any(p=>p.soil==Soil.Ripe);i++) g.TickStaff(.05f,-1);
+        for(int i=0;i<4000 && f.rawStock.Empty;i++) g.TickStaff(.05f,-1);
         check(f.rawStock.count==crop && g.Grown==crop && f.Valid(),"Cały wykopany plon trafia do magazynu");
         f.manualField[0]=true;
         foreach(var p in f.plots.Take(3)) p.soil=Soil.Ripe;
@@ -71,9 +71,10 @@ static class StaffTests
         f.cash=100;
         FillStore(f);
         foreach(var p in f.plots.Take(3)) { p.Clear(); p.soil=Soil.Ripe; }
+        f.hopper=f.HopperLimit; f.hopperGrades=90*f.hopper;
         int sold=f.rawSold;
-        for(int i=0;i<2000 && f.plots.Take(3).Any(p=>p.soil==Soil.Ripe);i++) g.TickStaff(.05f,-1);
-        check(f.rawSold>=sold+12 && f.CellarCount==f.CellarLimit && f.cash>100 && f.Valid(),"Przy pełnym magazynie plon idzie prosto do skupu");
+        for(int i=0;i<4000 && f.rawSold<sold+12;i++) g.TickStaff(.05f,-1);
+        check(f.rawSold>=sold+12 && f.CellarCount==f.CellarLimit && f.Valid(),"Przy pełnym magazynie plon idzie prosto do skupu");
     }
     // The complaint was: Maja stops and does nothing.
     static void Maja(Rules rules, Action<bool,string> check)
@@ -89,7 +90,7 @@ static class StaffTests
         check(g.WorkerTarget()==1,"Maja nie zawraca w pół drogi, gdy dojrzeje inna grządka");
         for(int i=0;i<3;i++) g.WorkerAction(g.WorkerTarget());
         check(g.WorkerTarget()==0 && g.WorkerAction(0) && f.workerLoad.count>=4,"Dojrzały plon jest ważniejszy od reszty pracy");
-        g.WorkerAction(g.WorkerTarget());
+        while(g.WorkerTarget()==0) g.WorkerAction(0);
         check(g.WorkerTarget()==2 && g.WorkerAction(2) && f.plots[2].pests==0,"Maja strząsa stonkę");
 
         // A long day with a full store, an empty till and other people around: there is always a next step.

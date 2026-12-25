@@ -95,7 +95,7 @@ static class WarehouseTests
         f.owns[Farm.Worker]=true;
         f.plots[0].soil=Soil.Ripe;
         f.hand=new Batch(3,95,Stage.Packed);
-        check(b.WorkerAction(0) && b.Deposit(1) && b.WorkerAction(Farm.StoreJob) &&
+        check(b.WorkerAction(0) && b.Deposit(1) && BarrowTests.Unloads(b,Farm.StoreJob) &&
             f.rawStock.count==4 && f.Stock(1).stage==Stage.Packed,
             "Maja omija regał i zanosi plon do magazynu polowego");
         check(!b.Retrieve(1,true) && b.Retrieve(1) && f.hand.stage==Stage.Packed && f.Valid(),

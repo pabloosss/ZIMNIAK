@@ -39,7 +39,7 @@ static class LevelTests
         }
         check(paid && f.Valid(),"Każdy poziom jest droższy od poprzedniego, opłacony raz i kończy się na limicie");
         check(Restore(f).Valid() && Restore(f).extra.SequenceEqual(f.extra),"Maksymalne poziomy przechodzą przez zapis");
-        check(Math.Abs(f.WalkRate-1.6f)<.001f && Math.Abs(f.PickupReach-6.05f)<.001f && f.CellarLimit==900 && f.RowsPerTurn==5 && f.RowSize==6 && f.OilCost==20 && f.DroneLoad==10 &&
+        check(Math.Abs(f.WalkRate-1.6f)<.001f && Math.Abs(f.PickupReach-6.05f)<.001f && f.CellarLimit==900 && f.RowsPerTurn==5 && f.RowSize==6 && f.OilCost==20 && f.DroneLoad==22 &&
             Math.Abs(f.GrowthRate-2.45f)<.001f && Math.Abs(f.MachineRate(0)-3.8f)<.001f,"Najwyższe poziomy butów, zbieraka, silosu, rąk, drona i pola");
 
         Automation(rules,active,check);
@@ -80,7 +80,8 @@ static class LevelTests
             g.TickFieldMachines(dt,-1);
             g.TickAgriculture(dt,-1);
             if(g.dugBed>=0) dug++;
-            gathered+=g.gatheredCount;
+            gathered+=g.grabs.Count;
+            for(int n=0;n<f.Collectors;n++) if(g.droneDrop[n]<0) renumbered+=g.droneDropped[n];
             peak=Math.Max(peak,f.loose.Count);
             g.TickDocks(dt);
             g.TickIntake(dt);
@@ -92,7 +93,7 @@ static class LevelTests
             int driven=f.rawSold;
             g.TickDriver(dt);
             rawSold+=f.rawSold-driven;
-            int total=f.TruckCount+f.loose.Count+f.CellarCount+f.sold+rawSold+f.workerLoad.count+f.OnLine+f.InTransit;
+            int total=f.TruckCount+f.loose.Count+f.CellarCount+f.sold+rawSold+f.workerLoad.count+f.OnLine+f.InTransit+f.DroneCrop;
             for(int i=0;i<Farm.StockCount;i++) total+=f.Stock(i).count;
             if(total+renumbered!=f.nextId-1 || !f.Valid() || f.loose.Count>f.LooseLimit) throw new Exception("Bilans jednostek w kroku "+tick);
         }

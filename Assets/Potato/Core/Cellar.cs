@@ -68,14 +68,6 @@ namespace Potato
 
         public bool CanStoreCrop(int count) => count > 0 && count <= f.CellarLimit - f.CellarCount;
 
-        public bool StoreCrop()
-        {
-            if (!CanStoreCrop(f.workerLoad.count) || f.workerLoad.stage != Stage.Raw || f.workerLoad.done != 0)
-                return false;
-            Move(ref f.workerLoad, ref f.rawStock, false);
-            return true;
-        }
-
         // Keep the remaining prefix in place. Splitting once avoids repeated array
         // copies for each potato, and StackOf recalculates both grades from the IDs.
         void Pour(ref Batch source, ref Batch target, int count)

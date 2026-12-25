@@ -6,7 +6,7 @@ namespace Potato
     {
         public readonly Farm f;
         public readonly Rules rules;
-        public Business(Farm farm, Rules definitions) { f = farm; rules = definitions; }
+        public Business(Farm farm, Rules definitions) { f = farm; rules = definitions; ParkDrones(); }
         void Pay(int amount) { f.cash -= amount; f.expenses += amount; unattended -= amount; }
         void Earn(int amount)
         {
@@ -84,13 +84,13 @@ namespace Potato
                     break;
                 case Soil.Ripe:
                     Batch crop = new Batch(f.CropSize(i), f.GradeFor(i,p.enriched));
-                    if(employee && !f.workerLoad.Empty) return false;
+                    if(employee && !Fits(f.workerLoad.count,i)) return false;
                     f.Identify(ref crop);
                     Harvested(crop.count);
                     if (employee)
                     {
                         PayWage(WorkerPay);
-                        f.workerLoad = crop;
+                        Move(ref crop,ref f.workerLoad,false);
                         carriedFrom = i;
                     }
                     else Unearth(crop,i);
@@ -119,6 +119,7 @@ namespace Potato
                 f.todaySold = f.income = f.expenses = f.produced = f.powerBill = f.wagesToday = 0;
             }
             TrackRate(dt);
+            FindLitter();
             TickPests(dt);
             TickContracts(dt);
             TickDrones(dt);
@@ -135,42 +136,32 @@ namespace Potato
             Watch(dt);
         }
 
-        // The basket by the field is always closer than the store.
-        int UnloadTarget(int count,int bed)
-        {
-            if(f.workerToCellar && f.OnLane(bed) && f.BasketRoom(bed/3)>=count) return Farm.BasketJob+bed/3;
-            bool room=f.workshop && f.HopperFree>=count;
-            if(room && !f.workerToCellar) return Farm.WashJob;
-            if(CanStoreCrop(count)) return Farm.StoreJob;
-            return room?Farm.WashJob:Farm.SellJob;
-        }
         // Maja looks after the beds from the spade to the harvest. She keeps the bed she has chosen
         // until it needs nothing more, so she never turns back halfway.
         int workerBed=-1;
         public int WorkerTarget()
         {
             if (!f.owns[Farm.Worker] || f.workerPaused) return workerBed=-1;
-            if (!f.workerLoad.Empty) return UnloadTarget(f.workerLoad.count,carriedFrom);
-            return workerBed=NextBed(workerBed,-1,-1);
+            int target=Chore(f.workerLoad.count,carriedFrom,workerBed,-1,-1);
+            workerBed=target<f.Area?target:-1;
+            return target;
         }
         public bool WorkerAction(int target)
         {
             if (target < 0 || target != WorkerTarget()) return false;
-            if (target < f.Area) return f.plots[target].pests>0 && f.plots[target].soil==Soil.Wet?Brush(target):Field(target, true);
-            if (target==Farm.SellJob) SellCrop(ref f.workerLoad);
-            else if (target>=Farm.BasketJob)
+            if (target >= f.Area)
             {
-                Load(target-Farm.BasketJob,f.workerLoad.count,GradesOf(f.workerLoad));
-                f.workerLoad=default;
+                if(Unload(ref f.workerLoad,target)==0) return false;
+                f.xp++;
+                return true;
             }
-            else if (target==Farm.StoreJob)
+            var p=f.plots[target];
+            if(p.soil!=Soil.Ripe && Littered(target))
             {
-                if(!StoreCrop()) return false;
+                carriedFrom=target;
+                return PickUp(target,f.workerLoad.count,t => Append(ref f.workerLoad,t))>0;
             }
-            else ToHopper(ref f.workerLoad,f.workerLoad.count);
-            f.xp++;
-            workerBed=-1;   // On the way back she may as well pick the most urgent bed.
-            return true;
+            return p.pests>0 && p.soil==Soil.Wet?Brush(target):Field(target,true);
         }
     }
 }

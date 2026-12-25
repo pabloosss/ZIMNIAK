@@ -8,7 +8,7 @@ using System.Text.Json.Nodes;
 static class MigrationTests
 {
     static readonly JsonSerializerOptions Options=new() {IncludeFields=true,IgnoreReadOnlyProperties=true};
-    static readonly string[] Newer={"land","extra","mission","dug","rawSold","fed","droneCycles","droneTargets","rainCycle","guardCycle","cargoCycle",
+    static readonly string[] Newer={"land","extra","mission","dug","rawSold","fed","droneBag","droneGrades","rainCycle","guardCycle","cargoCycle",
         "pestTimer","pestWave","brushed","contracts","contractSeed","contractsDone","peels","peelsSold","starchTimer",
         "hopper","hopperGrades","line","work","outCount","outGrades","outFlavor","momentum","flow","groszy","sincePrize",
         "truckGoods","truckPacks","truckRaw","truckValue","truckWait","truckTrip"};
@@ -94,7 +94,7 @@ static class MigrationTests
         old.recipes[1]=true;
         old.plots[4]=new Plot {soil=Soil.Wet,growth=.5f};
         var doc=JsonSerializer.SerializeToNode(old,Options).AsObject();
-        foreach(string name in Newer.SkipWhile(n => n!="droneCycles")) doc.Remove(name);
+        foreach(string name in Newer.SkipWhile(n => n!="droneBag")) doc.Remove(name);
         foreach(string name in new[]{"owns","extra","disabled"})
         {
             var list=doc[name].AsArray();
@@ -130,5 +130,17 @@ static class MigrationTests
             "Zapis 0.2 zamienia półprodukty na ziemniaki i paczki, a zawartość starych maszyn wypłaca");
         doc["slots"].AsArray().RemoveAt(5);
         check(!doc.Deserialize<Farm>(Options).Upgrade(),"Niekompletna stara linia nie przechodzi migracji");
+
+        // Format 18 knew no wheelbarrows, and its drones were counted down by a clock.
+        old=new Farm {version=18,workshop=true,steps=6,land=9,cash=700,workerLoad=new Batch(14,90)};
+        old.owns[Farm.Worker]=old.owns[Farm.Olek]=old.owns[Farm.Drone]=true;
+        old.Identify(ref old.workerLoad);
+        old.loose.Add(new Loose {item=new Tuber {id=old.nextId++,grade=90},x=FieldLayout.X(0),y=.41f,z=FieldLayout.Z(0)});
+        doc=JsonSerializer.SerializeToNode(old,Options).AsObject();
+        foreach(string name in new[]{"staffLoad","staffGrades","droneBag","droneGrades"}) doc.Remove(name);
+        doc["droneCycles"]=new JsonArray(.5f,0f,0f,0f,0f); doc["droneTargets"]=new JsonArray(15,0,0,0,0);
+        f=doc.Deserialize<Farm>(Options);
+        check(f.Upgrade() && f.Upgrade() && f.Valid() && f.cash==700 && f.workerLoad.count==14 && f.loose.Count==1 && f.staffLoad.Length==Farm.Hires && f.DroneCrop==0,
+            "Zapis 0.8.0 przechodzi na taczki i nowe loty dronów bez straty ziemniaków");
     }
 }

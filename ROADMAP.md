@@ -309,6 +309,21 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 - [ ] W wersji Windows sprawdzić zmianę rozdzielczości, pełny ekran i trzy poziomy grafiki.
 - [ ] Przed wydaniem na Steam ustalić nazwę firmy i produktu w ustawieniach projektu, a zapisy przenieść do nowego folderu.
 
+## 0.8.1 • plon dojeżdża do magazynu
+
+- [x] Rolnik po zbiorze od razu sieje na tej samej grządce i zbiera dalej. Do magazynu jedzie dopiero z pełną taczką. Każdy rolnik ma własną taczkę z widocznym ładunkiem.
+- [x] Drony zbieracze naprawdę latają: dolatują, zabierają cały plon i lecą z nim do kosza albo magazynu. Wcześniej o zbiorze decydował zegar, więc ziemniaki leciały bez drona.
+- [x] Drony i rolnicy zabierają ziemniaki leżące na innych ziemniakach. Wcześniej takie sztuki zostawały na zawsze i zatrzymywały kopaczkę.
+- [x] Przy pełnym magazynie dron sprzedaje ładunek w skupie, tak jak rolnicy. Bez drona rozsypane ziemniaki zbierają rolnicy.
+- [x] Taśma z pola: łączniki koszy wisiały w powietrzu za płotem. Są na miejscu, koniec taśmy sięga skrzyni magazynu i ma podporę.
+- [x] Format zapisu 19 z migracją i testem zapisu 0.8.0.
+
+### Weryfikacja 0.8.1
+
+- [x] Testy logiki .NET, w tym dziesięć minut bez gracza w pięciu zestawach pomocników, także gdy rolnicy, sadzarka, dozownik, kopaczka, dron, taśma i zraszacze działają jednocześnie. Najdłużej ziemniak leżał na ziemi 11 sekund.
+- [x] Silnik zastępczy: trzy minuty z rolnikami i eskadrą, losowe klikanie, obejrzana taśma z pola na pięciu poziomach i linia w garażu z każdą liczbą maszyn.
+- [ ] W Unity sprawdzić taczki przy słupach taśmy i loty dronów przy 30 grządkach.
+
 ## 0.8.0 • załoga na polu
 
 - [x] Maja dba o grządki od kopania do zbioru: sadzi, podlewa, nawozi, strząsa stonkę i zbiera. Kończy zaczętą grządkę i nie zawraca.

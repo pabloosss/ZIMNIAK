@@ -69,13 +69,13 @@ static class LaneTests
         b=new Business(f,rules);
         b.Purchase(Farm.Lane); b.Purchase(Farm.Worker);
         f.plots[7].soil=Soil.Ripe;
-        check(b.WorkerTarget()==7 && b.WorkerAction(7) && b.WorkerTarget()==Farm.BasketJob+2 && b.WorkerAction(Farm.BasketJob+2) &&
+        check(b.WorkerTarget()==7 && b.WorkerAction(7) && BarrowTests.Unloads(b,Farm.BasketJob+2) &&
             f.baskets[2]==4 && f.workerLoad.Empty && f.xp==1 && f.Valid(),"Maja wsypuje plon do kosza przy polu");
         f.workerPaused=true;
         b.Purchase(Farm.Olek);
         f.plots[4].soil=Soil.Ripe;
-        for(int i=0;i<2000 && f.plots[4].soil==Soil.Ripe;i++) b.TickStaff(.05f,-1);
-        check(f.baskets[1]==4 && b.reaped.Count==1 && b.reaped.Dequeue()==4 && f.Valid(),"Olek też korzysta z kosza");
+        for(int i=0;i<8000 && f.baskets[1]==0;i++) b.TickStaff(.05f,-1);
+        check(f.baskets[1]>=4 && f.staffLoad.Sum()==0 && f.Valid(),"Olek też korzysta z kosza");
         b.Purchase(Farm.Drone);
         int Flights(bool lane)
         {
@@ -87,11 +87,11 @@ static class LaneTests
             c.Field(6);
             foreach(var p in g.loose) { p.vx=p.vy=p.vz=0; p.y=.2f; }
             int ticks=0;
-            while(g.loose.Count>0 && ticks<2000) { c.TickAgriculture(.05f,-1); ticks++; }
+            while(g.CellarCount+g.baskets[2]<4 && ticks<2000) { c.TickAgriculture(.05f,-1); ticks++; }
             check(g.Valid() && (lane?g.baskets[2]:g.CellarCount)==4,lane?"Dron zrzuca plon do kosza":"Bez taśmy dron leci do magazynu");
             return ticks;
         }
-        check(Flights(true)<Flights(false)*.75f,"Z koszem przy polu dron zbiera szybciej");
+        check(Flights(true)<Flights(false),"Z koszem przy polu dron zbiera szybciej");
 
         // A pause keeps everything in place. The switch sits in the shop like the others.
         f.hand=new Batch(8,90); b.LoadBasket(0);

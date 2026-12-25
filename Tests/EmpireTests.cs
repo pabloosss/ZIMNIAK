@@ -58,13 +58,14 @@ static class EmpireTests
             if(job<0 || job==Farm.SellJob) return;
             Soil soil=job<f.Area?f.plots[job].soil:Soil.Grass;
             bool rich=job<f.Area && f.plots[job].enriched;
+            int held=f.workerLoad.count;
             Require(game.WorkerAction(job),"Odmowa zadania Mai");
             if(job==Farm.StoreJob) delivered++;
             if(soil==Soil.Dug) sown++;
             if(job>=f.Area || soil!=Soil.Ripe) return;
             crops++;
-            Require(f.workerLoad.count==(rich?5:4),"Niezgodny plon po zbiorze");
-            foreach(var t in f.workerLoad.items)
+            Require(f.workerLoad.count==held+(rich?5:4),"Niezgodny plon po zbiorze");
+            foreach(var t in f.workerLoad.items.Skip(held))
             {
                 harvested++;
                 Require(t.id==harvested && t.grade==(rich?100:90),"Numer lub jakość nowej bulwy");

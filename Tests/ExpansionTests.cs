@@ -45,7 +45,7 @@ static class ExpansionTests
         check(b.Purchase(Farm.Silo) && b.Improve(Farm.Silo) && b.Improve(Farm.Silo) && !b.Purchase(Farm.Silo) &&
             f.CellarLimit==400 && b.Purchase(Farm.Rake) && b.Purchase(Farm.Worker) && b.ToggleDevice(Farm.Worker),"Kolejne poziomy silosu, zbierak i pracownica");
         f.plots[0].soil=Soil.Ripe;
-        check(b.WorkerAction(0) && b.WorkerTarget()==Farm.StoreJob && b.WorkerAction(Farm.StoreJob) && f.CellarCount==4 &&
+        check(b.WorkerAction(0) && BarrowTests.Unloads(b,Farm.StoreJob) && f.CellarCount==4 &&
             b.ToggleDevice(Farm.Worker) && !f.workerToCellar && b.ToggleDevice(Farm.Worker),"Trasa Mai do magazynu albo do leja");
         check(b.Purchase(Farm.Intake) && b.TickIntake(.1f)==4 && f.hopper==4 && f.CellarCount==0 && b.TickIntake(5)==0,"Podajnik przenosi zapas do leja");
         f.Bin(0)=new Batch(20,100,Stage.Packed);
