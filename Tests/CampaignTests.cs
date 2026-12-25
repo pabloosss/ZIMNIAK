@@ -59,6 +59,18 @@ static class CampaignTests
                     case Goal.SellPacks: case Goal.Order: f.hand=new Batch(20,90,Stage.Packed); ok=b.Sell(); break;
                     case Goal.Recipe: ok=b.ChooseFlavor(m.id); break;
                     case Goal.Star: f.stars=1; break;
+                    case Goal.Peels: f.peels=30; ok=b.SellPeels(); break;
+                    case Goal.Brush:
+                        ok=f.PestsAround;
+                        f.plots[0]=new Plot {soil=Soil.Wet,pests=Farm.Swarm};
+                        ok&=b.Brush(0);
+                        break;
+                    case Goal.Contract:
+                        b.TickContracts(.1f);
+                        f.bins[0]=new Batch(20,90,Stage.Packed) {flavor=f.contracts[0].flavor};
+                        ok=b.ShipContract(0);
+                        f.bins[0]=default;
+                        break;
                 }
                 if(!ok) throw new Exception("Krok kampanii niemożliwy do wykonania "+f.mission+" "+m.goal+" "+m.id);
                 if(m.Paid) priced&=price>0 && f.cash==before-price;
@@ -86,7 +98,7 @@ static class CampaignTests
             if(!ok || ++left>2000) throw new Exception("Porada bez pokrycia "+m.goal+" "+m.id);
         }
         check(left>100 && f.land==30 && f.recipes.All(x=>x) && f.levels.SequenceEqual(rules.levels.Select(l=>l.max)) &&
-            Enumerable.Range(0,54).All(i=>Farm.Retired(i) || b.Maxed(i)),"Po kampanii porady prowadzą przez "+left+" kolejnych zakupów, aż do ostatniego");
+            Enumerable.Range(0,Farm.EquipmentCount).All(i=>Farm.Retired(i) || b.Maxed(i)),"Po kampanii porady prowadzą przez "+left+" kolejnych zakupów, aż do ostatniego");
 
         // The next farm repeats the campaign with a better start.
         f.earned=Farm.StarIncome;

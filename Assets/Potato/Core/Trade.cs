@@ -27,7 +27,7 @@ namespace Potato
         public int TickTrade(float dt)
         {
             if(!(dt>0) || float.IsInfinity(dt)) return 0;
-            int money=SellSurplus(dt) + SellSnack(dt);
+            int money=SellSurplus(dt) + SellSnack(dt) + MakeStarch(dt);
             unattended+=money;
             return money;
         }

@@ -26,6 +26,7 @@ namespace Potato.Editor
             Require(Array.FindAll(actors,t=>t.kind==Kind.Station).Length==6,"Niepoprawna liczba stanowisk");
             Require(Array.FindAll(actors,t=>t.kind==Kind.Plot).Length==Farm.MaxBeds,"Niepoprawna liczba grządek");
             Require(Array.FindAll(actors,t=>t.kind==Kind.Land).Length==1,"Brak tabliczki z nową grządką");
+            Require(Array.FindAll(actors,t=>t.kind==Kind.Board).Length==1 && Array.FindAll(actors,t=>t.kind==Kind.Peels).Length==1,"Brak tablicy miasta lub beczki na obierki");
             Require(Array.FindAll(actors,t=>t.kind==Kind.Stock).Length==Farm.StockCount,"Brak skrzyń magazynu");
             Require(Array.FindAll(actors,t=>t.kind==Kind.Cellar).Length==2,"Brak komór magazynu przy polu");
             Physics.SyncTransforms();
@@ -38,7 +39,7 @@ namespace Potato.Editor
                         && hull.enabled!=rigid.isKinematic && t.index>0,"Błędna fizyka ziemniaka");
                     continue;
                 }
-                bool side=t.kind==Kind.Shop || t.kind==Kind.Sale || t.kind==Kind.Stock;
+                bool side=t.kind==Kind.Shop || t.kind==Kind.Sale || t.kind==Kind.Stock || t.kind==Kind.Board;
                 Vector3 approach=side?Vector3.left:Vector3.back;
                 if(t.kind==Kind.Stock)
                     Require(t.index>=0 && t.index<Farm.StockCount && t.transform.position.x>0 &&

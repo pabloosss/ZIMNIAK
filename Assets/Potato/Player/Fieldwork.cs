@@ -31,6 +31,7 @@ namespace Potato
                 case Soil.Dug: return f.Broke ? "Brakuje pieniędzy na sadzeniaki" :
                     active ? "Puść, żeby zasadzić" : "Posadź ziemniaki   −"+Farm.SeedPrice+" zł";
                 case Soil.Planted: return active ? "Przesuwaj strumień po grządce" : "Przytrzymaj, żeby podlać";
+                case Soil.Wet when p.pests>0: return "Strząśnij stonkę   +"+p.pests+" zł";
                 case Soil.Wet: return p.enriched ? "Nawożone   •   "+f.YieldFor(i,true)+" szt." :
                     f.cash < 1 ? "Ziemniaki rosną" : "Rozsyp nawóz   −1 zł";
                 default: return active ? "Puść, żeby wyrwać plon" : "Podważ i puść";
@@ -96,6 +97,18 @@ namespace Potato
                 // A worker or a sprinkler may have changed the bed during a gesture.
                 CancelField();
                 waitRelease = pressed;
+            }
+            if(p.pests>0 && p.soil==Soil.Wet && workingBed<0 && tap && !waitRelease)
+            {
+                int saved=p.pests;
+                if(game.Brush(i))
+                {
+                    yard.BrushEffect(i);
+                    sound.Soil();
+                    Notify("Stonka przegnana!   Ocalone ziemniaki: "+saved);
+                }
+                waitRelease=true;
+                return true;
             }
             furrow = BedAim(i);
             if (workingBed < 0 && tap && !waitRelease)
@@ -164,12 +177,13 @@ namespace Potato
             int i = workingBed>=0?workingBed:aim.index;
             var p = f.plots[i];
             float x = cx-216, y = cy+54;
-            bool available = p.soil == Soil.Dug ? !f.Broke :
+            bool eaten = p.pests>0 && p.soil==Soil.Wet;
+            bool available = eaten || p.soil == Soil.Dug ? eaten || !f.Broke :
                 p.soil != Soil.Wet || (!p.enriched && f.cash >= 1);
             bool shortcuts=workingBed<0;
             int crop=f.CropSize(i);
             Card(x,y,432,shortcuts?148:110,dark);
-            Symbol(p.soil==Soil.Grass?Farm.Digger:p.soil==Soil.Dug?LandCard:p.soil==Soil.Planted?Farm.Sprinkler:
+            Symbol(eaten?(int)Icon.Beetle:p.soil==Soil.Grass?Farm.Digger:p.soil==Soil.Dug?LandCard:p.soil==Soil.Planted?Farm.Sprinkler:
                 p.soil==Soil.Wet?(available?Farm.Feeder:(int)Icon.Level+Farm.Compost):(int)Icon.Raw,x+10,y+9,60);
             Prompt(x+80,y+7,340,34,(available?"E / LPM   ":"")+FieldLabel(i),18,cream);
             Text(x+16,y+77,404,25,"Pole "+(i/3+1)+"   •   "+f.VarietyName(i)+"   •   "+crop+
@@ -193,6 +207,7 @@ namespace Potato
             {
                 case Soil.Grass: hint="Jedno uderzenie łopatką"; break;
                 case Soil.Dug: hint=available ? "Wyceluj w bruzdę i zwolnij przycisk" : "Pomóż w skupie za 10 zł"; break;
+                case Soil.Wet when eaten: hint="Zjada "+p.pests+" szt. z najbliższego zbioru"; break;
                 case Soil.Wet:
                     hint="Do zbioru   "+Mathf.CeilToInt((1-p.growth)*f.GrowthFor(i))+" s"+
                         (available?"      Z nawozem   "+f.YieldFor(i,true)+" szt.":"");

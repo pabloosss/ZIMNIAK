@@ -34,14 +34,14 @@ public static class AgricultureTests
         game.TickAgriculture(flight,1);
         check(f.rawStock.Empty,"Dron nie zabiera bulw z grządki podczas pracy gracza");
         game.TickAgriculture(flight/2,-1);
-        int target=f.droneTargetId;
+        int target=f.droneTargets[0];
         check(target>0 && game.Pick(target,false) && f.Valid(),"Gracz może pierwszy podnieść cel drona");
         game.TickAgriculture(flight/2,-1);
-        check(f.rawStock.Empty && f.droneTargetId!=target && f.droneCycle==.5f,
+        check(f.rawStock.Empty && f.droneTargets[0]!=target && f.droneCycles[0]==.5f,
             "Zmiana celu drona wymaga ponownego podejścia");
         f=Restore(f);
         game=new Business(f,rules);
-        int second=f.droneTargetId;
+        int second=f.droneTargets[0];
         game.TickAgriculture(flight/2,-1);
         check(f.grip.id==target && f.rawStock.count==1 && f.rawStock.items[0].id==second &&
             f.loose.Count==2 && f.Valid(),"Dron kończy lot po wczytaniu bez duplikacji sztuk");
@@ -74,7 +74,7 @@ public static class AgricultureTests
         game.TickAgriculture(dig,-1);
         check(f.rawStock.count==5 && f.loose.Count==15 && f.plots[0].soil==Soil.Ripe && f.Valid(),
             "Ostatnie miejsce w magazynie przyjmuje jedną sztukę i zatrzymuje obie maszyny");
-        f.droneCycle=float.NaN;
+        f.droneCycles[0]=float.NaN;
         check(!f.Valid(),"Uszkodzony zegar drona unieważnia zapis");
 
         f=new Farm {workshop=true,land=3,cash=40};

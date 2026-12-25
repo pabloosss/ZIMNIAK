@@ -27,7 +27,8 @@ namespace Potato
         public int GradeFor(int i,bool enriched) =>
             Math.Min(100,BaseGrade(Variety(i))+(enriched?10:0));
         public float GrowthFor(int i) => BaseGrowth(Variety(i))/GrowthRate;
-        public int CropSize(int i) => YieldFor(i,plots[i].enriched);
+        // Beetles eat their share, but never the whole crop.
+        public int CropSize(int i) => Math.Max(1,YieldFor(i,plots[i].enriched)-plots[i].pests);
 
         bool FieldsValid() => plantingPlan?.Length==Rows && manualField?.Length==Rows &&
             Array.TrueForAll(plantingPlan,v=>v>=0 && v<Varieties) &&

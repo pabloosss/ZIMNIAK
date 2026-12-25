@@ -2,7 +2,7 @@ using System;
 
 namespace Potato
 {
-    public enum Goal { Dig, SellRaw, Feed, Land, Buy, Raise, Workshop, SellPacks, Order, Recipe, Star }
+    public enum Goal { Dig, SellRaw, Feed, Land, Buy, Raise, Workshop, SellPacks, Order, Recipe, Star, Brush, Contract, Peels }
 
     // One step of the campaign: something to do or to buy, and why it is worth it.
     public sealed class Mission
@@ -18,7 +18,7 @@ namespace Potato
     public static class Campaign
     {
         public static readonly string[] Chapters={
-            "Jedna grządka","Małe pole","Pierwsze chipsy","Maszyny zamiast rąk","Pole bez rąk","Duża farma","Imperium"
+            "Jedna grządka","Małe pole","Pierwsze chipsy","Maszyny zamiast rąk","Pole bez rąk","Eskadra dronów","Duża farma","Imperium"
         };
         static readonly Mission[] missions=
         {
@@ -38,10 +38,12 @@ namespace Potato
             new Mission(2,Goal.SellPacks,0,5,"Umyj, obierz, pokrój, usmaż, posól i zapakuj. Paczki sprzedasz w skupie.",15),
             new Mission(2,Goal.Buy,Farm.Triple,1,"Każdy ruch przy blacie obrobi dwie sztuki zamiast jednej."),
             new Mission(2,Goal.Order,0,1,"Każda sprzedana paczka liczy się do zamówienia w prawym dolnym rogu.",20),
+            new Mission(2,Goal.Peels,0,20,"Obierki wpadają do beczki obok zlewu. Podejdź i oddaj je rolnikowi za parę złotych.",15),
             new Mission(2,Goal.Buy,Farm.Thermostat,1,"Sam wyjmie chipsy w złotym momencie. Koniec przypaleń."),
             new Mission(2,Goal.Raise,Farm.Brand,1,"Marka podnosi cenę wszystkich paczek."),
 
             new Mission(3,Goal.Land,0,6,"Dwa pełne pola wykarmią maszyny."),
+            new Mission(3,Goal.Brush,0,3,"Pasiasta stonka zjada ziemniaki z grządki. Podejdź i strząśnij ją, zanim plon dojrzeje.",30),
             new Mission(3,Goal.Buy,0,1,"Wsyp ziemniaki i idź dalej. Myjka zrobi resztę."),
             new Mission(3,Goal.Buy,1,1,"Myjka sama poda ziemniaki do obieraczki."),
             new Mission(3,Goal.Buy,2,1,"Trzy stanowiska pracują już bez Ciebie."),
@@ -56,28 +58,41 @@ namespace Potato
             new Mission(4,Goal.Buy,Farm.Planter,1,"Kopie i sadzi na wszystkich polach."),
             new Mission(4,Goal.Buy,Farm.Feeder,1,"Lepsza jakość i większy plon bez chodzenia z nawozem."),
             new Mission(4,Goal.Recipe,1,1,"Paczki o smaku papryki są droższe."),
+            new Mission(4,Goal.Contract,0,1,"Miasto płaci więcej niż skup. Oferty wiszą na tablicy MIASTO i w sklepie.",60),
             new Mission(4,Goal.Buy,Farm.Digger,1,"Wykopuje dojrzałe ziemniaki za Ciebie."),
             new Mission(4,Goal.Buy,Farm.Drone,1,"Zabiera wykopane ziemniaki prosto do magazynu."),
             new Mission(4,Goal.Buy,Farm.Silo,1,"Nadmiar plonu poczeka na linię zamiast blokować pole."),
             new Mission(4,Goal.Raise,Farm.Tuning,1,"Wszystkie maszyny naraz przyspieszają o 10%."),
 
-            new Mission(5,Goal.Land,0,12,"Cztery pola pracują już bez Ciebie."),
-            new Mission(5,Goal.Buy,3,3,"Frytkownica jest najwolniejsza. Szybsza podniesie tempo całej linii."),
-            new Mission(5,Goal.Buy,Farm.Greenhouse,1,"Pod dachem ziemniaki rosną szybciej."),
-            new Mission(5,Goal.Buy,Farm.Kiosk,1,"Sprzedaje pojedyncze paczki o 2 zł drożej."),
-            new Mission(5,Goal.Buy,Farm.Drone,3,"Trzy ziemniaki w jednym locie."),
-            new Mission(5,Goal.Recipe,2,1,"Ser i cebula to jeszcze droższa paczka."),
-            new Mission(5,Goal.Buy,Farm.Premium,1,"Dopłata do każdej paczki o jakości od 95."),
-            new Mission(5,Goal.Land,0,18,"Połowa mapy jest już Twoja."),
-            new Mission(5,Goal.Order,0,10,"Kolejne zamówienia są coraz większe i lepiej płatne.",500),
+            new Mission(5,Goal.Buy,Farm.Guard,1,"Sam przepędza stonkę ze wszystkich pól."),
+            new Mission(5,Goal.Buy,Farm.Squad,1,"Drugi zbieracz lata obok pierwszego."),
+            new Mission(5,Goal.Buy,Farm.Starch,1,"Przerabia obierki na skrobię i sam ją sprzedaje."),
+            new Mission(5,Goal.Buy,Farm.Rain,1,"Lata nad polem i przyspiesza najmłodsze grządki."),
+            new Mission(5,Goal.Buy,Farm.Cargo,1,"Wozi paczki z regału do klientów w mieście."),
+            new Mission(5,Goal.Contract,0,5,"Każda kolejna umowa jest większa. Smak wybierasz w zakładce Smaki.",300),
+            new Mission(5,Goal.Buy,Farm.Station,1,"Wszystkie drony naraz latają szybciej."),
 
-            new Mission(6,Goal.Buy,Farm.Pallet,1,"Dopłata do każdych 20 paczek w wysyłce."),
-            new Mission(6,Goal.Recipe,3,1,"Ostre chilli. Sprawdzaj codzienną modę, bo podnosi cenę o połowę."),
-            new Mission(6,Goal.Raise,Farm.Tuning,5,"Szybsza linia nadąży za nowymi polami."),
-            new Mission(6,Goal.Land,0,24,"Osiem pól z rzędu."),
-            new Mission(6,Goal.Recipe,4,1,"Trufla to najdroższy smak w grze."),
-            new Mission(6,Goal.Land,0,30,"Wszystkie pola na mapie."),
-            new Mission(6,Goal.Star,0,1,"Załóż nową farmę. Złoty ziemniak na stałe podnosi ceny o 10%.")
+            new Mission(6,Goal.Land,0,12,"Cztery pola pracują już bez Ciebie."),
+            new Mission(6,Goal.Buy,3,3,"Frytkownica jest najwolniejsza. Szybsza podniesie tempo całej linii."),
+            new Mission(6,Goal.Buy,Farm.Greenhouse,1,"Pod dachem ziemniaki rosną szybciej."),
+            new Mission(6,Goal.Buy,Farm.Kiosk,1,"Sprzedaje pojedyncze paczki o 2 zł drożej."),
+            new Mission(6,Goal.Buy,Farm.Drone,3,"Trzy ziemniaki w jednym locie."),
+            new Mission(6,Goal.Buy,Farm.Squad,2,"Trzy zbieracze sprzątną pole w kilka chwil."),
+            new Mission(6,Goal.Buy,Farm.Fame,1,"Każda umowa z miastem jest lepiej płatna."),
+            new Mission(6,Goal.Recipe,2,1,"Ser i cebula to jeszcze droższa paczka."),
+            new Mission(6,Goal.Buy,Farm.Premium,1,"Dopłata do każdej paczki o jakości od 95."),
+            new Mission(6,Goal.Land,0,18,"Połowa mapy jest już Twoja."),
+            new Mission(6,Goal.Order,0,10,"Kolejne zamówienia są coraz większe i lepiej płatne.",500),
+
+            new Mission(7,Goal.Buy,Farm.Pallet,1,"Dopłata do każdych 20 paczek w wysyłce."),
+            new Mission(7,Goal.Recipe,3,1,"Ostre chilli. Sprawdzaj codzienną modę, bo podnosi cenę o połowę."),
+            new Mission(7,Goal.Raise,Farm.Tuning,5,"Szybsza linia nadąży za nowymi polami."),
+            new Mission(7,Goal.Buy,Farm.Squad,4,"Pełna eskadra: pięć zbieraczy naraz."),
+            new Mission(7,Goal.Contract,0,25,"Całe miasto je Twoje chipsy.",5000),
+            new Mission(7,Goal.Land,0,24,"Osiem pól z rzędu."),
+            new Mission(7,Goal.Recipe,4,1,"Trufla to najdroższy smak w grze."),
+            new Mission(7,Goal.Land,0,30,"Wszystkie pola na mapie."),
+            new Mission(7,Goal.Star,0,1,"Załóż nową farmę. Złoty ziemniak na stałe podnosi ceny o 10%.")
         };
         public static int Count => missions.Length;
         public static Mission At(int i) => i>=0 && i<missions.Length?missions[i]:null;
@@ -106,6 +121,9 @@ namespace Potato
                 case Goal.SellPacks: return sold;
                 case Goal.Order: return order;
                 case Goal.Recipe: return recipes[m.id]?1:0;
+                case Goal.Brush: return brushed;
+                case Goal.Contract: return contractsDone;
+                case Goal.Peels: return peelsSold;
                 default: return stars;
             }
         }
@@ -174,7 +192,7 @@ namespace Potato
             for(int i=0;i<Farm.FlavorCount;i++)
                 if(!f.recipes[i]) Offer(Goal.Recipe,i,1,rules.flavors[i].cost,"Droższe paczki.");
             for(int i=0;i<Farm.EquipmentCount;i++)
-                if(MissingRequirement(i)=="" && !Maxed(i)) Offer(Goal.Buy,i,f.Rank(i)+1,PriceOf(i),"Najtańsze ulepszenie, jakie zostało.");
+                if(!Farm.Retired(i) && MissingRequirement(i)=="" && !Maxed(i)) Offer(Goal.Buy,i,f.Rank(i)+1,PriceOf(i),"Najtańsze ulepszenie, jakie zostało.");
             for(int i=0;i<Farm.LevelCount;i++)
                 if(f.levels[i]<rules.levels[i].max) Offer(Goal.Raise,i,f.levels[i]+1,LevelCost(i),"Najtańsze ulepszenie, jakie zostało.");
             return m;

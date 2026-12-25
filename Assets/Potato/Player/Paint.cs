@@ -5,10 +5,10 @@ namespace Potato
     // Cells of Resources/Ui/Icons.png. Equipment ids come first, one cell each.
     enum Icon
     {
-        Level=Potato.Farm.EquipmentCount, Flavor=60,
-        Coin=65, Sun, Moon, Bucket, Raw, Washed, Peeled, Sliced, Fried, Salted, Packed, Golden,
+        Level=Potato.Farm.EquipmentCount, Flavor=Level+Potato.Farm.LevelCount,
+        Coin=Flavor+Potato.Farm.FlavorCount, Sun, Moon, Bucket, Raw, Washed, Peeled, Sliced, Fried, Salted, Packed, Golden,
         Lock, Check, Goal, Crate, Clock, LeftClick, RightClick, Gear, Star, Switch, Warning,
-        Shop, Chart, Cross, Next, Rise, Order, Save, Farm, Count
+        Shop, Chart, Cross, Next, Rise, Order, Save, Farm, Beetle, Peels, Count
     }
     enum Art { Icons, Shop, Menu }
 
@@ -16,7 +16,7 @@ namespace Potato
     // They are scaled here instead of through GUI.matrix, so text stays sharp at every resolution.
     static class Paint
     {
-        const int Columns=10, Rows=10;
+        const int Columns=10, Rows=11;
         static readonly Texture2D[] art=new Texture2D[3];
         static readonly GUIContent content=new GUIContent();
         static GUIStyle regular,bold;

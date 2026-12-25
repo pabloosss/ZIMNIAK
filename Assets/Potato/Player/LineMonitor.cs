@@ -73,7 +73,7 @@ namespace Potato
                 Text(left+38,top+15,118,17,!owned?"brak":!active?"pauza":running?"pracuje":"czeka",13,active && running?good:muted,true);
             }
             Device(Farm.Digger,x+14,y+394,"Kopaczka",game.diggingBed>=0);
-            Device(Farm.Drone,x+180,y+394,"Dron",game.droneTarget!=null);
+            Device(Farm.Drone,x+180,y+394,f.Collectors>1?"Drony × "+f.Collectors:"Dron",System.Array.Exists(f.droneTargets,id=>id>0));
             Device(Farm.Surplus,x+14,y+434,"Skup",f.surplusTimer>0);
             Device(Farm.Kiosk,x+180,y+434,"Automat",f.kioskTimer>0);
         }

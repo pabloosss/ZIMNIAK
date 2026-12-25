@@ -96,6 +96,8 @@ static class FlowTests
         {
             bool drain=step>=productionSteps;
             if(drain && f.workerLoad.Empty) f.workerPaused=true;
+            // The ledger needs equal harvests. Beetles have their own tests.
+            f.pestTimer=0;
             b.Tick(dt);
             if(f.day!=day)
             {

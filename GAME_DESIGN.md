@@ -19,7 +19,7 @@ Nowa farma po zdobyciu złotych ziemniaków też zaczyna od jednej grządki.
 
 ### Kampania
 
-Panel w lewym górnym rogu zawsze pokazuje jeden następny krok: co zrobić lub kupić, dlaczego warto, ile już uzbierano i gdzie to kupić. Pod nim widać czynność do wykonania w tej chwili. Kampania ma 50 kroków w siedmiu rozdziałach: Jedna grządka (6), Małe pole (5), Pierwsze chipsy (5), Maszyny zamiast rąk (10), Pole bez rąk (8), Duża farma (9), Imperium (7).
+Panel w lewym górnym rogu zawsze pokazuje jeden następny krok: co zrobić lub kupić, dlaczego warto, ile już uzbierano i gdzie to kupić. Pod nim widać czynność do wykonania w tej chwili. Kampania ma 64 kroków w ośmiu rozdziałach: Jedna grządka (6), Małe pole (5), Pierwsze chipsy (6), Maszyny zamiast rąk (11), Pole bez rąk (9), Eskadra dronów (7), Duża farma (11), Imperium (9).
 
 - Za każdy krok jest nagroda, przy zakupach 10% ceny.
 - Krok wykonany wcześniej zalicza się od razu.
@@ -140,11 +140,11 @@ Liczba złotych ziemniaków do zdobycia to pierwiastek z przychodu farmy podziel
 
 ## Automatyzacja
 
-Sklep **SPRZĘT** ma osiem zakładek. Każda karta pokazuje poziom, jedno działanie w postaci „teraz → po zakupie” i cenę. Karta z bieżącego kroku kampanii ma znaczek **Cel**. Stanowisko trzeba opróżnić przed wymianą na maszynę. W zakładce **Sterowanie** można ustawić pola, trasę Mai, sadzarkę, dozownik nawozu, podajnik z magazynu, odbiór z pakowarki i kuriera. Przycisk **Połącz linię** włącza dostępny podajnik z magazynu przy polu i odbiór z pakowarki na regał. Zachowuje ustawienia Mai i kuriera.
+Sklep **SPRZĘT** ma dziesięć zakładek. Każda karta pokazuje poziom, jedno działanie w postaci „teraz → po zakupie” i cenę. Karta z bieżącego kroku kampanii ma znaczek **Cel**. Stanowisko trzeba opróżnić przed wymianą na maszynę. W zakładce **Sterowanie** można ustawić pola, trasę Mai, sadzarkę, dozownik nawozu, podajnik z magazynu, odbiór z pakowarki i kuriera. Przycisk **Połącz linię** włącza dostępny podajnik z magazynu przy polu i odbiór z pakowarki na regał. Zachowuje ustawienia Mai i kuriera.
 
 ### Od grządki do garażu
 
-Sadzarka i dozownik nawozu zostawiają 2 zł na zbiór. Urządzenia omijają grządkę obsługiwaną przez gracza i sprawdzają miejsce na przewidywany plon. Dozownik najpierw nawozi podlane grządki, na których plon jest najbliżej dojrzałości. Sadzarka i kopaczka rozpoczynają kolejne poszukiwanie od następnej grządki, żeby regularnie obsługiwać także dalsze pola. Kopaczka i sadzarka omijają cel Mai. Kopaczka uwzględnia wolne miejsce w magazynie oraz limit 20 luźnych surowych ziemniaków na polach automatycznych i w pasie do metra wokół ich grządek. Jeśli gracz podniesie bulwę, po którą leciał dron, dron szuka kolejnej.
+Sadzarka i dozownik nawozu zostawiają 2 zł na zbiór. Urządzenia omijają grządkę obsługiwaną przez gracza i sprawdzają miejsce na przewidywany plon. Dozownik najpierw nawozi podlane grządki, na których plon jest najbliżej dojrzałości. Sadzarka i kopaczka rozpoczynają kolejne poszukiwanie od następnej grządki, żeby regularnie obsługiwać także dalsze pola. Kopaczka i sadzarka omijają cel Mai. Kopaczka uwzględnia wolne miejsce w magazynie oraz limit luźnych surowych ziemniaków (20, a z eskadrą o 8 więcej na każdego dodatkowego drona) na polach automatycznych i w pasie do metra wokół ich grządek. Jeśli gracz podniesie bulwę, po którą leciał dron, dron szuka kolejnej.
 
 Maja najpierw zbiera dojrzałe plony. Potem zajmuje się podlewaniem i siewem. Dostarcza zbiory do magazynu przy polu lub do wolnej myjki. Po zakupie myjki gracz wybiera priorytet w **Sterowaniu**. Gdy pierwszy cel nie przyjmie całej partii, Maja sprawdza drugi. Przy obu zajętych czeka z ładunkiem. Każda dostawa zwiększa tempo pracy i ruchu o 4,5 punktu procentowego, maksymalnie o 60%. Co trzy dostawy Maja odpoczywa przez 12 sekund.
 
@@ -165,7 +165,38 @@ Premie do szybkości automatów sumują się względem wartości bazowej. Przyk�
 
 Kurier rozpoczyna odliczanie po pojawieniu się pierwszych paczek na regale. Ręczna wysyłka zeruje odliczanie. Przy 41 paczkach i włączonych paletach można uzyskać 40 zł premii hurtowej za dwie pełne palety. Jeżeli automat z chipsami zdąży sprzedać jedną paczkę z dopłatą 2 zł, pozostałe 40 zostawi aktywnemu kurierowi. Po wstrzymaniu kuriera może sprzedawać dalej. Sprzedaż surowych ziemniaków nie wlicza się do zamówień.
 
-## Ulepszenia w wersji 0.1.9
+### Drony
+
+Wszystkie drony startują z pomostu **DRONY** przy magazynie. Każdy ma własny włącznik w panelu obok zakładki **Drony**.
+
+| Dron | Co robi |
+| --- | --- |
+| Zbieracz | Zabiera wykopane ziemniaki do magazynu. Poziom to liczba sztuk w jednym locie. **Eskadra zbieraczy** dodaje kolejne drony, najwyżej pięć naraz. Dwa drony nigdy nie lecą po tę samą sztukę. |
+| Deszczowy | Leci nad najmłodszą rosnącą grządkę i przyspiesza ją o 6% pełnego wzrostu na poziom. |
+| Strażnik | Przepędza stonkę. Bez pracy patroluje pola. |
+| Dostawczy | Co 10 s zabiera z regału 3 paczki na poziom i wiezie je klientowi, który zamówił ten smak. |
+
+**Stacja dronów** przyspiesza całą eskadrę o 10% na poziom. Każde pole przyspiesza zbieracze, drona deszczowego i strażnika o 25%, tak jak maszyny polowe.
+
+### Stonka
+
+Pojawia się po otwarciu chipsowni, gdy farma ma dwa pełne pola. Rój trzech owadów siada na jednej rosnącej grządce i każdy zjada jednego ziemniaka z najbliższego zbioru. Zostaje zawsze co najmniej jeden. Przy dwóch polach rój nadlatuje co minutę, a z każdym polem częściej, przy dziesięciu co około 7 s. Gracz strząsa stonkę jednym kliknięciem i dostaje 1 zł za owada. Po dojrzeniu plonu strat nie da się już cofnąć. Stonka nie niszczy grządek ani maszyn.
+
+### Umowy z miastem
+
+Na tablicy **MIASTO** i w zakładce **Miasto** są zawsze trzy oferty. Pierwszy klient chce smaku, który właśnie produkujesz, pozostali dowolnego kupionego przepisu.
+
+- Zapłata to zwykła cena paczki z premiami, powiększona o 40%, 50% albo 60%. Im większa oferta, tym większa dopłata. Każdy poziom **Zaufania miasta** dodaje 10 punktów.
+- Najmniejsza oferta zaczyna się od 6 paczek i rośnie o 2 z każdą wykonaną umową, do 60. Druga jest o połowę większa, trzecia dwa razy większa.
+- Pieniądze przychodzą po całej dostawie. Jakość paczek nie ma znaczenia, więc umowy przyjmą też słabsze partie.
+- Paczki z umów liczą się również do zwykłego zamówienia.
+- Klient, którego smaku nie produkujesz, czeka 4 minuty. Potem oferta się zmienia, a za wysłane już paczki dostajesz zwykłą cenę. Tak samo działa przycisk **Inna oferta**.
+
+### Obierki i skrobia
+
+Każdy obrany ziemniak zostawia jedną obierkę w beczce na lewo od zlewu. Beczka mieści 500 sztuk i po zapełnieniu nie zatrzymuje pracy. Rolnik płaci 2 zł za każde 10 obierek. **Skrobiarnia** skupuje je sama co 6 s i płaci 4 zł za 10 sztuk, a każdy kolejny poziom dodaje 2 zł.
+
+## Ulepszenia w wersji 0.2.0
 
 | Zakładka | Zakup | Pierwszy poziom | Wzrost ceny | Poziomy | Działanie |
 | --- | --- | ---: | ---: | ---: | --- |
@@ -179,8 +210,13 @@ Kurier rozpoczyna odliczanie po pojawieniu się pierwszych paczek na regale. Rę
 | Pomocnicy | Sadzarka | 950 zł | ×1,6 | 10 | Kopie i sadzi za 1 zł. Każdy poziom: +20% szybkości. |
 | Pomocnicy | Dozownik nawozu | 700 zł | ×1,6 | 10 | Nawozi grządki za 1 zł. Każdy poziom: +20% szybkości. |
 | Pomocnicy | Kopaczka | 1 500 zł | ×1,6 | 10 | Wykopuje dojrzałe ziemniaki. Każdy poziom: +20% szybkości. |
-| Pomocnicy | Dron | 2 000 zł | ×1,6 | 10 | Nosi plon do magazynu. Każdy poziom: jedna sztuka więcej. |
 | Pomocnicy | Silos | 240 zł | ×1,9 | 8 | Każdy poziom to miejsce na 100 ziemniaków więcej. |
+| Drony | Dron zbieracz | 2 000 zł | ×1,6 | 10 | Nosi plon do magazynu. Każdy poziom: jedna sztuka więcej. |
+| Drony | Eskadra zbieraczy | 3 500 zł | ×2,6 | 4 | Każdy poziom: jeszcze jeden dron zbieracz na polu. |
+| Drony | Stacja dronów | 5 000 zł | ×1,7 | 10 | Każdy poziom: wszystkie drony latają szybciej o 10%. |
+| Drony | Dron deszczowy | 3 200 zł | ×1,6 | 10 | Przyspiesza najmłodszą grządkę. Każdy poziom: +6% wzrostu. |
+| Drony | Dron strażnik | 2 400 zł | ×1,6 | 8 | Przepędza stonkę z pól. Każdy poziom: +25% szybkości. |
+| Drony | Dron dostawczy | 4 500 zł | ×1,6 | 10 | Wozi paczki z regału na umowy. Każdy poziom: 3 paczki więcej. |
 | Maszyny | Myjka | 180 zł | ×1,5 | 15 | Myje ziemniaki sama. Każdy poziom: +20% szybkości. |
 | Maszyny | Obieraczka | 230 zł | ×1,5 | 15 | Obiera umyte ziemniaki. Każdy poziom: +20% szybkości. |
 | Maszyny | Krajalnica | 290 zł | ×1,5 | 15 | Kroi ziemniaki na plastry. Każdy poziom: +20% szybkości. |
@@ -199,6 +235,8 @@ Kurier rozpoczyna odliczanie po pojawieniu się pierwszych paczek na regale. Rę
 | Sprzedaż | Automat z chipsami | 5 500 zł | ×1,6 | 10 | Sprzedaje paczki o 2 zł drożej. Każdy poziom: 20% szybciej. |
 | Sprzedaż | Certyfikat jakości | 9 000 zł | ×2 | 10 | Każdy poziom: +1 zł za paczkę o jakości od 95. |
 | Sprzedaż | Wysyłka na paletach | 14 000 zł | ×1,7 | 10 | Każdy poziom: +10 zł za każde 20 paczek w jednej wysyłce. |
+| Miasto | Zaufanie miasta | 6 000 zł | ×1,7 | 10 | Miasto płaci więcej za umowy. Każdy poziom: +10%. |
+| Miasto | Skrobiarnia | 2 200 zł | ×1,6 | 10 | Sama skupuje obierki. Każdy poziom: +2 zł za 10 obierek. |
 | Nowa farma | Nocna zmiana | 1 500 zł | ×1,9 | 8 | Zarobek, gdy nie grasz. Każdy poziom: +5% i +1 godzina. |
 
 ### Wycofane w 0.1.9
@@ -226,6 +264,7 @@ Sklep miał 54 jednorazowe zakupy. Zostały 24 urządzenia, każde z jednym dzia
 - `Ranch` w scenie Farma buduje świat, wiąże zasoby i obsługuje kamerę, sterowanie oraz HUD. `Yard` odpowiada za modele, ścieżki i animacje. Statyczne siatki są łączone według materiału. `PotatoPhysics` przypisuje każdej bulwie obiekt z Rigidbody i SphereCollider aż do krojenia. Luźne sztuki mają aktywną fizykę. W czasie przenoszenia, przy blacie i na taśmach obiekty są kinematyczne. Po krojeniu `Cargo` wyświetla porcje i paczki. Oba rodzaje modeli wracają do swoich pul.
 - `Stroke` rozpoznaje ruchy przy blacie. `Interaction` przełącza kamerę i sterowanie. `Bench` ustawia narzędzia, produkty i efekty. `Foley` odtwarza krótkie odgłosy z Resources/Foley.
 - `SaveGame` zapisuje stan w JSON z plikiem tymczasowym i kopią poprzedniej wersji. Po odtworzeniu świata pracownik ponownie wyznacza cel, a gracz wraca do widoku FPP.
+- Format 10 dodaje siedem pozycji katalogu (54–60), loty pięciu zbieraczy, zegary pozostałych dronów, stonkę na grządkach, umowy i obierki. Zapis z formatu 9 zachowuje wszystko, a kampania wraca do pierwszego nowego kroku, którego jeszcze nie wykonano.
 - Format 9 dodaje liczbę grządek, poziomy urządzeń i postęp kampanii. Zapisy z formatów 1–8 zachowują pola, zapasy i sprzęt, a wycofane ulepszenia są zwracane w gotówce. Numery grządek w polu zmieniły się na środek, lewa, prawa, ale uprawy zostają na swoich miejscach.
 - `Campaign` zawiera kroki kampanii, a `Map` granice farmy wspólne dla zapisu, fizyki i świata.
 - Format 8 dodał stan chipsowni. Zapisy z formatów 1–7 mają ją otwartą i zachowują cały postęp.
@@ -243,4 +282,4 @@ Sklep miał 54 jednorazowe zakupy. Zostały 24 urządzenia, każde z jednym dzia
 
 ## Kierunek rozwoju
 
-Po ustabilizowaniu garażu kolejnym celem jest swobodne ustawianie urządzeń w hali. Następnie dochodzą własne mieszanki i projekt paczki, kontrakty, dostawy do miasteczka i kolejne role. Docelowy etap obejmuje wiele zakładów, niezależne zespoły i eksport. Szczegóły oraz granice obecnej wersji opisuje ROADMAP.md.
+Po ustabilizowaniu garażu kolejnym celem jest swobodne ustawianie urządzeń w hali. Następnie dochodzą własne mieszanki i projekt paczki, ziemniaki o różnej zawartości skrobi, dostawy pojazdem do miasteczka i kolejne role. Docelowy etap obejmuje wiele zakładów, niezależne zespoły i eksport. Szczegóły oraz granice obecnej wersji opisuje ROADMAP.md.

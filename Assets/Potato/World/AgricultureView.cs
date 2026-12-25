@@ -7,14 +7,12 @@ namespace Potato
     {
         readonly Transform[] tunnels=new Transform[RowCount], lamps=new Transform[RowCount], seedBins=new Transform[RowCount],
             compostBins=new Transform[RowCount], qualityFlags=new Transform[RowCount], ploughs=new Transform[Farm.MaxBeds],
-            diggers=new Transform[Farm.MaxBeds], fans=new Transform[4];
+            diggers=new Transform[Farm.MaxBeds];
         readonly Light[] growLights=new Light[RowCount];
-        static readonly Vector3 DroneHome=new Vector3(-6.62f,2.18f,-5.25f);
-        Transform copter, scanner, claws, wheelbarrow, cartWheel, thermos;
-        MeshRenderer droneLed;
-        Vector3 cartLast, droneLeave;
+        Transform wheelbarrow, cartWheel, thermos;
+        Vector3 cartLast;
         int lifting=-1;
-        float forkTime, shipment;
+        float forkTime;
 
         static void SetVisible(Transform part,bool shown)
         {
@@ -26,7 +24,8 @@ namespace Potato
             // Each row of equipment inherits visibility from its central bed.
             for(int row=0;row<RowCount;row++) BuildTunnel(row,beds[row*3].transform);
             for(int i=0;i<beds.Length;i++) BuildDiggers(i);
-            BuildDrone();
+            BuildFleet();
+            BuildTown();
             BuildCart();
             AgricultureView(0);
         }
@@ -100,32 +99,6 @@ namespace Potato
                 m.Can(fork,s*.713f,.017f,0,.185f,.08f,Dark).localEulerAngles=Vector3.forward*90;
         }
 
-        void BuildDrone()
-        {
-            copter=m.Group(root,"Dron zbierający",DroneHome);
-            m.Round(copter,0,.047f,0,.42f,.231f,.36f,Milk);
-            m.Can(copter,0,-.045f,0,.32f,.11f,Pine);
-            m.Can(copter,0,-.114f,0,.21f,.058f,Dark);
-            droneLed=m.Round(copter,0,.016f,-.158f,.117f,.065f,.054f,Gold).GetComponent<MeshRenderer>();
-            scanner=m.Group(copter,"Radar",Vector3.up*.163f);
-            m.Can(scanner,0,0,0,.045f,.096f,Tin);
-            m.Round(scanner,0,.065f,0,.183f,.05f,.159f,Gold).localEulerAngles=Vector3.right*33;
-            m.Round(scanner,0,.11f,-.04f,.039f,.046f,.045f,Red);
-            claws=m.Group(copter,"Chwytak",Vector3.down*.087f);
-            for(int j=0;j<4;j++)
-            {
-                var arm=m.Group(copter,"Ramię",Vector3.zero);
-                arm.localEulerAngles=Vector3.up*(45+j*90);
-                m.Box(arm,0,.04f,.197f,.053f,.049f,.27f,Tin);
-                m.Can(arm,0,.055f,.322f,.088f,.1f,Dark);
-                fans[j]=m.Box(arm,0,.114f,.322f,.35f,.016f,.038f,j%2==0?Gold:Milk);
-                var hook=m.Group(claws,"Pazur",Vector3.zero);
-                hook.localEulerAngles=arm.localEulerAngles;
-                m.Box(hook,0,-.085f,.133f,.03f,.199f,.045f,Gold).localEulerAngles=Vector3.left*16;
-                m.Box(hook,0,-.19f,.113f,.031f,.033f,.112f,Dark);
-            }
-        }
-
         void BuildCart()
         {
             cartLast=worker.position;
@@ -180,7 +153,8 @@ namespace Potato
                 diggers[i].localPosition=new Vector3(0,.165f+.31f*pop,.886f-.78f*reach);
                 diggers[i].localEulerAngles=Vector3.right*(68*(1-reach)+pop*28);
             }
-            DroneFlight(dt);
+            FleetView(dt);
+            TownView(dt);
             bool rolling=f.Rank(Farm.Worker)>=ShownRank;
             SetVisible(wheelbarrow,rolling);
             SetVisible(thermos,f.Rank(Farm.Worker)>1);
@@ -188,56 +162,6 @@ namespace Potato
             cartLast=worker.position;
             workerPail.localPosition=rolling?unit.InverseTransformPoint(worker.TransformPoint(0,.492f,.695f)):
                 new Vector3(.31f,.59f,.33f);
-        }
-
-        void DroneFlight(float dt)
-        {
-            bool active=f.Active(Farm.Drone);
-            SetVisible(copter,active);
-            if(!active) { shipment=0; return; }
-            SetVisible(scanner,f.Rank(Farm.Drone)>=ShownRank);
-            SetVisible(claws,f.Rank(Farm.Drone)>1);
-            scanner.Rotate(0,dt*225,0);
-            for(int j=0;j<fans.Length;j++) fans[j].Rotate(0,dt*(j%2==0?1610:-1610),0);
-            droneLed.sharedMaterial=m.Paint(f.CellarCount>=f.CellarLimit?Red:game.droneTarget==null?Gold:"ADFF99");
-
-            // Reuse the physical bodies. Their new destination is resolved by
-            // DrawTubers even if the intake has moved the crop to a machine.
-            const float flight=.68f;
-            if(dt>0 && game.gatheredCount>0)
-            {
-                shipment=flight;
-                droneLeave=copter.position;
-                for(int i=0;i<game.gatheredCount;i++)
-                {
-                    if(!bodies.TryGetValue(game.gathered[i],out var v) || !v.free) continue;
-                    v.start=v.body.position;
-                    Park(v);
-                    v.flight=v.duration=flight+i*.016f;
-                    v.arc=1.04f;
-                }
-            }
-            if(shipment>0)
-            {
-                shipment=Mathf.Max(0,shipment-dt);
-                float t=1-shipment/flight;
-                copter.position=Vector3.Lerp(droneLeave,CellarMouth(0)+Vector3.up*.5f,Mathf.SmoothStep(0,1,t))+
-                    Vector3.up*(1.04f*Mathf.Sin(t*Mathf.PI));
-                return;
-            }
-            var p=game.droneTarget;
-            Vector3 dest=p==null?DroneHome:new Vector3(p.x,
-                Mathf.Lerp(1.65f,p.y+.35f,Mathf.InverseLerp(.79f,1,f.droneCycle)),p.z);
-            dest.y+=Mathf.Sin(Time.time*5)*.032f;
-            if(dt<=0) return;
-            // Keep the grab aligned with the harvest clock on the longest return from the cellar.
-            float speed=7;
-            if(p!=null)
-            {
-                float remaining=(.92f-f.droneCycle)*game.rules.machines[Farm.Drone].seconds/f.FieldRate;
-                speed=Mathf.Max(18,Vector3.Distance(copter.position,dest)/Mathf.Max(dt,remaining));
-            }
-            copter.position=Vector3.MoveTowards(copter.position,dest,dt*speed);
         }
     }
 }

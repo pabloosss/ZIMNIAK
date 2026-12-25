@@ -9,7 +9,8 @@ namespace Potato
         public bool workshop;
 
         public static bool NeedsWorkshop(int id) => id>=0 && id<6 || id==Triple || id==Intake || id==Thermostat ||
-            id==Courier || id==Premium || id==Pallet || id==Kiosk;
+            id==Courier || id==Premium || id==Pallet || id==Kiosk ||
+            id==Guard || id==Cargo || id==Fame || id==Starch;
         public static bool LevelNeedsWorkshop(int i) => i==Brand || i==Tuning || i==Grid || i==Orders;
         // Without a chip line there is nothing to keep raw potatoes for.
         public int RawKept => workshop?RawReserve:0;

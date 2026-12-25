@@ -1,4 +1,4 @@
-# Potato Empire 0.1.9
+# Potato Empire 0.2.0
 
 Jednoosobowy symulator farmy i produkcji chipsów na PC. Zaczynasz z **5 zł**, jedną grządką i wiadrem na **20 ziemniaków**. Sprzedajesz ziemniaki po złotówce, dokupujesz grządki, a za **140 zł** otwierasz w garażu chipsownię. Z czasem prowadzisz dziesięć pól, zatrudniasz Maję i automatyzujesz wszystko od sadzenia po wysyłkę.
 
@@ -152,10 +152,12 @@ Prawie każde ulepszenie ma wiele poziomów i jedno działanie. Karta w sklepie 
 | Zakładka | Do czego służy |
 | --- | --- |
 | Pole | Grządki, zraszacze, zbierak, buty, żyzna gleba, szklarnia |
-| Pomocnicy | Maja, sadzarka, dozownik nawozu, kopaczka, dron, silos |
+| Pomocnicy | Maja, sadzarka, dozownik nawozu, kopaczka, silos |
+| Drony | Pięć zbieraczy, dron deszczowy, strażnik, dron dostawczy i stacja |
 | Maszyny | Myjka, obieraczka, krajalnica, frytkownica, solniczka, pakowarka |
 | Linia | Sprawne ręce, termostat, podajnik do myjki, kurier, napęd linii, prąd |
 | Sprzedaż | Skup z magazynu, marka, zamówienia, automat z chipsami, certyfikat, palety |
+| Miasto | Umowy na paczki, zaufanie miasta, obierki i skrobiarnia |
 | Smaki | Droższe przepisy i moda dnia |
 | Nowa farma | Zarobek przy wyłączonej grze i złote ziemniaki |
 | Sterowanie | Włączniki urządzeń i plan zasiewów |
@@ -165,6 +167,16 @@ Prawie każde ulepszenie ma wiele poziomów i jedno działanie. Karta w sklepie 
 **Koszt prądu.** Za każde 10 sztuk obrobionych przez maszyny płacisz 1 zł. Praca ręczna i postój maszyn nie zużywają prądu.
 
 **Wielkość partii.** Każda rozpoczęta piątka ponad pierwsze pięć sztuk dodaje 20% bazowego czasu cyklu. Jeśli masz już zebrane 20 ziemniaków, podaj je razem.
+
+## Drony, stonka i miasto
+
+**Stonka.** Od dwóch pełnych pól na grządkach siada stonka i zjada ziemniaki z najbliższego zbioru. Czerwony wykrzyknik pokazuje, gdzie. Podejdź i kliknij, zanim plon dojrzeje. Dostaniesz złotówkę za owada. **Dron strażnik** robi to za Ciebie.
+
+**Eskadra.** Pierwszy dron nosi ziemniaki do magazynu. **Eskadra zbieraczy** dodaje cztery kolejne. **Dron deszczowy** przyspiesza wzrost, a **stacja** wszystkie loty. Drony włączasz i zatrzymujesz w zakładce **Drony**.
+
+**Umowy.** Tablica **MIASTO** stoi przy alejce za sklepem. Trzech klientów zamawia paczki o konkretnym smaku i płaci więcej niż skup, ale dopiero za całą dostawę. Podejdź z paczkami w wiadrze albo wyślij je z regału w zakładce **Miasto**. **Dron dostawczy** wozi je sam. Jeśli nie robisz danego smaku, oferta zmieni się po 4 minutach.
+
+**Obierki.** Zbierają się w beczce na lewo od zlewu. Oddaj je rolnikowi za 2 zł za 10 sztuk albo kup **skrobiarnię**, która płaci więcej i pracuje sama.
 
 ## Rozwój, smaki i złote ziemniaki
 
@@ -191,7 +203,7 @@ Prawie każde ulepszenie ma wiele poziomów i jedno działanie. Karta w sklepie 
 
 **F5** zapisuje grę, a **F9** wczytuje ostatni zapis. Po wczytaniu stracisz niezapisane zmiany.
 
-Format 9 wczytuje zapisy ze wszystkich wcześniejszych wersji. Zachowujesz pola, zapasy i sprzęt, a za ulepszenia wycofane w 0.1.9 gra zwraca pełną cenę. W zapisach sprzed 0.1.8 chipsownia jest już otwarta. Przy przejściu z wersji 0.1–0.1.5 dotychczasowa sprzedaż zalicza się do pierwszego zamówienia. Po usunięciu magazynu B gra przenosi jego partie do wolnych skrzyń. Gdy wszystkie są zajęte, towar czeka w zapisanej kolejce. Wystarczy zwolnić miejsce. Za cztery usunięte urządzenia z poprzedniej wersji gra zwraca jednorazowo ich dotychczasowe ceny, łącznie do 422 zł.
+Format 10 wczytuje zapisy ze wszystkich wcześniejszych wersji. Zachowujesz pola, zapasy i sprzęt, a za ulepszenia wycofane w 0.1.9 gra zwraca pełną cenę. W zapisach sprzed 0.1.8 chipsownia jest już otwarta. Przy przejściu z wersji 0.1–0.1.5 dotychczasowa sprzedaż zalicza się do pierwszego zamówienia. Po usunięciu magazynu B gra przenosi jego partie do wolnych skrzyń. Gdy wszystkie są zajęte, towar czeka w zapisanej kolejce. Wystarczy zwolnić miejsce. Za cztery usunięte urządzenia z poprzedniej wersji gra zwraca jednorazowo ich dotychczasowe ceny, łącznie do 422 zł.
 
 Zapis lokalny to `farma-v1.json` w katalogu Unity `Application.persistentDataPath`. Gra trzyma poprzednią kopię z rozszerzeniem `.bak`. Autozapis działa co 45 sekund gry, po zakupie i przy zamykaniu.
 
@@ -199,4 +211,4 @@ Zapis lokalny to `farma-v1.json` w katalogu Unity `Application.persistentDataPat
 
 - W katalogu głównym uruchom `dotnet run --project Tests/Logic.csproj` z .NET 8. Testy korzystają z tych samych definicji co scena. SDK .NET 8 potrzebne jest tylko do tych testów.
 - W Unity po starcie Play wybierz **Potato Empire → Sprawdź scenę podczas gry**. Test sprawdza URP, kamerę, trafianie w cele, trasę NavMesh, siedem odgłosów i serializację Unity. W osobnej scenie fizycznej wykonuje 40 rzutów do kopii skrzyń i komór magazynu bez ingerencji w stan farmy.
-- [Projekt gry](GAME_DESIGN.md) · [Wyniki symulacji i testy ręczne](ROADMAP.md#weryfikacja-019) · [Zasady rozwoju](AGENTS.md)
+- [Projekt gry](GAME_DESIGN.md) · [Wyniki symulacji i testy ręczne](ROADMAP.md#weryfikacja-020) · [Zasady rozwoju](AGENTS.md)

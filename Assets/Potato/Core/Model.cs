@@ -43,10 +43,10 @@ namespace Potato
     [Serializable] public class Plot
     {
         public Soil soil;
-        public int variety;
+        public int variety, pests;
         public float growth;
         public bool enriched;
-        public void Clear() { soil = Soil.Grass; growth = 0; enriched = false; variety=0; }
+        public void Clear() { soil = Soil.Grass; growth = 0; pests = 0; enriched = false; variety=0; }
     }
 
     // An empty batch has count == 0. Value semantics allow atomic hand-offs.

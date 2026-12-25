@@ -142,6 +142,7 @@ namespace Potato
             // Oil, seasoning and film are invoiced on use, even on credit.
             Pay(SupplyCost(batch));
             if(batch.stage==Stage.Fried) batch.flavor=f.flavor;
+            if(batch.stage==Stage.Washed) f.peels=Math.Min(Farm.PeelLimit,f.peels+batch.count);
             if(batch.stage==Stage.Salted) f.produced+=batch.count;
             batch.done=0;
             batch.stage++;
@@ -161,6 +162,9 @@ namespace Potato
                 f.todaySold = f.income = f.expenses = f.produced = f.powerBill = 0;
             }
             TrackRate(dt);
+            TickPests(dt);
+            TickContracts(dt);
+            TickDrones(dt);
             f.rest = Math.Max(0, f.rest - dt);
             for (int i = 0; i < f.Area; i++)
             {

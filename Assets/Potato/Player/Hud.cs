@@ -55,6 +55,7 @@ namespace Potato
             if(aim && aim.kind==Kind.Cellar && !f.hand.Empty && game.PreviewDeposit()>0)
                 return (aim,"Rozładuj wiadro   × "+game.PreviewDeposit());
             if(f.hand.Empty && !f.owns[3] && !f.slots[3].batch.Empty) return (yard.stations[3],f.basketRaised?"Odbierz złociste chipsy":"Pilnuj czasu smażenia");
+            if(f.hand.Empty && !GoalAffordable && goalNow!=null && goalNow.goal==Goal.Peels && game.PeelValue>0) return (yard.barrel,"Oddaj obierki rolnikowi");
             if(f.hand.Empty && f.mission<Campaign.Count && GoalAffordable)
                 return (goalNow.goal==Goal.Workshop?yard.gate:goalNow.goal==Goal.Land?yard.landSign:yard.shop,MissionTitle(goalNow));
             if(f.hand.Empty || f.hand.stage<=Stage.Peeled && f.hand.count<Farm.Capacity)
@@ -64,10 +65,16 @@ namespace Potato
                     && (f.hand.Empty || (potato.transform.position-body.transform.position).sqrMagnitude<9))
                     return (potato,"Zbierz ziemniaki   "+f.hand.count+" / "+Farm.Capacity);
             }
+            if(f.hand.Empty && !f.owns[Farm.Guard])
+            {
+                int eaten=System.Array.FindIndex(f.plots,q => q.pests>0 && q.soil==Soil.Wet);
+                if(eaten>=0) return (yard.beds[eaten],"Strząśnij stonkę z grządki");
+            }
             if(!f.hand.Empty)
             {
                 int i=(int)f.hand.stage;
                 if(!f.workshop) return (yard.sale,"Sprzedaj ziemniaki   × "+f.hand.count);
+                if(i==6 && game.HandOffer>=0) return (yard.board,"Zanieś paczki na tablicę MIASTO");
                 if(i==6) return (yard.sale,"Sprzedaj paczki w skupie");
                 if(!f.slots[i].batch.Empty || game.Reserved(i))
                 {
@@ -289,6 +296,8 @@ namespace Potato
             if(shopPage==ControlPage) FieldPlans(x,y);
             else if(shopPage==FreshPage) StarPanel(x,y);
             else if(shopPage==FlavorPage) MarketPanel(x,y);
+            else if(shopPage==TownPage && f.workshop) PeelPanel(x,y);
+            else if(shopPage==DronePage) FleetPanel(x,y);
             else Ledger(x,y);
         }
         static void Heading(int icon,float x,float y,string label)

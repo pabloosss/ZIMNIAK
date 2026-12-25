@@ -1,5 +1,5 @@
 // Every icon is drawn in a 96 × 96 box. Order here is the order in the sheet, so only append.
-// The first 54 match equipment ids, the next 6 levels, the next 5 flavours, then Icon in Paint.cs.
+// The first 61 match equipment ids, the next 6 levels, the next 5 flavours, then Icon in Paint.cs.
 const O='#3a2216', W=3.6;
 const st=`stroke="${O}" stroke-width="${W}" stroke-linejoin="round" stroke-linecap="round"`;
 const p=(d,f)=>`<path d="${d}" fill="${f}" ${st}/>`;
@@ -47,6 +47,8 @@ const mouse=(L,R)=>p('M0-28C16-28 21-19 21-6V8C21 22 12 29 0 29S-21 22-21 8V-6C-
 const bucket=(k=teal)=>l('M-24-8C-22-36 22-36 24-8',O,7)+l('M-24-8C-22-36 22-36 24-8',steelD,3)+p('M-26-8H26L20 28H-20Z',k)+e(0,-8,26,8,tealD)+f('M-20 2L-16 24H-9L-13 3Z','#fff',.3);
 const arm=()=>r(-26,22,34,12,4,dark)+arc('M-10 20L-18-8L8-24',gold,9)+c(-18,-8,7,steel)+c(8,-24,6,steel)+l('M10-22L22-14',O,9)+l('M10-22L22-14',steelD,4)+l('M22-14L18-3M22-14L32-8',O,5);
 const at=(x,y,s,a,...q)=>g(x,y,s,a,...q);
+const copter=(k=teal,eye=water)=>l('M-26-18L-8-8M26-18L8-8',O,8)+e(-28,-22,18,5,steel)+e(28,-22,18,5,steel)+r(-31,-22,6,10,2,dark)+r(25,-22,6,10,2,dark)+r(-18,-16,36,22,10,k)+c(0,-5,6,eye);
+const beetle=()=>l('M-16-8L-28-16M-18 4H-31M-15 14L-26 23M16-8L28-16M18 4H31M15 14L26 23',O,5)+c(0,-19,11,'#d8622f')+e(0,5,19,23,gold)+l('M0-17V27M-9-13C-12 0-12 10-8 23M9-13C12 0 12 10 8 23',dark,4)+dot(-4,-22,2.2,O)+dot(4,-22,2.2,O);
 const plus=(x,y,k=leaf)=>at(x,y,.8,0,p('M-5-16H5V-5H16V5H5V16H-5V5H-16V-5H-5Z',k));
 
 const equipment=[
@@ -158,6 +160,20 @@ const equipment=[
  r(16,8,20,60,10,cream)+c(26,72,16,cream)+dot(26,72,10,red)+l('M26 70V28',red,7)+l('M40 20H46M40 32H46M40 44H46',O,4)+p('M50 50H88L84 78H54Z',steel)+l('M62 52L64 76M76 52L74 76M53 64H85',steelD,3)+l('M50 50H88L84 78H54Z')+at(62,46,.42,-14,slice())+at(77,45,.42,14,slice())+at(69,22,.68,-90,arrowR(leaf)),
  // 53 pickup arm
  at(40,50,1.1,0,arm())+at(76,62,.62,0,bag(red,chipM)),
+ // 54 squad
+ at(48,28,.8,0,copter(gold))+at(27,58,.5,-6,copter())+at(69,58,.5,6,copter(red))+at(48,82,.55,-8,potato()),
+ // 55 rain drone
+ at(48,34,.98,0,copter(blue))+at(26,62,.62,0,drop())+at(48,72,.72,0,drop())+at(70,62,.62,0,drop())+at(48,92,.5,0,sprout()),
+ // 56 guard drone
+ at(48,33,.98,0,copter(red,gold))+at(48,72,.72,14,beetle())+l('M24 60L32 66M72 60L64 66',O,5),
+ // 57 cargo drone
+ at(48,33,.98,0,copter(gold))+l('M38 38L32 56M58 38L64 56',O,5)+at(48,70,.86,0,crate())+at(48,70,.4,0,bag(red)),
+ // 58 station
+ r(10,66,76,12,4,wood)+l('M20 78V92M76 78V92',O,9)+l('M20 78V92M76 78V92',woodD,4)+at(34,56,.82,0,copter())+l('M74 66V34',O,9)+l('M74 66V34',steelD,4)+p('M60 14C58 34 74 42 90 36Z',cream)+l('M76 26L86 14',O,4)+dot(87,13,5,red),
+ // 59 town
+ r(8,40,26,46,3,blue)+r(62,30,26,56,3,teal)+r(32,16,32,70,3,red)+[[40,26],[52,26],[40,42],[52,42],[14,50],[24,50],[14,64],[24,64],[69,40],[79,40],[69,56],[79,56]].map(([x,y])=>r(x-3,y,7,9,1,'#ffe98a')).join('')+r(42,64,12,22,2,dark)+l('M4 87H92',O,6)+at(76,18,.6,8,star()),
+ // 60 starch works
+ p('M18 18H70L60 46H28Z',steel)+l('M26 26H62',steelD,4)+r(28,46,32,18,4,teal)+c(44,55,6,gold)+l('M34 12C30 4 42 2 40 10M50 12C48 2 62 4 56 12',potD,6)+p('M52 62C56 54 82 54 86 62C92 74 90 86 86 90C76 94 62 94 52 90C48 86 46 74 52 62Z','#fff')+l('M56 64C64 67 74 67 82 64',steelD,4)+at(69,79,.42,0,potato('#ffe08d','#edbd58')),
 ];
 // salt grains under the shaker
 equipment[4]+=[[22,64],[14,74],[28,78],[18,86],[34,88],[30,66]].map(([x,y])=>`<rect x="${x-3}" y="${y-3}" width="6" height="6" rx="1.5" fill="#fff" stroke="${O}" stroke-width="1.8"/>`).join('');
@@ -216,6 +232,8 @@ const single=[
  r(18,16,60,72,6,wood)+r(26,24,44,56,3,cream)+r(34,8,28,16,5,steelD)+l('M44 40H62M44 53H62M44 66H62',woodD,4)+l('M31 40L34 43L39 36M31 53L34 56L39 49',leafD,4), // Order
  p('M14 14H70L84 28V82H14Z',blue)+r(28,14,34,22,2,steel)+r(50,18,7,13,1,dark)+r(26,48,44,34,3,cream)+l('M34 58H62M34 69H56',woodD,4), // Save
  p('M12 46L48 14L84 46V86H12Z',red)+p('M4 48L48 8L92 48L84 56L48 24L12 56Z',cream)+r(36,54,24,32,2,cream)+l('M36 54L60 86M60 54L36 86',O,3), // Farm
+ at(48,46,1.45,0,beetle()),                                                                         // Beetle
+ p('M20 34H76L70 88H26Z',wood)+l('M22 50H74M24 70H72',dark,5)+l('M30 34C22 12 44 10 40 26C40 8 62 8 56 28C60 14 78 18 66 34',O,13)+l('M30 34C22 12 44 10 40 26C40 8 62 8 56 28C60 14 78 18 66 34',pot,7), // Peels
 ];
 module.exports=[...equipment,...levels,...flavors,...single];
-if(equipment.length!==54||levels.length!==6||flavors.length!==5) throw Error('Zła liczba ikon '+equipment.length);
+if(equipment.length!==61||levels.length!==6||flavors.length!==5) throw Error('Zła liczba ikon '+equipment.length);

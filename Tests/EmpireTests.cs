@@ -161,6 +161,8 @@ static class EmpireTests
             if(step==intakeOn) Require(game.ToggleDevice(Farm.Intake) && f.autoIntake,"Wznowienie podajnika");
 
             Batch slicing=f.slots[2].batch;
+            // This ledger counts equal harvests. Beetles have their own tests.
+            f.pestTimer=0;
             game.Tick(dt);
             if(!slicing.Empty && slicing.stage==Stage.Peeled && f.slots[2].Ready(2))
                 foreach(var t in slicing.items)
