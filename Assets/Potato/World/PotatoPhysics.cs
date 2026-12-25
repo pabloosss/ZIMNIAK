@@ -34,7 +34,7 @@ namespace Potato
             sound=effects;
             dirt=new PhysicsMaterial("Ziemniak") {dynamicFriction=.72f,staticFriction=.77f,
                 bounciness=.23f,bounceCombine=PhysicsMaterialCombine.Maximum};
-            BuildBench();
+            BuildDirt();
         }
         Bulb CreateBulb()
         {
@@ -206,6 +206,7 @@ namespace Potato
                 v.sleeping=asleep;
                 Vector3 a=v.body.position;
                 if(CatchCellar(p,v,ref a)) continue;
+                if(CatchHopper(p,v,ref a)) continue;
                 if(CatchStock(p,v,ref a)) continue;
                 if(!f.carrying && Business.ThroughRim(p.x-f.bucketX,p.y-Handling.BucketLip,p.z-f.bucketZ,
                     a.x-f.bucketX,a.y-Handling.BucketLip,a.z-f.bucketZ))
@@ -240,24 +241,19 @@ namespace Potato
                 p.wx=spin.x; p.wy=spin.y; p.wz=spin.z;
             }
         }
+        public Vector3 PailMouth => pail.TransformPoint(0,.02f,0);
         public Vector3 GripPosition => right.TransformPoint(-.035f,.055f,.095f);
-        public void DrawTubers(bool onBench,Target aim)
+        public void DrawTubers(Target aim)
         {
             ++frame;
-            if(onBench) DrawBench();
             DeliveryVisual(Time.deltaTime);
             foreach(var p in f.loose) Free(p,aim);
             if(f.grip.Present)
                 Place(f.grip,GripPosition,right.rotation);
-            if(!onBench) DisplayBatch(f.hand,pail,Vector3.zero,true);
+            DisplayBatch(f.hand,pail,Vector3.zero,true);
             DisplayBatch(f.workerLoad,workerPail,Vector3.zero,true);
             RestingStock();
             RestingCellar();
-            for(int i=0;i<3;i++)
-            {
-                Slot s=f.slots[i];
-                DisplayBatch(s.batch,root,new Vector3(-5+2*i+2*s.belt,1.74f,5.92f));
-            }
             retired.Clear();
             foreach(var pair in bodies) if(pair.Value.frame!=frame) retired.Add(pair.Key);
             foreach(int id in retired)

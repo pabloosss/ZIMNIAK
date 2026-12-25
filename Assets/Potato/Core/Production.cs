@@ -19,11 +19,11 @@ namespace Potato
         {
             if(i<0 || i>=rules.machines.Length || MissingRequirement(i)!="") return false;
             int cost = rules.machines[i].cost;
-            if (f.owns[i] || f.cash < cost || (i < 6 && !f.slots[i].batch.Empty)) return false;
+            if (f.owns[i] || f.cash < cost) return false;
             Invest(cost);
             f.owns[i] = true;
             f.disabled[i]=false;
-            if(i==Farm.Worker) f.workerToCellar=!f.owns[0] || f.autoIntake;
+            if(i==Farm.Worker) f.workerToCellar=!f.workshop || f.autoIntake;
             if(i==Farm.Planter) f.autoPlant=true;
             if(i==Farm.Feeder) f.autoFeed=true;
             if(i==Farm.Intake) f.autoIntake=true;
@@ -101,56 +101,6 @@ namespace Potato
             source = default;
         }
 
-        public bool Reserved(int i) => i>0 && f.slots[i-1].belt>0;
-
-        public bool UseStation(int i)
-        {
-            if (!f.carrying || !f.workshop) return false;
-            Slot slot = f.slots[i];
-            if (!slot.batch.Empty)
-            {
-                if (!f.hand.Empty || slot.belt > 0) return false;
-                if (i == 3 && !f.owns[i])
-                {
-                    if (slot.elapsed < 2) return false;
-                    int loss = slot.elapsed < Farm.Perfect ? 25 : slot.elapsed > Farm.Burn ? 55 : 0;
-                    slot.batch.quality -= loss;
-                    Finish(ref slot.batch);
-                    f.basketRaised=false;
-                }
-                if (!slot.Ready(i)) return false;
-                Transfer(ref slot.batch, ref f.hand);
-                slot.elapsed = 0;
-                return true;
-            }
-            if (Reserved(i) || f.hand.Empty || (int)f.hand.stage != i) return false;
-            f.Identify(ref f.hand);
-            if (f.owns[i] || i == 3)
-            {
-                LoadStation(i,ref f.hand);
-            }
-            else
-            {
-                f.hand.done=Math.Min(f.hand.count,f.hand.done+f.StrokeSize);
-                if(f.hand.done==f.hand.count) Finish(ref f.hand);
-            }
-            return true;
-        }
-
-        void Finish(ref Batch batch)
-        {
-            // Oil, seasoning and film are invoiced on use, even on credit.
-            Pay(SupplyCost(batch));
-            if(batch.stage==Stage.Fried) batch.flavor=f.flavor;
-            if(batch.stage==Stage.Washed) f.peels=Math.Min(Farm.PeelLimit,f.peels+batch.count);
-            if(batch.stage==Stage.Salted) f.produced+=batch.count;
-            batch.done=0;
-            batch.stage++;
-            if(batch.stage>Stage.Peeled) batch.items=null;
-            else if(batch.items!=null)
-                for(int j=0;j<batch.items.Length;j++) batch.items[j].stage=batch.stage;
-        }
-
         public void Tick(float dt)
         {
             f.RestoreTransfers();
@@ -174,48 +124,15 @@ namespace Potato
                 p.growth = Math.Min(1, p.growth + dt / f.GrowthFor(i));
                 if (p.growth >= 1) p.soil = Soil.Ripe;
             }
-            // Downstream first. Never advance one lot through multiple stages in a tick.
-            for (int i = 5; i >= 0; --i)
-            {
-                Slot s = f.slots[i];
-                if (s.batch.Empty) continue;
-                if (!s.Ready(i))
-                {
-                    float prior=s.elapsed;
-                    s.elapsed += f.owns[i]?dt*CycleRate(i):dt;
-                    if(i==3 && !f.owns[i])
-                    {
-                        if(f.Active(Farm.Thermostat) && prior<=Farm.Perfect && s.elapsed>=Farm.Perfect)
-                            f.basketRaised=true;
-                        if(f.basketRaised) s.elapsed=Farm.Perfect;
-                    }
-                    if (f.owns[i] && s.elapsed >= rules.machines[i].seconds)
-                    {
-                        // Only newly processed units draw power. Carry the rest of the last
-                        // złoty across batches, station changes, midnight and reloads.
-                        int units=f.energyRemainder+s.batch.count-s.batch.done;
-                        f.energyRemainder=units%f.UnitsPerZloty;
-                        f.powerBill+=units/f.UnitsPerZloty;
-                        Pay(units/f.UnitsPerZloty);
-                        Finish(ref s.batch);
-                    }
-                }
-                if (i == 5 || !s.Ready(i) || !f.owns[i+1]) continue;
-                Slot next = f.slots[i+1];
-                if (!next.batch.Empty) continue;
-                s.belt += dt / f.BeltTime;
-                if (s.belt < 1) continue;
-                Transfer(ref s.batch, ref next.batch);
-                next.belt = next.elapsed = s.belt = s.elapsed = 0;
-            }
+            TickLine(dt);
         }
 
         int UnloadTarget(int count)
         {
-            bool washer=f.owns[0] && f.slots[0].batch.Empty;
-            if(washer && !f.workerToCellar) return Farm.WashJob;
+            bool room=f.workshop && f.HopperFree>=count;
+            if(room && !f.workerToCellar) return Farm.WashJob;
             if(CanStoreCrop(count)) return Farm.StoreJob;
-            return washer?Farm.WashJob:-1;
+            return room?Farm.WashJob:-1;
         }
         public int WorkerTarget()
         {
@@ -241,8 +158,7 @@ namespace Potato
             {
                 if(!StoreCrop()) return false;
             }
-            else if (f.owns[0] && f.slots[0].batch.Empty) Transfer(ref f.workerLoad, ref f.slots[0].batch);
-            else return false;
+            else ToHopper(ref f.workerLoad,f.workerLoad.count);
             f.xp++;
             if (f.xp % 3 == 0) f.rest = f.BreakSeconds;
             return true;

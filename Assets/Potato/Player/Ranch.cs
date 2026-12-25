@@ -78,7 +78,6 @@ namespace Potato
             yard.InitFieldwork();
             yard.BuildFieldMachines();
             yard.BuildAgriculture();
-            yard.BuildFactory();
             yard.BuildTrade();
             yard.BuildAssistance();
             yard.MakeRake();
@@ -87,15 +86,14 @@ namespace Potato
             CancelField();
             sound=new Foley(eye.gameObject);
             yard.StartPhysics(body,sound);
-            stroke=null;
-            panFocus=scoop=false;
+            StopCrank();
             gainTime=pickDelay=0;
             stockHighlight=-1; showDelivery=0;
             yard.ShowStock(-1,-1);
             UpdateEquipment(0);
             yard.Refresh(eye,0);
             yard.Animate(null,0,false);
-            yard.DrawTubers(false,null);
+            yard.DrawTubers(null);
             shownCash=-1;
             starConfirm=false;
             goalNow=game.Advice();
@@ -167,8 +165,6 @@ namespace Potato
             if(panel==Panel.Store && Input.GetKeyDown(KeyCode.E)) { Open(Panel.Play); return; }
             if(Input.GetKeyDown(KeyCode.Escape))
             {
-                if(panFocus && panel==Panel.Play) { CancelPan(); return; }
-                if(atBench && panel==Panel.Play) { LeaveWork(); return; }
                 Open(panel==Panel.Play?Panel.Pause:panel==Panel.New?Panel.Pause:Panel.Play);
                 return;
             }
@@ -181,18 +177,15 @@ namespace Potato
             game.Tick(dt);
             WatchBeetles();
             yard.Work(dt);
-            if(panFocus) WatchPan(dt);
-            else if(atBench) Perform(dt);
-            else Explore(dt);
+            Explore(dt);
             game.TickFieldMachines(dt,workingBed);
             game.TickAgriculture(dt,workingBed);
             StockTick(dt);
             AutomationTick(dt);
             yard.Refresh(eye,dt);
             UpdateEquipment(dt);
-            yard.DrawTubers(atBench,aim);
-            bool hot=!f.basketRaised && !f.slots[3].batch.Empty && !f.slots[3].Ready(3);
-            sound.Sizzle(hot?Mathf.Clamp01(1-Vector3.Distance(eye.transform.position,yard.stations[3].transform.position)/7):0);
+            yard.DrawTubers(aim);
+            LineSounds();
             saveClock+=dt;
             if(saveClock>45) Save(false);
         }
@@ -202,7 +195,7 @@ namespace Potato
             yard.FieldMachinesView(dt);
             yard.AgricultureView(dt);
             yard.TradeView(dt);
-            yard.AssistanceView(dt,panel==Panel.Play && !atBench && !panFocus?aim:null);
+            yard.AssistanceView(dt,panel==Panel.Play?aim:null);
         }
 
         void Drop()
@@ -260,15 +253,14 @@ namespace Potato
                     else game.OddJob();
                     Notify((f.order>orders?"Zamówienie zrealizowane!":"Sprzedano")+"   +"+Zl(f.cash-money));
                     break;
-                case Kind.Station:
-                    bool loading=f.slots[i].batch.Empty;
-                    bool fry=i==3&&!f.owns[3]&&!loading;
-                    if(!game.UseStation(i)) break;
-                    if(f.owns[i] || fry) yard.StationTransfer(i,loading);
-                    sound.Click();
-                    if(i==3 && !f.owns[3] && !fry) FollowPan();
-                    if(fry && f.hand.stage==Stage.Fried) Notify(f.hand.quality>=80?"Złociste chipsy!":
-                        f.hand.quality<50?"Przypalone. Cena będzie niższa.":"Niedosmażone. Cena będzie niższa.");
+                case Kind.Hopper: PourIn(); break;
+                case Kind.Outbox: TakePacks(); break;
+                case Kind.Prize:
+                    int bonus=game.CatchPrize();
+                    if(bonus==0) break;
+                    yard.Sparkle(t.transform.position,1);
+                    sound.Store();
+                    Notify("Rekordowa bulwa!   Kolekcjoner płaci   +"+Zl(bonus));
                     break;
             }
         }
@@ -288,6 +280,8 @@ namespace Potato
             if(t.kind==Kind.Board) return (game.HandOffer>=0?"Oddaj paczki z wiadra klientowi":"Umowy z miastem",.15f);
             if(t.kind==Kind.Peels) return game.PeelValue>0?("Oddaj obierki rolnikowi   "+f.peels+" szt.   +"+Zl(game.PeelValue),.25f):
                 ("Obierki   "+f.peels+" / "+Farm.PeelBag+(f.Active(Farm.Starch)?"   •   skrobiarnia pracuje":""),0);
+            if(t.kind==Kind.Prize) return ("Rekordowa bulwa!   +"+Zl(game.PrizeValue),.01f);
+            if(t.kind==Kind.Hopper || t.kind==Kind.Outbox) return LineEnd(t.kind);
             if(!f.carrying && t.kind!=Kind.Plot) return ("Najpierw podnieś wiadro",0);
             switch(t.kind)
             {
@@ -296,24 +290,6 @@ namespace Potato
                     int price=f.Quote(rules);
                     if(price>0) return ((f.hand.stage==Stage.Raw?"Sprzedaj ziemniaki":"Sprzedaj paczki")+"   +"+Zl(price),.48f);
                     return ("Skup ziemniaków i gotowych paczek",0);
-                case Kind.Station:
-                    var s=f.slots[i];
-                    if(game.Reserved(i)||s.belt>0) return ("Transport na taśmie",0);
-                    if(!s.batch.Empty)
-                    {
-                        if(!f.hand.Empty) return ("Zwolnij wiadro w magazynie",0);
-                        if(i==3 && !f.owns[i])
-                        {
-                            if(f.basketRaised) return ("Odbierz z podniesionego kosza",.12f);
-                            if(s.elapsed<2) return ("Smażenie w toku",0);
-                            return (s.elapsed<Farm.Perfect?"Wyjmij wcześniej":s.elapsed>Farm.Burn?"Wyjmij przypalone chipsy":"Wyjmij teraz!",.12f);
-                        }
-                        if(s.Ready(i)) return ("Odbierz produkt",.21f);
-                        return ("Praca maszyny  •  "+Mathf.CeilToInt(game.SecondsLeft(i))+" s",0);
-                    }
-                    if(f.hand.Empty || (int)f.hand.stage!=i) return ("Potrzebne  •  "+rules.products[i].label,0);
-                    string materials=StepPrice(i,f.hand.count);
-                    return f.owns[i]?("Załaduj maszynę"+materials,.34f):(rules.recipes[i].verb+materials,rules.recipes[i].seconds);
             }
             return ("",0);
         }

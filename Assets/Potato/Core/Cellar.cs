@@ -4,43 +4,25 @@ namespace Potato
 {
     public sealed partial class Farm
     {
+        // Washed potatoes were stored apart up to format 10.
         public Batch rawStock, washedStock;
-        public int CellarCount => rawStock.count + washedStock.count;
+        public int CellarCount => rawStock.count;
         public int CellarLimit => 100*(1+Rank(Silo));
 
-        public Batch Cellar(int lane) => lane == 0 ? rawStock : lane == 1 ? washedStock : default;
-
-        internal ref Batch CellarLane(int lane)
-        {
-            if (lane == 0) return ref rawStock;
-            if (lane == 1) return ref washedStock;
-            throw new ArgumentOutOfRangeException(nameof(lane));
-        }
-
-        // Both compartments share a limit. Check each count before adding them
-        // and use the same ID set as the rest of the save, including loose tubers.
-        bool CellarValid(Func<Batch, bool> inspect)
-        {
-            int limit = CellarLimit;
-            bool ValidLane(Batch b, Stage expected) =>
-                b.count >= 0 && b.count <= limit && b.done == 0 &&
-                (b.stage == expected || (b.Empty && b.stage == Stage.Raw)) &&
-                b.quality >= 0 && b.quality <= 100 && inspect(b);
-            return ValidLane(rawStock, Stage.Raw) && ValidLane(washedStock, Stage.Washed) &&
-                CellarCount <= limit;
-        }
+        // Use the same ID set as the rest of the save, including loose tubers.
+        bool CellarValid(Func<Batch, bool> inspect) =>
+            rawStock.count >= 0 && rawStock.count <= CellarLimit && rawStock.done == 0 && rawStock.stage == Stage.Raw &&
+            rawStock.quality >= 0 && rawStock.quality <= 100 && inspect(rawStock) && washedStock.Empty;
     }
 
     public sealed partial class Business
     {
-        static bool Unpeeled(Stage stage) => stage == Stage.Raw || stage == Stage.Washed;
-
         public int PreviewDeposit(bool single = false)
         {
             int free = f.CellarLimit - f.CellarCount;
             if (free <= 0) return 0;
-            if (f.grip.Present) return f.grip.Valid && Unpeeled(f.grip.stage) ? 1 : 0;
-            if (!f.carrying || !Intact(f.hand) || !Unpeeled(f.hand.stage)) return 0;
+            if (f.grip.Present) return f.grip.Valid && f.grip.stage == Stage.Raw ? 1 : 0;
+            if (!f.carrying || !Intact(f.hand) || f.hand.stage != Stage.Raw) return 0;
             return single ? 1 : Math.Min(f.hand.count, free);
         }
 
@@ -50,38 +32,36 @@ namespace Potato
             if (count == 0) return 0;
             if (f.grip.Present)
             {
-                Append(ref f.CellarLane((int)f.grip.stage), f.grip);
+                Append(ref f.rawStock, f.grip);
                 f.grip = default;
             }
-            else Pour(ref f.hand, ref f.CellarLane((int)f.hand.stage), count);
+            else Pour(ref f.hand, ref f.rawStock, count);
             return count;
         }
 
-        public int PreviewWithdrawal(int lane, bool single = false)
+        public int PreviewWithdrawal(bool single = false)
         {
-            Batch stock = f.Cellar(lane);
-            if (f.grip.Present || !Intact(stock) || (int)stock.stage != lane) return 0;
+            if (f.grip.Present || f.rawStock.Empty) return 0;
             if (single) return 1;
-            if (!f.carrying || (!f.hand.Empty && (!Intact(f.hand) || f.hand.stage != stock.stage))) return 0;
-            return Math.Min(Farm.Capacity - f.hand.count, stock.count);
+            if (!f.carrying || (!f.hand.Empty && (!Intact(f.hand) || f.hand.stage != Stage.Raw))) return 0;
+            return Math.Min(Farm.Capacity - f.hand.count, f.rawStock.count);
         }
 
-        public int FromCellar(int lane, bool single = false)
+        public int FromCellar(bool single = false)
         {
-            int count = PreviewWithdrawal(lane, single);
+            int count = PreviewWithdrawal(single);
             if (count == 0) return 0;
-            ref Batch stock = ref f.CellarLane(lane);
-            if (single) f.grip = Extract(ref stock, stock.count - 1);
-            else Pour(ref stock, ref f.hand, count);
+            if (single) f.grip = Extract(ref f.rawStock, f.rawStock.count - 1);
+            else Pour(ref f.rawStock, ref f.hand, count);
             return count;
         }
 
         public bool CatchInCellar(int id)
         {
             Loose loose = Find(id);
-            if (loose == null || !loose.item.Valid || !Unpeeled(loose.item.stage) ||
+            if (loose == null || !loose.item.Valid || loose.item.stage != Stage.Raw ||
                 f.CellarCount >= f.CellarLimit) return false;
-            Append(ref f.CellarLane((int)loose.item.stage), loose.item);
+            Append(ref f.rawStock, loose.item);
             f.loose.Remove(loose);
             return true;
         }
@@ -94,18 +74,6 @@ namespace Potato
                 return false;
             Move(ref f.workerLoad, ref f.rawStock, false);
             return true;
-        }
-
-        public int FeedCellar(int lane)
-        {
-            Batch stock = f.Cellar(lane);
-            if (!Intact(stock) || (int)stock.stage != lane || !f.owns[lane] || Reserved(lane)) return 0;
-            Slot machine = f.slots[lane];
-            if (!machine.batch.Empty || machine.belt > 0) return 0;
-            int count = Math.Min(stock.count, Farm.Capacity);
-            Pour(ref f.CellarLane(lane), ref machine.batch, count);
-            machine.elapsed = machine.belt = 0;
-            return count;
         }
 
         // Keep the remaining prefix in place. Splitting once avoids repeated array

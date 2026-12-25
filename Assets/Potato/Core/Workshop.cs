@@ -10,7 +10,7 @@ namespace Potato
 
         public static bool NeedsWorkshop(int id) => id>=0 && id<6 || id==Triple || id==Intake || id==Thermostat ||
             id==Courier || id==Premium || id==Pallet || id==Kiosk ||
-            id==Guard || id==Cargo || id==Fame || id==Starch;
+            id==Width || id==Guard || id==Cargo || id==Fame || id==Starch;
         public static bool LevelNeedsWorkshop(int i) => i==Brand || i==Tuning || i==Grid || i==Orders;
         // Without a chip line there is nothing to keep raw potatoes for.
         public int RawKept => workshop?RawReserve:0;
@@ -20,7 +20,7 @@ namespace Potato
             if(workshop) return true;
             for(int i=0;i<EquipmentCount;i++) if(owns[i] && NeedsWorkshop(i)) return false;
             for(int i=0;i<LevelCount;i++) if(levels[i]>0 && LevelNeedsWorkshop(i)) return false;
-            return flavor==0 && Array.TrueForAll(slots,s=>s.batch.Empty) && sold==0;
+            return flavor==0 && OnLine==0 && sold==0;
         }
 
         // Fertilized potatoes bring half as much again. Golden potatoes raise this price too.
@@ -39,19 +39,6 @@ namespace Potato
             Invest(rules.workshop);
             f.workshop=true;
             return true;
-        }
-        // Materials for one step: oil, seasoning or film. Other steps are free.
-        public int StepCost(int station,int count) =>
-            count>0?SupplyCost(new Batch(count,90,(Stage)station)):0;
-        // Materials for one packet when a full lot of five goes through the line.
-        public double PacketCost
-        {
-            get
-            {
-                int sum=0;
-                for(int i=0;i<6;i++) sum+=StepCost(i,5);
-                return sum/5.0;
-            }
         }
     }
 }

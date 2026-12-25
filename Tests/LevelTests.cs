@@ -12,11 +12,11 @@ static class LevelTests
     public static void Run(Rules rules, Action<bool,string> check)
     {
         var active=Enumerable.Range(0,Farm.EquipmentCount).Where(i=>!Farm.Retired(i)).ToArray();
-        check(active.Length==31 && active.Select(i=>rules.machines[i].label).Distinct().Count()==31 &&
-            active.Count(i=>rules.machines[i].max>=4)==29,"31 ulepszeń, w tym 29 z wieloma poziomami");
+        check(active.Length==32 && active.Select(i=>rules.machines[i].label).Distinct().Count()==32 &&
+            active.Count(i=>rules.machines[i].max>=4)==31,"32 ulepszenia, w tym 31 z wieloma poziomami");
         var f=new Farm {workshop=true,cash=1000};
         var g=new Business(f,rules);
-        check(!g.Purchase(Farm.Intake) && !g.Purchase(16) && !g.Purchase(12) && !g.Improve(Farm.Boots) && !g.Improve(-1) && !g.Improve(Farm.EquipmentCount) &&
+        check(!g.Purchase(Farm.Squad) && !g.Purchase(16) && !g.Purchase(12) && !g.Improve(Farm.Boots) && !g.Improve(-1) && !g.Improve(Farm.EquipmentCount) &&
             f.cash==1000,"Zablokowany lub wycofany zakup nie pobiera opłaty");
         bool paid=true;
         foreach(int i in active)
@@ -39,21 +39,9 @@ static class LevelTests
         }
         check(paid && f.Valid(),"Każdy poziom jest droższy od poprzedniego, opłacony raz i kończy się na limicie");
         check(Restore(f).Valid() && Restore(f).extra.SequenceEqual(f.extra),"Maksymalne poziomy przechodzą przez zapis");
-        check(Math.Abs(f.WalkRate-1.6f)<.001f && Math.Abs(f.PickupReach-6.05f)<.001f && f.CellarLimit==900 && f.StrokeSize==5 && f.DroneLoad==10 &&
+        check(Math.Abs(f.WalkRate-1.6f)<.001f && Math.Abs(f.PickupReach-6.05f)<.001f && f.CellarLimit==900 && f.RowsPerTurn==5 && f.RowSize==6 && f.OilCost==20 && f.DroneLoad==10 &&
             Math.Abs(f.GrowthRate-2.45f)<.001f && Math.Abs(f.MachineRate(0)-3.8f)<.001f,"Najwyższe poziomy butów, zbieraka, silosu, rąk, drona i pola");
 
-        f=new Farm {workshop=true,land=3,cash=1000,hand=new Batch(8,98,Stage.Sliced)};
-        g=new Business(f,rules);
-        check(g.Purchase(Farm.Thermostat) && g.UseStation(3),"Włożenie kosza przy włączonym termostacie");
-        g.Tick(4.99f); g.Tick(.05f); g.Tick(27);
-        f=Restore(f); g=new Business(f,rules);
-        check(f.Valid() && f.basketRaised && f.slots[3].elapsed==Farm.Perfect && g.UseStation(3) &&
-            !f.basketRaised && f.hand.quality==98 && f.hand.stage==Stage.Fried && f.Valid(),
-            "Termostat trzyma kosz poza olejem także po wczytaniu");
-        f.hand=new Batch(1,98,Stage.Sliced);
-        g.ToggleDevice(Farm.Thermostat);
-        g.UseStation(3); g.Tick(11); g.ToggleDevice(Farm.Thermostat); g.Tick(1);
-        check(!f.basketRaised && g.UseStation(3) && f.hand.quality==43,"Termostat nie odwraca przypalenia");
         Automation(rules,active,check);
     }
 
@@ -99,8 +87,7 @@ static class LevelTests
             rawSold+=raw-f.rawStock.count;
             kiosk+=f.sold-sold;
             if(g.TickCourier(dt)>0) sent++;
-            int total=f.loose.Count+f.CellarCount+f.sold+rawSold+f.workerLoad.count;
-            foreach(var slot in f.slots) total+=slot.batch.count;
+            int total=f.loose.Count+f.CellarCount+f.sold+rawSold+f.workerLoad.count+f.OnLine;
             for(int i=0;i<Farm.StockCount;i++) total+=f.Stock(i).count;
             if(total!=f.nextId-1 || !f.Valid() || f.loose.Count>f.LooseLimit) throw new Exception("Bilans jednostek w kroku "+tick);
         }

@@ -27,7 +27,7 @@ namespace Potato
                 "E9A270","EEAB77","F3B77F","E8A175","F2B282");
             Set(Finish.Cloth,"974548","EFE2C6","6F568F");
             Set(Finish.Glass,"70ACBA","71CAD0");
-            Set(Finish.Glow,"FFFFBA","ADFF99","94F869","90ED7D","9BEC6C","8DF486","85E78F","6FDBF8","87DC76","FFE9A8");
+            Set(Finish.Glow,"FFFFBA","ADFF99","94F869","90ED7D","9BEC6C","8DF486","85E78F","6FDBF8","87DC76","FFE9A8","F2553D","F28C28");
         }
         static bool Grainy(string color) => finishes.TryGetValue(color,out var kind) && (kind==Finish.Wood || kind==Finish.Soil);
 

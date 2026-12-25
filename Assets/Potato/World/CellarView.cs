@@ -10,7 +10,7 @@ namespace Potato
         readonly MeshRenderer[] cellarRims=new MeshRenderer[2];
         readonly Transform[] extensions=new Transform[2];
         TextMesh cellarCount;
-        int previousRaw=-1,previousWashed=-1,previousLimit=-1;
+        int previousRaw=-1,previousLimit=-1;
         Transform gauge;
         public Vector3 CellarMouth(int lane) =>
             new Vector3(Handling.CellarX,Handling.CellarLip,Handling.CellarZ(lane));
@@ -73,7 +73,7 @@ namespace Potato
                     for(int j=0;j<4;j++) m.Round(tub,s*.669f,.238f+.216f*j,-.74f,.042f,.041f,.029f,Milk);
                 }
                 m.Box(tub,0,.52f,-.709f,1.226f,.52f,.065f,i==0?Pine:Blue);
-                m.Sign(tub,i==0?"SUROWE":"UMYTE",0,.613f,-.75f,.169f);
+                m.Sign(tub,i==0?"ZIEMNIAKI":"ZAPAS",0,.613f,-.75f,.169f);
                 cellarSigns[i]=m.Sign(tub,"",0,.397f,-.752f,.153f,Gold);
                 cellarRims[i]=m.Box(root,foot.x+.658f,.987f,foot.z,.088f,.063f,1.52f,stage).GetComponent<MeshRenderer>();
                 var extra=extensions[i]=m.Group(root,"Nadstawka",new Vector3(x-1.11f,.07f+i*1.05f,mid));
@@ -92,15 +92,14 @@ namespace Potato
 
         public void UpdateCellar(int hover)
         {
-            if(previousRaw!=f.rawStock.count || previousWashed!=f.washedStock.count || previousLimit!=f.CellarLimit)
+            if(previousRaw!=f.rawStock.count || previousLimit!=f.CellarLimit)
             {
                 previousRaw=f.rawStock.count;
-                previousWashed=f.washedStock.count;
                 previousLimit=f.CellarLimit;
                 cellarCount.text=f.CellarCount+" / "+previousLimit+"  szt.";
                 for(int i=0;i<2;i++)
                 {
-                    cellarSigns[i].text=f.Cellar(i).count+" szt.";
+                    cellarSigns[i].text=(f.rawStock.count+1-i)/2+" szt.";
                     extensions[i].gameObject.SetActive(f.Rank(Farm.Silo)>2*i);
                 }
                 float ratio=(float)f.CellarCount/previousLimit;
@@ -114,37 +113,33 @@ namespace Potato
         // Only the top layer is exposed. Lower layers remain identified in the save.
         void RestingCellar()
         {
-            for(int lane=0;lane<2;lane++)
+            // Both bays fill up evenly.
+            var batch=f.rawStock;
+            for(int j=Mathf.Max(0,batch.count-84);j<batch.count;j++)
             {
-                var batch=f.Cellar(lane);
-                int start=Mathf.Max(0,batch.count-42);
-                for(int j=start;j<batch.count;j++)
-                {
-                    var item=batch.items[j];
-                    int id=j%42;
-                    float x=(id%6-2.5f)*.187f,z=(id/6-3)*.19f;
-                    float y=.80f+.157f*Mathf.Min(1,batch.count/65f)+.019f*Mathf.Sin(item.id*7f);
-                    var pos=new Vector3(Handling.CellarX+x,y,Handling.CellarZ(lane)+z);
-                    Place(item,pos,Quaternion.Euler(5,item.id*59%360,4),.94f);
-                }
+                var item=batch.items[j];
+                int bay=j%2, id=j/2%42;
+                float x=(id%6-2.5f)*.187f,z=(id/6-3)*.19f;
+                float y=.80f+.157f*Mathf.Min(1,batch.count/130f)+.019f*Mathf.Sin(item.id*7f);
+                Place(item,new Vector3(Handling.CellarX+x,y,Handling.CellarZ(bay)+z),Quaternion.Euler(5,item.id*59%360,4),.94f);
             }
         }
-        public void PourEffect(Batch source,int count,bool machine=false)
+        public void PourEffect(Batch source,int count)
         {
             if(source.items==null) return;
             for(int i=source.count-count;i<source.count;i++)
             {
                 if(!bodies.TryGetValue(source.items[i].id,out var v)) continue;
                 v.start=v.target.transform.position;
-                v.flight=v.duration=(machine?.89f:.23f)+(source.count-1-i)*.012f;
-                v.arc=machine?1.26f:.34f;
+                v.flight=v.duration=.23f+(source.count-1-i)*.012f;
+                v.arc=.34f;
             }
         }
         bool CatchCellar(Loose p,Bulb v,ref Vector3 position)
         {
             int lane=Handling.CellarCrossing(p.x,p.y,p.z,position.x,position.y,position.z);
             if(lane<0) return false;
-            if((int)p.item.stage==lane && game.CatchInCellar(p.item.id))
+            if(game.CatchInCellar(p.item.id))
             {
                 Park(v);
                 v.start=position;

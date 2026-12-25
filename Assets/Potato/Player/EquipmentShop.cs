@@ -11,22 +11,22 @@ namespace Potato
             FlavorPage=7, FreshPage=8, ControlPage=9;
         static readonly string[] shopTabs={"Pole","Pomocnicy","Drony","Maszyny","Linia","Sprzedaż","Miasto","Smaki","Nowa farma","Sterowanie"};
         static readonly int[] tabIcons={
-            LandCard,Farm.Worker,Farm.Drone,3,Farm.Intake,(int)Icon.Coin,Farm.Fame,(int)Icon.Flavor+1,(int)Icon.Golden,(int)Icon.Switch
+            LandCard,Farm.Worker,Farm.Drone,3,Farm.Width,(int)Icon.Coin,Farm.Fame,(int)Icon.Flavor+1,(int)Icon.Golden,(int)Icon.Switch
         };
         static readonly Color[] tabTints={
             Hex("A9D47C"),Hex("F0C17C"),Hex("B9CDF0"),Hex("8FD0C2"),Hex("9CCFE6"),Hex("F6D77A"),Hex("E8B7D0"),Hex("F4B08A"),Hex("F6D77A"),Hex("D8C7A8")
         };
         static readonly string[] tabHints={
-            "Więcej ziemi i większy plon","Pracują na polu zamiast Ciebie","Latają nad polem i do miasta","Każda przejmuje jedno stanowisko",
-            "Szybsza praca od zlewu do paczki","Więcej pieniędzy za to samo","Umowy na paczki i skup obierek","Droższe paczki i codzienna moda",
+            "Więcej ziemi i większy plon","Pracują zamiast Ciebie","Latają nad polem i do miasta","Silnik kręci maszyną zamiast Ciebie",
+            "Więcej chipsów z jednej taśmy","Więcej pieniędzy za to samo","Umowy na paczki i skup obierek","Droższe paczki i codzienna moda",
             "Zacznij od nowa ze stałą premią","Włączaj i zatrzymuj automaty"
         };
         static readonly int[][] catalog={
             new[]{LandCard,Farm.Sprinkler,Farm.Rake,Farm.Boots,FirstLevel+Farm.Compost,Farm.Greenhouse},
-            new[]{Farm.Worker,Farm.Planter,Farm.Feeder,Farm.Digger,Farm.Silo},
+            new[]{Farm.Worker,Farm.Planter,Farm.Feeder,Farm.Digger,Farm.Silo,Farm.Intake},
             new[]{Farm.Drone,Farm.Squad,Farm.Station,Farm.Rain,Farm.Guard,Farm.Cargo},
             new[]{0,1,2,3,4,5},
-            new[]{Farm.Triple,Farm.Thermostat,Farm.Intake,Farm.Courier,FirstLevel+Farm.Tuning,FirstLevel+Farm.Grid},
+            new[]{Farm.Triple,Farm.Width,Farm.Thermostat,Farm.Courier,FirstLevel+Farm.Tuning,FirstLevel+Farm.Grid},
             new[]{Farm.Surplus,FirstLevel+Farm.Brand,FirstLevel+Farm.Orders,Farm.Kiosk,Farm.Premium,Farm.Pallet},
             new[]{Farm.Fame,Farm.Starch},
             new int[0],
@@ -54,8 +54,7 @@ namespace Potato
             key>=FirstLevel?rules.levels[key-FirstLevel].description:rules.machines[key].description;
         string NeedOf(int key) => key==LandCard?"":key<FirstLevel?f.owns[key]?"":game.MissingRequirement(key):
             !f.workshop && Farm.LevelNeedsWorkshop(key-FirstLevel)?"Chipsownia":"";
-        bool Busy(int key) => key<6 && !f.owns[key] && !f.slots[key].batch.Empty;
-        bool CanBuy(int key) => RankOf(key)<MaxOf(key) && f.cash>=CostOf(key) && NeedOf(key)=="" && !Busy(key);
+        bool CanBuy(int key) => RankOf(key)<MaxOf(key) && f.cash>=CostOf(key) && NeedOf(key)=="";
         bool BuyCard(int key) => key==LandCard?game.BuyLand():key>=FirstLevel?game.Raise(key-FirstLevel):
             f.owns[key]?game.Improve(key):game.Purchase(key);
 
@@ -80,10 +79,12 @@ namespace Potato
                 case Farm.Rake: return (3.35f+.45f*level).ToString("0.0",digits)+" m";
                 case Farm.Boots: return "+"+10*level+"%";
                 case Farm.Silo: return 100*(1+level)+" szt.";
-                case Farm.Triple: return 1+level+" szt.";
+                case Farm.Triple: return 1+level+(level==0?" rząd":level<4?" rzędy":" rzędów");
+                case Farm.Width: return 2+level+" szt.";
+                case Farm.Thermostat: return level==0?"pełna cena":"−"+10*level+"%";
             }
-            if(level==0) return key<6 || key==Farm.Sprinkler?"ręcznie":key==Farm.Starch?"2 zł":"brak";
-            if(key<6) return Seconds(rules.machines[key].seconds/((pace+(key==3 && f.Active(Farm.Thermostat)?.2f:0))*(1+.1f*f.levels[Farm.Tuning])));
+            if(level==0) return key<6?"korba":key==Farm.Sprinkler?"ręcznie":key==Farm.Starch?"2 zł":"brak";
+            if(key<6) return PerSecond(f.RowSize*pace*f.LineRate/rules.machines[key].seconds);
             switch(key)
             {
                 case Farm.Sprinkler: return level==1?"same":"+"+5*(level-1)+"%";
@@ -103,6 +104,7 @@ namespace Potato
                 default: return "działa";
             }
         }
+        static string PerSecond(float n) => n.ToString("0.0",digits)+" szt./s";
         static bool NeedsGarage(int page) => page==MachinePage || page==FlavorPage || page==TownPage;
         // How many purchases on a page the player can make right now.
         int Affordable(int page)
@@ -199,7 +201,7 @@ namespace Potato
             Text(x+42,y,220,36,shopTabs[shopPage],24,bark,true);
             float left=x+60+Paint.Width(shopTabs[shopPage],24,true);
             string hint=!f.workshop && NeedsGarage(shopPage)?"Najpierw otwórz garaż":
-                shopPage==MachinePage?"Prąd: 1 zł za "+f.UnitsPerZloty+" szt. na stanowisku":tabHints[shopPage];
+                shopPage==MachinePage?"Prąd: 1 zł za "+f.UnitsPerZloty+" szt. na maszynie":tabHints[shopPage];
             Text(left,y+3,x+664-left,34,hint,14,soft);
         }
 
@@ -236,8 +238,7 @@ namespace Potato
 
             // What the player has now and what the next level gives.
             Paint.Box(x+12,y+173,CardWidth-24,28,Hex("F0D9A8"),8);
-            if(Busy(key)) Text(x+16,y+173,CardWidth-32,27,"Najpierw opróżnij stanowisko",13,brick,true,TextAnchor.MiddleCenter);
-            else if(full) Text(x+16,y+173,CardWidth-32,27,Effect(key,level),16,bark,true,TextAnchor.MiddleCenter);
+            if(full) Text(x+16,y+173,CardWidth-32,27,Effect(key,level),16,bark,true,TextAnchor.MiddleCenter);
             else
             {
                 Text(x+14,y+173,80,27,Effect(key,level),15,soft,true,TextAnchor.MiddleCenter);
@@ -269,7 +270,7 @@ namespace Potato
         {
             for(int i=0;i<controls.Length;i++) DeviceSwitch(controls[i],x+i%2*338,y+46+i/2*85);
             float top=y+476;
-            Text(x,top,664,28,"„Połącz linię” włącza podajnik do myjki i odbiór paczek na regał.",14,soft);
+            Text(x,top,664,28,"„Połącz linię” włącza podajnik do leja i odkładanie paczek na regał.",14,soft);
             if(Button(x,top+32,326,44,"Połącz linię",game.CanLinkDocks,true,Farm.Intake) && game.LinkDocks())
             {
                 sound.Click();
@@ -320,9 +321,9 @@ namespace Potato
             {
                 case Farm.Planter: return !f.autoPlant?"Pauza":game.PlanterReady?"Włączona":"Brak środków lub miejsca";
                 case Farm.Feeder: return !f.autoFeed?"Pauza":game.FeederReady?"Włączony":"Brak środków lub miejsca";
-                case Farm.Worker: return f.workerToCellar || !f.owns[0]?"Nosi plon do magazynu":"Nosi plon do myjki";
+                case Farm.Worker: return f.workerToCellar || !f.workshop?"Nosi plon do magazynu":"Nosi plon do leja";
                 case Farm.Intake: return f.autoIntake?"Włączony":"Pauza";
-                case 5: return f.autoPack?"Odkłada na regał":"Odbiór ręczny";
+                case 5: return f.autoPack?"Paczki idą na regał":"Paczki czekają w skrzyni";
                 case Farm.Courier: return !f.autoCourier?"Pauza":f.courierTimer==0?"Czeka na paczki":
                     "Odbiór za "+Mathf.CeilToInt(game.CourierInterval-f.courierTimer)+" s";
                 default: return f.Active(i)?"Działa":"Pauza";
@@ -332,13 +333,13 @@ namespace Potato
         {
             bool on=i==Farm.Planter?f.autoPlant:i==Farm.Feeder?f.autoFeed:i==Farm.Intake?f.autoIntake:
                 i==5?f.autoPack:i==Farm.Courier?f.autoCourier:f.Active(i);
-            bool owned=f.owns[i], needsWasher=i==Farm.Worker && owned && !f.owns[0];
+            bool owned=f.owns[i], single=i==Farm.Worker && owned && !f.workshop;
             Sheet(x,y,326,78,sheet,line);
             Paint.Box(x+8,y+10,54,56,owned?tabTints[PageFor(i)]:Hex("D9CDB8"),9);
             Paint.Symbol(i,x+11,y+14,48,owned?Color.white:new Color(1,1,1,.5f));
             Text(x+72,y+10,168,28,rules.machines[i].label,17,bark,true);
             Text(x+72,y+38,168,26,owned?DeviceLabel(i):"Do kupienia",13.5f,owned && on?Hex("3F7F24"):soft,true);
-            if(needsWasher) return;
+            if(single) return;
             bool pressed;
             if(!owned) pressed=PageOpen(PageFor(i)) && Button(x+244,y+18,70,42,"",true,true,(int)Icon.Shop);
             else if(i==Farm.Worker) pressed=Button(x+244,y+18,70,42,"Zmień");

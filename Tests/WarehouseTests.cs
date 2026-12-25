@@ -24,9 +24,9 @@ static class WarehouseTests
         var legacy=JsonSerializer.SerializeToNode(f,Options).AsObject();
         legacy.Remove("shelves");
         f=legacy.Deserialize<Farm>(Options);
-        check(f.Upgrade() && f.Upgrade() && f.version==Farm.SaveVersion && f.Stock(0).done==1 &&
+        check(f.Upgrade() && f.Upgrade() && f.version==Farm.SaveVersion && f.Stock(0).done==0 && f.Stock(0).stage==Stage.Raw &&
             f.Stock(1).items[0].id==4 && f.grip.id==8 && f.loose[0].item.id==9 &&
-            f.nextId==10 && f.Stock(2).Empty, "Migracja wersji 2 zachowuje numery i postęp");
+            f.nextId==10 && f.Stock(2).Empty, "Migracja wersji 2 zachowuje numery, a rozpoczęta partia wraca do surowych");
         var b=new Business(f,rules);
         string before=Save(f);
         check(!b.Deposit(-1) && !b.Retrieve(6) && !b.StoreLoose(6,9) &&
@@ -45,7 +45,7 @@ static class WarehouseTests
         f.grip=last;
         check(b.Deposit(1) && f.Stock(1).count==Farm.Capacity && f.Stock(1).quality==90 &&
             !b.StoreLoose(1,9) && b.Find(9)!=null, "Pełna skrzynia nie zabiera rzuconej sztuki");
-        check(!b.StoreLoose(0,9) && b.StoreLoose(2,9) && !b.StoreLoose(3,9) &&
+        check(b.StoreLoose(2,9) && !b.StoreLoose(3,9) &&
             f.Stock(2).items[0].id==9 && f.loose.Count==0 && f.Valid(),
             "Jednorazowy odbiór rzutu przez zgodny pojemnik");
         f.carrying=true;
@@ -54,24 +54,23 @@ static class WarehouseTests
         check(b.Deposit(1,true) && f.Stock(1).items[0].id==8 && f.hand.count==19 &&
             f.hand.quality==90 && b.Retrieve(2) && f.hand.quality==90,
             "Podział i łączenie przelicza ocenę z indywidualnych bulw");
+        f.Bin(2)=new Batch(4,95,Stage.Packed);
         before=Save(f);
-        check(!b.Deposit(0) && !b.Deposit(0,true) && !b.Retrieve(0,true) && before==Save(f),
-            "Bez zamiany różnych produktów i dzielenia niedokończonej pracy");
-        check(b.Deposit(2) && b.Retrieve(0) && f.hand.done==1 && b.Deposit(0) &&
-            f.Stock(0).done==1 && f.Valid(), "Przeniesienie partii ze stanem obierania");
-        f=Restore(f);
-        b=new Business(f,rules);
-        check(f.Valid() && b.Retrieve(0) && b.UseStation(1) && b.UseStation(1) &&
-            f.hand.stage==Stage.Peeled && f.hand.items[0].id==1,
-            "Dokończenie pracy po zmianie skrzyni i wczytaniu");
+        check(!b.Deposit(2) && !b.Deposit(2,true) && !b.Retrieve(2) && before==Save(f),"Ziemniaki nie mieszają się z paczkami");
         f.Bin(0)=f.hand;
         check(!f.Valid(), "Wykrycie powielonej sztuki także na nowych półkach");
         f.bins=new Batch[2];
         check(!f.Valid() && !b.Deposit(5), "Odrzucenie uszkodzonej liczby półek");
+        f=new Farm {workshop=true,hand=new Batch(6,100,Stage.Packed)};
+        b=new Business(f,rules);
+        f.Bin(0)=new Batch(4,80,Stage.Packed);
+        f.Bin(1)=new Batch(4,80,Stage.Packed) {flavor=2};
+        check(!b.CanDeposit(1) && b.Deposit(0) && f.Stock(0).count==10 && f.Stock(0).quality==92 && f.Valid(),
+            "Paczki jednego smaku łączą się w skrzyni, a jakość jest średnią");
 
         f=new Farm {workshop=true,land=3};
         b=new Business(f,rules);
-        f.owns[Farm.Worker]=true; f.workerToCellar=false;
+        f.owns[Farm.Worker]=true;
         f.plots[0].soil=Soil.Ripe;
         f.hand=new Batch(3,95,Stage.Packed);
         check(b.WorkerAction(0) && b.Deposit(1) && b.WorkerAction(Farm.StoreJob) &&
@@ -79,7 +78,7 @@ static class WarehouseTests
             "Maja omija regał i zanosi plon do magazynu polowego");
         check(!b.Retrieve(1,true) && b.Retrieve(1) && f.hand.stage==Stage.Packed && f.Valid(),
             "Paczki w skrzyni pozostają do dyspozycji gracza");
-        check(b.Deposit(0) && b.FromCellar(0)==4 && b.Withdraw() && b.Deposit(2) &&
+        check(b.Deposit(0) && b.FromCellar()==4 && b.Withdraw() && b.Deposit(2) &&
             f.hand.count==3 && f.Stock(2).count==1 && f.grip.id==0,
             "Najpierw odkłada się sztukę z dłoni");
         check(b.Deposit(2) && f.Stock(2).count==4 && f.hand.Empty &&
@@ -120,16 +119,16 @@ static class WarehouseTests
         f=Restore(f); b=new Business(f,rules);
         for(int i=0;i<3;i++)
         {
-            f.slots[5].batch=new Batch(3+i,92+i,Stage.Packed);
-            if(i!=0 && b.TickDocks(.6f)!=-1) throw new Exception("Brak odstępu między paczkami");
+            f.outCount=3+i; f.outGrades=(92+i)*(3+i); f.outFlavor=i;
+            if(i!=0 && b.TickDocks(.4f)!=-1) throw new Exception("Brak odstępu między paczkami");
             check(b.TickDocks(.11f)==i && f.Stock(i).count==3+i && f.Stock(i).quality==92+i && f.Valid(),
                 "Odbiór paczek do skrzyni S"+(i+1));
         }
-        f.slots[5].batch=new Batch(4,99,Stage.Packed);
+        f.outCount=4; f.outGrades=396; f.outFlavor=3;
         before=Save(f);
-        check(b.TickDocks(1)==-1 && before==Save(f) && f.slots[5].batch.count==4,"Pełny regał zatrzymuje pakowarkę");
+        check(b.TickDocks(1)==-1 && before==Save(f) && f.outCount==4 && b.PackBlocked,"Regał z innymi smakami zatrzymuje taśmę");
         check(b.Retrieve(1) && b.TickDocks(.01f)==1 && f.Stock(1).count==4 && f.hand.quality==93 &&
-            f.slots[5].batch.Empty && f.Valid(),"Po odbiorze ze środkowej skrzyni dojeżdża kolejna partia");
+            f.outCount==0 && f.Valid(),"Po odbiorze ze środkowej skrzyni dojeżdża kolejna partia");
         check(b.ToggleDock(0) && !f.autoPack && f.Valid(),"Wstrzymanie odbioru zachowuje towar");
     }
 }

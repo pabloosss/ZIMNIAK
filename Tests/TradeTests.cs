@@ -13,9 +13,7 @@ static class TradeTests
             check(b.Purchase(i) && f.Active(i) && !b.Purchase(i),rules.machines[i].label+" działa po jednym zakupie");
         int cash=f.cash;
         f.rawStock=new Batch(71);
-        f.washedStock=new Batch(7,88,Stage.Washed);
         f.Identify(ref f.rawStock);
-        f.Identify(ref f.washedStock);
         f.hand=new Batch(7,97,Stage.Packed);
         f.grip=new Tuber { id=f.nextId++,grade=91 };
         f.Bin(0)=new Batch(3,85,Stage.Salted) { done=1 };
@@ -27,7 +25,7 @@ static class TradeTests
         b=new Business(f,rules);
         check(f.Valid() && !f.Active(Farm.Surplus) && b.ToggleDevice(Farm.Surplus) &&
             b.TickTrade(1)==10 && f.rawStock.count==61 && b.TickTrade(12)==1 && b.TickTrade(12)==0 &&
-            f.rawStock.count==60 && f.rawStock.items[59].id==60 && f.washedStock.count==7 &&
+            f.rawStock.count==60 && f.rawStock.items[59].id==60 &&
             f.todaySold==11 && f.income==11 && f.cash==cash+11 && f.Valid(),
             "Po wczytaniu skup sprzedaje 10 i 1 szt., zostawia 60 oryginalnych bulw bez premii za paczki");
 
@@ -47,7 +45,7 @@ static class TradeTests
             b.CourierInterval==15 && b.TickCourier(14)==0 && b.TickCourier(1)==141 &&
             b.PalletsSent==1 && f.Stock(2).Empty && f.sold==32 && f.cash==cash+27+141,
             "Kurier z poziomem 6 przyjeżdża co 15 s, dolicza dopłatę za paletę i zamyka drugie zamówienie");
-        check(f.grip.id==79 && f.hand.count==7 && f.Bin(0).done==1 && f.Valid(),
+        check(f.grip.id==72 && f.hand.count==7 && f.Bin(0).done==1 && f.Valid(),
             "Kurier i automat nie ruszają dłoni, wiadra, ani rozpoczętej pracy");
 
         f.Bin(0)=new Batch(19,95,Stage.Packed);

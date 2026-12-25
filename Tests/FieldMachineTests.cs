@@ -46,13 +46,11 @@ public static class FieldMachineTests
 
         f.cash=20;
         f.plots[0].enriched=false;
-        f.rawStock=new Batch(20);
+        f.rawStock=new Batch(f.CellarLimit);
         f.Identify(ref f.rawStock);
-        f.washedStock=new Batch(f.CellarLimit-20,90,Stage.Washed);
-        f.Identify(ref f.washedStock);
         game.TickFieldMachines(plant,-1);
         check(f.cash==20 && !f.plots[0].enriched && f.plots[2].soil==Soil.Grass,"Pełny magazyn wstrzymuje automaty na polu");
-        game.FromCellar(0);
+        game.FromCellar();
         game.TickFieldMachines(plant,-1);
         check(f.cash==18 && f.plots[0].enriched && f.plots[2].soil==Soil.Planted,
             "Zwolnienie miejsca w magazynie wznawia pracę pola");

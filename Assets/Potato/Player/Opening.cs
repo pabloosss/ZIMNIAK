@@ -14,15 +14,9 @@ namespace Potato
             if(!game.OpenWorkshop()) return false;
             sound.Store();
             Save(false);
-            Notify("Chipsownia otwarta!   Zanieś ziemniaki do zlewu");
+            Notify("Chipsownia otwarta!   Wsyp ziemniaki do żółtego leja");
             noticeLeft=5;
             return true;
-        }
-        // Names the materials used by a step, so the price of chips is never hidden.
-        string StepPrice(int station,int count)
-        {
-            int cost=game.StepCost(station,count);
-            return cost>0?"   •   "+stepGoods[station]+" "+Zl(cost):"";
         }
         void WorkshopGoal(float x,float y)
         {
@@ -57,20 +51,20 @@ namespace Potato
         {
             Sheet(x,y+44,664,533,sheet,line);
             Text(x+20,y+54,624,38,"Rób chipsy zamiast sprzedawać surowe",24,bark,true,TextAnchor.MiddleCenter);
-            Paragraph(x+40,y+92,584,42,"Z jednego ziemniaka powstaje jedna paczka. Sprzedasz ją drożej, ale zapłacisz za materiały i sam przejdziesz sześć stanowisk albo kupisz do nich maszyny.",14,soft,TextAnchor.UpperCenter);
+            Paragraph(x+40,y+92,584,42,"Z jednego ziemniaka powstaje jedna paczka. Sprzedasz ją drożej, ale zapłacisz za materiały i sam zakręcisz sześcioma maszynami na taśmie albo kupisz do nich silniki.",14,soft,TextAnchor.UpperCenter);
             Offer(x+14,y+142,(int)Icon.Raw,"Ziemniak",f.RawPrice(rules,100),0,"Jakość od 95. Sprzedajesz od razu.",Hex("F0D9A8"));
-            Offer(x+338,y+142,(int)Icon.Packed,"Paczka chipsów",f.PackPrice(rules,100),game.PacketCost,"Jakość od 95. Praca przy blatach.",Hex("DCEBBE"));
+            Offer(x+338,y+142,(int)Icon.Packed,"Paczka chipsów",f.PackPrice(rules,100),game.PacketCost,"Jakość od 95. Praca przy taśmie.",Hex("DCEBBE"));
             for(int i=0;i<6;i++)
             {
                 float left=x+16+i*107;
-                int cost=game.StepCost(i,5);
+                double cost=game.MaterialCost(i);
                 Paint.Box(left,y+322,97,122,Hex("F0D9A8"),10);
                 Symbol(i,left+15,y+326,66);
                 Text(left+3,y+392,91,24,stepNames[i],14,bark,true,TextAnchor.MiddleCenter);
-                Text(left+3,y+414,91,22,cost>0?stepGoods[i]+" "+Zl(cost):"bez kosztu",13,cost>0?brick:soft,true,TextAnchor.MiddleCenter);
+                Text(left+3,y+414,91,22,cost>0?stepGoods[i]+" "+Money(cost):"bez kosztu",13,cost>0?brick:soft,true,TextAnchor.MiddleCenter);
                 if(i<5) Symbol(Icon.Next,left+89,y+350,27);
             }
-            Text(x+20,y+448,624,24,"Koszty za 5 sztuk. Automaty zużywają też prąd.",13.5f,soft,false,TextAnchor.MiddleCenter);
+            Text(x+20,y+448,624,24,"Koszty jednej paczki. Silniki zużywają też prąd.",13.5f,soft,false,TextAnchor.MiddleCenter);
             bool ready=f.cash>=rules.workshop;
             if(!ready)
             {

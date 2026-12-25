@@ -93,12 +93,12 @@ namespace Potato
             badge.localRotation=Quaternion.Euler(0,-90,0);
             m.Box(badge,0,0,0,.95f,.49f,.07f,Pine);
             m.Sign(badge,"MAGAZYN",0,0,-.045f,.148f);
-            dockRail=m.Group(root,"Odbiór paczek",mouths[0]+Vector3.up*.09f);
-            dockRail.LookAt(new Vector3(5,1.69f,5.92f));
-            m.Box(dockRail,0,-.13f,1.08f,.51f,.058f,1.85f,Dark);
-            for(int j=0;j<11;j++) m.Box(dockRail,0,-.08f,.27f+j*.157f,.48f,.043f,.078f,Tin);
-            for(int j=-1;j<=1;j+=2) m.Box(dockRail,j*.26f,-.06f,1.08f,.04f,.134f,1.87f,Gold);
-            dockLamp=m.Box(dockRail,0,-.062f,.21f,.54f,.11f,.07f,Gold).GetComponent<MeshRenderer>();
+            dockRail=m.Group(root,"Odbiór paczek",mouths[0]+Vector3.up*.06f);
+            dockRail.localRotation=Quaternion.Euler(8,0,0);
+            m.Box(dockRail,0,-.13f,.92f,.51f,.058f,.95f,Dark);
+            for(int j=0;j<6;j++) m.Box(dockRail,0,-.08f,.53f+j*.157f,.48f,.043f,.078f,Tin);
+            for(int j=-1;j<=1;j+=2) m.Box(dockRail,j*.26f,-.06f,.92f,.04f,.134f,.97f,Gold);
+            dockLamp=m.Box(dockRail,0,-.062f,.45f,.54f,.11f,.07f,Gold).GetComponent<MeshRenderer>();
         }
 
         public void ShowStock(int hover,int chosen)
@@ -161,12 +161,7 @@ namespace Potato
             flashBin=incomingIndex=index;
             packDelivery=moved;
             countAfterDelivery=f.Stock(index).count;
-            TransferEffect(moved,true,new Vector3(5,1.74f,5.96f),incomingPacks);
-        }
-        public void StationTransfer(int i,bool loading)
-        {
-            Vector3 from=loading?pail.position:new Vector3(-5+2*i,f.owns[i]?1.7f:1.425f,5.92f);
-            TransferEffect(loading?f.slots[i].batch:f.hand,false,from,loading?goods[i]:inHands);
+            TransferEffect(moved,true,new Vector3(Handling.OutboxX,.7f,BeltZ),incomingPacks);
         }
         public void MoveOne(Tuber item)
         {

@@ -66,13 +66,13 @@ public static class AgricultureTests
         f.owns[Farm.Drone]=true;
         f.extra[Farm.Drone]=3;
         Settle(f);
-        f.washedStock=new Batch(f.CellarLimit-5,90,Stage.Washed);
-        f.Identify(ref f.washedStock);
+        f.rawStock=new Batch(f.CellarLimit-5);
+        f.Identify(ref f.rawStock);
         game.TickAgriculture(flight,-1);
-        check(f.rawStock.count==4 && f.loose.Count==16 && f.Valid(),"Dron z poziomem 4 zabiera cztery sztuki");
+        check(f.rawStock.count==f.CellarLimit-1 && f.loose.Count==16 && f.Valid(),"Dron z poziomem 4 zabiera cztery sztuki");
         game.TickAgriculture(flight,-1);
         game.TickAgriculture(dig,-1);
-        check(f.rawStock.count==5 && f.loose.Count==15 && f.plots[0].soil==Soil.Ripe && f.Valid(),
+        check(f.rawStock.count==f.CellarLimit && f.loose.Count==15 && f.plots[0].soil==Soil.Ripe && f.Valid(),
             "Ostatnie miejsce w magazynie przyjmuje jedną sztukę i zatrzymuje obie maszyny");
         f.droneCycles[0]=float.NaN;
         check(!f.Valid(),"Uszkodzony zegar drona unieważnia zapis");

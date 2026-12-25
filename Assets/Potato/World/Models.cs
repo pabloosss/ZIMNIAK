@@ -143,6 +143,22 @@ namespace Potato
             foreach(var pair in groups)
                 Shape(scenery,Own(pair.Value.Build("Otoczenie "+pair.Key)),Vector3.zero,Vector3.one,pair.Key);
         }
+        // Joins the pieces of one moving part, one mesh for each colour.
+        public Transform Weld(Transform part)
+        {
+            var groups=new Dictionary<Material,Sculpt>();
+            foreach(var mf in part.GetComponentsInChildren<MeshFilter>())
+            {
+                var mr=mf.GetComponent<MeshRenderer>();
+                if(!mr || !mf.sharedMesh || mf.GetComponent<TextMesh>()) continue;
+                if(!groups.TryGetValue(mr.sharedMaterial,out var merged)) groups[mr.sharedMaterial]=merged=new Sculpt();
+                merged.Append(new Sculpt(mf.sharedMesh),part.worldToLocalMatrix*mf.transform.localToWorldMatrix,1,Vector2.zero,false);
+                mr.enabled=false;
+                Object.Destroy(mr); Object.Destroy(mf);
+            }
+            foreach(var pair in groups) Piece(part,Own(pair.Value.Build(part.name)),pair.Key,Vector3.zero);
+            return part;
+        }
         public void Dispose()
         {
             Font.textureRebuilt-=FontRebuilt;

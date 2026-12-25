@@ -1,5 +1,5 @@
 // Every icon is drawn in a 96 × 96 box. Order here is the order in the sheet, so only append.
-// The first 61 match equipment ids, the next 6 levels, the next 5 flavours, then Icon in Paint.cs.
+// The first 62 match equipment ids, the next 6 levels, the next 5 flavours, then Icon in Paint.cs.
 const O='#3a2216', W=3.6;
 const st=`stroke="${O}" stroke-width="${W}" stroke-linejoin="round" stroke-linecap="round"`;
 const p=(d,f)=>`<path d="${d}" fill="${f}" ${st}/>`;
@@ -174,6 +174,8 @@ const equipment=[
  r(8,40,26,46,3,blue)+r(62,30,26,56,3,teal)+r(32,16,32,70,3,red)+[[40,26],[52,26],[40,42],[52,42],[14,50],[24,50],[14,64],[24,64],[69,40],[79,40],[69,56],[79,56]].map(([x,y])=>r(x-3,y,7,9,1,'#ffe98a')).join('')+r(42,64,12,22,2,dark)+l('M4 87H92',O,6)+at(76,18,.6,8,star()),
  // 60 starch works
  p('M18 18H70L60 46H28Z',steel)+l('M26 26H62',steelD,4)+r(28,46,32,18,4,teal)+c(44,55,6,gold)+l('M34 12C30 4 42 2 40 10M50 12C48 2 62 4 56 12',potD,6)+p('M52 62C56 54 82 54 86 62C92 74 90 86 86 90C76 94 62 94 52 90C48 86 46 74 52 62Z','#fff')+l('M56 64C64 67 74 67 82 64',steelD,4)+at(69,79,.42,0,potato('#ffe08d','#edbd58')),
+ // 61 wider belt
+ r(20,14,56,68,8,dark)+l('M30 20V76M66 20V76',steelD,3)+l('M22 34H74M22 50H74M22 66H74',steelD,3)+[[34,42],[50,42],[66,42],[42,62],[60,62]].map(([x,y])=>at(x,y,.36,x,potato())).join('')+at(9,48,.5,180,arrowR(leaf))+at(87,48,.5,0,arrowR(leaf)),
 ];
 // salt grains under the shaker
 equipment[4]+=[[22,64],[14,74],[28,78],[18,86],[34,88],[30,66]].map(([x,y])=>`<rect x="${x-3}" y="${y-3}" width="6" height="6" rx="1.5" fill="#fff" stroke="${O}" stroke-width="1.8"/>`).join('');
@@ -236,4 +238,4 @@ const single=[
  p('M20 34H76L70 88H26Z',wood)+l('M22 50H74M24 70H72',dark,5)+l('M30 34C22 12 44 10 40 26C40 8 62 8 56 28C60 14 78 18 66 34',O,13)+l('M30 34C22 12 44 10 40 26C40 8 62 8 56 28C60 14 78 18 66 34',pot,7), // Peels
 ];
 module.exports=[...equipment,...levels,...flavors,...single];
-if(equipment.length!==61||levels.length!==6||flavors.length!==5) throw Error('Zła liczba ikon '+equipment.length);
+if(equipment.length!==62||levels.length!==6||flavors.length!==5) throw Error('Zła liczba ikon '+equipment.length);

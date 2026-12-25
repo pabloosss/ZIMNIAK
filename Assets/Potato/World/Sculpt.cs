@@ -42,14 +42,14 @@ namespace Potato
         }
         public void Quad(int a,int b,int c,int d) { Face(a,b,c); Face(b,d,c); }
 
-        public void Append(Sculpt other,Matrix4x4 place,float tint,Vector2 shift)
+        public void Append(Sculpt other,Matrix4x4 place,float tint,Vector2 shift,bool grounded=true)
         {
             int start=points.Count;
             var turn=place.inverse.transpose;
             for(int i=0;i<other.points.Count;i++)
             {
                 var point=place.MultiplyPoint3x4(other.points[i]);
-                float shade=tint*Mathf.Lerp(.74f,1,Mathf.Clamp01(point.y/.42f));
+                float shade=grounded?tint*Mathf.Lerp(.74f,1,Mathf.Clamp01(point.y/.42f)):tint;
                 var color=other.colors[i];
                 points.Add(point);
                 normals.Add(turn.MultiplyVector(other.normals[i]).normalized);

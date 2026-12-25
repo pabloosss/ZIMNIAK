@@ -81,21 +81,21 @@ static class FarmExpansionTests
             "Bulwy pozostawione na ręcznym polu nie wstrzymują kopaczki na sąsiedniej działce");
 
         f=new Farm {workshop=true,land=3,cash=1500}; g=new Business(f,rules);
-        g.Purchase(0);
-        f.hand=new Batch(20,95){done=5};
+        g.Purchase(0); g.Purchase(Farm.Width);
+        f.hand=new Batch(15,95);
         f.Identify(ref f.hand);
-        check(g.UseStation(0) && Math.Abs(g.SecondsLeft(0)-3*1.6*.75)<.001,
-            "Pełne wiadro potrzebuje więcej czasu, praca ręczna skraca cykl o zrobione sztuki");
+        g.PourIn();
         int before=f.cash;
-        g.Tick(5); g.Tick(18);
-        check(f.powerBill==1 && f.energyRemainder==5 && f.cash==before-1 && f.Valid(),
-            "Maszyna rozlicza tylko pozostałe 15 sztuk i nie pobiera opłat w bezruchu");
+        g.Tick(18); g.Tick(18);
+        check(f.powerBill==1 && f.energyRemainder==5 && f.cash==before-1 && f.Queue(1)>0 && f.Valid(),
+            "Silnik myjki rozlicza piętnaście sztuk i nie pobiera opłat w bezruchu");
         f=Reload(f); g=new Business(f,rules);
         g.Tick(Farm.Day-f.time+.01f);
-        check(g.UseStation(0) && g.ToCellar()==20 && f.powerBill==0 && f.energyRemainder==5,
-            "Niepełna złotówka za prąd przechodzi przez zapis i północ");
+        check(f.powerBill==0 && f.energyRemainder==5,"Niepełna złotówka za prąd przechodzi przez zapis i północ");
+        f.line.Clear();
         f.hand=new Batch(5);
-        g.UseStation(0); g.Tick(4);
+        f.Identify(ref f.hand);
+        g.PourIn(); g.Tick(10);
         check(f.powerBill==1 && f.energyRemainder==0 && f.cash==before-2 && f.Valid(),"Podział partii nie obchodzi opłaty");
         Legacy(check,rules);
         int prev=0;
@@ -132,20 +132,14 @@ static class FarmExpansionTests
             !f.disabled[37] && f.owns[0] && !f.autoWash && f.rawStock.count==100,
             "Zapis 0.1.4 zachowuje pole i oddaje dokładnie raz 422 zł za cztery usunięte urządzenia");
         check(f.transferQueue.Length==3 && f.Stock(0).count==12 && f.Stock(1).count==5 && f.Stock(2).count==15 &&
-            f.transferQueue[0].items[0].id==101 && f.transferQueue[1].done==3 && f.Valid(),
+            f.transferQueue[0].items[0].id==101 && f.transferQueue[1].done==0 && f.Valid(),
             "Sześć pełnych miejsc ze starej gry i pełny magazyn bez utraty partii");
         f=Reload(f); var g=new Business(f,rules);
         check(g.Dispatch()>0 && g.Dispatch()==0,"Kolejka migracji nie jest dodatkowym regałem sprzedaży");
         g.Tick(.05f);
-        check(g.Retrieve(0) && f.hand.count==7 && f.hand.items[0].id==101 && f.transferQueue.Length==2,
-            "Pierwsze wolne miejsce odbiera towar z dawnego B1");
-        g.Tick(.05f);
-        check(f.Stock(0).done==3 && f.Stock(0).items[5].id==113 && f.transferQueue.Length==1 &&
-            g.UseStation(0) && g.Retrieve(2),"Częściowa obróbka i tożsamość bulw przetrwały przeniesienie");
-        f=Reload(f); g=new Business(f,rules);
-        g.Tick(.05f); g.Tick(.05f);
-        check(f.Stock(2).done==12 && f.Stock(2).count==16 && f.transferQueue.Length==0 && f.Valid(),
-            "Ostatnia partia przechodzi do regału raz, także po wczytaniu w trakcie przenosin");
+        check(f.Stock(0).count==7 && f.Stock(0).items[0].id==101 && f.Stock(1).count==6 && f.Stock(1).items[5].id==113 &&
+            f.Stock(2).count==16 && f.Stock(2).stage==Stage.Packed && f.transferQueue.Length==0 && Reload(f).Valid(),
+            "Wolne skrzynie odbierają po kolei wszystkie partie ze starej farmy");
         f.plantingPlan[2]=8;
         check(!f.Valid(),"Odrzucenie uszkodzonej odmiany w planie zasiewów");
     }
@@ -184,7 +178,7 @@ static class FarmExpansionTests
             excess+=raw-f.rawStock.count;
             if((step%64)==0 && !f.Valid()) throw new Exception("Błąd stanu pola w kroku "+step);
         }
-        int count=f.CellarCount+f.loose.Count+f.slots.Sum(s=>s.batch.count)+f.bins.Sum(b=>b.count)+f.sold+excess;
+        int count=f.CellarCount+f.loose.Count+f.OnLine+f.bins.Sum(b=>b.count)+f.sold+excess;
         if(!f.Valid() || f.nextId-1!=count || yields.Take(f.Area).Any(n=>n==0) || yields.Skip(f.Area).Any(n=>n>0))
             throw new Exception("Bilans plonów lub grządki bez obsługi");
         Console.WriteLine($"Pola {f.Area} • zebrano {harvested}, sprzedano {f.sold} paczek, {excess} surowych, prąd {energy+f.powerBill} zł, wynik {f.cash-cash} zł.");
