@@ -156,6 +156,7 @@ namespace Potato
             slideWay.Add(way);
         }
 
+        Transform basketPlates;
         Basket BuildBasket(int field)
         {
             var at=BasketAt(field);
@@ -188,14 +189,17 @@ namespace Potato
             Slide(t,at+new Vector3(side_*.43f,.45f,0),Vector3.up,BeltY-.6f,.13f,.03f);
             m.Weld(t);
             var label=m.Group(b.target.transform,"Napis kosza",new Vector3(0,-.6f,0));
+            var plates=m.Group(label,"Tabliczki",Vector3.zero);
+            if(field>0) Copy(basketPlates,plates);
             for(int s=-1;s<=1;s+=2)
             {
-                var face=m.Group(label,"Tabliczka",new Vector3(0,.63f,s*-.405f));
+                var face=m.Group(plates,"Tabliczka",new Vector3(0,.63f,s*-.405f));
                 face.localRotation=Quaternion.Euler(-14,s>0?0:180,0);
-                m.Box(face,0,0,.012f,.5f,.2f,.02f,Dark);
+                if(field==0) m.Box(face,0,0,.012f,.5f,.2f,.02f,Dark);
                 if(s>0) b.text=m.Sign(face,"",0,0,-.012f,.15f,Gold);
-                else PotatoPicture(face,0,0,-.01f,.2f);
+                else if(field==0) PotatoPicture(face,0,0,-.01f,.2f);
             }
+            if(field==0) basketPlates=m.Fuse(plates);
             b.heap=m.Piece(b.target.transform,heap.GetComponent<MeshFilter>().sharedMesh,m.Paint("C4803A"),Vector3.zero);
             return b;
         }

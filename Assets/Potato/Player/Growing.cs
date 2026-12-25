@@ -35,7 +35,7 @@ namespace Potato
             float low=y+(h+Gap)/2;
             Sheet(at,low,side,(h-Gap)/2,sheet,line);
             Symbol(FirstLevel+Farm.NightShift,at+20,low+34,140);
-            Text(at+170,low+34,side-186,40,f.SellsAlone?"+"+(f.autoRate*f.AwayShare*60).ToString("0.0",digits)+" zł / min":"0 zł / min",25,bark,true);
+            Text(at+170,low+34,side-186,40,f.SellsAlone?"+"+Zl(f.autoRate*f.AwayShare*60)+" / min":"0 zł / min",25,bark,true);
             Paragraph(at+170,low+78,side-186,90,f.SellsAlone?"gdy nie grasz, najwyżej "+f.AwayLimit/3600+" h":"Zatrudnij kierowcę lub kup kuriera, a farma zarobi bez Ciebie",15.5f,soft);
 
             if(!start) return;

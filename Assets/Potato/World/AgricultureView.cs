@@ -29,6 +29,19 @@ namespace Potato
         {
             var roof=tunnels[row]=m.Group(at,"Tunel szklarniowy",Vector3.zero);
             var light=lamps[row]=m.Group(at,"Lampy nocne",Vector3.zero);
+            var flag=qualityFlags[row]=m.Group(at,"Selekcja odmian",new Vector3(3.48f,0,-.66f));
+            // The first field is built from pieces, the others share its meshes.
+            if(row>0) { Copy(tunnels[0],roof); Copy(lamps[0],light); Copy(qualityFlags[0],flag); }
+            else BuildCover(roof,light,flag);
+            var glow=growLights[row]=m.Group(light,"Światło",new Vector3(0,1.83f,.38f)).gameObject.AddComponent<Light>();
+            glow.type=LightType.Point;
+            glow.color=Hex("FFF0A3");
+            glow.intensity=2.7f;
+            glow.range=4.8f;
+            glow.shadows=LightShadows.None;
+        }
+        void BuildCover(Transform roof,Transform light,Transform flag)
+        {
             for(int s=-1;s<=1;s+=2)
             {
                 m.Box(roof,s*3.51f,2.1f,0,.08f,.1f,1.84f,Pine);
@@ -46,19 +59,14 @@ namespace Potato
             m.Box(roof,0,2.927f,0,.119f,.102f,1.94f,Pine);
             m.Box(light,0,2.062f,.795f,5.08f,.032f,.037f,Dark);
             m.Box(light,0,2.006f,.795f,.96f,.075f,.146f,Milk);
-            var glow=growLights[row]=m.Group(light,"Światło",new Vector3(0,1.83f,.38f)).gameObject.AddComponent<Light>();
-            glow.type=LightType.Point;
-            glow.color=Hex("FFF0A3");
-            glow.intensity=2.7f;
-            glow.range=4.8f;
-            glow.shadows=LightShadows.None;
-
-            var flag=qualityFlags[row]=m.Group(at,"Selekcja odmian",new Vector3(3.48f,0,-.66f));
+            m.Weld(roof);
+            m.Weld(light);
             m.Can(flag,0,.33f,0,.042f,.71f,Wood);
             m.Box(flag,-.14f,.614f,0,.352f,.2f,.033f,Pine);
             m.Round(flag,-.14f,.614f,-.013f,.151f,.151f,.035f,Gold);
             m.Box(flag,-.15f,.613f,-.03f,.058f,.021f,.02f,Milk,-43);
             m.Box(flag,-.11f,.626f,-.03f,.084f,.021f,.02f,Milk,51);
+            m.Fuse(flag);
         }
 
         void BuildThermos()

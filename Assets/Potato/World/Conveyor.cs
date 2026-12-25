@@ -96,7 +96,7 @@ namespace Potato
                 m.Box(set,-6.95f+i*.605f,.042f,3.16f+j*.6f,.595f,.02f,.59f,(i+j)%2==0?"C9BFA8":"8FA39B");
             // A striped line marks how close to the machines one may stand.
             for(int i=0;i<44;i++)
-                m.Box(set,-6.62f+i*.3f,.058f,4.86f,.14f,.012f,.1f,i%2==0?Gold:Dark);
+                m.Box(set,-6.62f+i*.3f,.058f,4.86f,.3f,.012f,.09f,i%2==0?Gold:Dark);
             // Supplies along the back wall.
             for(int i=0;i<3;i++)
             {

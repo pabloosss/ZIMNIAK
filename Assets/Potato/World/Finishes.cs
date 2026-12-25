@@ -146,7 +146,22 @@ namespace Potato
         }
         public Material LeafPaint => leafPaint?leafPaint:leafPaint=Leafy("Liście",.07f,.8f);
         public Material GrassPaint => grassPaint?grassPaint:grassPaint=Leafy("Trawa",.075f,.7f);
-        Material solidPaint, clayPaint;
+        Material solidPaint, clayPaint, cropPaint;
+        // Thick leaves of the crop: colour from the mesh, wind, and an ink line, unlike other plants.
+        public Material CropPaint
+        {
+            get
+            {
+                if(cropPaint) return cropPaint;
+                cropPaint=new Material(sample) {name="Plon"};
+                cropPaint.SetColor("_BaseColor",Color.white);
+                cropPaint.SetFloat("_Smoothness",.3f);
+                cropPaint.SetFloat("_Wind",.035f);
+                cropPaint.SetFloat("_Leaf",.4f);
+                owned.Add(cropPaint);
+                return cropPaint;
+            }
+        }
         // Colour from the mesh with a little gloss, for gloves, tools and figures.
         public Material ClayPaint
         {

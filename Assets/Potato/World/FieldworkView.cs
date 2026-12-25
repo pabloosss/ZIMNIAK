@@ -3,15 +3,10 @@ using static Potato.Models;
 
 namespace Potato
 {
-    // What a bed looks like, and what flies out of the nozzle while the stream works on it.
+    // What flies out of the nozzle while the stream works on a bed, and how the bed answers.
     public sealed partial class Yard
     {
-        readonly MeshRenderer[,] fieldRows=new MeshRenderer[Farm.MaxBeds,3];
-        readonly Transform[] readyBlooms=new Transform[Farm.MaxBeds], soilSpecks=new Transform[Farm.MaxBeds];
         readonly Transform[] seeds=new Transform[Pieces], drops=new Transform[Pieces], feed=new Transform[Pieces];
-        readonly Transform[,] mist=new Transform[Farm.MaxBeds,9];
-        readonly Material[,] rowPaint=new Material[Farm.MaxBeds,3];
-        readonly float[] bedPulse=new float[Farm.MaxBeds];
         const int Pieces=30;
         // One piece of seed, water or feed on its way from the nozzle to a bed.
         struct Morsel { public Vector3 from, to; public float age, time; }
@@ -27,32 +22,6 @@ namespace Potato
                 feed[i]=m.Round(root,0,0,0,.05f,.045f,.05f,i%2==0?Oak:Milk);
                 foreach(var part in new[]{seeds[i],drops[i],feed[i]}) part.gameObject.SetActive(false);
             }
-            for(int i=0;i<beds.Length;i++)
-            {
-                var t=beds[i].transform;
-                readyBlooms[i]=m.Group(t,"Dojrzałe kwiaty",Vector3.zero);
-                soilSpecks[i]=m.Group(t,"Nawożona ziemia",Vector3.zero);
-                Bloom(readyBlooms[i],Cluster.Petals,.6f,.072f,Milk);
-                PlantLayer(soilSpecks[i],Cluster.GrainA,-.102f,.122f,.187f,.039f,.028f,.037f,"E5C982");
-                PlantLayer(soilSpecks[i],Cluster.GrainB,.106f,.129f,-.153f,.031f,.029f,.034f,"E5C982");
-                for(int j=0;j<9;j++)
-                {
-                    var drop=mist[i,j]=m.Round(t,0,0,0,.026f,.044f,.026f,"83DBF4");
-                    drop.gameObject.SetActive(false);
-                }
-                readyBlooms[i].gameObject.SetActive(false);
-                soilSpecks[i].gameObject.SetActive(false);
-            }
-        }
-
-        void PaintRow(int i,int j,string paint)
-        {
-            var row=fieldRows[i,j];
-            if(!row) return;
-            var next=m.Paint(paint);
-            if(rowPaint[i,j]==next) return;
-            row.sharedMaterial=next;
-            rowPaint[i,j]=next;
         }
 
         // The stream has just finished one stage of a bed.
@@ -98,16 +67,6 @@ namespace Potato
             Scatter(feed,feedWay,.2f,dt);
             for(int i=0;i<f.Area;i++)
             {
-                var plot=f.plots[i];
-                bool ripe=plot.soil==Soil.Ripe;
-                SetVisible(readyBlooms[i],ripe);
-                SetVisible(soilSpecks[i],plot.enriched);
-                if(ripe)
-                {
-                    float wobble=Time.time*3f+i;
-                    readyBlooms[i].localPosition=Vector3.up*(Mathf.Sin(wobble)*.018f);
-                    readyBlooms[i].localScale=Vector3.one*(1+.024f*Mathf.Cos(wobble));
-                }
                 // A bed squeezes together for a moment under every stage of the work.
                 if(bedPulse[i]>0)
                 {
@@ -115,18 +74,10 @@ namespace Potato
                     float pulse=Mathf.Sin(bedPulse[i]*Mathf.PI);
                     beds[i].transform.localScale=new Vector3(1-.035f*pulse,1+.3f*pulse,1-.035f*pulse);
                 }
-                for(int j=0;j<3;j++) PaintRow(i,j,plot.soil==Soil.Grass?"8D9A4C":plot.soil>=Soil.Wet?"493029":"966141");
+                var plot=f.plots[i];
                 bool irrigation=f.owns[Farm.Sprinkler] && plot.soil==Soil.Wet && plot.growth<.08f;
+                SetVisible(sprays[i],irrigation);
                 if(irrigation) sprinklers[i].Rotate(0,dt*320,0);
-                for(int j=0;j<9;j++)
-                {
-                    var drop=mist[i,j];
-                    if(drop.gameObject.activeSelf!=irrigation) drop.gameObject.SetActive(irrigation);
-                    if(!irrigation) continue;
-                    float t=Mathf.Repeat(Time.time*1.72f+j*.225f,1);
-                    var destination=new Vector3((j%3-1)*.612f,.136f,(j/3-1)*.454f);
-                    drop.localPosition=Vector3.Lerp(new Vector3(.9f,.594f,.6f),destination,t)+Vector3.up*(1.41f*t*(1-t));
-                }
             }
         }
     }

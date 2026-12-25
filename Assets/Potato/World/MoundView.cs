@@ -26,7 +26,7 @@ namespace Potato
                     float a=j*2.4f, r=.44f+.07f*(j%3);
                     m.Round(heap,Mathf.Cos(a)*r,.035f,Mathf.Sin(a)*r*.92f,.11f+.03f*(j%3),.08f,.1f+.02f*(j%2),j%2==0?"5E3A24":"8A5A38");
                 }
-                m.Weld(heap);
+                m.Fuse(heap);
                 for(int j=0;j<5;j++)
                 {
                     float a=j*2.4f+.5f, r=.12f+.075f*j;
@@ -35,7 +35,7 @@ namespace Potato
                 for(int j=0;j<4;j++)
                     m.Soft(moundCrop[0],.07f*Mathf.Cos(j*1.57f),.44f,.07f*Mathf.Sin(j*1.57f),.15f,.035f,.08f,j%2==0?Leaf:"5E8F2E").localRotation=Quaternion.Euler(0,-j*90,24);
                 m.Can(moundCrop[0],0,.37f,0,.028f,.16f,"5E8F2E");
-                m.Weld(moundCrop[0]);
+                m.Fuse(moundCrop[0]);
             }
         }
         void Copy(Transform from,Transform to)

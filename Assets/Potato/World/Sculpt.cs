@@ -59,6 +59,11 @@ namespace Potato
             foreach(int index in other.triangles) triangles.Add(index+start);
         }
 
+        // Paints everything that was added after the given point.
+        public void Dye(int from,Color tint)
+        {
+            for(int i=from;i<colors.Count;i++) colors[i]=new Color(colors[i].r*tint.r,colors[i].g*tint.g,colors[i].b*tint.b,colors[i].a);
+        }
         // A tube with a changing radius, such as a trunk, a branch or a finger.
         public void Tube(Vector3 from,Vector3 to,float start,float end,int sides,Color bottom,Color top)
         {

@@ -148,10 +148,16 @@ namespace Potato
                 SetVisible(pointer,!cranks);
                 if(cranks)
                 {
-                    // The fist goes round with the crank.
-                    float a=handAngle*Mathf.Deg2Rad;
-                    left.localPosition=new Vector3(-.03f+.085f*Mathf.Cos(a),-.17f-.085f*Mathf.Sin(a),.56f);
-                    left.localRotation=Quaternion.Euler(-14,8,-12);
+                    // The fist covers the handle of the wheel and goes round with it. An arm has its length,
+                    // so the hand stays on the line from the eye to the wheel, and never leaves the view.
+                    var wheel=machines[handAt].crank;
+                    Vector3 middle=arms.InverseTransformPoint(wheel.position), grip=arms.InverseTransformPoint(machines[handAt].handle.position)-middle;
+                    float shrink=.62f/Mathf.Max(.62f,middle.z);
+                    middle*=shrink;
+                    middle.x=Mathf.Clamp(middle.x,-.34f,-.04f);
+                    middle.y=Mathf.Clamp(middle.y,-.27f,.02f);
+                    left.localPosition=middle+grip*shrink;
+                    left.localRotation=Quaternion.Euler(-18,14,-16);
                 }
                 else
                 {

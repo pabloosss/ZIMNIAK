@@ -429,6 +429,7 @@ namespace Potato
                 for(int j=0;j<8;j++) m.Box(arm,.36f,1.32f+j*.366f,0,.86f,.045f,.05f,Wood);
                 m.Box(arm,.79f,2.6f,0,.05f,2.65f,.06f,Wood);
             }
+            m.Weld(blades);
         }
         // Overlapping rows of tiles. The slope descends along the local X axis of the plane.
         void Tiles(Transform slope,float length,float width,float top,int rows,int columns,int down,string color)
