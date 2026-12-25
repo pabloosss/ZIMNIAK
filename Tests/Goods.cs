@@ -16,8 +16,8 @@ static class Goods
     public static long Everywhere(this Farm f) => f.loose.Count + f.CellarCount + f.InTransit + f.OnLine + f.DroneCrop + f.staffLoad.Sum() + f.workerLoad.count +
         f.hand.count + (f.grip.Present ? 1 : 0) + f.TruckCount + (long)f.rawSold + f.goodsSold + f.sold;
 
-    // The kind that already lies in the pail, or the oldest one.
-    static int Wanted(Business g) => g.f.hand.Empty ? 0 : g.f.FindLot((int)g.f.hand.stage, g.f.hand.flavor);
+    // The oldest kind that goes with what already lies in the tank.
+    static int Wanted(Business g) => g.f.hand.Empty ? 0 : Enumerable.Range(0, g.f.DepotKinds).Where(i => g.f.DepotLot(i).stage == g.f.hand.stage).DefaultIfEmpty(-1).First();
     public static int PreviewPacks(this Business g) => g.PreviewTake(Wanted(g));
     public static int TakePacks(this Business g) => g.TakeGoods(Wanted(g));
 }

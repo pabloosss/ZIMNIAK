@@ -23,10 +23,6 @@ namespace Potato
             Invest(cost);
             f.owns[i] = true;
             f.disabled[i]=false;
-            if(i==Farm.Worker) f.workerToCellar=!f.workshop || f.autoIntake || f.owns[Farm.Lane];
-            if(i==Farm.Lane) f.workerToCellar=true;
-            if(i==Farm.Intake) f.autoIntake=true;
-            if(i==Farm.Courier) f.autoCourier=true;
             f.Bundle();
             return true;
         }
@@ -55,7 +51,7 @@ namespace Potato
         public const int WorkerPay = 1;
         public bool Field(int i, bool employee = false)
         {
-            if (i < 0 || i >= f.Area || (employee && !f.Automated(i))) return false;
+            if (i < 0 || i >= f.Area) return false;
             Plot p = f.plots[i];
             switch (p.soil)
             {
@@ -63,7 +59,6 @@ namespace Potato
                 case Soil.Dug:
                     if (f.cash < (employee ? WorkerPay+Farm.SeedPrice : Farm.SeedPrice)) return false;
                     Pay(Farm.SeedPrice);
-                    p.variety=f.plantingPlan[i/3];
                     PlantLuck(p);
                     p.soil = Soil.Planted;
                     break;
@@ -75,7 +70,7 @@ namespace Potato
                     p.enriched = true;
                     break;
                 case Soil.Ripe:
-                    Batch crop = new Batch(f.CropSize(i), f.GradeFor(i,p.enriched));
+                    Batch crop = new Batch(f.CropSize(i), Farm.GradeFor(p.enriched));
                     if(employee && !Fits(f.workerLoad.count,i)) return false;
                     f.Identify(ref crop);
                     Harvested(crop.count);
@@ -112,8 +107,7 @@ namespace Potato
             }
             TrackRate(dt);
             FindLitter();
-            TickPests(dt);
-            TickContracts(dt);
+            TickContracts();
             TickDrones(dt);
             float tempo=f.FieldTempo;
             TickBoosts(dt);
@@ -125,7 +119,7 @@ namespace Potato
                 var p = f.plots[i];
                 Sprinkle(i);
                 if (p.soil != Soil.Wet) continue;
-                p.growth = Math.Min(1, p.growth + tempo * dt / f.GrowthFor(i));
+                p.growth = Math.Min(1, p.growth + tempo * dt / f.GrowthTime);
                 if (p.growth >= 1) p.soil = Soil.Ripe;
             }
             TickLane(dt);
@@ -162,7 +156,7 @@ namespace Potato
                 carriedFrom=target;
                 return PickUp(target,f.workerLoad.count,t => Append(ref f.workerLoad,t))>0;
             }
-            return p.pests>0 && p.soil==Soil.Wet?Brush(target):Field(target,true);
+            return Field(target,true);
         }
     }
 }

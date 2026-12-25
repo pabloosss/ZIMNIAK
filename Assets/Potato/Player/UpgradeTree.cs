@@ -17,7 +17,7 @@ namespace Potato
         static readonly Color[] branchTints={Hex("63AD3C"),Hex("2E9E92"),Hex("E8912D"),Hex("D8452F"),Hex("DDA21B"),Hex("5B7BD5"),Hex("A6489B")};
         // Large faint words behind the nodes.
         static readonly (string name,float x,float y)[] branchNames={("POLE",.1f,-1.72f),("TY",-1.95f,.02f),("LUDZIE",-2.9f,2.06f),("MASZYNY",4.1f,-.62f),
-            ("SPRZEDAŻ",2.5f,1.98f),("DRONY",-4.1f,-.7f),("SMAKI",6.0f,1.8f)};
+            ("SPRZEDAŻ",2.5f,1.98f),("DRONY",-4.1f,-.7f),("SMAKI",6.0f,1.85f)};
         // Order matters: a parent stands before its children.
         static readonly Node[] nodes={
             new Node(LandCard,-1,Field,0,0),
@@ -57,24 +57,21 @@ namespace Potato
             new Node(FirstLevel+Farm.Tuning,1,Line,3.05f,-2.2f),
             new Node(Farm.Width,2,Line,4.05f,-1.18f),
             new Node(Farm.Slices,Farm.Width,Line,4.05f,-2.2f),
-            new Node(Farm.Thermostat,3,Line,5.05f,-1.18f),
             new Node(Farm.Intake,FirstLevel+Farm.Tuning,Line,2.05f,-2.52f),
-            new Node(Farm.Depot,5,Line,6.15f,-1.18f),
+            new Node(Farm.Depot,5,Line,5.55f,-1.18f),
 
             new Node(Farm.Surplus,LandCard,Sales,.75f,1.12f),
             new Node(Farm.Driver,Farm.Surplus,Sales,1.85f,1.3f),
             new Node(Farm.Courier,Farm.Driver,Sales,2.95f,1.42f),
-            new Node(Farm.Kiosk,Farm.Courier,Sales,4.02f,1.36f),
-            new Node(Farm.Starch,Farm.Surplus,Sales,.62f,2.24f),
             new Node(FirstLevel+Farm.Brand,Farm.Driver,Sales,1.72f,2.42f),
             new Node(FirstLevel+Farm.Orders,FirstLevel+Farm.Brand,Sales,2.8f,2.52f),
             new Node(FirstLevel+Farm.NightShift,FirstLevel+Farm.Orders,Sales,3.88f,2.46f),
 
-            new Node(FirstFlavor,5,Tastes,6.6f,1.02f),
-            new Node(FirstFlavor+1,FirstFlavor,Tastes,5.55f,1.3f),
-            new Node(FirstFlavor+2,FirstFlavor+1,Tastes,5.0f,2.32f),
-            new Node(FirstFlavor+3,FirstFlavor,Tastes,6.6f,2.2f),
-            new Node(FirstFlavor+4,FirstFlavor+3,Tastes,5.85f,2.6f)
+            // Every next flavour hangs on the one before. The first one comes with the machine.
+            new Node(FirstFlavor+1,5,Tastes,6.6f,1.12f),
+            new Node(FirstFlavor+2,FirstFlavor+1,Tastes,5.5f,1.3f),
+            new Node(FirstFlavor+3,FirstFlavor+2,Tastes,5.2f,2.4f),
+            new Node(FirstFlavor+4,FirstFlavor+3,Tastes,6.3f,2.5f)
         };
         static readonly int[] parentOf=System.Array.ConvertAll(nodes,n => System.Array.FindIndex(nodes,p => p.key==n.parent));
 
@@ -97,7 +94,7 @@ namespace Potato
                 int key=nodes[i].key, p=parentOf[i];
                 bool was=shown[i] && !fresh, next=p>=0 && RankOf(nodes[p].key)>0;
                 // A machine further down the belt or a recipe nobody can use yet would only be noise.
-                shown[i]=IsFlavor(key)?f.steps>=Farm.SaltStep-1:IsStation(key)?key<=f.steps+1:Listed(key) || next && !Unlocked(key);
+                shown[i]=IsFlavor(key)?f.FullLine:IsStation(key)?key<=f.steps+1:Listed(key) || next && !Unlocked(key);
                 if(shown[i] && !was) born[i]=fresh?.12f+.05f*Mathf.Sqrt(nodes[i].x*nodes[i].x+nodes[i].y*nodes[i].y)/138:0;
                 if(fresh) bounce[i]=swell[i]=shake[i]=0;
             }
@@ -226,14 +223,6 @@ namespace Potato
         void Press(int i,bool first)
         {
             int key=nodes[i].key;
-            if(IsFlavor(key) && f.recipes[key-FirstFlavor])
-            {
-                if(!first || f.flavor==key-FirstFlavor || !game.ChooseFlavor(key-FirstFlavor)) return;
-                bounce[i]=1;
-                boughtAny=true;
-                sound.Store();
-                return;
-            }
             if(RankOf(key)>=MaxOf(key)) { if(first) sound.Click(); return; }
             string need=Unlocked(key)?NeedOf(key):"";
             if(need!="" && first) { shake[i]=1; sound.Deny(); Jump(need); return; }
@@ -346,8 +335,8 @@ namespace Potato
             if(grown<=.02f) return;
             var node=nodes[i];
             int key=node.key, rank=RankOf(key), max=MaxOf(key);
-            bool open=Unlocked(key), flavor=IsFlavor(key), station=IsStation(key), full=rank>=max;
-            bool locked=!open || NeedOf(key)!="", buy=open && CanBuy(key), root=key==LandCard, making=flavor && f.recipes[key-FirstFlavor] && f.flavor==key-FirstFlavor;
+            bool open=Unlocked(key), station=IsStation(key), full=rank>=max;
+            bool locked=!open || NeedOf(key)!="", buy=open && CanBuy(key), root=key==LandCard;
             float pop=1+.1f*swell[i]+.3f*bounce[i]*bounce[i]*Mathf.Abs(Mathf.Sin(bounce[i]*8));
             float r=(root?55:Disc)*zoom*grown*pop, x=ScreenX(node.x)+(shake[i]>0?Mathf.Sin(shake[i]*40)*9*shake[i]*zoom:0), y=ScreenY(node.y);
             if(x<-r-70 || x>width+r+70 || y<-r || y>height+r+60) return;
@@ -377,24 +366,23 @@ namespace Potato
             if(grown<.9f) return;
             float mark=30*zoom, under=y+r+5*zoom;
             if(!open) { Symbol((int)Icon.Lock,x-mark*.62f,y-mark*.62f,mark*1.24f); }
-            else if(full && !flavor) Badge(x+r*.72f,y-r*.72f,(int)Icon.Check,Hex("4E9A2B"));
-            else if(flavor && f.Trend==key-FirstFlavor && key>FirstFlavor) Badge(x+r*.72f,y-r*.72f,(int)Icon.Star,brick);
+            else if(full) Badge(x+r*.72f,y-r*.72f,(int)Icon.Check,Hex("4E9A2B"));
             string name=station?rules.recipes[key].station:TitleOf(key);
             float size=Mathf.Max(11,Mathf.Round(15.5f*zoom)), wide=138*zoom;
             Embossed(x-wide/2,under-1,wide,20*zoom,name,size,open?cream:muted,TextAnchor.MiddleCenter);
             float pill=under+21*zoom, tall=25*zoom;
-            string price=!open?"rozdział "+(unlocks[key]+1):making?"w produkcji":full?flavor?"kliknij i rób":"max":NeedOf(key)!=""?"później":Zl(CostOf(key));
+            string price=!open?"rozdział "+(unlocks[key]+1):full?"max":NeedOf(key)!=""?"później":Zl(CostOf(key));
             float text=Mathf.Max(11,Mathf.Round(16*zoom)), room=Mathf.Clamp(Paint.Width(price,text,true)+20*zoom,64*zoom,wide+8*zoom);
-            if(full && !flavor) { Text(x-wide/2,pill-2*zoom,wide,tall,max>1?rank+" / "+max:"kupione",text-1,Hex("FFE48A"),true,TextAnchor.MiddleCenter); }
+            if(full) { Text(x-wide/2,pill-2*zoom,wide,tall,max>1?rank+" / "+max:"kupione",text-1,Hex("FFE48A"),true,TextAnchor.MiddleCenter); }
             else
             {
                 Paint.Box(x-room/2-2,pill-2,room+4,tall+4,Hex("1D120B"),tall);
-                Paint.Box(x-room/2,pill,room,tall,making?Hex("A6489B"):buy?Hex("4E9A2B"):Hex("3B2A1E"),tall);
+                Paint.Box(x-room/2,pill,room,tall,buy?Hex("4E9A2B"):Hex("3B2A1E"),tall);
                 // The pill of something too expensive fills up like a piggy bank.
-                if(!buy && !locked && !full) { float part=Mathf.Clamp01((float)f.cash/CostOf(key))*room; if(part>tall) Paint.Box(x-room/2,pill,part,tall,Hex("7A5A22"),tall); }
-                Text(x-room/2,pill,room,tall-1,price,text,buy || making?Color.white:locked?muted:yellow,true,TextAnchor.MiddleCenter);
+                if(!buy && !locked) { float part=Mathf.Clamp01((float)f.cash/CostOf(key))*room; if(part>tall) Paint.Box(x-room/2,pill,part,tall,Hex("7A5A22"),tall); }
+                Text(x-room/2,pill,room,tall-1,price,text,buy?Color.white:locked?muted:yellow,true,TextAnchor.MiddleCenter);
             }
-            string ribbon=game.Bottleneck()==key && key<Farm.Machines && !station?"TU ZATOR":rank==0 && buy && !flavor?station?"MASZYNA":"NOWE":"";
+            string ribbon=game.Bottleneck()==key && key<Farm.Machines && !station?"TU ZATOR":rank==0 && buy?station?"MASZYNA":"NOWE":"";
             if(ribbon!="") Ribbon(x,y-r-2*zoom,ribbon,ribbon=="TU ZATOR"?brick:Hex("3E8F2A"));
             if(!IsGoal(key)) return;
             float hop=Mathf.Abs(Mathf.Sin(treeAge*3.4f))*9*zoom, flag=40*zoom;

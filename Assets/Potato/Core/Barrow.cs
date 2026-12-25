@@ -10,7 +10,7 @@ namespace Potato
         // Maja carries numbered potatoes in workerLoad, the others only a count and the sum of grades.
         public int[] staffLoad=new int[Hires], staffGrades=new int[Hires];
         // Room for the crop of six beds, whatever the yield is.
-        public int BarrowSize(int bed) => Math.Max(BarrowBeds*YieldFor(bed,true),30);
+        public int BarrowSize => Math.Max(BarrowBeds*YieldFor(true),30);
 
         bool BarrowsValid()
         {
@@ -48,7 +48,7 @@ namespace Potato
             float least=float.MaxValue;
             for(int i=0;i<f.Area;i++)
             {
-                if(!f.Automated(i) || !OnBed(p,i,LitterReach)) continue;
+                if(!OnBed(p,i,LitterReach)) continue;
                 float dx=p.x-FieldLayout.X(i), dz=p.z-FieldLayout.Z(i), d=dx*dx+dz*dz;
                 if(d<least) { best=i; least=d; }
             }
@@ -62,7 +62,7 @@ namespace Potato
         }
 
         public bool LitterAt(int bed) => Littered(bed);
-        bool Fits(int load,int bed) => load==0 || load+f.CropSize(bed)<=f.BarrowSize(bed);
+        bool Fits(int load,int bed) => load==0 || load+f.CropSize(bed)<=f.BarrowSize;
         bool FreeBed(int i,int hire,int maja) => i!=playerBed && i!=maja && !BedTaken(i,hire);
         // What a farmer does next: a bed, or a place to empty the barrow. Whoever starts a bed finishes it.
         int Chore(int load,int from,int now,int hire,int maja)
@@ -70,31 +70,30 @@ namespace Potato
             bool Free(int i) => FreeBed(i,hire,maja);
             bool Wants(int i,out int rank) => BedNeedsWork(i,out rank) && (rank<Pickup || Fits(load,i));
             if(now>=0 && now<f.Area && Free(now) && Wants(now,out _)) return now;
-            if(load>0 && from>=0 && !Fits(load,from)) return UnloadTarget(load,from,hire);
+            if(load>0 && from>=0 && !Fits(load,from)) return UnloadTarget(load,from);
             int best=-1, high=0;
             bool soon=false;
             for(int i=0;i<f.Area;i++)
             {
                 if(!Free(i)) continue;
                 if(Wants(i,out int rank)) { if(rank>high) { best=i; high=rank; } }
-                else soon|=f.Automated(i) && f.plots[i].soil==Soil.Wet && (1-f.plots[i].growth)*f.GrowthFor(i)<SoonRipe;
+                else soon|=f.plots[i].soil==Soil.Wet && (1-f.plots[i].growth)*f.GrowthTime<SoonRipe;
             }
             if(best>=0 || load==0) return best;
             // The walk to the store takes longer than these few seconds.
-            return soon && f.cash>=HarvestReserve?-1:UnloadTarget(load,from,hire);
+            return soon && f.cash>=HarvestReserve?-1:UnloadTarget(load,from);
         }
 
-        // The basket by the field is always closer than the store.
-        int UnloadTarget(int count,int bed,int hire)
+        // The basket by the field is always closer than the store. Until a feeder does it,
+        // the farmers keep the hopper full before anything goes to the store.
+        int UnloadTarget(int count,int bed)
         {
-            // Only Maja can be told to fill the hopper herself.
-            bool store=hire>=0 || f.workerToCellar;
-            if(store && f.OnLane(bed) && f.BasketRoom(bed/3)>=Math.Min(count,Farm.Capacity)) return Farm.BasketJob+bed/3;
+            if(f.OnLane(bed) && f.BasketRoom(bed/3)>=Math.Min(count,Farm.Capacity)) return Farm.BasketJob+bed/3;
             int least=Math.Min(count,4);
-            bool room=f.workshop && f.HopperFree>=least;
-            if(room && !store) return Farm.WashJob;
+            bool hopper=f.workshop && f.HopperFree>=least;
+            if(hopper && !f.owns[Farm.Intake]) return Farm.WashJob;
             if(f.CellarLimit-f.CellarCount>=least) return Farm.StoreJob;
-            return room?Farm.WashJob:Farm.SellJob;
+            return hopper?Farm.WashJob:Farm.SellJob;
         }
         // Empties as much of the barrow as fits and says how many potatoes that was.
         int Unload(ref Batch load,int target)
@@ -117,7 +116,7 @@ namespace Potato
         // Takes what lies by the bed into the barrow.
         int PickUp(int bed,int load,Action<Tuber> take)
         {
-            int found=0, room=f.BarrowSize(bed)-load;
+            int found=0, room=f.BarrowSize-load;
             for(int i=f.loose.Count-1;i>=0 && found<room;i--)
             {
                 var p=f.loose[i];
@@ -135,7 +134,7 @@ namespace Potato
             var p=f.plots[i];
             if(p.soil==Soil.Ripe)
             {
-                var crop=new Batch(f.CropSize(i),f.GradeFor(i,p.enriched));
+                var crop=new Batch(f.CropSize(i),Farm.GradeFor(p.enriched));
                 Harvested(crop.count);
                 LeaveSome(i,crop.count,crop.quality);
                 f.staffLoad[hire]+=crop.count;
@@ -149,7 +148,7 @@ namespace Potato
                 filledAt[hire]=i;
                 return PickUp(i,f.staffLoad[hire],t => { f.staffLoad[hire]++; f.staffGrades[hire]+=t.grade; })>0;
             }
-            if(p.soil==Soil.Wet) return p.pests>0?Brush(i):Field(i);
+            if(p.soil==Soil.Wet) return Field(i);
             return (p.soil!=Soil.Grass || Field(i)) && Field(i);
         }
         bool EmptyBarrow(int hire,int target)

@@ -54,7 +54,7 @@ namespace Potato
         {
             if(version==SaveVersion) return Valid();
             if(version>=1 && version<21) { WidenCatalog(); WidenStaff(); WidenLand(); }
-            if(version>=11 && version<=20) return UpgradeCampaign();
+            if(version>=11 && version<=21) return UpgradeCampaign();
             if(version==10) return UpgradeLine();
             if(version==9) return UpgradeLine();
             if(version==8) return UpgradeLand();
@@ -64,8 +64,6 @@ namespace Potato
             int expected=version<4?9:version==4?18:EquipmentCount;
             if(owns.Length!=expected && owns.Length!=EquipmentCount) return false;
             if(plots.Length!=6 && plots.Length!=OldBeds && plots.Length!=MaxBeds) return false;
-            plantingPlan=new[]{0,0,1,2};
-            manualField=new bool[4];
             Array.Resize(ref owns,EquipmentCount);
             if(version<5) disabled=new bool[EquipmentCount];
             if(disabled?.Length!=EquipmentCount) return false;
@@ -82,7 +80,6 @@ namespace Potato
             }
             OpenLand();
             if(version<4 && (!rawStock.Empty || !washedStock.Empty)) return false;
-            if(version<4 || !owns[0]) workerToCellar=true;
             if(!BaseValid()) return false;
             // Old saves may have left the player, pail or loose crop under the new store.
             bool InStore(float x,float z) => x>Handling.CellarX-1.11f && x<Handling.CellarX+1.02f &&
@@ -127,8 +124,6 @@ namespace Potato
         const int OldBeds=12, OldSilo3=12, OldField2=8, OldField3=36, OldField4=37;
         void OpenLand()
         {
-            Array.Resize(ref plantingPlan,Rows);
-            Array.Resize(ref manualField,Rows);
             if(plots==null || plots.Length==MaxBeds) return;
             var wide=new Plot[MaxBeds];
             // Beds used to be counted from the left. Now the middle one comes first.
@@ -149,8 +144,6 @@ namespace Potato
                 Array.Resize(ref plots,MaxBeds);
                 for(int i=beds;i<MaxBeds;i++) plots[i]=new Plot();
             }
-            if(plantingPlan?.Length==fields) Array.Resize(ref plantingPlan,Rows);
-            if(manualField?.Length==fields) Array.Resize(ref manualField,Rows);
             if(baskets?.Length==fields) Array.Resize(ref baskets,Rows);
             if(basketGrades?.Length==fields) Array.Resize(ref basketGrades,Rows);
         }
@@ -225,6 +218,23 @@ namespace Potato
             washedStock=default;
             return UpgradeCampaign();
         }
+        // Up to format 21 three small upgrades were sold that hardly changed anything. The money comes back.
+        // Machines could be switched off, and there were beetles to chase.
+        void Withdraw()
+        {
+            (int id,double growth)[] list={(OldThermostat,2.4),(OldKiosk,1.6),(OldStarch,1.6)};
+            foreach(var item in list)
+            {
+                double paid=0;
+                for(int n=0;n<Rank(item.id);n++) paid+=RefundFor(item.id)*Math.Pow(item.growth,n);
+                cash=(int)Math.Min(MaxCash,cash+paid);
+                owns[item.id]=false;
+                extra[item.id]=0;
+            }
+            for(int i=0;i<EquipmentCount;i++) if(i!=Driver && !IsHire(i)) disabled[i]=false;
+            energyRemainder%=UnitsPerZloty;
+            if(past?.Length==Summed) past[(int)Stat.Chances]=0;
+        }
         bool UpgradeCampaign()
         {
             // Up to format 13 the garage came with all six machines.
@@ -233,6 +243,7 @@ namespace Potato
             // Up to format 15 a motor started at the speed of the present fourth level.
             if(version<16) for(int i=0;i<Machines;i++) if(owns[i]) extra[i]+=3;
             if(version<15) StartChronicle();
+            Withdraw();
             MergeMachines();
             JoinBundles();
             if(!EmptyShelf()) return false;

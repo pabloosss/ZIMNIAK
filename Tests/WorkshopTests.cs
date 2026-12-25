@@ -23,10 +23,10 @@ static class WorkshopTests
             if(locked && (b.MissingRequirement(i)!=(need==1?"Garaż":rules.recipes[need-1].station) || b.Purchase(i))) throw new Exception("Zakup przed otwarciem "+i);
             if(!locked && b.Purchase(i)) open++;
         }
-        check(open==19 && f.Valid(),"Przed otwarciem działa sprzęt do pola i sprzedaży, a linia chipsów jest zablokowana");
+        check(open==20 && f.Valid(),"Przed otwarciem działa sprzęt do pola i sprzedaży, a linia chipsów jest zablokowana");
         check(!b.Raise(Farm.Brand) && !b.Raise(Farm.Tuning) && !b.Raise(Farm.Grid) && !b.Raise(Farm.Orders) &&
-            b.Raise(Farm.Compost) && b.Raise(Farm.NightShift) && !b.ChooseFlavor(0) && !b.ChooseFlavor(1),
-            "Poziomy i smaki związane z paczkami czekają na chipsownię");
+            b.Raise(Farm.Compost) && b.Raise(Farm.NightShift) && !b.BuyRecipe(0) && !b.BuyRecipe(1),
+            "Poziomy i przepisy związane z paczkami czekają na chipsownię");
         f.hand=new Batch(5);
         check(b.PourIn()==0 && f.hand.count==5,"Lej nie działa przed otwarciem");
 
@@ -46,13 +46,12 @@ static class WorkshopTests
         f=JsonSerializer.Deserialize<Farm>(JsonSerializer.Serialize(f,Options),Options);
         check(f.workshop && f.Upgrade(),"Otwarta chipsownia przechodzi przez zapis");
 
-        // Chips must beat raw potatoes after all costs, at every grade that is not burnt and on every day.
+        // Chips must beat raw potatoes after all costs, at every grade that is not burnt.
         f=new Farm{workshop=true,steps=6};
         b=new Business(f,rules);
         check(Math.Abs(b.PieceCost-1.6)<1e-9,"Folia kosztuje 1 zł za paczkę, a olej i sól 60 groszy");
         bool better=true;
-        for(f.day=1;f.day<=4;f.day++)
-            for(int q=60;q<=100;q++) better&=f.PackPrice(rules,q)-b.PieceCost-.6>f.RawPrice(rules,q)*1.4;
+        for(int q=60;q<=100;q++) better&=f.PackPrice(rules,q)-b.PieceCost-.6>f.RawPrice(rules,q)*1.4;
         check(better,"Chipsy zostawiają więcej z każdego ziemniaka niż sprzedaż na surowo");
 
         f=new Farm{workshop=true,steps=6,land=3,stars=3,earned=15000};

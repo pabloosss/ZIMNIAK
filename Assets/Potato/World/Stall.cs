@@ -68,7 +68,7 @@ namespace Potato
             {
                 var face=m.Group(coin,"Awers",Vector3.zero);
                 face.localRotation=Quaternion.Euler(0,180*s,0);
-                m.Sign(face,"zł",0,.02f,-.066f,.34f,"A8640F");
+                m.Sign(face,"zł",0,.02f,-.066f,.36f,"7A3C06");
             }
             BuildKing(new Vector3(9.35f,0,-2.75f));
         }
@@ -203,7 +203,7 @@ namespace Potato
         {
             // Somebody inside carries the potatoes away all the time.
             stallFill=Mathf.MoveTowards(stallFill,0,dt*.035f);
-            stallHeap.Show(Mathf.RoundToInt(stallHeap.Size*Mathf.Lerp(.52f,1,Mathf.Sqrt(stallFill))));
+            stallHeap.Show(Mathf.RoundToInt(stallHeap.Size*Mathf.Lerp(.76f,1,Mathf.Sqrt(stallFill))));
             coinPace=Mathf.MoveTowards(coinPace,38,dt*420);
             coinTurn=Mathf.Repeat(coinTurn+coinPace*dt,360);
             coin.localRotation=Quaternion.Euler(0,coinTurn,0);

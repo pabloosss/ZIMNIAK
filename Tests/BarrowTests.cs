@@ -20,7 +20,7 @@ static class BarrowTests
     public static void Run(Rules rules, Action<bool,string> check)
     {
         // The complaint: she harvests, does not plant, and walks to the store with 14 potatoes.
-        var f=new Farm {land=9,cash=500,workerToCellar=true};
+        var f=new Farm {land=9,cash=500};
         f.owns[Farm.Worker]=true;
         f.levels[Farm.Compost]=6;
         var g=new Business(f,rules);
@@ -40,7 +40,7 @@ static class BarrowTests
         check(Unloads(g,Farm.StoreJob) && f.CellarCount==harvests*crop && f.Valid(),"Pełna taczka jedzie do magazynu i nic nie ginie");
 
         // A crop that is about to ripen is worth a short wait. A longer one is not.
-        f=new Farm {land=2,cash=100,workerToCellar=true};
+        f=new Farm {land=2,cash=100};
         f.owns[Farm.Worker]=true;
         g=new Business(f,rules);
         f.plots[0].soil=Soil.Ripe;
@@ -54,7 +54,7 @@ static class BarrowTests
         check(g.WorkerTarget()==Farm.StoreJob,"Bez pieniędzy na sadzeniaki od razu oddaje plon");
 
         // Nobody digs for the player's sake only: what lies on the ground gets picked up without a drone.
-        f=new Farm {land=3,cash=100,workerToCellar=true,playerX=5,playerZ=0};
+        f=new Farm {land=3,cash=100,playerX=5,playerZ=0};
         f.owns[Farm.Worker]=true;
         g=new Business(f,rules);
         f.plots[1].soil=Soil.Ripe;
@@ -72,7 +72,7 @@ static class BarrowTests
 
         // The hired farmers follow the same rules, and a break does not strand their load.
         f=new Farm {workshop=true,steps=6,land=9,cash=9000};
-        f.owns[Farm.Olek]=true;
+        f.owns[Farm.Olek]=f.owns[Farm.Intake]=true;
         g=new Business(f,rules);
         foreach(var p in f.plots.Take(9)) p.soil=Soil.Ripe;
         int least=99, trips=0;
@@ -87,11 +87,24 @@ static class BarrowTests
         check(trips>3 && least>=25,"Olek też wraca dopiero z pełną taczką");
         for(int i=0;i<4000 && f.staffLoad[1]==0;i++) g.TickStaff(.05f,-1);
         int load=f.staffLoad[1], stock=f.CellarCount;
-        g.ToggleDevice(Farm.Olek);
+        g.ToggleBreak(Farm.Olek);
         g.TickStaff(.05f,-1);
         check(load>0 && f.staffLoad[1]==0 && f.CellarCount==stock+load && f.Valid(),"Na przerwie ładunek trafia do magazynu");
         f.staffLoad[2]=3;
         check(!f.Valid(),"Ładunek bez jakości nie przechodzi kontroli");
+
+        // Without a feeder the belt gets the crop first. With one, everything waits in the store.
+        foreach(bool feeder in new[]{false,true})
+        {
+            f=new Farm {workshop=true,steps=6,land=6,cash=9000,playerX=5,playerZ=0};
+            foreach(int id in new[]{Farm.Worker,Farm.Olek}) f.owns[id]=true;
+            f.owns[Farm.Intake]=feeder;
+            g=new Business(f,rules);
+            foreach(var p in f.plots.Take(6)) p.soil=Soil.Ripe;
+            for(int i=0;i<4000 && f.hopper+f.CellarCount<20;i++) { g.TickStaff(.05f,-1); if(i%40==0) g.WorkerAction(g.WorkerTarget()); }
+            check((feeder?f.CellarCount:f.hopper)>=20 && (feeder?f.hopper:f.CellarCount)==0 && f.Valid(),
+                feeder?"Z podajnikiem plon jedzie do magazynu":"Bez podajnika rolnicy sypią plon prosto do leja");
+        }
 
         Hands(rules,check);
     }
@@ -104,7 +117,7 @@ static class BarrowTests
             ("Maja i dron",new[]{Farm.Worker,Farm.Drone}),("Maja, narzędzia i dron",new[]{Farm.Worker,Farm.Tools,Farm.Drone}),
             ("wszystko naraz",new[]{Farm.Worker,Farm.Olek,Farm.Zosia,Farm.Tools,Farm.Drone,Farm.Lane,Farm.Sprinkler})})
         {
-            var f=new Farm {land=9,cash=9000,workerToCellar=true,playerX=5,playerZ=0};
+            var f=new Farm {land=9,cash=9000,playerX=5,playerZ=0};
             foreach(int id in ids) f.owns[id]=true;
             if(f.owns[Farm.Tools]) f.extra[Farm.Tools]=ids.Length>4?5:2;
             var g=new Business(f,rules);
@@ -114,7 +127,6 @@ static class BarrowTests
             for(int i=0;i<12000;i++)
             {
                 foreach(var p in f.loose) { p.vx=p.vy=p.vz=0; p.y=.25f; }
-                f.pestTimer=0;
                 g.Tick(.05f);
                 if(i%50==0) g.WorkerAction(g.WorkerTarget());
                 g.TickAgriculture(.05f,-1); g.TickStaff(.05f,-1);

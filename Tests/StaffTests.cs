@@ -43,13 +43,14 @@ static class StaffTests
             "Zmiana stanowiska działa od razu, a ulubiona praca idzie o połowę szybciej");
         float before=f.StaffPace(1);
         check(g.Improve(Farm.Olek) && f.StaffPace(1)>before,"Szkolenie przyspiesza pracownika");
-        check(g.ToggleDevice(Farm.Olek) && !f.Working(1) && f.PeopleAt(Post.Field)==4 && Restore(f).Valid(),"Przerwa wstrzymuje jedną osobę i zapisuje się");
+        check(g.ToggleBreak(Farm.Olek) && !f.Working(1) && f.PeopleAt(Post.Field)==4 && Restore(f).Valid(),"Przerwa wstrzymuje jedną osobę i zapisuje się");
         f.posts[2]=9;
         check(!f.Valid(),"Nieznane stanowisko w zapisie nie przechodzi kontroli");
     }
     static void Field(Rules rules, Action<bool,string> check)
     {
         var (f,g)=With(rules,Post.Field);
+        f.owns[Farm.Intake]=true;
         Work(g,60);
         check(f.plots.Take(3).All(p=>p.soil==Soil.Wet && p.enriched) && f.wagesToday==f.tasksDone[Hire(Post.Field)] && f.wagesToday==9,
             "Rolnik sam sadzi, podlewa i nawozi wszystkie grządki, a za każdą pracę dostaje 1 zł");
@@ -60,11 +61,7 @@ static class StaffTests
         check(g.staffJob[Hire(Post.Field)]>0,"Ogrodnik nie wchodzi na grządkę, przy której pracuje gracz");
         for(int i=0;i<4000 && f.rawStock.Empty;i++) g.TickStaff(.05f,-1);
         check(f.rawStock.count==crop && g.Grown==crop && f.Valid(),"Cały wykopany plon trafia do magazynu");
-        f.manualField[0]=true;
         foreach(var p in f.plots.Take(3)) p.soil=Soil.Ripe;
-        Work(g,60);
-        check(f.plots.Take(3).All(p=>p.soil==Soil.Ripe),"Pole w trybie ręcznym zostaje dla gracza");
-        f.manualField[0]=false;
         f.cash=0;
         Work(g,60);
         check(f.plots.Take(3).All(p=>p.soil!=Soil.Ripe) && f.cash==0 && f.Valid(),"Przy pustej kasie rolnik dalej zbiera plon, a farma nie ma długów");
@@ -84,14 +81,13 @@ static class StaffTests
         var g=new Business(f,rules);
         for(int i=0;i<4;i++) g.WorkerAction(g.WorkerTarget());
         check(f.plots[0].soil==Soil.Wet && f.plots[0].enriched && f.plots[1].soil==Soil.Grass && g.WorkerTarget()==1,"Maja kopie, sadzi, podlewa i nawozi jedną grządkę do końca, a potem idzie do następnej");
-        f.plots[2].soil=Soil.Wet; f.plots[2].pests=Farm.Swarm;
         g.WorkerAction(1);
         f.plots[0].soil=Soil.Ripe;
         check(g.WorkerTarget()==1,"Maja nie zawraca w pół drogi, gdy dojrzeje inna grządka");
         for(int i=0;i<3;i++) g.WorkerAction(g.WorkerTarget());
         check(g.WorkerTarget()==0 && g.WorkerAction(0) && f.workerLoad.count>=4,"Dojrzały plon jest ważniejszy od reszty pracy");
         while(g.WorkerTarget()==0) g.WorkerAction(0);
-        check(g.WorkerTarget()==2 && g.WorkerAction(2) && f.plots[2].pests==0,"Maja strząsa stonkę");
+        check(g.WorkerTarget()==2 && g.WorkerAction(2) && f.plots[2].soil==Soil.Dug,"Potem przychodzi kolej na ostatnią grządkę");
 
         // A long day with a full store, an empty till and other people around: there is always a next step.
         f=new Farm {workshop=true,steps=6,land=12,cash=0};
@@ -102,7 +98,6 @@ static class StaffTests
         int still=0, longest=0, clash=0;
         for(int i=0;i<36000;i++)
         {
-            f.pestTimer=0;
             g.Tick(.05f);
             g.TickStaff(.05f,-1);
             if(i%60==0) g.WorkerAction(g.WorkerTarget());
@@ -127,18 +122,20 @@ static class StaffTests
         // The hopper feeds itself. Bartek still earns his wage.
         (f,g)=With(rules,Post.Store);
         int bartek=Hire(Post.Store);
-        f.owns[Farm.Intake]=f.autoIntake=true;
-        f.peels=45;
+        f.owns[Farm.Intake]=true;
         FillStore(f);
         g.TickStaff(.05f,-1);
-        check(g.staffJob[bartek]==Business.SellBags,"Z podajnikiem do leja Bartek oddaje obierki");
+        check(g.staffJob[bartek]==Business.SellSpare,"Z podajnikiem do leja Bartek sprzedaje to, co się nie mieści");
         Work(g,60);
-        check(f.peels==5 && f.rawStock.count<=f.CellarLimit*4/5+Business.StaffLoad && f.rawSold>=10 && f.Valid(),"Potem sprzedaje nadwyżkę ziemniaków z pełnego magazynu");
+        check(f.rawStock.count<=f.CellarLimit*4/5+Business.StaffLoad && f.rawSold>=10 && f.Valid(),"W magazynie zostaje miejsce na następny zbiór");
         check(g.Helping(bartek) && g.staffAt[bartek]==Post.Field && f.plots.Take(3).Any(p=>p.soil!=Soil.Grass),"Gdy nie ma co nosić, pomaga na polu");
-        f.peels=30;
-        Work(g,20);
-        check(f.peels==0 && f.Valid(),"Na swoje stanowisko wraca sam, gdy pojawi się praca");
-        f.manualField[0]=true;
+        FillStore(f);
+        int crop=f.rawSold;
+        Work(g,40);
+        check(f.rawSold>crop && f.Valid(),"Na swoje stanowisko wraca sam, gdy pojawi się praca");
+        f.rawStock=default;
+        foreach(var p in f.plots.Take(3)) { p.Clear(); p.soil=Soil.Wet; p.enriched=true; p.growth=0; }
+        f.staffLoad[bartek]=f.staffGrades[bartek]=0;
         f.loose.Add(new Loose {item=new Tuber {id=f.nextId++,grade=90},x=5,y=.24f,z=-1});
         int stock=f.rawStock.count;
         Work(g,30);
@@ -194,15 +191,13 @@ static class StaffTests
         var f=new Farm {land=3,cash=100};
         f.owns[Farm.Drone]=true;
         var g=new Business(f,rules);
-        // One by the path to the stall, one on a bed that the player keeps for themselves, one inside the garage.
+        // One by the path to the stall, one inside the garage.
         f.loose.Add(new Loose {item=new Tuber {id=f.nextId++,grade=90},x=5,y=.24f,z=-1});
         for(int i=0;i<200;i++) g.TickAgriculture(.05f,-1);
         check(f.loose.Count==0 && f.rawStock.count==1 && f.Valid(),"Dron zbiera też ziemniaki leżące daleko od grządek");
-        f.manualField[0]=true;
-        f.loose.Add(new Loose {item=new Tuber {id=f.nextId++,grade=90},x=FieldLayout.X(0),y=.24f,z=FieldLayout.Z(0)});
         f.loose.Add(new Loose {item=new Tuber {id=f.nextId++,grade=90},x=0,y=.24f,z=4.5f});
         for(int i=0;i<200;i++) g.TickAgriculture(.05f,-1);
-        check(f.loose.Count==2,"Dron omija ręczne pole i wnętrze garażu");
+        check(f.loose.Count==1,"Dron omija wnętrze garażu");
     }
     static void Advice(Rules rules, Action<bool,string> check)
     {

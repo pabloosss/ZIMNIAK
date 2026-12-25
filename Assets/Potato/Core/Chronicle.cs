@@ -3,7 +3,7 @@ using System;
 namespace Potato
 {
     // Numbers worth remembering. The first ten add up over all farms, the rest describe the current one.
-    public enum Stat { Grown, RawSold, Packs, Money, Orders, Contracts, Beetles, Peels, Records, Trips,
+    public enum Stat { Grown, RawSold, Packs, Money, Orders, Contracts, Chances, Peels, Records, Trips,
         Machines, Motors, People, Drones, Beds, Flavors, Linked, Keepsakes, Stars }
 
     public sealed class Feat
@@ -26,20 +26,20 @@ namespace Potato
             new Feat("Pełna taśma","Postaw wszystkie sześć maszyn",Stat.Machines,6),
             new Feat("Chrup!","Sprzedaj pierwszą paczkę chipsów",Stat.Packs,1),
             new Feat("Tona szczęścia","Zbierz 1000 ziemniaków",Stat.Grown,1000),
-            new Feat("Postrach stonki","Przepędź 50 chrząszczy",Stat.Beetles,50),
+            new Feat("Łowca okazji","Złap 50 uciekinierów, olbrzymów i kretów",Stat.Chances,50),
             new Feat("Bez korby","Kup silniki do wszystkich maszyn",Stat.Motors,6),
             new Feat("Słowny dostawca","Zrealizuj 10 zamówień",Stat.Orders,10),
             new Feat("Karton za kartonem","Sprzedaj 1000 paczek",Stat.Packs,1000),
             new Feat("Pełna załoga","Zatrudnij pięć osób",Stat.People,5),
             new Feat("Miasto dzwoni","Wykonaj 10 umów z miastem",Stat.Contracts,10),
-            new Feat("Nic się nie marnuje","Oddaj 500 obierek",Stat.Peels,500),
+            new Feat("Nic się nie marnuje","Sprzedaj 500 obierek",Stat.Peels,500),
             new Feat("Oko do rekordów","Złap pięć rekordowych bulw",Stat.Records,5),
             new Feat("Stały kurs","Wyślij kierowcę do miasta 50 razy",Stat.Trips,50),
             new Feat("Ruch w powietrzu","Miej siedem dronów",Stat.Drones,7),
             new Feat("Kubki smakowe","Kup wszystkie przepisy",Stat.Flavors,5),
             new Feat("Pierwsze sto tysięcy","Zarób łącznie 100 000 zł",Stat.Money,100000),
-            new Feat("Po horyzont","Miej wszystkie 30 grządek",Stat.Beds,30),
-            new Feat("Dziesięć pól, jedna taśma","Podłącz wszystkie pola do taśmy",Stat.Linked,10),
+            new Feat("Po horyzont","Miej 30 grządek",Stat.Beds,30),
+            new Feat("Dziesięć pól, jedna taśma","Podłącz do taśmy dziesięć pól",Stat.Linked,10),
             new Feat("Spadek po dziadku","Znajdź dwanaście pamiątek",Stat.Keepsakes,12),
             new Feat("Chipsowy baron","Sprzedaj 10 000 paczek",Stat.Packs,10000),
             new Feat("Jeszcze raz od zera","Załóż nową farmę ze złotym ziemniakiem",Stat.Stars,1)
@@ -66,7 +66,7 @@ namespace Potato
                 case Stat.Money: return earned;
                 case Stat.Orders: return order;
                 case Stat.Contracts: return contractsDone;
-                case Stat.Beetles: return brushed;
+                case Stat.Chances: return chances;
                 case Stat.Peels: return peelsSold;
                 case Stat.Records: return records;
                 case Stat.Trips: return trips;

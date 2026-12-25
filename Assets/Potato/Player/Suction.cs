@@ -69,7 +69,7 @@ namespace Potato
             int got=yard.Suck(from,dir,f.PickupReach,f.StreamWidth,dt,out bool blocked);
             if(got>0) Swallow(got);
             if(aim && aim.kind==Kind.Prize) { Use(aim); handsBusy=true; return; }
-            if(aim && aim.kind==Kind.Keepsake) { Use(aim); handsBusy=true; return; }
+            if(aim && near && aim.kind==Kind.Keepsake) { Use(aim); handsBusy=true; return; }
             if(aim && (aim.kind==Kind.Cellar || aim.kind==Kind.Outbox)) { DrawFromChest(dt); return; }
             if(blocked) Complain(f.hand.count>=f.PailLimit?"Zbiornik jest pełny   •   PPM   Wystrzel":"W zbiorniku jest inny towar   •   PPM   Wystrzel");
             if(Chase(from,dir,dt)) return;
@@ -144,12 +144,11 @@ namespace Potato
         void Finish(int i,Soil soil)
         {
             var p=f.plots[i];
-            bool golden=p.golden, eaten=p.pests>0 && soil==Soil.Wet;
-            int first=f.loose.Count, saved=p.pests;
+            bool golden=p.golden;
+            int first=f.loose.Count;
             if(!game.Tend(i)) return;
             var at=yard.beds[i].transform.position+Vector3.up*.5f;
-            yard.BedImpact(i,eaten?Soil.Grass:soil);
-            if(eaten) { sound.Soil(); Pop(at,"+"+Zl(saved),good,22); return; }
+            yard.BedImpact(i,soil);
             switch(soil)
             {
                 case Soil.Grass: sound.Dig(); break;
@@ -201,11 +200,12 @@ namespace Potato
                 case Kind.Basket: place=Into.Basket; return true;
                 case Kind.Outbox: place=Into.Goods; return true;
                 case Kind.Board: place=Into.Town; return true;
+                case Kind.Truck: place=Into.Van; return true;
                 default: return false;
             }
         }
         Vector3 MouthOf(Into place,int index) => place==Into.Cellar?yard.CellarMouth:place==Into.Hopper?yard.HopperMouth:place==Into.Basket?yard.BasketMouth(index):
-            place==Into.Goods?yard.DepotMouth:place==Into.Town?yard.board.transform.position:yard.StallTop;
+            place==Into.Goods?yard.DepotMouth:place==Into.Town?yard.board.transform.position:place==Into.Van?yard.truck.transform.position:yard.StallTop;
         void ShootOut(Vector3 from,Vector3 dir,float dt)
         {
             if(f.hand.Empty) { if(Input.GetMouseButtonDown(1)) Complain("Zbiornik jest pusty   •   LPM   Wciągaj"); return; }
@@ -257,7 +257,8 @@ namespace Potato
                 case Into.Hopper: return raw?"Lej jest pełny":"Do leja trafiają surowe ziemniaki";
                 case Into.Basket: return raw?"Kosz jest pełny":"Do kosza trafiają surowe ziemniaki";
                 case Into.Goods: return "Skrzynia na towary jest pełna";
-                case Into.Town: return "Miasto czeka na paczki w smaku z umowy";
+                case Into.Town: return "Miasto kupuje tylko paczki chipsów";
+                case Into.Van: return f.TruckHome?"Auto jest pełne":"Auto jest w drodze";
                 default: return "";
             }
         }

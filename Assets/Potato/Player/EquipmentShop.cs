@@ -9,14 +9,14 @@ namespace Potato
     {
         // An upgrade is named by its icon: an equipment ID, LandCard, Icon.Level plus a level index, or Icon.Flavor plus a recipe.
         const int LandCard=8, FirstLevel=(int)Icon.Level, FirstFlavor=(int)Icon.Flavor;
-        // Pictures of machines that are no longer sold.
-        const int FeedIcon=10, SpadeIcon=24;
+        // The picture of a machine that is no longer sold.
+        const int FeedIcon=10;
         // Upgrades appear together with the chapters of the campaign,
         // so the tree never shows more than the player can make sense of.
         static readonly Dictionary<int,int> unlocks=Unlocks();
         static Dictionary<int,int> Unlocks()
         {
-            var list=new Dictionary<int,int> {{Farm.Surplus,1},{Farm.Silo,2},{Farm.Starch,3},{FirstLevel+Farm.Orders,3},{FirstLevel+Farm.NightShift,5}};
+            var list=new Dictionary<int,int> {{Farm.Surplus,1},{Farm.Silo,2},{FirstLevel+Farm.Orders,3},{FirstLevel+Farm.NightShift,5}};
             for(int i=0;i<Campaign.Count;i++)
             {
                 var m=Campaign.At(i);
@@ -41,13 +41,13 @@ namespace Potato
         string TitleOf(int key) => key==LandCard?"Nowa grządka":IsFlavor(key)?rules.flavors[key-FirstFlavor].label:
             key>=FirstLevel?rules.levels[key-FirstLevel].label:IsStation(key)?rules.recipes[key].station:rules.machines[key].label;
         string AboutOf(int key) => key==LandCard?"Kolejne miejsce na ziemniaki.":
-            IsFlavor(key)?key==FirstFlavor?"Klasyczne chipsy bez dodatkowych kosztów.":"Przyprawy: "+rules.flavors[key-FirstFlavor].spice+" zł za 5 szt.":
+            IsFlavor(key)?"Nowy smak. Każda paczka jest droższa.":
             key>=FirstLevel?rules.levels[key-FirstLevel].description:IsStation(key)?rules.recipes[key].description:rules.machines[key].description;
         string NeedOf(int key) => key==LandCard?"":IsFlavor(key)?f.steps<Farm.SaltStep?rules.recipes[Farm.SaltStep-1].station:"":
             key<FirstLevel?IsStation(key)?key>f.steps?rules.recipes[key-1].station:"":f.owns[key] && key!=Farm.Lane?"":game.MissingRequirement(key):
             f.steps<Farm.LevelStep(key-FirstLevel)?f.workshop?rules.recipes[Farm.LevelStep(key-FirstLevel)-1].station:"Garaż":"";
         bool CanBuy(int key) => RankOf(key)<MaxOf(key) && f.cash>=CostOf(key) && NeedOf(key)=="";
-        bool BuyCard(int key) => key==LandCard?game.BuyLand():IsFlavor(key)?game.ChooseFlavor(key-FirstFlavor):key>=FirstLevel?game.Raise(key-FirstLevel):
+        bool BuyCard(int key) => key==LandCard?game.BuyLand():IsFlavor(key)?game.BuyRecipe(key-FirstFlavor):key>=FirstLevel?game.Raise(key-FirstLevel):
             f.owns[key]?game.Improve(key):game.Purchase(key);
 
         // The one number that a level changes, in the words of the player.
@@ -56,7 +56,7 @@ namespace Potato
             string Seconds(float n) => "co "+n.ToString("0.#",digits)+" s";
             float pace=Farm.RateAt(key<FirstLevel && key>=0?key:Farm.Machines,level);
             if(key==LandCard) return level+(level==1?" grządka":level<5?" grządki":" grządek");
-            if(IsFlavor(key)) return Money(f.PackPrice(rules,100,key-FirstFlavor));
+            if(IsFlavor(key)) return Money(PackPriceWith(key-FirstFlavor,level>0));
             if(key>=FirstLevel)
                 switch(key-FirstLevel)
                 {
@@ -78,10 +78,9 @@ namespace Potato
                 case Farm.Width: return 2+level+" szt.";
                 case Farm.Golden: return Farm.GoldenStep*level+"%";
                 case Farm.Slices: return 100+10*level+" szt.";
-                case Farm.Thermostat: return level==0?"pełny koszt":"−"+10*level+"%";
             }
             if(Farm.IsHire(key)) return level==0?"brak":100+20*(level-1)+"%";
-            if(level==0) return key<Farm.Machines?"korba":key==Farm.Sprinkler?"ręcznie":key==Farm.Starch?"2 zł":"brak";
+            if(level==0) return key<Farm.Machines?"korba":key==Farm.Sprinkler?"ręcznie":key==Farm.Guard?"0%":"brak";
             if(key<Farm.Machines) return PerSecond(f.RowSize*pace*f.LineRate/rules.machines[key].seconds);
             switch(key)
             {
@@ -90,23 +89,31 @@ namespace Potato
                 case Farm.Bell: return Farm.BellSeconds(level)+" s";
                 case Farm.Intake: return PerSecond(f.HopperLimit/2/game.IntakeSeconds(level));
                 case Farm.Worker: return 100+20*(level-1)+"%";
-                case Farm.Courier: case Farm.Kiosk: return Seconds(rules.machines[key].seconds/pace);
+                case Farm.Courier: return Seconds(rules.machines[key].seconds/pace);
                 case Farm.Cargo: return 3*level+" szt.";
                 case Farm.Drone:
                     int flying=Mathf.Min(Farm.MaxCollectors,1+level/2);
                     return flying+" × "+(2+2*level)+" szt.";
-                case Farm.Guard: return Seconds(rules.machines[key].seconds/f.DroneRate/(1+.25f*(level-1)));
+                case Farm.Guard: return Farm.GuardShare(level)+"%";
                 case Farm.Driver: return 10+10*level+" szt., "+Seconds(rules.machines[Farm.Driver].seconds/(1+.15f*(level-1)));
-                case Farm.Starch: return 2+2*level+" zł";
                 case Farm.Surplus: return 10*level+" szt.";
                 default: return "działa";
             }
+        }
+        // The price of a packet without this recipe or with it, next to all the others.
+        double PackPriceWith(int recipe,bool known)
+        {
+            bool had=f.recipes[recipe];
+            f.recipes[recipe]=known;
+            double price=f.PackPrice(rules,100);
+            f.recipes[recipe]=had;
+            return price;
         }
         // What that number stands for.
         string Measure(int key)
         {
             if(key==LandCard) return "tyle grządek uprawiasz";
-            if(IsFlavor(key)) return "cena paczki o jakości 100";
+            if(IsFlavor(key)) return "cena każdej paczki chipsów";
             if(IsStation(key)) return "cena ziemniaka po tej maszynie";
             if(key<Farm.Machines) return "szybkość maszyny";
             if(key>=FirstLevel)
@@ -129,15 +136,12 @@ namespace Potato
                 case Farm.Lane: return "obsługuje taśma";
                 case Farm.Triple: return "na jeden obrót korby";
                 case Farm.Width: return "w każdym rzędzie na taśmie";
-                case Farm.Thermostat: return "kosztu oleju i prądu";
                 case Farm.Sprinkler: return "do szybkości wzrostu";
                 case Farm.Courier: return "zabiera całą skrzynię towarów";
-                case Farm.Kiosk: return "sprzedaje jedną paczkę";
                 case Farm.Cargo: return "na jeden lot";
                 case Farm.Drone: return "tyle dronów i tyle każdy unosi";
-                case Farm.Guard: return "przegania jednego chrząszcza";
+                case Farm.Guard: return "nagrody za okazję, której nie złapiesz";
                 case Farm.Driver: return "na jeden kurs";
-                case Farm.Starch: return "za 10 obierek";
                 case Farm.Surplus: return "ziemniaków na raz";
                 case Farm.Intake: return "wjeżdża do leja";
                 case Farm.Golden: return "grządek daje podwójny plon";
@@ -172,7 +176,7 @@ namespace Potato
             if(readyClock>0) return readyNow;
             readyClock=.4f;
             readyNow=0;
-            foreach(var node in nodes) if(Listed(node.key) && CanBuy(node.key) && !(IsFlavor(node.key) && f.recipes[node.key-FirstFlavor])) readyNow++;
+            foreach(var node in nodes) if(Listed(node.key) && CanBuy(node.key)) readyNow++;
             return readyNow;
         }
 
@@ -189,14 +193,11 @@ namespace Potato
         {
             switch(i)
             {
-                case Farm.Worker: return !f.workerToCellar && f.workshop?"Nosi plon do leja":f.Active(Farm.Lane)?"Wsypuje plon do kosza":"Nosi plon do skrzyni";
-                case Farm.Intake: return f.autoIntake?"Włączony":"Pauza";
-                case Farm.Courier: return !f.autoCourier?"Pauza":f.courierTimer==0?"Czeka na towar":
+                case Farm.Courier: return f.courierTimer==0?"Czeka na towar":
                     "Odbiór za "+Mathf.CeilToInt(game.CourierInterval-f.courierTimer)+" s";
-                case Farm.Driver: return DriverState();
-                case Farm.Hives: return f.Active(i)?"Wylot za "+Mathf.CeilToInt(Mathf.Max(0,f.BeeInterval(f.Rank(i))-f.beeTimer))+" s":"Pauza";
-                case Farm.Drone: case Farm.Guard: case Farm.Cargo: return f.Active(i)?FleetState(i):"Pauza";
-                default: return f.Active(i)?"Działa":"Pauza";
+                case Farm.Drone: return "W powietrzu "+game.FlyingDrones+" z "+f.Collectors;
+                case Farm.Cargo: return game.cargoSlot>=0?"Wozi do: "+Farm.Clients[f.contracts[game.cargoSlot].client]:"Czeka na paczki";
+                default: return "";
             }
         }
     }

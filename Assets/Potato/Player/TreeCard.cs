@@ -3,13 +3,9 @@ using static Potato.Models;
 
 namespace Potato
 {
-    // The card beside the chosen node: what it is, what the next level changes, the price,
-    // and the switches of a thing that works on its own.
+    // The card beside the chosen node: what it is, what the next level changes and the price.
     public sealed partial class Ranch
     {
-        static readonly string[] goodsNames={"Wszystko","Towar","Ziemniaki"};
-        // Things that can be paused.
-        static readonly int[] switched={Farm.Lane,Farm.Intake,Farm.Courier,Farm.Surplus,Farm.Kiosk,Farm.Starch,Farm.Drone,Farm.Guard,Farm.Cargo,Farm.Hives};
         const float CardWidth=336;
 
         // Right, left, below or above the node.
@@ -45,10 +41,11 @@ namespace Potato
         {
             var node=nodes[i];
             int key=node.key, rank=RankOf(key), max=MaxOf(key);
-            bool open=Unlocked(key), full=rank>=max, station=IsStation(key), flavor=IsFlavor(key), mine=flavor && f.recipes[key-FirstFlavor];
+            bool open=Unlocked(key), full=rank>=max, station=IsStation(key), flavor=IsFlavor(key);
             string need=open?NeedOf(key):"", gift=open && !station && max>1?Milestone(key,out int level):Nothing(out level);
             var tint=branchTints[node.branch];
-            float more=open?ExtraHeight(key):0, about=Mathf.CeilToInt(Paint.Width(AboutOf(key),15,false)/(CardWidth-44))*20;
+            bool person=open && rank>0 && (key==Farm.Driver || key==Farm.Worker || Farm.IsHire(key));
+            float more=person?54:0, about=Mathf.CeilToInt(Paint.Width(AboutOf(key),15,false)/(CardWidth-44))*20;
             float h=72+about+14+(open?92:0)+(gift!=""?28:0)+62+more;
 
             if(cardFor!=i) { cardFor=i; cardSide=BestSide(i,h); }
@@ -64,7 +61,7 @@ namespace Potato
             Paint.Box(x+12,y+9,48,48,cream,12);
             Symbol(key,x+13,y+10,46);
             Embossed(x+70,y+6,CardWidth-84,30,TitleOf(key),20,cream);
-            Text(x+70,y+33,CardWidth-84,22,!open?"zamknięte":station?"nowa maszyna przy taśmie":flavor?mine?"masz ten przepis":"przepis":
+            Text(x+70,y+33,CardWidth-84,22,!open?"zamknięte":station?"nowa maszyna przy taśmie":flavor?full?"masz ten przepis":"przepis":
                 key==LandCard?"masz "+rank+" z "+max:max==1?rank>0?"kupione":"kupujesz raz":rank==0?"jeszcze nie masz":"poziom "+rank+" z "+max,14.5f,new Color(1,.96f,.86f,.86f),true);
             float left=x+16, at=y+72;
             Paragraph(left,at,inner,about+6,AboutOf(key),15,soft);
@@ -73,7 +70,7 @@ namespace Potato
             if(open)
             {
                 // Now and after, in the biggest letters of the card.
-                string now=station?Money(f.MadePrice(rules,95)):flavor?Effect(key,1):Effect(key,rank), then=station?key==f.steps?Money(f.MadePrice(rules,95)+game.StationGain):"":flavor || full?"":Effect(key,rank+1);
+                string now=station?Money(f.MadePrice(rules,95)):Effect(key,rank), then=station?key==f.steps?Money(f.MadePrice(rules,95)+game.StationGain):"":full?"":Effect(key,rank+1);
                 Paint.Box(left,at,inner,84,Hex("F4E2B8"),12);
                 if(then=="") Text(left+8,at+12,inner-16,38,now,26,green,true,TextAnchor.MiddleCenter);
                 else
@@ -97,12 +94,11 @@ namespace Potato
 
             // The bottom row says what a click does.
             if(!open) Tag(left,at,inner,"Otworzy się w rozdziale "+(unlocks[key]+1),fold,soft);
-            else if(mine) { if(f.flavor==key-FirstFlavor) Tag(left,at,inner,"Ten smak teraz robisz",Hex("F6DC93"),bark); else Tag(left,at,inner,"Kliknij, żeby go produkować",yellow,bark); }
             else if(full) Tag(left,at,inner,max==1?"Kupione":"Najwyższy poziom",Hex("CFE3AF"),green);
             else if(need!="") Tag(left,at,inner,"Najpierw: "+need,Hex("E6D3AC"),brick);
             else if(CanBuy(key)) Tag(left,at,inner,"Kup za "+Zl(CostOf(key))+(max-rank>1 && rank>0?"   •   trzymaj, by kupować dalej":""),leaf,Color.white);
             else Savings(left,at,inner,50,CostOf(key));
-            if(open) Extras(key,left,at+60,inner);
+            if(person && Button(left,at+60,inner,44,"Praca i przerwy",true,button,Farm.Worker)) { ShowPage(StaffPage); sound.Click(); }
         }
         static string Nothing(out int level) { level=0; return ""; }
         static void Tag(float x,float y,float w,string label,Color color,Color text)
@@ -139,40 +135,6 @@ namespace Potato
         {
             if(!CanBuy(key)) { Savings(x,y,w,h-2,CostOf(key)); return; }
             if(Button(x,y,w,h,Zl(CostOf(key)),true,leaf) && BuyCard(key)) Purchased(key);
-        }
-
-        bool Switched(int key) => System.Array.IndexOf(switched,key)>=0;
-        float ExtraHeight(int key)
-        {
-            if(key==LandCard) return f.land>=3?54:0;
-            if(key<0 || key>=FirstLevel || !f.owns[key]) return 0;
-            return key==Farm.Driver?112:key==Farm.Worker || Farm.IsHire(key)?54:Switched(key)?54:0;
-        }
-        void Extras(int key,float x,float y,float w)
-        {
-            if(ExtraHeight(key)<=0) return;
-            if(key==LandCard)
-            {
-                if(Button(x,y,w,44,"Co sadzić na polach",true,button,(int)Icon.Level+Farm.Compost)) { ShowPage(FieldsPage); sound.Click(); }
-                return;
-            }
-            if(key==Farm.Driver)
-            {
-                Text(x,y-3,w,20,"Co wozi do miasta",13,soft,true,TextAnchor.MiddleCenter);
-                for(int i=0;i<goodsNames.Length;i++)
-                    if(Button(x+i*(w+4)/3,y+18,(w-8)/3,36,goodsNames[i],true,f.truckGoods==i?yellow:button) && game.ChooseGoods(i))
-                    { sound.Click(); Save(false); }
-                y+=60;
-            }
-            if(!Switched(key))
-            {
-                if(Button(x,y,w,44,"Praca i przerwy   (K)",true,button,Farm.Worker)) { ShowPage(StaffPage); sound.Click(); }
-                return;
-            }
-            bool on=key==Farm.Courier?f.autoCourier:key==Farm.Intake?f.autoIntake:f.Active(key);
-            Paint.Box(x,y,w,46,Hex("F4E2B8"),10);
-            Text(x+12,y,w-86,45,on?DeviceLabel(key):"Pauza",14.5f,on?green:soft,true);
-            if(Toggle(x+w-68,y+8,on) && game.ToggleDevice(key)) { sound.Click(); Save(false); }
         }
     }
 }

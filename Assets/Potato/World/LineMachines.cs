@@ -26,6 +26,7 @@ namespace Potato
         // A machine grows an extra mechanism once it has been improved twice.
         const int ShownRank=3;
         int shownFlavor=-1;
+        float nextFlavor;
         float handAngle, handTime;
         static float MachineX(int i) => BeltStart+Farm.Gate(i);
 
@@ -441,8 +442,10 @@ namespace Potato
         }
         void SalterView(Machine k)
         {
-            if(shownFlavor!=f.flavor)
+            // The line changes the flavour with every row. The colours follow at a calmer pace.
+            if(shownFlavor!=f.flavor && Time.time>=nextFlavor)
             {
+                nextFlavor=Time.time+1.6f;
                 shownFlavor=f.flavor;
                 string color=game.rules.flavors[f.flavor].color;
                 foreach(var paint in grainPaint) paint.sharedMaterial=m.Paint(f.flavor==0?Milk:color);

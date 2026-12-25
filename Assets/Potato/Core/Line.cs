@@ -44,8 +44,6 @@ namespace Potato
         // Each level adds a fifth of the base speed. Tuning scales the whole line.
         public float MachineRate(int i) => LevelRate(i)*LineRate*Boost;
         public float BeltSpeed => 1.3f*LineRate*Boost;
-        // Hundredths of a złoty for one packet. Every thermostat level saves a tenth of the oil.
-        public int OilCost => 4*(10-Rank(Thermostat));
 
         public int Queue(int machine)
         {
@@ -103,10 +101,7 @@ namespace Potato
 
     public sealed partial class Business
     {
-        // Rows that passed the fryer on a perfectly timed turn come out a little better.
-        const int GoldenFry=5;
         const float LongestStep=.05f, FlowMemory=4;
-        int golden;
         Row lastOut;
         public Row LastOut => lastOut;
         // Counters for effects. They only ever grow while the farm is loaded.
@@ -140,7 +135,13 @@ namespace Potato
         }
 
         // Materials for one step, in hundredths of a złoty: oil, seasoning or film.
-        int Materials(int machine) => machine==3?f.OilCost:machine==4?20*(1+rules.flavors[f.flavor].spice):machine==5?100:0;
+        int Materials(int machine)
+        {
+            if(machine!=4) return machine==3?40:machine==5?100:0;
+            int spice=1;
+            for(int i=0;i<Farm.FlavorCount;i++) if(f.recipes[i]) spice+=rules.flavors[i].spice;
+            return 20*spice;
+        }
         // Everything one potato uses up on its way through the machines that stand today.
         public double PieceCost
         {
@@ -215,12 +216,11 @@ namespace Potato
         }
 
         // Turning the crank passes rows that are already waiting. Returns how many.
-        public int Turn(int machine,int rows,bool perfect=false)
+        public int Turn(int machine,int rows)
         {
             if(machine<0 || machine>=Farm.Machines || rows<=0 || !f.Waiting(machine)) return 0;
             float before=f.work[machine];
             f.work[machine]=Math.Max(before,Math.Min(before+rows,f.Queue(machine)));
-            if(machine==3 && perfect) golden=Math.Min(golden+rows,(int)Math.Ceiling(f.work[3]));
             return (int)Math.Ceiling(f.work[machine]-before);
         }
 
@@ -287,7 +287,6 @@ namespace Potato
             }
             // Turns of the crank do not wait for the next delivery.
             for(int i=0;i<Farm.Machines;i++) if(f.work[i]>0 && f.Queue(i)==0) f.work[i]=0;
-            if(f.work[3]==0) golden=0;
             if(f.hopper==0 || ahead<Farm.Gap) return;
             int count=Math.Min(f.RowSize,f.hopper), quality=Share(ref f.hopperGrades,f.hopper,count);
             f.hopper-=count;
@@ -302,17 +301,17 @@ namespace Potato
             row.stage++;
             processed[machine]++;
             if(machine==1) f.peels=Math.Min(Farm.PeelLimit,f.peels+row.count);
-            if(machine==3 && golden>0) { golden--; row.quality=Math.Min(100,row.quality+GoldenFry); }
-            if(machine==4) row.flavor=f.flavor;
+            // The flavours take turns, so the chest fills with bags of every colour.
+            if(machine==4) row.flavor=NextFlavor();
             if((int)row.stage==f.steps) f.produced+=row.count;
             // Oil, seasoning and film are invoiced on use, even on credit.
             PaySmall(Materials(machine)*row.count);
             if(!f.owns[machine]) return;
             // Carry the rest of the last złoty across rows, midnight and reloads.
             int units=f.energyRemainder+row.count;
-            f.energyRemainder=units%f.UnitsPerZloty;
-            f.powerBill+=units/f.UnitsPerZloty;
-            Pay(units/f.UnitsPerZloty);
+            f.energyRemainder=units%Farm.UnitsPerZloty;
+            f.powerBill+=units/Farm.UnitsPerZloty;
+            Pay(units/Farm.UnitsPerZloty);
         }
 
         // Goods drop into the store. True when the whole row has left the belt.

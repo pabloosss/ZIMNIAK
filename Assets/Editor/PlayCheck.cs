@@ -26,7 +26,7 @@ namespace Potato.Editor
             Require(Array.FindAll(actors,t=>t.kind==Kind.Station).Length==6,"Niepoprawna liczba stanowisk");
             Require(Array.FindAll(actors,t=>t.kind==Kind.Plot).Length==Farm.MaxBeds,"Niepoprawna liczba grządek");
             Require(Array.FindAll(actors,t=>t.kind==Kind.Land).Length==1,"Brak tabliczki z nową grządką");
-            Require(Array.FindAll(actors,t=>t.kind==Kind.Board).Length==1 && Array.FindAll(actors,t=>t.kind==Kind.Peels).Length==1,"Brak tablicy miasta lub beczki na obierki");
+            Require(Array.FindAll(actors,t=>t.kind==Kind.Board).Length==1,"Brak tablicy miasta");
             Require(Array.FindAll(actors,t=>t.kind==Kind.Cellar).Length==1,"Brak skrzyni na plony");
             Require(Array.FindAll(actors,t=>t.kind==Kind.Hopper || t.kind==Kind.Outbox || t.kind==Kind.Prize).Length==3,"Brak leja, skrzyni na towary lub rekordowej bulwy");
             Physics.SyncTransforms();
@@ -39,7 +39,7 @@ namespace Potato.Editor
                         && hull.enabled!=rigid.isKinematic && t.index>0,"Błędna fizyka ziemniaka");
                     continue;
                 }
-                bool side=t.kind==Kind.Shop || t.kind==Kind.Sale || t.kind==Kind.Outbox || t.kind==Kind.Board;
+                bool side=t.kind==Kind.Sale || t.kind==Kind.Outbox || t.kind==Kind.Board;
                 Vector3 approach=side?Vector3.left:Vector3.back;
                 if(t.kind==Kind.Cellar) approach=Vector3.right;
                 Vector3 start=t.transform.position+approach*1.58f;
@@ -78,7 +78,7 @@ namespace Potato.Editor
             sample.slots[0].batch=new Batch(5);
             Require(sample.Upgrade(),"Błąd migracji poprzedniego zapisu");
             sample.owns[5]=true;
-            sample.autoCourier=sample.owns[Farm.Courier]=true;
+            sample.owns[Farm.Courier]=true;
             sample.workshop=true;
             sample.steps=Farm.Machines;
             sample.hopper=4;
@@ -92,7 +92,7 @@ namespace Potato.Editor
             sample.grip=new Tuber {id=sample.nextId++,grade=90};
             sample.loose.Add(new Loose {item=new Tuber {id=sample.nextId++,grade=100},y=1.1f,vz=3});
             var restored=JsonUtility.FromJson<Farm>(JsonUtility.ToJson(sample));
-            Require(restored.Valid() && restored.version==Farm.SaveVersion && restored.autoCourier &&
+            Require(restored.Valid() && restored.version==Farm.SaveVersion && restored.Active(Farm.Courier) &&
                 restored.CellarCount==100 && restored.CellarLimit==100 && restored.cash==sample.cash && restored.hand.count==4 &&
                 restored.grip.id==sample.grip.id && restored.loose.Count==1 && restored.loose[0].vz==3 &&
                 restored.hopper==4 && restored.line.Count==1 && restored.line[0].stage==Stage.Fried && restored.line[0].prize &&

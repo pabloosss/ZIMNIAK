@@ -42,7 +42,7 @@ namespace Potato
             cartTime=Mathf.Max(0,cartTime-dt);
             float run=Mathf.SmoothStep(0,1,1-Mathf.Abs(cartTime-1.6f)/1.6f);
             dispatchCart.position=new Vector3(8.63f,0,3.83f+run*2.7f);
-            pickupBeacon.sharedMaterial=m.Paint(cartTime>0 && Mathf.Sin(Time.time*16)>0?Milk:f.autoCourier?Gold:Red);
+            pickupBeacon.sharedMaterial=m.Paint(cartTime>0 && Mathf.Sin(Time.time*16)>0?Milk:Gold);
         }
     }
 }

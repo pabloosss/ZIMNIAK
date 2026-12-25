@@ -66,7 +66,7 @@ namespace Potato
                 m.Foliage(15,.33f,.27f,.105f,0,"35642C","7DA544"):m.Foliage(8,.2f,.42f,.08f,.7f,"4B7F33","A2C255");
             m.Piece(parent,clusters[key],m.LeafPaint,Vector3.zero);
         }
-        // Five-petalled flowers. Their paint follows the variety.
+        // Five-petalled flowers.
         MeshRenderer Bloom(Transform parent,Cluster layer,float height,float size,string tint)
         {
             int key=(int)layer;
@@ -139,7 +139,7 @@ namespace Potato
             }
             unit.localEulerAngles=Vector3.right*(task>0?18+Mathf.Sin(task*9)*13:0);
             Step(maja,walking,task>0,true,stride,task*9,delta);
-            BarrowView(majaBarrow,true,f.workerLoad.count,f.BarrowSize(0),walking,next>=0 && next<Farm.MaxBeds,delta);
+            BarrowView(majaBarrow,true,f.workerLoad.count,f.BarrowSize,walking,next>=0 && next<Farm.MaxBeds,delta);
             f.workerX=worker.position.x; f.workerZ=worker.position.z;
         }
         public void Refresh(Camera cam,float delta)

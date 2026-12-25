@@ -106,11 +106,11 @@ static class LaneTests
         }
         check(Flights(true)<Flights(false),"Z koszem przy polu dron zbiera szybciej");
 
-        // A pause keeps everything in place. The switch sits in the shop like the others.
+        // A pause keeps everything in place.
         f.hand=new Batch(8,90); b.LoadBasket(0);
         b.Tick(.02f);
         int left=f.InTransit;
-        b.ToggleDevice(Farm.Lane);
+        f.disabled[Farm.Lane]=true;
         for(int i=0;i<500;i++) b.Tick(.02f);
         check(f.InTransit==left && f.CellarCount==0 && !f.OnLane(0) && f.Valid() && Restore(f).Valid(),"Wyłączona taśma stoi razem z ładunkiem");
 

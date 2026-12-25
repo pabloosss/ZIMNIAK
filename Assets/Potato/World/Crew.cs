@@ -138,7 +138,6 @@ namespace Potato
                     var store=(crates,new Vector3(Handling.CellarX,0,Handling.CellarZ+.7f),false);
                     if(job==Business.FillHopper) return half?(new Vector3(-5.6f,0,4.5f),new Vector3(Handling.HopperX,0,Handling.LineZ),true):store;
                     if(job==Business.SellSpare) return half?(customer,stallTop,true):store;
-                    if(job==Business.SellBags) return half?(customer,stallTop,true):(new Vector3(-6.05f,0,3.7f),barrelModel.position,false);
                     if(job==Business.PickLoose)
                     {
                         var lost=game.LooseLot();
@@ -177,7 +176,7 @@ namespace Potato
                 Step(p.body,walking,busy,barrow,p.stride,p.work,dt);
                 SetVisible(p.load,place.carries);
                 if(game.staffDropped[i]>0) PourOut(BarrowTop(p.barrow),game.staffDrop[i],game.staffDropped[i]);
-                BarrowView(p.barrow,barrow,f.staffLoad[i],f.BarrowSize(0),walking,busy && game.staffAt[i]==Post.Field && game.staffJob[i]<Farm.MaxBeds,dt);
+                BarrowView(p.barrow,barrow,f.staffLoad[i],f.BarrowSize,walking,busy && game.staffAt[i]==Post.Field && game.staffJob[i]<Farm.MaxBeds,dt);
             }
         }
     }

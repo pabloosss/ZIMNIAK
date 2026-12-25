@@ -31,10 +31,8 @@ namespace Potato
             if(p.item.stage!=Stage.Raw || p.y<0 || p.y>1.8f ||
                 p.vx*p.vx+p.vy*p.vy+p.vz*p.vz>.09f) return false;
             if(workingBed>=0 && OnBed(p,workingBed,.1f)) return false;
-            // The garage belongs to the player. Outside, potatoes wait only around a manual field.
-            if(p.z>GarageDoor && Math.Abs(p.x)<7.5f) return false;
-            for(int i=0;i<f.Area;i++) if(!f.Automated(i) && OnBed(p,i,1)) return false;
-            return true;
+            // The garage belongs to the player.
+            return p.z<=GarageDoor || Math.Abs(p.x)>=7.5f;
         }
 
         public void TickAgriculture(float dt,int workingBed)

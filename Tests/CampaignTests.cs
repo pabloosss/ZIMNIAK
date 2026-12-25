@@ -59,12 +59,11 @@ static class CampaignTests
                     case Goal.Station: ok=b.BuildStation(); break;
                     case Goal.Goods: f.hand=new Batch(2,90,Stage.Washed); ok=b.Sell(); break;
                     case Goal.SellPacks: case Goal.Order: f.hand=new Batch(20,90,Stage.Packed); ok=b.Sell(); break;
-                    case Goal.Recipe: ok=b.ChooseFlavor(m.id); break;
+                    case Goal.Recipe: ok=b.BuyRecipe(m.id); break;
                     case Goal.Star: f.stars=1; break;
-                    case Goal.Peels: f.peels=30; ok=b.SellPeels(); break;
                     case Goal.Contract:
-                        b.TickContracts(.1f);
-                        f.Put(new Batch(20,90,Stage.Packed) {flavor=f.contracts[0].flavor});
+                        b.TickContracts();
+                        f.Put(new Batch(20,90,Stage.Packed));
                         ok=b.ShipContract(0);
                         f.Clear();
                         break;
@@ -90,7 +89,7 @@ static class CampaignTests
         for(var m=b.Advice();m!=null;m=b.Advice())
         {
             f.cash=Farm.MaxCash;
-            bool ok=m.goal==Goal.Land?b.BuyLand():m.goal==Goal.Recipe?b.ChooseFlavor(m.id):m.goal==Goal.Raise?b.Raise(m.id):
+            bool ok=m.goal==Goal.Land?b.BuyLand():m.goal==Goal.Recipe?b.BuyRecipe(m.id):m.goal==Goal.Raise?b.Raise(m.id):
                 f.owns[m.id]?b.Improve(m.id):b.Purchase(m.id);
             if(!ok || ++left>2000) throw new Exception("Porada bez pokrycia "+m.goal+" "+m.id);
         }

@@ -23,11 +23,9 @@ namespace Potato
             if(id>=0 && id<Machines) return id+1;
             switch(id)
             {
-                case Starch: return 2;
                 case Slices: return (int)Stage.Sliced;
-                case Thermostat: return 4;
-                case Premium: case Pallet: case Kiosk: case Cargo: case Fame: return Machines;
-                case Triple: case Intake: case Courier: case Width: case Depot: case Guard:
+                case Premium: case Pallet: case Cargo: case Fame: return Machines;
+                case Triple: case Intake: case Courier: case Width: case Depot:
                 case Bartek: case Kasia: return 1;   // The store keeper and the belt operator
                 default: return 0;
             }
@@ -45,16 +43,15 @@ namespace Potato
                 outStage>=0 && outStage<=Machines && (outCount==0 || outStage<=steps);
         }
 
-        // The buying station pays for every kind of goods. Packets have a price of their own,
-        // because fashion, orders and contracts apply to them alone.
-        public double GoodsPrice(Rules rules,Stage stage,int quality,int kind=0)
+        // The buying station pays for every kind of goods. Recipes raise the price of everything with a flavour.
+        public double GoodsPrice(Rules rules,Stage stage,int quality)
         {
-            if(stage==Stage.Packed) return PackPrice(rules,quality,kind);
+            if(stage==Stage.Packed) return PackPrice(rules,quality);
             if(stage==Stage.Raw) return RawPrice(rules,quality);
             double price=rules.products[(int)stage].price*(quality>=95?1.25:quality>=80?1.1:quality>=60?1:.7);
-            return (price+rules.flavors[kind].price)*PriceFactor*(kind>0 && kind==Trend?1.5:1);
+            return (price+(stage==Stage.Salted?RecipePrice(rules):0))*PriceFactor;
         }
-        public double MadePrice(Rules rules,int quality) => GoodsPrice(rules,Made,quality,flavor);
+        public double MadePrice(Rules rules,int quality) => GoodsPrice(rules,Made,quality);
 
         // Every lot that has been through a machine loses its separate potatoes.
         void SettleLots()
@@ -82,8 +79,6 @@ namespace Potato
             if(f.FullLine || f.cash<StationCost) return false;
             Invest(StationCost);
             f.steps++;
-            // The first machine needs potatoes, so Maja starts to bring them straight to the hopper.
-            if(!f.workshop) f.workerToCellar=f.autoIntake || f.owns[Farm.Lane];
             f.workshop=true;
             f.Bundle();
             return true;
@@ -95,7 +90,7 @@ namespace Potato
             {
                 if(f.FullLine) return 0;
                 double before=f.steps==0?f.RawPrice(rules,95):f.MadePrice(rules,95);
-                return f.GoodsPrice(rules,(Stage)(f.steps+1),95,f.flavor)-before-MaterialCost(f.steps);
+                return f.GoodsPrice(rules,(Stage)(f.steps+1),95)-before-MaterialCost(f.steps);
             }
         }
     }

@@ -58,7 +58,7 @@ namespace Potato
         static readonly float[] taskTime={8,10,7,10};
         const float HelpingHand=.6f, Patience=3;
         // The jobs of the store keeper. The first one ends when a machine takes it over, the rest never does.
-        public const int FillHopper=0, SellBags=1, SellSpare=2, PickLoose=3;
+        public const int FillHopper=0, SellSpare=1, PickLoose=2;
         // What everybody is doing right now: a bed, a machine or a store job. -1 means nothing to do.
         public readonly int[] staffJob=Array.ConvertAll(new int[Farm.Hires],i => -1);
         // The post where a person really works at the moment, the field when their own has no work.
@@ -96,7 +96,7 @@ namespace Potato
             {
                 Post own=f.PostOf(i);
                 // Nobody leaves the field with a load: it still goes where it belongs.
-                if(f.staffLoad[i]>0 && (!f.Working(i) || own!=Post.Field && staffAt[i]!=Post.Field)) EmptyBarrow(i,UnloadTarget(f.staffLoad[i],filledAt[i],i));
+                if(f.staffLoad[i]>0 && (!f.Working(i) || own!=Post.Field && staffAt[i]!=Post.Field)) EmptyBarrow(i,UnloadTarget(f.staffLoad[i],filledAt[i]));
                 if(!f.Working(i)) { staffJob[i]=-1; staffAt[i]=own; idle[i]=0; continue; }
                 // A helper empties the barrow first and then looks whether their own post has work again.
                 if(staffAt[i]!=own && staffJob[i]<0 && f.staffLoad[i]==0) staffAt[i]=own;
@@ -137,20 +137,18 @@ namespace Potato
         int JobAt(Post post,int hire,int workingBed) =>
             post==Post.Field?FieldJob(hire,workingBed):post==Post.Belt?BeltJob(hire):post==Post.Store?StoreJob():StallJob();
 
-        // Everything a bed may need, the most urgent first: harvest, potatoes on the ground, beetles, water, a new plant, fertilizer.
+        // Everything a bed may need, the most urgent first: harvest, potatoes on the ground, water, a new plant, fertilizer.
         const int Pickup=5, Harvest=6;
         bool BedNeedsWork(int i,out int rank)
         {
             rank=0;
             var p=f.plots[i];
-            if(!f.Automated(i)) return false;
             if(p.soil!=Soil.Ripe && Littered(i)) { rank=Pickup; return true; }
             switch(p.soil)
             {
                 case Soil.Ripe: rank=Harvest; return true;
                 case Soil.Planted: rank=3; return !f.owns[Farm.Sprinkler];
                 case Soil.Wet:
-                    if(p.pests>0 && !f.Active(Farm.Guard)) { rank=4; return true; }
                     rank=1;
                     return !p.enriched && p.growth<.8f && f.cash>=HarvestReserve+Farm.FeedPrice+StaffPay;
                 default: rank=2; return f.cash>=Farm.SeedPrice+StaffPay;
@@ -198,9 +196,8 @@ namespace Potato
         // Whatever has to be carried and has no machine yet. The hopper comes first, because the belt waits for it.
         int StoreJob()
         {
-            bool crop=f.workshop && !f.autoIntake && !f.rawStock.Empty && Intact(f.rawStock) && f.HopperFree>=Math.Min(StaffLoad,f.rawStock.count);
+            bool crop=f.workshop && !f.owns[Farm.Intake] && !f.rawStock.Empty && Intact(f.rawStock) && f.HopperFree>=Math.Min(StaffLoad,f.rawStock.count);
             if(crop) return FillHopper;
-            if(f.peels>=2*Farm.PeelBag && !f.Active(Farm.Starch)) return SellBags;
             if(SpareCrop>=StaffLoad) return SellSpare;
             return !f.Active(Farm.Drone) && LooseLot()!=null?PickLoose:-1;
         }
@@ -216,7 +213,6 @@ namespace Potato
                     if(count<=0) return false;
                     ToHopper(ref f.rawStock,count);
                     return true;
-                case SellBags: return SellPeels();
                 case SellSpare:
                     Batch crop=default;
                     if(SpareCrop<StaffLoad) return false;

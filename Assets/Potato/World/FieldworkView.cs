@@ -116,7 +116,7 @@ namespace Potato
                     beds[i].transform.localScale=new Vector3(1-.035f*pulse,1+.3f*pulse,1-.035f*pulse);
                 }
                 for(int j=0;j<3;j++) PaintRow(i,j,plot.soil==Soil.Grass?"8D9A4C":plot.soil>=Soil.Wet?"493029":"966141");
-                bool irrigation=f.Automated(i) && f.owns[Farm.Sprinkler] && plot.soil==Soil.Wet && plot.growth<.08f;
+                bool irrigation=f.owns[Farm.Sprinkler] && plot.soil==Soil.Wet && plot.growth<.08f;
                 if(irrigation) sprinklers[i].Rotate(0,dt*320,0);
                 for(int j=0;j<9;j++)
                 {

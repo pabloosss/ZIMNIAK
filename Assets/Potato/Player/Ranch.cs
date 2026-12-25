@@ -71,7 +71,7 @@ namespace Potato
             yard.BuildTrade();
             yard.BuildAssistance();
             courierPickup=yard.CourierDeparture;
-            intakeHold=0;
+            rescued=game.Rescued;
             sound=new Foley(eye.gameObject);
             yard.StartPhysics(body,sound);
             StopCrank();
@@ -192,23 +192,18 @@ namespace Potato
                 return;
             }
             if(Input.GetKeyDown(KeyCode.P)) { Pause(!paused); return; }
-            if(Input.GetKeyDown(KeyCode.K)) { StaffWindow(); return; }
             if(panel==Panel.Play && Input.GetKeyDown(KeyCode.Q)) { Open(Panel.Store); return; }
-            if(Input.GetKeyDown(KeyCode.J)) { Open(panel==Panel.Chronicle?Panel.Play:Panel.Chronicle); return; }
             if(panel==Panel.Found && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Space))) { Open(Panel.Play); return; }
             bool playing=panel==Panel.Play;
-            if(playing && Input.GetKeyDown(KeyCode.F9)) { Load(); return; }
-            if(playing && Input.GetKeyDown(KeyCode.F5)) Save(true);
             if(panel==Panel.Store && shopPage==TreePage) TreeTick(Mathf.Min(.1f,Time.unscaledDeltaTime));
             if(paused) return;
             if(playing) TipKeys();
-            if(playing && f.owns[Farm.Bell] && Input.GetKeyDown(KeyCode.B)) RingBell();
             float dt=Mathf.Min(.1f,Time.deltaTime);
             PopupsTick(dt);
             WatchMissions(dt);
             WatchChronicle(dt);
             game.Tick(dt);
-            WatchBeetles();
+            WatchGuard();
             yard.Work(dt);
             if(playing) Explore(dt);
             else yard.Animate(false,dt);
@@ -237,71 +232,67 @@ namespace Potato
             if(!f.grip.Present || game.Pocket()) return;
             game.Release(new Loose {x=f.playerX,y=.6f,z=f.playerZ-.5f});
         }
-        void Use(Target t)
+        // What the key does at a thing without a next level. False when nothing has happened.
+        bool Use(Target t)
         {
-            int i=t.index;
             switch(t.kind)
             {
-                case Kind.Truck: UseTruck(); break;
-                case Kind.Gate: case Kind.Station: BuyStation(); break;
-                case Kind.Board: UseBoard(); break;
-                case Kind.Peels:
-                    int peelings=f.peels, paid=f.cash;
-                    if(!game.SellPeels()) break;
-                    sound.Store();
-                    Notify("Rolnik zabrał "+(peelings-f.peels)+" obierek   +"+Zl(f.cash-paid));
-                    break;
+                case Kind.Sale: return SellChest();
+                case Kind.Outbox:
+                    if(!f.workshop) return false;
+                    Open(Panel.Goods);
+                    return true;
+                case Kind.Gate: case Kind.Station:
+                    if(Dear(game.StationCost) || t.kind==Kind.Station && t.index>f.steps) return false;
+                    return BuyStation();
                 case Kind.Land:
-                    if(!game.BuyLand()) break;
+                    if(Dear(game.LandCost) || !game.BuyLand()) return false;
                     sound.Fanfare();
                     Notify("Nowa grządka!   Masz "+Effect(LandCard,f.land));
+                    RefreshTips();
                     Save(false);
-                    break;
-                case Kind.Keepsake: PickUp(i); break;
-                case Kind.Vault: UseVault(); break;
-                case Kind.Bell: RingBell(); break;
+                    return true;
+                case Kind.Board:
+                    Open(Panel.Store);
+                    ShowPage(TownPage);
+                    return true;
+                case Kind.Keepsake: PickUp(t.index); return true;
+                case Kind.Vault: UseVault(); return true;
+                case Kind.Bell: return RingBell();
                 case Kind.Prize:
                     int bonus=game.CatchPrize();
-                    if(bonus==0) break;
+                    if(bonus==0) return false;
                     yard.Sparkle(t.transform.position,1);
                     sound.Fanfare();
-                    Pop(t.transform.position+Vector3.up*.3f,"+"+Zl(bonus),yellow,36);
-                    Notify("Rekordowa bulwa!   Kolekcjoner płaci   +"+Zl(bonus));
-                    break;
+                    Pop(t.transform.position+Vector3.up*.3f,"+"+Zl(bonus),yellow,40,Icon.Golden);
+                    return true;
+                default: return false;
             }
         }
-        string BellState() => f.Ringing?"Dzwoni jeszcze "+Mathf.CeilToInt(f.bellTime)+" s":f.bellRest>0?"Dzwon odpoczywa   "+Mathf.CeilToInt(f.bellRest)+" s":"Dzwon gotowy";
-        void RingBell()
+        // Says how much is missing.
+        bool Dear(int price)
         {
-            if(!game.Ring()) { Notify(BellState()); return; }
+            if(f.cash>=price) return false;
+            Notify("Brakuje "+Zl(price-f.cash));
+            sound.Deny();
+            return true;
+        }
+        bool RingBell()
+        {
+            if(!game.Ring()) { Notify(f.Ringing?"Dzwon już dzwoni":"Dzwon odpoczywa jeszcze "+Mathf.CeilToInt(f.bellRest)+" s"); return false; }
             sound.Bell();
             yard.RingBell();
             Notify("Wszyscy na pole!   Przez "+Farm.BellSeconds(f.Rank(Farm.Bell))+" s wszystko idzie dwa razy szybciej");
+            return true;
         }
-        (string label,float duration) Describe(Target t)
+        // The guard drone has caught something that the player was too late for.
+        int rescued;
+        void WatchGuard()
         {
-            if(!t) return ("",0);
-            int i=t.index;
-            if(t.kind==Kind.Gate) return f.cash>=rules.workshop?("Otwórz garaż z myjką   •   "+Zl(rules.workshop),.1f):
-                ("Garaż z myjką "+Zl(rules.workshop)+"   •   brakuje "+Zl(rules.workshop-f.cash),0);
-            if(t.kind==Kind.Station)
-            {
-                string name=rules.recipes[i].station;
-                if(i>f.steps) return (name+"   •   najpierw "+rules.recipes[f.steps].station.ToLower(),0);
-                return f.cash>=game.StationCost?("Postaw: "+name+"   •   "+Zl(game.StationCost),.1f):
-                    (name+" "+Zl(game.StationCost)+"   •   brakuje "+Zl(game.StationCost-f.cash),0);
-            }
-            if(t.kind==Kind.Land) return f.cash>=game.LandCost?("Kup grządkę   •   "+Zl(game.LandCost),.35f):
-                ("Nowa grządka "+Zl(game.LandCost)+"   •   brakuje "+Zl(game.LandCost-f.cash),0);
-            if(t.kind==Kind.Board) return ("Umowy z miastem",.15f);
-            if(t.kind==Kind.Peels) return game.PeelValue>0?("Oddaj obierki rolnikowi   "+f.peels+" szt.   +"+Zl(game.PeelValue),.25f):
-                ("Obierki   "+f.peels+" / "+Farm.PeelBag+(f.Active(Farm.Starch)?"   •   skrobiarnia pracuje":""),0);
-            if(t.kind==Kind.Prize) return ("Rekordowa bulwa!   +"+Zl(game.PrizeValue),.01f);
-            if(t.kind==Kind.Truck) return TruckLabel();
-            if(t.kind==Kind.Keepsake) return ("Podnieś: "+Keepsakes.At(i).name.ToLower(),.01f);
-            if(t.kind==Kind.Vault) return (game.CanOpenVault?"Otwórz piwnicę dziadka":f.vault?"Przeczytaj list z piwnicy":"Piwnica dziadka   •   pamiątki "+f.KeepsakeCount+" z "+Keepsakes.Count,.1f);
-            if(t.kind==Kind.Bell) return game.CanRing?("Zadzwoń   •   pole 2 × szybciej przez "+Farm.BellSeconds(f.Rank(Farm.Bell))+" s",.1f):(BellState(),0);
-            return ("",0);
+            if(game.Rescued==rescued) return;
+            rescued=game.Rescued;
+            sound.Coin(3);
+            Pop(yard.GuardSpot,"+"+Zl(game.ChanceWon),yellow,34,(Icon)Farm.Guard);
         }
     }
 }

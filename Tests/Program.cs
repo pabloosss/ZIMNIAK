@@ -85,7 +85,7 @@ Check(!f.Valid(),"Odrzucenie złej wersji");
 f=new Farm {workshop=true,steps=6,land=3,cash=900};
 b=new Business(f,rules);
 b.Purchase(Farm.Worker);
-f.workerToCellar=true;
+f.owns[Farm.Intake]=true;
 f.workerPaused=true;
 Check(b.WorkerTarget()<0 && !b.WorkerAction(0),"Wstrzymanie pracy");
 f.workerPaused=false;
@@ -103,7 +103,6 @@ Check(!b.Sell() && b.PourIn()==0,"Obowiązkowe wiadro");
 f=new Farm {workshop=true,steps=6,land=6,cash=30000};
 b=new Business(f,rules);
 for(int i=0;i<8;i++) b.Purchase(i);
-f.workerToCellar=false;
 int start=f.cash;
 int harvested=0, paid=0;
 for(int n=0;n<48000;n++)

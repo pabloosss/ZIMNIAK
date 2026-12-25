@@ -3,7 +3,7 @@ using System;
 using System.Linq;
 using System.Text.Json;
 
-// The drone fleet, beetles, contracts with the town and potato peels.
+// The drone fleet, contracts with the town and potato peels.
 static class DroneTests
 {
     static readonly JsonSerializerOptions Options=new() {IncludeFields=true,IgnoreReadOnlyProperties=true};
@@ -20,7 +20,7 @@ static class DroneTests
         check(boss.Maxed(Farm.Drone) && top.Collectors==Farm.MaxCollectors && top.Valid(),"Na ostatnim poziomie dronów lata pięć, a gra działa dalej");
 
         Fleet(rules,check);
-        Beetles(rules,check);
+        Guard(rules,check);
         Town(rules,check);
         Peels(rules,check);
     }
@@ -58,76 +58,72 @@ static class DroneTests
         check(Math.Abs(f.DroneRate/slow-1.45f)<.001f,"Drony z każdym poziomem latają też trochę szybciej");
     }
 
-    static void Beetles(Rules rules, Action<bool,string> check)
+    static void Guard(Rules rules, Action<bool,string> check)
     {
-        var f=Open(5);
-        var g=new Business(f,rules);
-        foreach(var p in f.plots.Take(5)) p.soil=Soil.Wet;
-        g.TickPests(500);
-        check(f.Swarms==0,"Na małej farmie nie ma stonki");
-        f=Open(6); g=new Business(f,rules);
-        foreach(var p in f.plots.Take(6)) p.soil=Soil.Wet;
-        g.TickPests(Farm.PestTime-1);
-        bool early=f.Swarms>0;
-        g.TickPests(1.1f);
-        int bed=g.attackedBed;
-        check(!early && f.Swarms==1 && f.Infested(bed) && f.CropSize(bed)==1 && f.YieldFor(bed,false)==4 && f.Valid() && Restore(f).Infested(bed),
-            "Od dwóch pól co minutę nadlatuje stonka i zjada trzy ziemniaki z jednej grządki");
-        int cash=f.cash;
-        check(g.Brush(bed) && !g.Brush(bed) && f.cash==cash+3 && f.CropSize(bed)==4 && f.brushed==3,
-            "Strząśnięcie ratuje cały plon i daje złotówkę za owada");
-        f.plots[bed].pests=3; f.plots[bed].growth=1; f.plots[bed].soil=Soil.Ripe;
-        check(!g.Brush(bed) && f.Valid() && g.Field(bed) && f.loose.Count==1 && f.plots[bed].pests==0,"Spóźniony ratunek to mniejszy zbiór");
-        f.plots[0].soil=Soil.Wet; f.plots[0].pests=3;
-        f.owns[Farm.Guard]=true;
-        g.TickDrones(rules.machines[Farm.Guard].seconds);
-        check(f.Swarms==0 && g.guardedBed==0 && f.brushed==6,"Dron strażnik przepędza stonkę sam");
-        f.plots[0].pests=4;
-        check(!f.Valid(),"Zbyt duży rój nie przechodzi walidacji");
+        // The player stands still and misses a mole. The guard brings a part of the prize.
+        int Missed(int level,out Farm f,out Business g)
+        {
+            f=Open(); g=new Business(f,rules);
+            if(level>0) { f.owns[Farm.Guard]=true; f.extra[Farm.Guard]=level-1; }
+            f.rawSold=9;
+            g.Begin(Chance.Giant);
+            int cash=f.cash;
+            bool early=false;
+            for(int i=0;i<1300 && g.chance!=Chance.None;i++) { early|=g.GuardComes && g.ChanceLeft>7; g.Tick(.05f); }
+            if(early || g.chance!=Chance.None) throw new Exception("Strażnik rusza za wcześnie");
+            return f.cash-cash;
+        }
+        int prize=new Func<int>(() => { var f=Open(); f.rawSold=9; var g=new Business(f,rules); g.Begin(Chance.Giant); return g.ChancePrize; })();
+        int none=Missed(0,out _,out var alone), some=Missed(1,out _,out var first), all=Missed(6,out var last,out var best);
+        check(none==0 && alone.Rescued==0 && some==prize*50/100 && first.Rescued==1 && first.ChanceWon==some && all==prize && best.Rescued==1 && last.chances==0 && last.Valid(),
+            "Dron strażnik łapie okazję, na którą gracz nie zdążył, i przynosi od połowy do całej nagrody");
+        check(Farm.GuardShare(0)==0 && Enumerable.Range(0,rules.machines[Farm.Guard].max).All(i=>Farm.GuardShare(i+1)>Farm.GuardShare(i)),"Każdy poziom strażnika daje większą część nagrody");
+        var rush=Open(); rush.owns[Farm.Guard]=true;
+        var shop=new Business(rush,rules);
+        shop.Begin(Chance.Rush);
+        for(int i=0;i<800;i++) { if(shop.GuardComes) throw new Exception("Strażnik na zakupach"); shop.Tick(.05f); if(shop.chance==Chance.None) break; }
+        check(shop.Rescued==0,"Szału zakupów strażnik nie rusza, bo tam sprzedaje gracz");
     }
 
     static void Town(Rules rules, Action<bool,string> check)
     {
         var f=new Farm();
         var g=new Business(f,rules);
-        g.TickContracts(1);
-        check(f.contracts.All(c=>c.Empty) && !g.ShipContract(0) && !g.SwapContract(0),"Przed otwarciem chipsowni miasto nie składa ofert");
+        g.TickContracts();
+        check(f.contracts.All(c=>c.Empty) && !g.ShipContract(0) && g.PacksFor(0)==0,"Przed otwarciem chipsowni miasto nie składa ofert");
         f=Open(); g=new Business(f,rules);
-        g.TickContracts(1);
-        check(f.contracts.All(c=>c.size>0 && c.flavor==0) && f.contracts.Select(c=>c.client).Distinct().Count()==3 &&
-            f.contracts[0].size==6 && f.contracts[2].size==12 && f.Valid(),"Trzech różnych klientów, każdy chce smaku, który znasz");
+        g.TickContracts();
+        check(f.contracts.All(c=>c.size>0) && f.contracts.Select(c=>c.client).Distinct().Count()==3 &&
+            f.contracts[0].size==6 && f.contracts[2].size==12 && f.Valid(),"Trzech różnych klientów czeka na paczki");
         int reward=g.ContractReward(0);
-        f.Put(new Batch(4,60,Stage.Packed));
-        f.hand=new Batch(5,60,Stage.Packed);
+        f.recipes[1]=f.recipes[2]=true;
+        check(g.ContractReward(0)>reward,"Każdy przepis podnosi też zapłatę z miasta");
+        reward=g.ContractReward(0);
+        f.Put(new Batch(3,60,Stage.Packed) {flavor=1});
+        f.Put(new Batch(1,60,Stage.Packed) {flavor=2});
+        f.hand=new Batch(4,60,Stage.Packed);
         double market=f.PackPrice(rules,90)*6;
         int cash=f.cash;
         check(reward>market && g.PacksFor(0)==6 && g.ShipContract(0) && f.cash==cash+reward && f.contractsDone==1 && f.sold==6 && f.orderDone==6 &&
-            f.hand.Empty && f.Stored()==3 && f.contracts[0].size==8 && f.contracts[0].done==0 && f.Valid(),
-            "Paczki z wiadra i skrzyni zamykają umowę drożej niż w skupie, a nadwyżka zostaje");
+            f.hand.Empty && f.DepotCount==2 && f.contracts[0].size==8 && f.contracts[0].done==0 && f.Valid(),
+            "Paczki każdego smaku ze zbiornika i skrzyni zamykają umowę drożej niż w skupie, a nadwyżka zostaje");
         g.ShipContract(0);
-        check(f.contracts[0].done==3 && Restore(f).contracts[0].done==3,"Częściowa dostawa czeka na resztę także po wczytaniu");
-        int refund=g.ContractRefund(0);
-        cash=f.cash;
-        check(refund>0 && g.SwapContract(0) && f.cash==cash+refund && f.contracts[0].done==0,"Zmiana oferty płaci za wysłane paczki jak skup");
-
-        f.recipes[1]=true; f.flavor=1;
-        g.TickContracts(Farm.Patience-1);
-        bool waits=f.contracts[0].flavor==0;
-        g.TickContracts(2);
-        check(waits && f.contracts[0].flavor==1 && f.Valid(),"Klient, którego smaku nie produkujesz, po czterech minutach zmienia zdanie");
+        check(f.contracts[0].done==2 && Restore(f).contracts[0].done==2,"Częściowa dostawa czeka na resztę także po wczytaniu");
+        f.contracts[0].client=99;
+        check(!f.Valid(),"Nieznany klient unieważnia zapis");
 
         f=Open(); g=new Business(f,rules);
-        g.TickContracts(1);
-        f.owns[Farm.Cargo]=true;
-        f.owns[Farm.Courier]=f.autoCourier=true;
-        f.Put(new Batch(5,90,Stage.Packed));
+        g.TickContracts();
+        f.owns[Farm.Cargo]=f.owns[Farm.Courier]=true;
+        f.recipes[1]=true;
+        f.Put(new Batch(4,90,Stage.Packed));
+        f.Put(new Batch(4,90,Stage.Packed) {flavor=1});
         g.TickDrones(rules.machines[Farm.Cargo].seconds);
-        check(f.contracts[0].done==3 && f.Stored()==2 && g.CargoFlights==1,"Dron dostawczy zabiera trzy paczki na poziomie 1");
-        f.outFlavor=1; f.recipes[1]=true;
-        g.TickDrones(60);
-        check(f.Stored(1)==2 && g.CargoFlights==1 && f.Valid(),"Paczki o innym smaku zostają w skrzyni");
-        f.contracts[0].flavor=3;
-        check(!f.Valid(),"Umowa na nieznany przepis unieważnia zapis");
+        check(f.contracts[0].done==3 && f.DepotCount==5 && g.CargoFlights==1,"Dron dostawczy zabiera trzy paczki na poziomie 1");
+        for(int i=0;i<6 && f.contractsDone==0;i++) g.TickDrones(rules.machines[Farm.Cargo].seconds);
+        check(f.contractsDone==1 && f.DepotCount==2 && f.Valid(),"Potem bierze paczki innego smaku i kończy umowę");
+        g.TickDrones(float.NaN); g.TickDrones(-1);
+        check(f.DepotCount==2 && f.Valid(),"Błędny czas nie rusza drona");
     }
 
     static void Peels(Rules rules, Action<bool,string> check)
@@ -138,16 +134,15 @@ static class DroneTests
         f.hand=new Batch(12);
         g.PourIn();
         g.Tick(20);
-        check(f.Queue(2)>0 && f.peels==12 && g.PeelValue==2,"Każdy obrany ziemniak zostawia obierkę");
+        check(f.Queue(2)>0 && f.peels==12,"Każdy obrany ziemniak zostawia obierkę");
         int cash=f.cash;
-        check(g.SellPeels() && !g.SellPeels() && f.cash==cash+2 && f.peels==2 && f.peelsSold==10 && f.Valid(),"Rolnik bierze pełne dziesiątki obierek");
-        f.owns[Farm.Starch]=true; f.extra[Farm.Starch]=1; f.peels=35;
-        cash=f.cash;
-        check(g.TickTrade(rules.machines[Farm.Starch].seconds)==18 && f.cash==cash+18 && f.peels==5 && g.StarchSales==1,
-            "Skrobiarnia na poziomie 2 płaci 6 zł za każdą dziesiątkę");
+        check(g.TickTrade(5)==0 && g.TickTrade(1.1f)==Farm.PeelPrice && g.TickTrade(60)==0 && f.cash==cash+Farm.PeelPrice && f.peels==2 && f.peelsSold==10 && g.PeelSales==1 && f.Valid(),
+            "Pełne worki obierek sprzedają się same, reszta czeka w beczce");
         f.peels=Farm.PeelLimit;
         f.hopper=1; f.hopperGrades=90; f.line.Clear();
         g.Tick(20);
         check(f.Queue(2)==1 && f.peels==Farm.PeelLimit && f.Valid(),"Pełna beczka nie blokuje obierania");
+        f.peelTimer=float.NaN;
+        check(!f.Valid(),"Uszkodzony zegar obierek nie przechodzi kontroli");
     }
 }

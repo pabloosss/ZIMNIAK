@@ -12,8 +12,8 @@ static class LevelTests
     public static void Run(Rules rules, Action<bool,string> check)
     {
         var active=Enumerable.Range(0,Farm.EquipmentCount).Where(Farm.ForSale).ToArray();
-        check(active.Length==38 && active.Select(i=>rules.machines[i].label).Distinct().Count()==38 &&
-            active.Count(i=>rules.machines[i].max>=4)==38,"38 ulepszeń, każde z wieloma poziomami");
+        check(active.Length==35 && active.Select(i=>rules.machines[i].label).Distinct().Count()==35 &&
+            active.Count(i=>rules.machines[i].max>=4)==35,"35 ulepszeń, każde z wieloma poziomami");
         var f=new Farm {workshop=true,steps=6,cash=1000,land=Farm.MaxBeds};
         var g=new Business(f,rules);
         check(!g.Purchase(Farm.Squad) && !g.Purchase(16) && !g.Purchase(12) && !g.Improve(Farm.Boots) && !g.Improve(-1) && !g.Improve(Farm.EquipmentCount) &&
@@ -39,7 +39,7 @@ static class LevelTests
         }
         check(paid && f.Valid(),"Każdy poziom jest droższy od poprzedniego, opłacony raz i kończy się na limicie");
         check(Restore(f).Valid() && Restore(f).extra.SequenceEqual(f.extra),"Maksymalne poziomy przechodzą przez zapis");
-        check(Math.Abs(f.WalkRate-1.6f)<.001f && Math.Abs(f.PickupReach-7.9f)<.001f && Math.Abs(f.StreamWidth-3.45f)<.001f && f.CellarLimit==900 && f.RowsPerTurn==5 && f.RowSize==6 && f.OilCost==20 && f.DroneLoad==22 &&
+        check(Math.Abs(f.WalkRate-1.6f)<.001f && Math.Abs(f.PickupReach-7.9f)<.001f && Math.Abs(f.StreamWidth-3.45f)<.001f && f.CellarLimit==900 && f.RowsPerTurn==5 && f.RowSize==6 && f.DroneLoad==22 &&
             Math.Abs(f.GrowthRate-2.8f)<.001f && Math.Abs(f.MachineRate(0)-5f)<.001f,"Najwyższe poziomy butów, odkurzacza, silosu, rąk, drona i pola");
 
         Automation(rules,active,check);
@@ -53,11 +53,11 @@ static class LevelTests
         // Thinner slices would add goods that nobody has harvested. BoostTests cover them.
         foreach(int i in active) if(i!=Farm.Slices && !g.Purchase(i)) throw new Exception("Zakup "+i);
         int spent=f.cash;
-        int gathered=0, sent=0, kiosk=0, town=0, peak=0, reloads=0;
+        int gathered=0, sent=0, town=0, peak=0, reloads=0;
         int ticksPerDay=(int)(Farm.Day/dt);
         for(int tick=0;tick<ticksPerDay*3;tick++)
         {
-            if(tick==ticksPerDay || tick==ticksPerDay+480) g.ToggleDevice(Farm.Drone);
+            if(tick==ticksPerDay || tick==ticksPerDay+480) f.disabled[Farm.Drone]=tick==ticksPerDay;
             if(tick==ticksPerDay+300 || tick==ticksPerDay*2)
             {
                 f=Restore(f);
@@ -75,9 +75,7 @@ static class LevelTests
             gathered+=g.grabs.Count;
             peak=Math.Max(peak,f.loose.Count);
             g.TickIntake(dt);
-            int before=g.KioskSales;
             g.TickTrade(dt);
-            kiosk+=g.KioskSales-before;
             if(g.TickCourier(dt)>0) sent++;
             g.TickDriver(dt);
             if(f.Everywhere()!=f.harvested || !f.Valid() || f.loose.Count>f.LooseLimit) throw new Exception("Bilans jednostek w kroku "+tick);
@@ -85,8 +83,8 @@ static class LevelTests
         town+=g.TownSales;
         check(reloads==2 && peak>0 && gathered>20 && f.xp==0,
             "Rolnicy, pauza dronów i wznowienie z zapisu przy wyłączonej Mai");
-        check(f.day==4 && kiosk>0 && sent>5 && f.sold>100 && f.cash>spent && town>5,
-            "Trzy dni bez obsługi od grządki do skupu, kiosku, kuriera i kierowcy, bilans sprawdzony co krok");
-        Console.WriteLine($"Farma bez gracza • 3 dni, zebrano {f.harvested}, w tym drony {gathered}, sprzedano {f.sold} paczek, w tym {kiosk} z kiosku. Odbiory kuriera {sent}. Wynik operacyjny {f.cash-spent} zł.");
+        check(f.day==4 && sent>5 && f.sold>100 && f.cash>spent && town>5,
+            "Trzy dni bez obsługi od grządki do skupu, kuriera i kierowcy, bilans sprawdzony co krok");
+        Console.WriteLine($"Farma bez gracza • 3 dni, zebrano {f.harvested}, w tym drony {gathered}, sprzedano {f.sold} paczek. Odbiory kuriera {sent}. Wynik operacyjny {f.cash-spent} zł.");
     }
 }

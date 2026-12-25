@@ -374,8 +374,8 @@ namespace Potato
             bool owned=f.workshop && f.owns[Farm.Intake];
             SetVisible(elevator,owned);
             if(!owned) return;
-            bool run=f.autoIntake && f.intakeTimer>0;
-            elevatorLamp.sharedMaterial=m.Paint(!f.autoIntake?Red:run?"90ED7D":Gold);
+            bool run=f.intakeTimer>0;
+            elevatorLamp.sharedMaterial=m.Paint(run?"90ED7D":Gold);
             for(int i=0;i<lifted.Length;i++)
             {
                 SetVisible(lifted[i],run);

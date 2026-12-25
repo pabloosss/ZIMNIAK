@@ -36,7 +36,7 @@ static class VacuumTests
 
         // Potatoes sold one by one bring as much as a whole tank at once.
         var f=Loaded(60,87); var g=new Business(f,rules);
-        double exact=f.GoodsPrice(rules,Stage.Raw,87,0)*60;
+        double exact=f.GoodsPrice(rules,Stage.Raw,87)*60;
         int cash=f.cash, shots=0;
         while(!f.hand.Empty) { g.Shoot(Into.Sale,1); shots++; if(shots>99) break; f.zeal=0; }
         check(shots==60 && Math.Abs(f.cash-cash-exact)<=1 && f.rawSold==60 && f.Valid() && Restore(f).change==f.change,"Sprzedaż po jednym ziemniaku nie gubi groszy");
@@ -87,11 +87,11 @@ static class VacuumTests
     static void Zeal(Rules rules,Action<bool,string> check)
     {
         var f=new Farm(); var g=new Business(f,rules);
-        double calm=f.GoodsPrice(rules,Stage.Raw,90,0);
+        double calm=f.GoodsPrice(rules,Stage.Raw,90);
         g.Cheer(-1); g.Cheer(float.NaN);
         check(f.zeal==0 && f.ZealStep==0 && f.ZealFactor==1,"Bez pracy nie ma serii");
         g.Cheer(5);
-        check(f.zeal==1 && f.ZealStep==Farm.ZealSteps && Math.Abs(f.GoodsPrice(rules,Stage.Raw,90,0)/calm-(1+Farm.ZealBonus*Farm.ZealSteps))<1e-6 && f.Valid(),"Pełna seria podnosi wszystkie ceny o połowę");
+        check(f.zeal==1 && f.ZealStep==Farm.ZealSteps && Math.Abs(f.GoodsPrice(rules,Stage.Raw,90)/calm-(1+Farm.ZealBonus*Farm.ZealSteps))<1e-6 && f.Valid(),"Pełna seria podnosi wszystkie ceny o połowę");
         Wait(g,6.5f);
         check(f.zeal==1 && !g.ZealCools,"Seria trzyma kilka sekund bez pracy");
         Wait(g,62);
@@ -166,7 +166,7 @@ static class VacuumTests
         check(hits==Business.MoleHits && f.hand.count==10-hits && f.cash==cash+prize && f.Valid(),"Trzy trafienia przeganiają kreta");
 
         f=Loaded(20); f.rawSold=9; f.Store((int)Stage.Packed,0,40,40*90); g=new Business(f,rules);
-        double each=f.GoodsPrice(rules,Stage.Raw,90,0);
+        double each=f.GoodsPrice(rules,Stage.Raw,90);
         int stock=g.StockQuote(out int count);
         g.Begin(Chance.Rush);
         cash=f.cash;

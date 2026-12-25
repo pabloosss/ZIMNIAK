@@ -59,15 +59,15 @@ MonoBehaviour:
   - label: "Ser i cebula"
     color: "D9A92B"
     cost: 42000
-    price: 6
-    spice: 2
+    price: 3
+    spice: 1
   - label: "Ostre chilli"
     color: "8E2431"
     cost: 180000
-    price: 11
-    spice: 4
+    price: 5
+    spice: 2
   - label: "Trufla"
     color: "5B4466"
     cost: 750000
-    price: 20
-    spice: 8
+    price: 9
+    spice: 4

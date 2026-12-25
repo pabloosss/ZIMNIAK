@@ -3,6 +3,8 @@ using static Potato.Models;
 
 namespace Potato
 {
+    // What lies over the world while playing. Every corner has one job: the goal on the left, money
+    // on the right, a chance on top and the tank at the bottom. Whatever has nothing to say is hidden.
     public sealed partial class Ranch
     {
         // The balance counts up to its new value, and each change pops up beside it.
@@ -71,90 +73,88 @@ namespace Potato
         {
             // Slides in from above. In a large window it sits on the bottom plank, away from the buttons.
             bool store=panel==Panel.Store || panel==Panel.Chronicle;
-            float wide=Mathf.Clamp(PromptWidth(Pieces(notice),17)+56,300,760), slide=Mathf.Clamp01(noticeLeft*5);
-            float top=store?height-43:(game!=null && game.chance!=Chance.None?100:20)-62*(1-slide);
+            float wide=Mathf.Clamp(PromptWidth(Pieces(notice),17)+56,260,760), slide=Mathf.Clamp01(noticeLeft*5);
+            float top=store?height-43:(game!=null && game.chance!=Chance.None?92:18)-62*(1-slide);
             // The plan under Tab fills the top of the view.
             if(!store && Input.GetKey(KeyCode.Tab)) top=height-56;
-            Card(width/2-wide/2,top,wide,store?36:46,store?ink:dark);
-            Prompt(width/2-wide/2+18,top,wide-36,store?35:45,notice,17,cream,true);
+            if(store) Card(width/2-wide/2,top,wide,36,ink); else Pill(width/2-wide/2,top,wide,44);
+            Prompt(width/2-wide/2+18,top,wide-36,store?35:43,notice,17,cream,true);
         }
-        // The next step: where to go and what to do there.
+        // The next step: where to go, which button to use and what will happen.
         (Target focus,string title) Guide()
         {
             bool raw=f.hand.stage==Stage.Raw;
-            if(f.workshop && f.Prize>=0 && InGarage) return (yard.prize,"Rekordowa bulwa na taśmie!   +"+Zl(game.PrizeValue));
+            if(f.workshop && f.Prize>=0 && InGarage) return (yard.prize,"LPM   Rekordowa bulwa!   +"+Zl(game.PrizeValue));
             if(f.workshop && InGarage && f.hand.Empty) { var job=LineJob(); if(job.focus) return job; }
-            if(f.hand.Empty && !GoalAffordable && goalNow!=null && goalNow.goal==Goal.Peels && game.PeelValue>0) return (yard.barrel,"Oddaj obierki rolnikowi");
-            if(f.hand.Empty && f.mission<Campaign.Count && GoalAffordable && (goalNow.goal==Goal.Land || goalNow.goal==Goal.Workshop || goalNow.goal==Goal.Station))
-                return (goalNow.goal==Goal.Workshop?yard.gate:goalNow.goal==Goal.Station?yard.stations[f.steps]:yard.landSign,MissionTitle(goalNow));
+            if(f.hand.Empty && GoalAffordable && f.mission<Campaign.Count && !InTree(goalNow))
+                return goalNow.goal==Goal.Land?(yard.landSign,"E   Kup grządkę"):goalNow.goal==Goal.Workshop?(yard.gate,"E   Otwórz garaż"):
+                    (yard.stations[f.steps],"E   Postaw: "+rules.recipes[f.steps].station);
             if(f.hand.Empty || raw && f.hand.count<f.PailLimit)
             {
                 var potato=yard.Closest(body.transform.position);
-                if(potato && (potato.transform.position-body.transform.position).sqrMagnitude<(f.hand.Empty?64:9)) return (potato,"Wciągnij ziemniaki");
+                if(potato && (potato.transform.position-body.transform.position).sqrMagnitude<(f.hand.Empty?64:9)) return (potato,"LPM   Wciągnij ziemniaki");
             }
             if(!f.hand.Empty && (f.hand.count>=f.PailLimit*.6f || !raw))
             {
-                if(!f.workshop) return (yard.sale,"Wystrzel ziemniaki w SKUP");
-                if(!raw && game.HandOffer>=0) return (yard.board,"Wystrzel paczki w tablicę MIASTO");
-                if(!raw) return (yard.sale,"Sprzedaj w SKUPIE   "+rules.products[(int)f.hand.stage].label);
-                if(game.PreviewPour()>0) return (yard.hopper,"Wystrzel ziemniaki do leja");
-                if(game.PreviewDeposit()>0) return (yard.cellar,"Wystrzel do skrzyni na plony");
-                return (yard.sale,"Lej i skrzynia pełne. Sprzedaj w SKUPIE");
+                if(!f.workshop) return (yard.sale,"PPM   Strzelaj w SKUP");
+                if(!raw && game.HandOffer>=0) return (yard.board,"PPM   Paczki dla miasta");
+                if(!raw) return (yard.sale,"PPM   Sprzedaj w SKUPIE");
+                if(game.PreviewPour()>0) return (yard.hopper,"PPM   Strzelaj do leja");
+                if(game.PreviewDeposit()>0) return (yard.cellar,"PPM   Do skrzyni na plony");
+                return (yard.sale,"PPM   Pełno. Sprzedaj w SKUPIE");
             }
             var task=LineJob();
             if(task.focus) return task;
-            if(game.DispatchQuote(out int ready)>0 && f.ChestWaits) return (yard.sale,"Sprzedaj towar ze skrzyni   × "+ready);
-            if(!f.rawStock.Empty && f.workshop && !f.autoIntake && f.HopperFree>0 && game.PreviewWithdrawal()>0) return (yard.cellar,"Wciągnij plony i zanieś do leja");
+            if(!f.rawStock.Empty && f.workshop && !f.owns[Farm.Intake] && f.HopperFree>0 && game.PreviewWithdrawal()>0) return (yard.cellar,"LPM   Weź plony do leja");
             int best=-1;
             float nearest=float.MaxValue;
             for(int i=0;i<f.Area;i++)
             {
-                if(f.HasFarmers && f.Automated(i) || !game.BedReady(i) || f.plots[i].soil==Soil.Wet) continue;
+                if(f.HasFarmers || !game.BedReady(i) || f.plots[i].soil==Soil.Wet) continue;
                 float d=(yard.beds[i].transform.position-body.transform.position).sqrMagnitude-(f.plots[i].soil==Soil.Ripe?60:0);
                 if(d<nearest) { nearest=d; best=i; }
             }
-            if(best<0) return (null,f.hand.Empty?"Wciągaj kopce z dzikimi ziemniakami":"");
+            if(best<0) return (null,f.hand.Empty && Learning?"LPM   Wciągaj kopce ziemi":"");
             var soil=f.plots[best].soil;
-            return (yard.beds[best],soil==Soil.Grass?"Przekop grządkę":soil==Soil.Dug?"Posadź ziemniaki":soil==Soil.Planted?"Podlej grządkę":"Zbierz plon");
+            return (yard.beds[best],soil==Soil.Grass?"LPM   Przekop grządkę":soil==Soil.Dug?"LPM   Posadź ziemniaki":soil==Soil.Planted?"LPM   Podlej grządkę":"LPM   Zbierz plon");
         }
         void Overlay()
         {
-            float cx=width/2,cy=height/2;
-            bool details=Input.GetKey(KeyCode.Tab);
-            if(details) PlanOverlay();
-            else
-            {
-                var guide=Guide();
-                CampaignPanel();
-                if(guide.title!="")
-                {
-                    // The step to take right now sits below the longer goal.
-                    float at=GoalBottom;
-                    Card(20,at,Mathf.Min(330,PromptWidth(Pieces(guide.title),16)+56),38,dark);
-                    Symbol(Icon.Goal,27,at+4,30);
-                    Prompt(62,at,280,37,guide.title,16,cream);
-                }
-                if(guide.focus && aim!=guide.focus) Pointer(guide.focus.transform.position,yellow,-1);
-                ChanceHud(cx);
-            }
-            Wallet();
-            if(details) { if(!f.workshop) TankCard(); OrderBoard(); PopupsHud(); return; }
-            TankCard();
+            float cx=width/2, cy=height/2;
+            if(Input.GetKey(KeyCode.Tab)) { PlanOverlay(); MoneySide(); OrderCard(); PopupsHud(); return; }
+            var guide=Guide();
+            GoalCard(guide.title);
+            if(guide.focus && aim!=guide.focus) Pointer(guide.focus.transform.position,yellow,-1);
+            ChanceHud(cx);
+            MoneySide();
+            if(game.CanRing) Bubble(yard.bell.transform.position+Vector3.up*1.5f,Farm.Bell);
             Sight(cx,cy);
             AimHud(cx,cy);
+            TankPill(cx);
             PopupsHud();
             // Once the player knows the basics, keep the bottom of the view clear.
             if(f.earned>120 || f.stars>0) return;
-            Card(cx-270,height-50,540,38,dark);
-            Prompt(cx-258,height-50,516,37,"LPM   Wciągaj    PPM   Wystrzel    WASD   Ruch    Shift   Bieg    Q   Ulepszenia    Tab   Plan    Esc   Menu",14,cream,true);
+            const string keys="LPM   Wciągaj     PPM   Strzelaj     Q   Ulepszenia     Esc   Menu";
+            float wide=PromptWidth(Pieces(keys),15)+40;
+            Pill(cx-wide/2,height-48,wide,36,.85f);
+            Prompt(cx-wide/2+20,height-48,wide-36,35,keys,15,cream);
         }
-        // The crosshair closes up in the stream and jumps with every shot.
+        // The crosshair closes up in the stream and jumps with every shot. A ring around it shows work in progress.
         void Sight(float cx,float cy)
         {
+            bool cranks=cranking>=0;
+            float done=cranks?Mathf.Max(.05f,crank.phase):!drawing?0:game.Grabbed?game.ChanceDone:workingBed>=0?bedWork[workingBed]/f.BedSeconds:0;
+            if(done>0)
+            {
+                float size=cranks?70+16*crank.speed:66;
+                var tint=!cranks?good:Color.Lerp(cream,heat[4],crank.speed);
+                Paint.Ring(cx-size/2-2,cy-size/2-2,size+4,1,Fade(line,.55f));
+                Paint.Ring(cx-size/2,cy-size/2,size,done,tint);
+            }
             float wide=drawing?13+3*Mathf.Sin(Time.time*30):shooting?25:19;
             bool hot=Takes(aim) && !f.hand.Empty;
             var color=hot?good:drawing?yellow:cream;
-            for(int i=0;i<4;i++)
+            if(!cranks) for(int i=0;i<4;i++)
             {
                 float a=i*Mathf.PI/2+(drawing?Time.time*7:Mathf.PI/4), x=cx+wide*Mathf.Cos(a), y=cy+wide*Mathf.Sin(a);
                 Paint.Box(x-4,y-4,8,8,Fade(line,.75f),4);
@@ -175,134 +175,126 @@ namespace Potato
             if(Mathf.Abs(x-width/2)<86 && y>height/2-60 && y<height/2+210) y=height/2-74;
             Marker(x,y+Mathf.Sin(Time.unscaledTime*4)*3,Mathf.RoundToInt(distance)+" m",x<=66?-1:x>=width-66?1:0,color,icon);
         }
-        // A bouncing price tag that points at the goal. Side is -1 or 1 when the goal is off screen.
+        // A bouncing tag that points at the goal. Side is -1 or 1 when the goal is off screen.
         static void Marker(float x,float y,string label,int side,Color color,int icon)
         {
-            Paint.Box(x-37,y-17,74,34,line,12);
-            Paint.Box(x-34,y-14,68,28,color,10);
-            if(side==0) { Paint.Box(x-5,y+14,10,10,line,5); Paint.Box(x-3,y+12,6,9,color,3); }
-            if(icon>=0) { Paint.Box(x-24,y-62,48,48,line,24); Paint.Box(x-21,y-59,42,42,color,21); Symbol(icon,x-19,y-57,38); }
+            Paint.Box(x-37,y-17,74,34,line,17);
+            Paint.Box(x-34,y-14,68,28,color,14);
+            if(side==0) { Paint.Box(x-6,y+13,12,12,line,6); Paint.Box(x-3.5f,y+11,7,10,color,3.5f); }
+            if(icon>=0) Token(icon,x-27,y-68,54,color);
             Text(x-30,y-15,60,29,(side<0?"‹ ":"")+label+(side>0?" ›":""),16,bark,true,TextAnchor.MiddleCenter);
         }
-        void Wallet()
+        // Something in the world waits for the player. Shows only when the player looks that way.
+        void Bubble(Vector3 at,int icon)
         {
+            Vector3 screen=eye.WorldToViewportPoint(at);
+            if(screen.z<2.5f || screen.z>34 || screen.x<.03f || screen.x>.97f || screen.y<.1f || screen.y>.9f) return;
+            float size=Mathf.Lerp(54,34,screen.z/34)+3*Mathf.Sin(Time.unscaledTime*5);
+            Token(icon,screen.x*width-size/2,(1-screen.y)*height-size/2,size,yellow);
+        }
+
+        // Money, the streak, purchases that wait and the bell, one under another on the right.
+        void MoneySide()
+        {
+            float right=width-16, y=16;
             string money=Zl(Mathf.Abs(shownCash-f.cash)<1?f.cash:Mathf.Round(shownCash));
-            float pop=cashPop>1.6f && cashChange>0?1+(cashPop-1.6f)*.5f:1, size=32*pop;
-            float wide=Mathf.Max(190,Paint.Width(money,32,true)+84), x=width-20-wide;
-            Card(x,18,wide,56,dark);
-            Symbol(Icon.Coin,x+8,23,46);
-            Text(x+58,19,wide-72,53,money,size,yellow,true,TextAnchor.MiddleRight);
-            ZealHud(width-20,82);
-            if(cashPop<=0 || cashChange==0) return;
-            bool gain=cashChange>0;
-            float alpha=Mathf.Clamp01(cashPop*1.6f), rise=8*Mathf.Clamp01((1.8f-cashPop)*5);
-            string change=(gain?"+":"−")+Zl(Mathf.Abs(cashChange));
-            float room=Paint.Width(change,20,true)+28, top=24+rise;
-            Paint.Box(x-room-6,top,room,34,Fade(line,alpha*.85f),12);
-            Text(x-room-6,top,room-13,33,change,20,Fade(gain?good:bad,alpha),true,TextAnchor.MiddleRight);
+            float jump=cashPop>1.6f && cashChange>0?(cashPop-1.6f)*5:0, wide=Mathf.Max(150,Paint.Width(money,33,true)+74), x=right-wide;
+            Pill(x+6,y,wide-6,52);
+            float coin=60+8*jump;
+            Symbol(Icon.Coin,x+24-coin/2,y+26-coin/2,coin);
+            Outlined(x+54,y-1,wide-70,53,money,33*(1+.1f*jump),yellow,TextAnchor.MiddleRight);
+            if(cashPop>0 && cashChange!=0)
+            {
+                bool gain=cashChange>0;
+                string change=(gain?"+":"−")+Zl(Mathf.Abs(cashChange));
+                float rise=8*Mathf.Clamp01((1.8f-cashPop)*5);
+                Outlined(x-212,y+4+rise,196,36,change,22,Fade(gain?good:bad,Mathf.Clamp01(cashPop*1.6f)),TextAnchor.MiddleRight);
+            }
+            y+=62;
+            if(f.zeal>.02f) y=Streak(right,y);
+            int ready=ReadyUpgrades();
+            if(ready>0)
+            {
+                // Upgrades are one key away wherever the player stands.
+                const float w=112;
+                float beat=2+2*Mathf.Sin(Time.unscaledTime*4);
+                Paint.Box(right-w-beat,y-beat,w+2*beat,42+2*beat,Fade(good,.45f),23);
+                Paint.Box(right-w,y,w,42,line,21);
+                Paint.Box(right-w+3,y+3,w-6,36,Hex("4E9A2B"),18);
+                Prompt(right-w+12,y,30,41,"Q",17,cream);
+                Symbol(Icon.Rise,right-w+43,y+6,30);
+                Text(right-w+74,y,30,41,ready.ToString(),21,Color.white,true);
+                y+=52;
+            }
+            if(!f.Ringing) return;
+            const float bell=112;
+            Pill(right-bell,y,bell,38);
+            Symbol(Farm.Bell,right-bell+6+2*Mathf.Sin(Time.time*22),y+3,32);
+            Bar(right-bell+42,y+13,56,12,f.bellTime/Farm.BellSeconds(f.Rank(Farm.Bell)),yellow);
         }
         static readonly Color[] heat={Hex("E0C7A0"),Hex("FFE07A"),Hex("FFC23C"),Hex("FF9E3D"),Hex("FF7440"),Hex("FF4B3E")};
-        // The streak: five steps of the bar, and by how much they raise all prices.
-        void ZealHud(float right,float y)
+        // The streak: a flame, by how much it raises all prices, and how much of it is left.
+        float Streak(float right,float y)
         {
-            const float w=248;
-            float x=right-w;
+            const float w=164;
+            float x=right-w, flame=38+(f.ZealStep>0?4*Mathf.Sin(Time.time*(5+2*f.ZealStep)):0);
             int step=f.ZealStep;
-            bool cools=game.ZealCools;
-            Card(x,y,w,46,dark);
-            float flame=30+(step>0?3*Mathf.Sin(Time.time*(5+2*step)):0);
-            Paint.Symbol((int)Icon.Flame,x+25-flame/2,y+23-flame/2,flame,new Color(1,1,1,step>0?1:.45f));
-            Text(x+46,y+3,110,20,step==Farm.ZealSteps?"SERIA MAX!":cools?"Seria stygnie":"Seria",14.5f,step>0?heat[step]:muted,true);
-            Text(x+140,y+2,96,24,"ceny  × "+f.ZealFactor.ToString("0.0",digits),16,heat[step],true,TextAnchor.MiddleRight);
+            bool blink=game.ZealCools && Mathf.Sin(Time.time*9)<0;
+            Pill(x,y,w,40);
+            Paint.Symbol((int)Icon.Flame,x+20-flame/2,y+18-flame/2,flame,new Color(1,1,1,step>0?1:.5f));
+            Text(x+42,y,58,39,"×"+f.ZealFactor.ToString("0.0",digits),19,heat[step],true);
             for(int i=0;i<Farm.ZealSteps;i++)
             {
-                float each=(w-60)/Farm.ZealSteps, part=Mathf.Clamp01(f.zeal*Farm.ZealSteps-i);
-                Paint.Box(x+46+i*each,y+26,each-3,11,line,5);
-                Paint.Box(x+47.5f+i*each,y+27.5f,each-6,8,track,4);
-                if(part>.03f) Paint.Box(x+47.5f+i*each,y+27.5f,Mathf.Max(6,(each-6)*part),8,cools && Mathf.Sin(Time.time*9)<0?muted:heat[i+1],4);
+                float part=Mathf.Clamp01(f.zeal*Farm.ZealSteps-i), at=x+92+i*12;
+                Paint.Box(at,y+10,9,20,track,4);
+                if(part>.03f) Paint.Box(at,y+30-20*part,9,20*part,blink?muted:heat[i+1],4);
             }
-            // Upgrades are one key away wherever the player stands.
-            int ready=ReadyUpgrades();
-            float beat=ready>0?1.4f+1.4f*Mathf.Sin(Time.unscaledTime*4):0, top=y+54;
-            if(ready>0) Paint.Box(x-beat,top-beat,w+2*beat,38+2*beat,Fade(good,.45f),14);
-            Card(x,top,w,38,ready>0?Hex("4E9A2B"):dark);
-            Prompt(x+10,top,ready>0?170:w-20,37,"Q   Ulepszenia",16.5f,cream);
-            if(ready>0) { Paint.Box(x+w-50,top+6,40,26,line,13); Text(x+w-50,top+6,40,25,ready.ToString(),17,yellow,true,TextAnchor.MiddleCenter); }
+            return y+50;
         }
         // Something worth chasing, on top of the view until it is caught or gone.
         void ChanceHud(float cx)
         {
             var kind=game.chance;
             if(kind==Chance.None) return;
-            string title=kind==Chance.Runner?"Złoty uciekinier!":kind==Chance.Giant?"Olbrzym w ziemi!":kind==Chance.Mole?"Kret kradnie ziemniaki!":"Szał zakupów!";
-            string hint=kind==Chance.Runner?"LPM   Trzymaj go w strumieniu":kind==Chance.Giant?"LPM   Ciągnij, aż wyskoczy":kind==Chance.Mole?"PPM   Strzelaj, gdy wystawi głowę":"PPM   Skup płaci Ci trzy razy więcej";
-            int icon=(int)Icon.Runner+(int)kind-1;
-            float age=game.ChanceTime-game.ChanceLeft, slide=1-Mathf.Clamp01(age*3), w=430, x=cx-w/2, y=16-96*slide;
-            var tint=game.ChanceLeft<8 && Mathf.Sin(Time.time*12)<0?bad:yellow;
-            Paint.Box(x-3,y-3,w+6,82,tint,17);
-            Card(x,y,w,76,dark);
-            Symbol(icon,x+8,y+6,62);
-            Text(x+78,y+5,220,30,title,20.5f,yellow,true);
-            Prompt(x+78,y+34,250,24,hint,14.5f,cream);
-            if(game.ChancePrize>0) Text(x+w-140,y+5,126,30,"+"+Zl(game.ChancePrize),20,good,true,TextAnchor.MiddleRight);
-            Text(x+w-90,y+34,76,24,Mathf.CeilToInt(game.ChanceLeft)+" s",16,tint,true,TextAnchor.MiddleRight);
-            Bar(x+78,y+59,w-92,11,game.ChanceDone>0?game.ChanceDone:game.ChanceLeft/game.ChanceTime,game.ChanceDone>0?good:yellow);
-            Pointer(yard.ChancePoint+Vector3.up*.3f,yellow,icon);
+            string title=kind==Chance.Runner?"Złoty uciekinier!":kind==Chance.Giant?"Olbrzym w ziemi!":kind==Chance.Mole?"Kret złodziej!":"Szał zakupów!";
+            string hint=kind==Chance.Runner?"LPM   Trzymaj go w strumieniu":kind==Chance.Giant?"LPM   Ciągnij, aż wyskoczy":kind==Chance.Mole?"PPM   Strzelaj, gdy wystawi głowę":"PPM   Skup płaci trzy razy więcej";
+            float age=game.ChanceTime-game.ChanceLeft, slide=1-Mathf.Clamp01(age*3), w=340, x=cx-w/2, y=12-100*slide;
+            bool hurry=game.ChanceLeft<8 && Mathf.Sin(Time.time*12)<0;
+            Pill(x+30,y+7,w-30,54);
+            Token((int)Icon.Runner+(int)kind-1,x,y,68,hurry?brick:yellow);
+            string prize=game.ChancePrize>0?"+"+Zl(game.ChancePrize):"× 3";
+            Outlined(x+78,y+6,152,34,title,19,cream);
+            Outlined(x+228,y+6,96,34,prize,19,good,TextAnchor.MiddleRight);
+            Bar(x+78,y+41,w-96,11,game.ChanceDone>0?game.ChanceDone:game.ChanceLeft/game.ChanceTime,game.ChanceDone>0?good:hurry?bad:yellow);
+            // The hint goes away for good after a few catches.
+            if(f.chances<4 && noticeLeft<=0) Hint(cx+15,y+68,hint);
+            Pointer(yard.ChancePoint+Vector3.up*.3f,yellow,(int)Icon.Runner+(int)kind-1);
         }
-        // The bell can be rung from anywhere. The bar shows how long it still rings or rests.
-        void BellCard(float y)
+        // What the vacuum holds. An empty one needs no label.
+        void TankPill(float cx)
         {
-            Card(20,y,300,40,f.Ringing?Hex("7A5410"):dark);
-            Symbol(Farm.Bell,28,y+4,32);
-            if(game.CanRing) { Prompt(66,y,276,39,"B   Zadzwoń na pole",15,yellow,true); return; }
-            Text(66,y,128,39,f.Ringing?"Pole 2 × szybciej":"Dzwon odpoczywa",15,f.Ringing?yellow:muted,true);
-            Bar(192,y+13,72,13,f.Ringing?f.bellTime/Farm.BellSeconds(f.Rank(Farm.Bell)):1-f.bellRest/Farm.BellRest,f.Ringing?yellow:track2);
-            Text(262,y,50,39,Mathf.CeilToInt(f.Ringing?f.bellTime:f.bellRest)+" s",14,f.Ringing?yellow:muted,true,TextAnchor.MiddleRight);
+            if(f.hand.Empty) return;
+            const float w=208;
+            bool full=f.hand.count>=f.PailLimit;
+            float x=cx-w/2+14, y=height-(f.earned>120 || f.stars>0?66:112)-(full?5*Mathf.Abs(Mathf.Sin(Time.time*6)):0);
+            float disc=62+(popRest>0?popRest*14:0);
+            Pill(x,y,w,48);
+            Token(f.hand.stage==Stage.Packed?(int)Icon.Flavor+f.hand.flavor:(int)Icon.Raw+(int)f.hand.stage,x-disc/2,y+24-disc/2,disc,full?bad:Hex("F6E3B4"));
+            Outlined(x+38,y+1,w-50,30,f.hand.count+" / "+f.PailLimit,21,full?bad:yellow,TextAnchor.MiddleCenter);
+            Bar(x+40,y+32,w-56,9,(float)f.hand.count/f.PailLimit,full?bad:yellow);
         }
-        static readonly Color track2=Hex("B99A6A");
-        // The tank in the bottom left corner.
-        void TankCard()
+        // Shown together with the plan: the next order and its prize.
+        void OrderCard()
         {
-            float y=height-92, part=(float)f.hand.count/f.PailLimit;
-            bool empty=f.hand.Empty, full=part>=1;
-            if(f.owns[Farm.Bell]) BellCard(y-48);
-            Card(20,y,300,74,dark);
-            if(full) Paint.Box(23,y+3,294,68,Fade(bad,.18f+.12f*Mathf.Sin(Time.time*7)),10);
-            float jump=popRest>0?popRest*9:0;
-            Symbol(empty?(int)Icon.Bucket:f.hand.stage==Stage.Packed?(int)Icon.Flavor+f.hand.flavor:(int)Icon.Raw+(int)f.hand.stage,28-jump/2,y+7-jump/2,60+jump);
-            Text(98,y+5,120,28,empty?"Zbiornik":rules.products[(int)f.hand.stage].label,17,cream,true);
-            Text(200,y+3,108,32,f.hand.count+" / "+f.PailLimit,21,full?bad:yellow,true,TextAnchor.MiddleRight);
-            Bar(98,y+40,210,18,part,full?bad:yellow);
-        }
-        void OrderBoard()
-        {
-            float x=width-330, y=height-106;
-            if(!f.FullLine) StationGoal(x,y);
-            else
-            {
-                int size=Farm.OrderSize(f.order);
-                Card(x,y,310,88,dark);
-                Symbol(Icon.Order,x+8,y+11,64);
-                Text(x+78,y+7,120,30,"Zamówienie "+(f.order+1),18,cream,true);
-                string reward="+"+Zl(f.OrderReward(f.order));
-                float wide=Mathf.Min(82,Paint.Width(reward,17,true));
-                Symbol(Icon.Coin,x+296-wide-27,y+10,24);
-                Text(x+296-wide,y+7,wide+2,30,reward,17,yellow,true);
-                Bar(x+78,y+42,218,16,(float)f.orderDone/size,yellow);
-                Text(x+78,y+59,218,23,f.orderDone+" / "+size+" paczek",14,muted,true);
-            }
-            float top=y;
-            void Seller(int id,string name)
-            {
-                if(!f.owns[id]) return;
-                top-=46;
-                Card(x,top,310,40,dark);
-                Symbol(id,x+9,top+3,34);
-                Text(x+50,top,80,39,name,15,cream,true);
-                Text(x+118,top,180,39,DeviceLabel(id),14,muted,true,TextAnchor.MiddleRight);
-            }
-            Seller(Farm.Courier,"Kurier");
-            Seller(Farm.Driver,"Kierowca");
+            if(!f.FullLine) return;
+            const float w=280;
+            float x=width-16-w, y=height-84;
+            int size=Farm.OrderSize(f.order);
+            Pill(x,y,w,60);
+            Symbol(Icon.Order,x+10,y+6,48);
+            Text(x+66,y+3,110,30,f.orderDone+" / "+size,18,cream,true);
+            Text(x+150,y+3,w-168,30,"+"+Zl(f.OrderReward(f.order)),18,yellow,true,TextAnchor.MiddleRight);
+            Bar(x+66,y+36,w-84,13,(float)f.orderDone/size,yellow);
         }
         static void Heading(int icon,float x,float y,string label)
         {
@@ -310,36 +302,6 @@ namespace Potato
             Text(x+40,y,210,38,label,22,bark,true);
         }
         static void Divider(float x,float y) => Paint.Box(x,y,250,2.4f,fold,1);
-        static void Row(float x,float y,string title,string value,Color color,int icon=-1)
-        {
-            if(icon>=0) Symbol(icon,x-2,y,26);
-            Text(x+(icon<0?0:30),y,150,26,title,15,soft,true);
-            Text(x+110,y,140,26,value,16,color,true,TextAnchor.MiddleRight);
-        }
-        void Ledger(float x,float y)
-        {
-            Heading((int)Icon.Chart,x,y,"Dzisiaj");
-            int result=f.income-f.expenses;
-            Row(x,y+44,"Przychody",Zl(f.income),bark);
-            Row(x,y+68,"Wydatki",Zl(f.expenses),bark);
-            Text(x,y+92,250,18,"w tym prąd "+Zl(f.powerBill),12,soft);
-            Paint.Box(x,y+114,250,40,Hex("F0D9A8"),9);
-            Text(x+11,y+114,100,39,"Wynik dnia",16,bark,true);
-            Text(x+110,y+114,130,39,(result>0?"+":"")+Zl(result),20,result<0?brick:Hex("3F7F24"),true,TextAnchor.MiddleRight);
-            Row(x,y+160,"Wyprodukowano",f.produced+" szt.",bark);
-            Row(x,y+184,"Sprzedane paczki",f.todaySold.ToString(),bark);
-            Row(x,y+208,"Najlepsza sztuka",Money(f.MadePrice(rules,100)),bark);
-            Row(x,y+232,"Płace",Zl(f.wagesToday),bark);
-            Divider(x,y+268);
-
-            Heading((int)Icon.Crate,x,y+276,"Zapasy");
-            Row(x,y+318,"Plony",f.CellarCount+" / "+f.CellarLimit,f.CellarCount>=f.CellarLimit?brick:bark,Farm.Silo);
-            Row(x,y+346,"Na taśmie",f.workshop?f.OnLine-f.DepotCount+" szt.":"—",bark,Farm.Width);
-            Row(x,y+374,"Towary",f.DepotCount+" / "+f.DepotLimit,f.DepotFree<=0?brick:bark,Farm.Depot);
-            int quote=game.DispatchQuote(out _);
-            Row(x,y+402,"Warte teraz","+"+Zl(quote),green,(int)Icon.Coin);
-            Paragraph(x,y+440,250,60,"Towary sprzedasz w czerwonym SKUPIE klawiszem F albo zrobią to za Ciebie pracownicy.",13.5f,soft);
-        }
         void PauseMenu()
         {
             float x=width/2-230,y=Mathf.Max(0,height/2-330);
@@ -348,10 +310,10 @@ namespace Potato
             x+=46; y+=136;
             if(Button(x,y,180,56,"Wróć",true,true,(int)Icon.Farm)) { Open(Panel.Play); return; }
             PauseButton(x+188,y,180,56,paused?"Wznów":"Pauza");
-            if(Button(x,y+66,180,50,"Zapisz (F5)",canSave,false,(int)Icon.Save)) Save(true);
-            if(Button(x+188,y+66,180,50,"Wczytaj (F9)",SaveGame.Exists(SaveGame.Slot),false,(int)Icon.Clock)) { Load(); return; }
+            if(Button(x,y+66,180,50,"Zapisz",canSave,false,(int)Icon.Save)) Save(true);
+            if(Button(x+188,y+66,180,50,"Wczytaj",SaveGame.Exists(SaveGame.Slot),false,(int)Icon.Clock)) { Load(); return; }
             if(Button(x,y+126,180,50,"Ustawienia",true,sprout,(int)Icon.Gear)) { sound.Click(); Open(Panel.Options); return; }
-            if(Button(x+188,y+126,180,50,"Kronika (J)",true,sprout,(int)Icon.Book)) { sound.Click(); Open(Panel.Chronicle); return; }
+            if(Button(x+188,y+126,180,50,"Kronika",true,sprout,(int)Icon.Book)) { sound.Click(); Open(Panel.Chronicle); return; }
             if(Button(x,y+186,368,50,"Zapisz i wróć do menu głównego",true,sprout,(int)Icon.Order))
             {
                 // A farm that cannot be saved stays on, so nothing is lost by a wrong click.

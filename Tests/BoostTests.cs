@@ -67,7 +67,7 @@ static class BoostTests
         game.Field(1);
         check(twice==2*plain && farm.loose.Count==twice && farm.harvested==twice && !farm.plots[1].golden && Restore(farm).Valid(),"Grządka z podwójnym plonem daje dwa razy więcej, a potem znowu jest zwykła");
         farm.levels[Farm.Compost]=10;
-        farm.plots[0]=new Plot {soil=Soil.Ripe,growth=1,golden=true,enriched=true,variety=2};
+        farm.plots[0]=new Plot {soil=Soil.Ripe,growth=1,golden=true,enriched=true};
         farm.loose.Clear(); farm.harvested=0;
         game.Field(0);
         bool apart=true;
@@ -76,22 +76,16 @@ static class BoostTests
             var a=farm.loose[i]; var b=farm.loose[j];
             apart&=Math.Abs(a.x-b.x)+Math.Abs(a.y-b.y)+Math.Abs(a.z-b.z)>.02f;
         }
-        check(farm.loose.Count==34 && apart && farm.loose.All(p=>Math.Abs(p.x-FieldLayout.X(0))<1 && Math.Abs(p.z-FieldLayout.Z(0))<.75f) && farm.Valid(),"34 ziemniaki z najlepszej grządki mają każdy własne miejsce");
+        check(farm.loose.Count==30 && apart && farm.loose.All(p=>Math.Abs(p.x-FieldLayout.X(0))<1 && Math.Abs(p.z-FieldLayout.Z(0))<.75f) && farm.Valid(),"30 ziemniaków z najlepszej grządki ma każdy własne miejsce");
         // Every farmer can take a golden crop home, whatever is already in the barrow.
-        bool room=true;
-        for(int v=0;v<3;v++)
-        {
-            farm.plantingPlan[0]=v;
-            room&=2*farm.YieldFor(0,true)<=farm.BarrowSize(0);
-        }
-        check(room && farm.BarrowSize(0)<=Farm.BarrowLimit,"Podwójny plon mieści się w taczce");
+        check(2*farm.YieldFor(true)<=farm.BarrowSize && farm.BarrowSize<=Farm.BarrowLimit,"Podwójny plon mieści się w taczce");
     }
 
     static void Bees(Rules rules,Action<bool,string> check)
     {
         var f=Ready(9);
         Give(f,Farm.Hives,1);
-        for(int i=0;i<9;i++) f.plots[i]=new Plot {soil=Soil.Wet,growth=i<3?.5f:i<6?.05f:.3f,variety=2};
+        for(int i=0;i<9;i++) f.plots[i]=new Plot {soil=Soil.Wet,growth=i<3?.5f:i<6?.05f:.3f};
         var g=new Business(f,rules);
         f.beeTimer=Farm.BeeSeconds-.05f;
         g.Tick(.1f);
@@ -162,15 +156,15 @@ static class BoostTests
     {
         var old=new Farm {version=20,workshop=true,steps=6,land=30,cash=500};
         Array.Resize(ref old.owns,75); Array.Resize(ref old.disabled,75); Array.Resize(ref old.extra,75);
-        Array.Resize(ref old.plots,30); Array.Resize(ref old.plantingPlan,10); Array.Resize(ref old.manualField,10);
+        Array.Resize(ref old.plots,30);
         Array.Resize(ref old.baskets,10); Array.Resize(ref old.basketGrades,10);
         Give(old,Farm.Lane,8); Give(old,Farm.Worker,10); Give(old,0,18);
-        for(int i=0;i<30;i++) old.plots[i]=new Plot {soil=Soil.Wet,growth=.01f*i,variety=i/3%3};
-        for(int i=0;i<10;i++) { old.plantingPlan[i]=i%3; old.manualField[i]=i==9; old.baskets[i]=i; old.basketGrades[i]=90*i; }
+        for(int i=0;i<30;i++) old.plots[i]=new Plot {soil=Soil.Wet,growth=.01f*i};
+        for(int i=0;i<10;i++) { old.baskets[i]=i; old.basketGrades[i]=90*i; }
         old.parcels.Add(new Parcel {field=9,count=5,grades=450,left=12});
         var f=Restore(old);
         check(f.Upgrade() && f.Upgrade() && f.Valid() && f.version==Farm.SaveVersion && f.land==30 && f.plots.Length==54 && f.baskets.Length==18 && f.plots[29].growth==.29f &&
-            f.plantingPlan[8]==2 && f.manualField[9] && f.baskets[9]==9 && f.parcels.Count==1 && f.Rank(Farm.Lane)==8 && f.Rank(0)==18,"Zapis z 0.9.1 z całą starą farmą otwiera się bez strat");
+            f.baskets[9]==9 && f.parcels.Count==1 && f.Rank(Farm.Lane)==8 && f.Rank(0)==18,"Zapis z 0.9.1 z całą starą farmą otwiera się bez strat");
         var g=new Business(f,rules);
         f.cash=Farm.MaxCash;
         check(g.BuyLand() && f.Fields==11 && g.Improve(Farm.Lane) && f.Linked==11 && g.Improve(0) && f.Valid(),"Po starej farmie można od razu kupić grządkę za płotem i podłączyć ją do taśmy");

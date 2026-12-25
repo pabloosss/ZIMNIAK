@@ -10,8 +10,6 @@ namespace Potato
         public const double TownBonus=1.2;
         // The van waits this long for more goods once something is on board.
         public const float LoadingTime=12;
-        public enum Goods { All, Products, Potatoes }
-        public int truckGoods;            // Which goods the driver may take.
         public int truckPacks, truckRaw, truckHalf;  // What is on board: packets, potatoes and goods from a shorter line.
         public double truckValue;         // What the town will pay for it.
         public float truckWait, truckTrip; // Seconds since the first piece, and the part of the trip behind the van.
@@ -20,17 +18,16 @@ namespace Potato
         public int TruckCount => truckPacks+truckRaw+truckHalf;
         public int TruckFree => TruckLoad-TruckCount;
         public bool TruckHome => truckTrip==0;
-        public bool DriverTakes(Goods what) => Active(Driver) && (truckGoods==0 || truckGoods==(int)what);
         // Somebody other than the player sells what lies in the chest.
-        public bool GoodsCollected => autoCourier || Active(Kiosk) || DriverTakes(Goods.Products) || PeopleAt(Post.Stall)>0;
+        public bool GoodsCollected => Active(Courier) || Active(Driver) || PeopleAt(Post.Stall)>0;
         // Goods the player should sell: all of them while nobody else does, later a heap that the driver cannot keep up with.
-        public bool ChestWaits => DepotCount>0 && (!GoodsCollected || !autoCourier && DepotCount>=Math.Max(80,4*TruckLoad));
+        public bool ChestWaits => DepotCount>0 && (!GoodsCollected || !Active(Courier) && DepotCount>=Math.Max(80,4*TruckLoad));
 
         bool DriverValid() =>
             truckPacks>=0 && truckRaw>=0 && truckHalf>=0 && (truckPacks==0 || FullLine) && (truckHalf==0 || workshop) && TruckCount<=TruckLoad &&
             truckValue>=0 && truckValue<MaxCash && (TruckCount>0 || truckValue==0) &&
-            truckGoods>=0 && truckGoods<=2 && truckWait>=0 && truckWait<3600 && truckTrip>=0 && truckTrip<1 &&
-            (owns[Driver] || TruckCount==0 && truckTrip==0 && truckGoods==0);
+            truckWait>=0 && truckWait<3600 && truckTrip>=0 && truckTrip<1 &&
+            (owns[Driver] || TruckCount==0 && truckTrip==0);
     }
 
     public sealed partial class Business
@@ -43,13 +40,6 @@ namespace Potato
         public float TripTime => rules.machines[Farm.Driver].seconds/(1+.15f*f.Rank(Farm.Truck));
         public int TruckQuote => f.TruckCount==0?0:
             (int)Math.Min(Farm.MaxCash/2,Math.Round(f.truckValue)+f.BonusAt(f.truckPacks)+f.PalletBonus*Pallets(f.truckPacks));
-
-        public bool ChooseGoods(int goods)
-        {
-            if(!f.owns[Farm.Driver] || goods<0 || goods>2) return false;
-            f.truckGoods=goods;
-            return true;
-        }
 
         // Returns the money brought by a sale in the town, or zero.
         public int TickDriver(float dt)
@@ -102,7 +92,6 @@ namespace Potato
         {
             for(int i=0;i<f.DepotKinds;i++)
             {
-                if(!f.DriverTakes(f.DepotLot(i).stage==Stage.Raw?Farm.Goods.Potatoes:Farm.Goods.Products)) continue;
                 int count=Math.Min(f.TruckFree,Spare(i));
                 if(count<=0) continue;
                 Stow(f.TakeLot(i,count));
@@ -110,7 +99,7 @@ namespace Potato
                 return;
             }
             int extra=f.rawStock.count-f.RawKept;
-            if(!f.DriverTakes(Farm.Goods.Potatoes) || extra<=0 || !Intact(f.rawStock) || f.rawStock.stage!=Stage.Raw) return;
+            if(extra<=0 || !Intact(f.rawStock) || f.rawStock.stage!=Stage.Raw) return;
             Batch crop=default;
             Pour(ref f.rawStock,ref crop,Math.Min(extra,f.TruckFree));
             Stow(crop);
@@ -119,7 +108,7 @@ namespace Potato
         int Spare(int kind)
         {
             var lot=f.DepotLot(kind);
-            if(!IsPacks(lot) || !f.Active(Farm.Cargo) || !Array.Exists(f.contracts,c => !c.Empty && c.flavor==lot.flavor)) return lot.count;
+            if(!IsPacks(lot) || !f.Active(Farm.Cargo) || PacksLot!=kind) return lot.count;
             return Math.Max(0,lot.count-Math.Min(Farm.Capacity,f.CargoLoad));
         }
         void Stow(Batch goods)
@@ -127,34 +116,11 @@ namespace Potato
             if(goods.stage==Stage.Packed) f.truckPacks+=goods.count;
             else if(goods.stage==Stage.Raw) f.truckRaw+=goods.count;
             else f.truckHalf+=goods.count;
-            f.truckValue+=Farm.TownBonus*f.GoodsPrice(rules,goods.stage,goods.quality,goods.flavor)*goods.count;
+            f.truckValue+=Farm.TownBonus*f.GoodsPrice(rules,goods.stage,goods.quality)*goods.count;
             TruckLoaded+=goods.count;
         }
 
-        // The player can load the van too, straight from the pail.
-        public int PreviewLoad()
-        {
-            if(!f.owns[Farm.Driver] || !f.TruckHome || f.grip.Present || !f.carrying) return 0;
-            bool fits=ReadyToShip(f.hand) || Intact(f.hand);
-            return fits?Math.Min(f.hand.count,f.TruckFree):0;
-        }
-        public int LoadFromPail()
-        {
-            int count=PreviewLoad();
-            if(count==0) return 0;
-            if(f.hand.stage==Stage.Raw)
-            {
-                Batch crop=default;
-                Pour(ref f.hand,ref crop,count);
-                Stow(crop);
-            }
-            else
-            {
-                Stow(new Batch(count,f.hand.quality,f.hand.stage) {flavor=f.hand.flavor});
-                f.hand.count-=count;
-                if(f.hand.count==0) f.hand=default;
-            }
-            return count;
-        }
+        // The player can load the van too, straight from the vacuum.
+        int PreviewLoad() => f.owns[Farm.Driver] && f.TruckHome && (ReadyToShip(f.hand) || Intact(f.hand))?Math.Min(f.hand.count,f.TruckFree):0;
     }
 }

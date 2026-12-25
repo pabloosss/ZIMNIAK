@@ -3,55 +3,57 @@ using static Potato.Models;
 
 namespace Potato
 {
-    // Work at the belt: pouring potatoes in, turning the cranks and taking the packets out.
+    // Work at the belt: turning the cranks, buying motors, and the record potato on its way.
     public sealed partial class Ranch
     {
+        const int CrankLabel=2;         // All turns of one go share a label that counts up.
         readonly Crank crank=new Crank();
-        int cranking=-1, crankTurns, crankRows;
-        float crankPop;
-        Crank.Beat lastBeat;
+        int cranking=-1, crankTurns, crankSum;
         bool InGarage => body.transform.position.z>2.6f && Mathf.Abs(body.transform.position.x)<7.4f;
+        // The machine under the crosshair, or -1.
+        int MachineHere => aim && near && aim.kind==Kind.Station && aim.index<f.steps?aim.index:-1;
 
         void StopCrank()
         {
             cranking=-1;
             crank.Stop();
         }
-        // Looking away from the machine lets go of the crank.
-        void WatchCrank()
+        // Turns for as long as the left button is held, faster and faster. Looking away lets go of the crank.
+        void CrankTick(float dt)
         {
-            crankPop=Mathf.Max(0,crankPop-Time.deltaTime);
-            if(cranking>=0 && (!aim || aim.kind!=Kind.Station || aim.index!=cranking)) StopCrank();
-        }
-        void CrankInput(float dt,bool tap,bool held)
-        {
-            int i=aim.index;
-            if(!f.workshop || cranking!=i && !tap && !held) return;
-            if(cranking!=i) { StopCrank(); cranking=i; }
-            bool good=crank.Green;
-            int rows=crank.Step(dt,tap,held,f.RowsPerTurn);
-            if(crank.beat!=Crank.Beat.None)
+            int i=MachineHere;
+            bool held=i>=0 && handsBusy && Input.GetMouseButton(0);
+            if(cranking!=i && (cranking>=0 || held)) StopCrank();
+            if(cranking<0)
             {
-                lastBeat=crank.beat;
-                crankPop=.55f;
-                if(crank.beat!=Crank.Beat.Start) crankTurns++;
-                crankRows=rows>0?game.Turn(i,rows,crank.beat==Crank.Beat.Good && good):0;
-                if(crankRows>0) sound.Work(i);
-                else if(crank.beat!=Crank.Beat.Miss) sound.Click();
-                if(crank.beat==Crank.Beat.Good && crank.combo%Crank.ComboStep==0 && crank.combo<=Crank.ComboStep*Crank.MostExtra)
-                    yard.Sparkle(yard.CrankHandle(i),.55f);
+                if(!held) return;
+                cranking=i;
+                crankSum=0;
             }
-            if(crank.running) yard.CrankPose(i,360*(crankTurns%360+crank.phase));
+            int turns=crank.Step(dt,held);
+            if(!held && crank.speed<=0) { StopCrank(); return; }
+            for(;turns>0;turns--)
+            {
+                crankTurns++;
+                int rows=game.Turn(i,f.RowsPerTurn);
+                if(rows==0) { sound.Click(); continue; }
+                sound.Work(i);
+                crankSum+=rows*f.RowSize;
+                Pop(yard.CrankHandle(i)+Vector3.up*.3f,"+"+crankSum,crank.speed>=1?yellow:cream,24+10*crank.speed,(Icon)(-1),CrankLabel);
+            }
+            if(held) yard.CrankPose(i,360*(crankTurns%360+crank.phase));
         }
 
-        // A motor, a bigger store and their next levels can be bought without going to the shop.
-        void BuyHere(int i)
+        // A motor, a bigger chest and their next levels are bought on the spot, without going to the tree.
+        bool BuyHere(int key)
         {
-            if(game.Maxed(i)) { Notify(TitleOf(i)+"   •   najwyższy poziom"); return; }
-            int cost=CostOf(i);
-            if(f.cash<cost) { Notify(TitleOf(i)+" "+Zl(cost)+"   •   brakuje "+Zl(cost-f.cash)); return; }
-            if(!BuyCard(i)) return;
-            Purchased(i);
+            if(game.Maxed(key)) return false;
+            string need=NeedOf(key);
+            if(need!="") { Notify("Najpierw: "+need); sound.Deny(); return false; }
+            if(f.cash<CostOf(key)) { Notify(TitleOf(key)+"   •   brakuje "+Zl(CostOf(key)-f.cash)); sound.Deny(); return false; }
+            if(!BuyCard(key)) return false;
+            Purchased(key);
+            return true;
         }
         // The record potato rides inside the machines, so it wins over the machine around it.
         bool PrizeInSight(Ray ray)
@@ -65,11 +67,11 @@ namespace Potato
         {
             if(!f.workshop) return (null,"");
             bool idle=f.OnLine==f.DepotCount, load=f.DepotCount>=f.PailLimit;
-            if(f.ChestWaits && (f.GoodsCollected || idle || load || f.OutBlocked)) return (yard.sale,"Sprzedaj towar ze skrzyni   × "+f.DepotCount);
+            if(f.ChestWaits && (f.GoodsCollected || idle || load || f.OutBlocked)) return (yard.sale,"E   Sprzedaj całą skrzynię");
             // A jam holds everything behind it, so it goes first. Then the longest queue,
             // where rows still on their way count a little less.
             int best=game.Bottleneck();
-            if(best>=0 && !f.owns[best]) return (yard.stations[best],"Kręć korbą   •   "+rules.recipes[best].station);
+            if(best>=0 && !f.owns[best]) return (yard.stations[best],"LPM   "+rules.recipes[best].station+": kręć korbą");
             best=-1;
             float queue=0;
             for(int i=f.steps-1;i>=0;i--)
@@ -77,7 +79,7 @@ namespace Potato
                 float rows=f.owns[i]?0:f.Queue(i)-(f.Waiting(i)?0:.5f);
                 if(rows>queue) { best=i; queue=rows; }
             }
-            if(best>=0) return (yard.stations[best],"Kręć korbą   •   "+rules.recipes[best].station);
+            if(best>=0) return (yard.stations[best],"LPM   "+rules.recipes[best].station+": kręć korbą");
             return (null,"");
         }
 
@@ -92,62 +94,17 @@ namespace Potato
             if(near>0) sound.Packet(near);
         }
 
-        // The card under the crosshair: a rhythm bar for a crank, a short report for a motor.
-        void MachineHud(int i,float cx,float cy)
+        // A motor shows how fast it works, a crank how much waits in front of it.
+        void MachineHud(int i,float cx,float y)
         {
             int queue=f.Queue(i);
-            bool jam=game.Bottleneck()==i;
-            string waiting=queue==0?"taśma pusta":queue+(queue==1?" rząd czeka":queue<5?" rzędy czekają":" rzędów czeka");
-            if(f.owns[i] && cranking!=i)
-            {
-                Card(cx-216,cy+52,432,158,dark);
-                Symbol(i,cx-207,cy+60,66);
-                Text(cx-132,cy+57,230,30,rules.recipes[i].station,19,cream,true);
-                Text(cx+80,cy+57,124,30,PerSecond(game.Throughput(i)),18,yellow,true,TextAnchor.MiddleRight);
-                Bar(cx-132,cy+89,336,12,f.Waiting(i)?Mathf.Clamp01(f.work[i]):0,jam?bad:good);
-                Text(cx-132,cy+104,336,26,jam?"Wąskie gardło   •   "+waiting:"Silnik poziom "+f.Rank(i)+"   •   "+waiting,14,jam?bad:muted,true);
-                Prompt(cx-206,cy+130,412,28,"LPM   Pomóż korbą",15,muted,true);
-                Tag(i,cx-206,cy+161,412);
-                return;
-            }
-            float x=cx-240, y=cy+52;
-            int now=f.RowsPerTurn+crank.Extra;
-            bool ours=cranking==i;
-            if(!ours) now=f.RowsPerTurn;
-            Card(x,y,480,182,dark);
-            Symbol(i,x+9,y+8,60);
-            Text(x+78,y+6,220,30,rules.recipes[i].station,20,cream,true);
-            Text(x+286,y+6,180,30,waiting,15,queue==0?muted:jam?bad:good,true,TextAnchor.MiddleRight);
-            // The pointer runs along the bar once per turn. Green is the moment to press.
-            const float left=78, wide=388;
-            Paint.Box(x+left-3,y+38,wide+6,28,line,14);
-            Paint.Box(x+left,y+41,wide,22,track,11);
-            float from=wide*Crank.From, to=wide*Crank.To;
-            Paint.Box(x+left+from,y+41,to-from,22,ours && crank.Green?good:leaf,8);
-            float at=x+left+wide*(ours?crank.phase:0);
-            Paint.Box(at-6,y+34,12,36,line,6);
-            Paint.Box(at-3.5f,y+36.5f,7,31,ours && crank.Green?Color.white:yellow,4);
-            // Three good turns fill one star, and each star adds a row.
-            int combo=ours?crank.combo:0;
-            for(int n=0;n<Crank.MostExtra;n++)
-            {
-                float part=Mathf.Clamp01((combo-n*Crank.ComboStep)/(float)Crank.ComboStep);
-                Paint.Symbol((int)Icon.Star,x+12+n*20,y+72,part>=1?26:21,new Color(1,1,1,part>=1?1:.25f+.45f*part));
-            }
-            string turn=now==1?"1 rząd na obrót":now<5?now+" rzędy na obrót":now+" rzędów na obrót";
-            Text(x+left+4,y+70,230,28,turn+"   •   "+now*f.RowSize+" szt.",16,now>f.RowsPerTurn?good:cream,true);
-            if(ours && crankPop>0)
-            {
-                string word=lastBeat==Crank.Beat.Good?i==3?"Złociste! +5 jakości":combo>=Crank.ComboStep*Crank.MostExtra?"Mistrzowsko!":"Świetnie! "+combo+" z rzędu":
-                    lastBeat==Crank.Beat.Miss?"Za wcześnie":crankRows==0 && lastBeat!=Crank.Beat.None?f.Full(i)?"Dalej jest pełno":"Pusto":"";
-                Text(x+286,y+70,180,28,word,17,Fade(lastBeat==Crank.Beat.Good?good:yellow,Mathf.Clamp01(crankPop*3)),true,TextAnchor.MiddleRight);
-            }
-            Tag(i,x+10,y+133,460,f.owns[i]?null:"Kup silnik, będzie kręcił sam");
-            int ahead=game.Bottleneck();
-            bool full=f.Full(i);
-            Prompt(x+12,y+100,456,30,full && i==f.steps-1?"Skrzynia na towary jest pełna. Sprzedaj towar":
-                full?"Nie ma miejsca. Zakręć teraz: "+rules.recipes[i+1].station:ahead>i && !f.owns[ahead]?"Dalej jest zator. Zakręć: "+rules.recipes[ahead].station:queue==0 && !crank.running?i==0?"Wsyp surowe ziemniaki do leja po lewej":"Poprzednia maszyna musi najpierw coś podać":
-                "LPM   Klikaj w zielonym polu      albo przytrzymaj",15,muted,true);
+            bool jam=game.Bottleneck()==i, motor=f.owns[i];
+            float at=motor?Plate(cx,y,i,rules.recipes[i].station,PerSecond(game.Throughput(i)),f.Waiting(i)?Mathf.Clamp01(f.work[i]):0,jam):
+                Plate(cx,y,i,rules.recipes[i].station,queue*f.RowSize+" szt.",(float)queue/Farm.Pile,jam);
+            if(!game.Maxed(i)) at=Tag(i,cx,at);
+            string trouble=f.Full(i)?i==f.steps-1?"Skrzynia na towary jest pełna":"Dalej nie ma miejsca. Zakręć: "+rules.recipes[i+1].station:
+                queue>0?motor || cranking==i?"":"LPM   Trzymaj, żeby kręcić":i==0 && !motor?"Wrzuć ziemniaki do żółtego leja":"";
+            Hint(cx,at,trouble);
         }
     }
 }
