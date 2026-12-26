@@ -56,7 +56,7 @@ namespace Potato
             {
                 float px=Between(dice,Map.West,Map.East), pz=Between(dice,Map.South,Map.North);
                 float path=Bare(px,pz);
-                if(path<.06f || path>.7f && j%4!=0 || OnField(px,pz) || Mathf.Abs(px)<7.5f && pz>2.6f && pz<FirstWall+Bay*(Farm.MaxBelts-1)+.3f) continue;
+                if(path<.06f || path>.7f && j%4!=0 || OnField(px,pz) || Mathf.Abs(px)<7.5f && pz>2.6f && pz<FirstWall || Mathf.Abs(px)<HallHalf+.2f && pz>=FirstWall && pz<HallNorth+.3f) continue;
                 float size=Between(dice,.018f,.05f);
                 var grey=Tone(j%3==0?"B5A68C":j%3==1?"8E8474":"C9BC9F");
                 stones.Lump(new Vector3(px,size*.12f,pz),new Vector3(size*1.3f,size*.7f,size),4,6,Fade(grey,.65f),grey,.12f,j);
@@ -77,7 +77,7 @@ namespace Potato
             return Mathf.Sqrt(dx*dx+dz*dz);
         }
         // Size of the painted sheet: the land and a few metres of meadow around it.
-        const float SheetX=98, SheetZ=138;
+        const float SheetX=98, SheetZ=148;
         static float Relief(float x,float z)
         {
             float away=Beyond(x,z);
@@ -204,7 +204,7 @@ namespace Potato
         static bool Grassy(float x,float z)
         {
             if(Bare(x,z)>-.12f || OnField(x,z)) return false;
-            if(x>-7.9f && x<7.9f && z>2.2f && z<FirstWall+Bay*(Farm.MaxBelts-1)+.4f) return false;
+            if(x>-7.9f && x<7.9f && z>2.2f && z<FirstWall || Mathf.Abs(x)<HallHalf+.5f && z>FirstWall-.4f && z<HallNorth+.4f) return false;
             if(x<-6.7f && x>-9.6f && z>-8.5f && z<1.2f || x>6.4f && x<10.4f && z>-3.4f && z<7.2f) return false;
             if(x>11 && x<15.2f && z>-8.4f && z<-3.4f) return false;
             return !Near(x,z,PondAt.x,PondAt.z,8.4f) && Mathf.Abs(z-Map.Road)>3.3f &&
@@ -382,7 +382,7 @@ namespace Potato
         // Behind the hall: grandpa's old cart, a well, stacked crates and a heap of straw.
         void BackYard()
         {
-            var well=new Vector3(-13.5f,0,28);
+            var well=new Vector3(-16.4f,0,33);
             m.Can(set,well.x,.42f,well.z,1.7f,.84f,"9B9284");
             m.Can(set,well.x,.86f,well.z,1.86f,.1f,"7F786C");
             m.Can(set,well.x,.9f,well.z,1.36f,.05f,"26313A");
@@ -395,7 +395,7 @@ namespace Potato
             m.Can(set,well.x,1.5f,well.z,.025f,.7f,Milk);
             m.Can(set,well.x,1.1f,well.z,.34f,.3f,Tin);
             Wall(well.x,1,well.z,1.8f,2,1.8f);
-            var cart=m.Group(set,"Stary wóz",new Vector3(4,0,31.6f));
+            var cart=m.Group(set,"Stary wóz",new Vector3(4,0,41.1f));
             cart.localRotation=Quaternion.Euler(0,14,0);
             m.Box(cart,0,.78f,0,3,.12f,1.5f,Oak);
             for(int s=-1;s<=1;s+=2)
@@ -408,17 +408,17 @@ namespace Potato
                 }
                 m.Limb(cart,new Vector3(1.5f,.72f,s*.4f),new Vector3(3.1f,.18f,s*.3f),.09f,Wood);
             }
-            for(int j=0;j<3;j++) Hay(3.2f+j*.85f,31.7f-.2f*j,14+j*9,.84f);
-            Wall(4,.7f,31.6f,3.4f,1.4f,2.2f);
+            for(int j=0;j<3;j++) Hay(3.2f+j*.85f,41.2f-.2f*j,14+j*9,.84f);
+            Wall(4,.7f,41.1f,3.4f,1.4f,2.2f);
             for(int j=0;j<7;j++)
             {
-                float x=12.4f+(j<4?j%2:j<6?j-4:.5f)*1.02f, z=29+(j<4?j/2:.5f)*.98f, y=.4f+(j<4?0:j<6?.78f:1.56f);
+                float x=12.4f+(j<4?j%2:j<6?j-4:.5f)*1.02f, z=39.4f+(j<4?j/2:.5f)*.98f, y=.4f+(j<4?0:j<6?.78f:1.56f);
                 m.Box(set,x,y,z,.92f,.74f,.88f,j%2==0?Oak:"B9824D");
                 for(int s=-1;s<=1;s+=2) m.Box(set,x,y+s*.26f,z-.45f,.95f,.1f,.04f,Wood);
             }
-            Wall(12.9f,1.1f,29.5f,2.1f,2.2f,2);
-            Barrel(-9.4f,30.5f,1,Tin);
-            Barrel(-8.7f,31.2f,.85f,Tin);
+            Wall(12.9f,1.1f,39.9f,2.1f,2.2f,2);
+            Barrel(-9.4f,40.2f,1,Tin);
+            Barrel(-8.7f,40.9f,.85f,Tin);
             for(int j=0;j<5;j++) Hay(-22.6f+(j%3)*1.05f,6.4f+j/3*.1f,3+j*7,j<3?0:.46f);
             Wall(-21.5f,.5f,6.4f,3.2f,1,.9f);
             // The house, the mill and the water stop everybody.

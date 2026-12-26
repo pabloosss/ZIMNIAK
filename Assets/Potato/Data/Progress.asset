@@ -21,7 +21,7 @@ MonoBehaviour:
     max: 22
     growth: 1.98
   - label: "Linia"
-    description: "Więcej ziemniaków w rzędzie i szybsza cała taśma."
+    description: "Więcej ziemniaków w każdym rzędzie, na każdej taśmie."
     cost: 130
     max: 18
     growth: 1.65

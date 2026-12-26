@@ -66,7 +66,7 @@ namespace Potato
                 if(shownOffer[i]==key) continue;
                 shownOffer[i]=key;
                 offerBag[i].enabled=!c.Empty;
-                offerSize[i].text=c.Empty?"":c.done+" / "+c.size;
+                Caption(offerSize[i],c.Empty?"":Thousands(c.done)+" / "+Thousands(c.size),.2f,.62f);
             }
             peelHeap.localScale=new Vector3(1,.35f+1.9f*Mathf.Clamp01(f.peels/120f),1);
             SetVisible(peelHeap,f.peels>0);

@@ -13,19 +13,19 @@ namespace Potato
 
         void BuildLandSign()
         {
-            landSign=Hit(Kind.Land,0,Vector3.zero,new Vector3(1.5f,1.5f,.34f));
+            landSign=Hit(Kind.Land,0,Vector3.zero,new Vector3(2.1f,1.5f,.34f));
             var box=landSign.GetComponent<BoxCollider>();
             box.center=Vector3.up*.75f;
             box.isTrigger=true;
             var t=landSign.transform;
             for(int s=-1;s<=1;s+=2)
             {
-                m.Can(t,s*.52f,.5f,.03f,.075f,1,Wood);
+                m.Can(t,s*.75f,.5f,.03f,.075f,1,Wood);
             }
-            m.Box(t,0,.98f,0,1.42f,.72f,.07f,Pine);
-            m.Box(t,0,1.36f,0,1.5f,.07f,.12f,Gold);
-            Plus(t,-.44f,.98f,-.06f,.4f,Milk);
-            landPrice=m.Sign(t,"",.2f,.97f,-.05f,.3f,Gold);
+            m.Box(t,0,.98f,0,2,.72f,.07f,Pine);
+            m.Box(t,0,1.36f,0,2.1f,.07f,.12f,Gold);
+            Plus(t,-.74f,.98f,-.06f,.34f,Milk);
+            landPrice=m.Sign(t,"",.2f,.97f,-.05f,.32f,Gold);
             t.localScale=Vector3.one*1.25f;
             // Pegs every two metres with a slack rope between them.
             var rope=new Sculpt();
@@ -65,7 +65,7 @@ namespace Potato
             int funds=f.cash>=game.LandCost?1:0;
             if(shownFunds==funds) return;
             shownFunds=funds;
-            landPrice.text=game.LandCost.ToString("#,0",System.Globalization.CultureInfo.InvariantCulture).Replace(',',' ')+" zł";
+            Caption(landPrice,Thousands(game.LandCost)+" zł",.32f,1.42f);
             landPrice.color=Hex(funds==1?"B8FF7A":Gold);
         }
     }

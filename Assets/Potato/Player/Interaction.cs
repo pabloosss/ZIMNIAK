@@ -70,7 +70,7 @@ namespace Potato
             if(!aim || !near) return -1;
             switch(aim.kind)
             {
-                case Kind.Station: return MachineHere<0?-1:MachineKey(MachineHere);
+                case Kind.Station: return MachineHere;
                 case Kind.Cellar: return Unlocked(Farm.Silo)?Farm.Silo:-1;
                 case Kind.Hopper: return Unlocked(Farm.Intake)?Farm.Intake:-1;
                 case Kind.Basket: return Unlocked(Farm.Lane)?Farm.Lane:-1;

@@ -5,14 +5,16 @@ using static Potato.Models;
 
 namespace Potato
 {
-    // The hall behind the garage. Every belt bought after the first one adds a bay with a whole line in it,
-    // and the back wall moves away to make room. All belts work in step with the first one, so each of them
-    // is a copy that repeats every movement a few metres further north.
+    // The hall behind the garage. It is always one bay longer than needed: in the free one the outline of the
+    // next belt waits on the floor. A new belt comes down onto it and the back wall moves away to make room for
+    // another. Passages run along both ends of all belts, so one can walk between any two of them.
+    // All belts work in step with the first one, so each of them is a copy that repeats every movement further north.
     public sealed partial class Yard
     {
-        const float Bay=4.1f, FirstWall=7.6f, FeederY=2.75f, CollectorX=6.38f, CollectorY=.62f, HallSight=34;
+        const float Bay=6.2f, FirstWall=8.1f, HallHalf=11.1f, Eaves=4.7f, Slope=13, Rise=.2309f, Flat=.9744f, HallNorth=FirstWall+Bay*(Farm.MaxBelts-1),
+            FeederY=3.15f, CollectorX=6.38f, CollectorY=3.15f, HallSight=42;
         // From the first belt to the one in this bay.
-        static float BayShift(int bay) => FirstWall+Bay*bay-1-BeltZ;
+        static float BayShift(int bay) => BayStart(bay)+4-BeltZ;
         static float BayStart(int bay) => FirstWall+Bay*(bay-1);
 
         sealed class Echo
@@ -32,86 +34,110 @@ namespace Potato
         readonly List<Transform> fed=new List<Transform>();
         readonly List<RowView> collected=new List<RowView>();
         readonly List<Vector3> feederWay=new List<Vector3>(), collectorWay=new List<Vector3>();
+        // From the end of a belt up to the conveyor under the roof.
+        const int Risen=5;
+        readonly List<(Vector3 low,Vector3 high)> risers=new List<(Vector3,Vector3)>();
+        readonly List<RowView> risen=new List<RowView>();
         public Target hallSign;
         Transform hallEnd, hallPlot;
         TextMesh hallPrice, hallTitle;
-        int shownHall=-99, hallTold=-1;
+        int shownHall=-99, hallTold=-1, hallBays;
         bool hallReady;
         float hallShift, wallAt;
         Vector3 viewer;
 
-        // The back wall, its windows and whatever stands along it. All of it moves when the hall grows.
-        void BuildHallEnd()
+        // A wall across the hall with a gate at each end, where the passages run. Above it the gable.
+        void Across(Transform t,float z,bool middle)
         {
-            hallEnd=m.Group(root,"Tylna ściana",Vector3.zero);
-            m.Box(hallEnd,0,1.85f,7.6f,14.8f,3.7f,.2f,Red);
-            Wall(hallEnd,0,2,7.55f,15,4,.3f);
-            for(int i=-18;i<=18;i++) m.Box(hallEnd,i*.4f,1.85f,7.47f,.055f,3.7f,.06f,"962F25");
+            const float gate=9.05f, open=1.5f, high=3.5f, inner=gate-open, outer=gate+open;
+            m.Box(t,0,(high+Eaves)*.5f,z,2*HallHalf,Eaves-high,.2f,Red);
+            if(middle)
+            {
+                m.Box(t,0,high*.5f,z,2*inner,high,.2f,Red);
+                Wall(t,0,2,z,2*inner,4,.3f);
+            }
             for(int side=-1;side<=1;side+=2)
             {
-                for(int j=0;j<18;j++)
+                float edge=(outer+HallHalf)*.5f;
+                m.Box(t,side*edge,high*.5f,z,HallHalf-outer,high,.2f,Red);
+                Wall(t,side*edge,2,z,HallHalf-outer,4,.3f);
+                for(int s=-1;s<=1;s+=2) m.Box(t,side*gate+s*open,high*.5f,z,.2f,high,.32f,Milk);
+                m.Box(t,side*gate,high,z,2*open+.34f,.22f,.34f,Milk);
+                for(int j=0;j<28;j++)
                 {
-                    float peak=1.9f-j*.092f;
-                    m.Box(hallEnd,side*(j+.5f)*.4f,3.42f+.5f*peak,7.6f,.41f,peak,.16f,Red);
+                    float x=(j+.5f)*HallHalf/28, peak=(HallHalf-x)*Rise;
+                    m.Box(t,side*x,Eaves+peak*.5f,z,HallHalf/28+.01f,peak,.16f,Red);
                 }
-                for(int j=0;j<3;j++)
+            }
+            m.Box(t,0,Eaves,z,2*HallHalf,.14f,.3f,Milk);
+        }
+        // The front of the hall and the wall at its far end, which moves when the hall grows.
+        void BuildHallEnd()
+        {
+            var front=m.Group(set,"Front hali",Vector3.zero);
+            Across(front,FirstWall,false);
+            for(int side=-1;side<=1;side+=2)
+            {
+                m.Box(front,7.35f*side,1.85f,7.85f,.2f,3.7f,.6f,Red);
+                Wall(7.35f*side,2,7.85f,.23f,4,.6f);
+                // Three windows in the gable and a round one on top.
+                for(int j=0;j<2;j++) m.Box(front,side*(2.1f+j*2),5.35f,FirstWall-.1f,1.2f,.62f-.2f*j,.06f,"FFDF9A");
+            }
+            m.Can(front,0,6.05f,FirstWall-.09f,1.5f,.1f,Milk).localEulerAngles=Vector3.right*90;
+            m.Can(front,0,6.05f,FirstWall-.12f,1.24f,.1f,"FFDF9A").localEulerAngles=Vector3.right*90;
+            for(int j=0;j<2;j++) m.Box(front,0,6.05f,FirstWall-.18f,j==0?1.3f:.09f,j==0?.09f:1.3f,.05f,Milk);
+
+            hallEnd=m.Group(root,"Tylna ściana",Vector3.zero);
+            Across(hallEnd,FirstWall,true);
+            for(int i=-18;i<=18;i++) m.Box(hallEnd,i*.41f,1.75f,FirstWall-.13f,.055f,3.5f,.06f,"962F25");
+            for(int i=-2;i<=2;i++)
+            {
+                m.Box(hallEnd,i*2.7f,2.6f,FirstWall-.18f,1.9f,1.3f,.08f,"70ACBA");
+                for(int t=-1;t<=1;t++)
                 {
-                    float x=side*(1+j*2);
-                    m.Box(hallEnd,x,2.48f,7.3f,1.48f,1.09f,.08f,"70ACBA");
-                    for(int t=-1;t<=1;t++)
-                    {
-                        m.Box(hallEnd,x+t*.73f,2.48f,7.21f,.065f,1.13f,.08f,Milk);
-                        m.Box(hallEnd,x,2.48f+t*.54f,7.21f,1.5f,.07f,.08f,Milk);
-                    }
+                    m.Box(hallEnd,i*2.7f+t*.93f,2.6f,FirstWall-.26f,.07f,1.36f,.08f,Milk);
+                    m.Box(hallEnd,i*2.7f,2.6f+t*.64f,FirstWall-.26f,1.93f,.07f,.08f,Milk);
                 }
             }
             for(int i=0;i<3;i++)
             {
-                if(i<2) m.Soft(hallEnd,-3.65f+.5f*i,.24f,7.06f,.56f,.44f,.5f,i%2==0?"EFE2C6":"D9C49A");
-                m.Can(hallEnd,2.15f+.42f*i,.36f,7.1f,.38f,.68f,i==1?Gold:"5B6670");
-                m.Can(hallEnd,2.15f+.42f*i,.71f,7.1f,.4f,.04f,Dark);
-                m.Can(hallEnd,5.02f+.3f*i,.36f,7.1f,.27f,.66f,i==0?Red:i==1?Gold:Blue);
-                m.Can(hallEnd,5.02f+.3f*i,.36f,7.1f,.09f,.72f,Milk);
+                if(i<2) m.Soft(hallEnd,-3.65f+.5f*i,.24f,FirstWall-.54f,.56f,.44f,.5f,i%2==0?"EFE2C6":"D9C49A");
+                m.Can(hallEnd,2.15f+.42f*i,.36f,FirstWall-.5f,.38f,.68f,i==1?Gold:"5B6670");
+                m.Can(hallEnd,2.15f+.42f*i,.71f,FirstWall-.5f,.4f,.04f,Dark);
+                m.Can(hallEnd,5.02f+.3f*i,.36f,FirstWall-.5f,.27f,.66f,i==0?Red:i==1?Gold:Blue);
+                m.Can(hallEnd,5.02f+.3f*i,.36f,FirstWall-.5f,.09f,.72f,Milk);
             }
             for(int i=0;i<2;i++)
             {
-                m.Can(hallEnd,0,1.27f+.13f*i,7.36f,.07f,13.8f,i==0?Tin:Blue).localEulerAngles=Vector3.forward*90;
-                for(int j=-3;j<=3;j++) m.Box(hallEnd,j*2.05f,1.335f,7.4f,.06f,.3f,.1f,Dark);
+                m.Can(hallEnd,0,1.27f+.13f*i,FirstWall-.24f,.07f,14.6f,i==0?Tin:Blue).localEulerAngles=Vector3.forward*90;
+                for(int j=-3;j<=3;j++) m.Box(hallEnd,j*2.05f,1.335f,FirstWall-.2f,.06f,.3f,.1f,Dark);
             }
             m.Weld(hallEnd);
-            // The gauge hangs from the roof, because the wall behind it may go.
+            // The gauge hangs from the roof, because there is no wall behind it.
             for(int s=-1;s<=1;s+=2) m.Can(set,-2+s*.3f,4.75f,7.32f,.04f,1.2f,Dark);
         }
 
-        // Pegs and a rope around the next bay, and a board where it can be bought.
+        // The outline of the next belt on the floor of the free bay, and a board where it can be bought.
+        // All of it has the coordinates of the first belt.
         void BuildHallPlot()
         {
             hallPlot=m.Group(root,"Miejsce na taśmę",Vector3.zero);
-            var rope=new Sculpt();
-            Color wood=Tone(Oak), line=Tone(Milk);
-            void Side(Vector3 a,Vector3 b,int count)
+            const float half=6.9f, deep=.95f, dash=.46f;
+            for(int s=-1;s<=1;s+=2)
             {
-                for(int j=0;j<count;j++)
-                {
-                    Vector3 one=Vector3.Lerp(a,b,(float)j/count), two=Vector3.Lerp(a,b,(j+1f)/count), mid=(one+two)*.5f+Vector3.up*.33f;
-                    rope.Tube(one,one+Vector3.up*.5f,.05f,.045f,8,wood,wood);
-                    rope.Tube(one+Vector3.up*.44f,mid,.018f,.018f,6,line,line);
-                    rope.Tube(mid,two+Vector3.up*.44f,.018f,.018f,6,line,line);
-                }
+                for(int i=0;i<15;i++) m.Box(hallPlot,-half+(i+.5f)*2*half/15,.062f,BeltZ+s*deep,dash,.014f,.12f,Gold);
+                for(int i=0;i<2;i++) m.Box(hallPlot,s*half,.062f,BeltZ+(i-.5f)*deep,.12f,.014f,dash,Gold);
             }
-            const float half=7.35f, near=.25f, far=Bay+.1f;
-            Side(new Vector3(-half,0,near),new Vector3(-half,0,far),2);
-            Side(new Vector3(-half,0,far),new Vector3(half,0,far),7);
-            Side(new Vector3(half,0,far),new Vector3(half,0,near),2);
-            m.Piece(hallPlot,m.Own(rope.Build("Sznur wokół hali")),m.MeshPaint,Vector3.zero);
+            for(int i=0;i<Farm.Machines;i++) m.Box(hallPlot,BeltStart+Farm.Gate(i),.06f,BeltZ,1.1f,.012f,1.2f,"DDB65A");
+            m.Weld(hallPlot);
             hallSign=Hit(Kind.Hall,0,Vector3.zero,Vector3.one,true);
             var box=hallSign.GetComponent<BoxCollider>();
             box.center=Vector3.up*1.05f;
-            box.size=new Vector3(2.1f,2.1f,.4f);
+            box.size=new Vector3(2.5f,2.1f,.4f);
             var t=hallSign.transform;
-            for(int s=-1;s<=1;s+=2) m.Can(t,s*.8f,.85f,.03f,.09f,1.7f,Wood);
-            m.Box(t,0,1.4f,0,2,.94f,.08f,Pine);
-            for(int s=-1;s<=1;s+=2) m.Box(t,0,1.4f+s*.5f,0,2.1f,.08f,.13f,Gold);
+            for(int s=-1;s<=1;s+=2) m.Can(t,s,.85f,.03f,.09f,1.7f,Wood);
+            m.Box(t,0,1.4f,0,2.4f,.94f,.08f,Pine);
+            for(int s=-1;s<=1;s+=2) m.Box(t,0,1.4f+s*.5f,0,2.5f,.08f,.13f,Gold);
             hallTitle=m.Sign(t,"",0,1.62f,-.06f,.21f);
             hallPrice=m.Sign(t,"",0,1.24f,-.06f,.32f,Gold);
         }
@@ -161,46 +187,88 @@ namespace Potato
             tracks.Add(moving);
         }
 
-        void BuildBay(int bay,bool fresh)
+        // Floor, walls and roof of one bay. The belt in it comes later.
+        void BuildShell(int bay)
         {
             float z0=BayStart(bay), mid=z0+Bay*.5f, belt=BayShift(bay)+BeltZ;
             var shell=m.Group(root,"Hala "+(bay+1),Vector3.zero);
-            m.Box(shell,0,.015f,mid,14.8f,.05f,Bay,"BAA080");
-            for(int i=0;i<24;i++) for(int j=0;j<7;j++)
-                m.Box(shell,-6.95f+i*.605f,.042f,z0+(j+.5f)*Bay/7,.595f,.02f,Bay/7-.01f,(i+j)%2==0?"C9BFA8":"8FA39B");
-            for(int i=0;i<44;i++) m.Box(shell,-6.62f+i*.3f,.058f,belt-1.04f,.3f,.012f,.09f,i%2==0?Gold:Dark);
-            // The eastern wall is closed. The western side stays open, so one can walk between the belts.
-            m.Box(shell,7.35f,1.85f,mid,.2f,3.7f,Bay,Red);
-            for(int i=0;i<10;i++) m.Box(shell,7.47f,1.85f,z0+(i+.5f)*Bay/10,.06f,3.7f,.055f,"962F25");
-            m.Box(shell,7.23f,2.5f,mid,.08f,1.09f,1.9f,"70ACBA");
-            for(int i=-1;i<=1;i++) { m.Box(shell,7.18f,2.5f,mid+i*.95f,.07f,1.13f,.065f,Milk); m.Box(shell,7.18f,2.5f+i*.54f,mid,.07f,.07f,1.95f,Milk); }
-            Wall(shell,7.35f,2,mid,.23f,4,Bay);
-            m.Box(shell,-7.26f,1.89f,z0+Bay,.3f,3.78f,.3f,Milk);
-            m.Box(shell,-7.3f,3.52f,mid,.24f,.26f,Bay,Milk);
-            m.Box(shell,0,3.56f,z0+Bay-.16f,14.6f,.2f,.2f,"5A4135");
-            Wall(shell,-7.26f,1.9f,z0+Bay,.3f,3.8f,.3f);
+            m.Box(shell,0,.015f,mid,2*HallHalf,.05f,Bay,"BAA080");
+            const int columns=26, lines=7;
+            for(int i=0;i<columns;i++) for(int j=0;j<lines;j++)
+            {
+                float w=2*HallHalf/columns;
+                m.Box(shell,-HallHalf+(i+.5f)*w,.042f,z0+(j+.5f)*Bay/lines,w-.01f,.02f,Bay/lines-.01f,(i+j)%2==0?"C9BFA8":"8FA39B");
+            }
+            // The passages at both ends of the belts, with arrows to follow.
             for(int side=-1;side<=1;side+=2)
             {
-                var slope=m.Group(shell,"Połać",new Vector3(3.93f*side,4.57f,8.22f+Bay*(bay-.5f)));
-                slope.localRotation=Quaternion.Euler(0,0,-side*13);
-                m.Box(slope,0,0,0,8.2f,.19f,Bay,"5A4135");
-                Tiles(slope,8.2f,Bay,.1f,17,10,side,"3F5A66");
+                m.Box(shell,side*9.05f,.056f,mid,2.5f,.012f,Bay,"D8CDB2");
+                for(int s=-1;s<=1;s+=2) m.Box(shell,side*9.05f+s*1.3f,.06f,mid,.1f,.012f,Bay,Gold);
+                for(int j=0;j<2;j++) for(int s=-1;s<=1;s+=2)
+                    m.Box(shell,side*9.05f+s*.2f,.066f,z0+1.4f+j*3.1f,.62f,.012f,.16f,Gold).localEulerAngles=new Vector3(0,s*45,0);
             }
-            var board=m.Group(shell,"Numer",new Vector3(-7.52f,2.96f,mid+.4f));
-            board.localRotation=Quaternion.Euler(0,90,0);
-            m.Box(board,0,0,0,1.9f,.52f,.08f,Pine);
-            for(int s=-1;s<=1;s+=2) m.Box(board,0,s*.28f,0,2,.07f,.12f,Gold);
+            for(int i=0;i<44;i++) m.Box(shell,-6.62f+i*.3f,.058f,belt-1.24f,.3f,.012f,.09f,i%2==0?Gold:Dark);
+            for(int side=-1;side<=1;side+=2)
+            {
+                float x=side*HallHalf;
+                m.Box(shell,x,Eaves*.5f,mid,.2f,Eaves,Bay,Red);
+                Wall(shell,x,2,mid,.24f,4,Bay);
+                for(int i=0;i<14;i++) m.Box(shell,x+side*.12f,Eaves*.5f,z0+(i+.5f)*Bay/14,.06f,Eaves,.055f,"962F25");
+                for(int k=0;k<2;k++)
+                {
+                    float z=mid+(k-.5f)*3;
+                    m.Box(shell,x-side*.12f,2.5f,z,.08f,1.6f,2.1f,"70ACBA");
+                    m.Box(shell,x+side*.12f,2.5f,z,.08f,1.6f,2.1f,"FFDF9A");
+                    for(int i=-1;i<=1;i++)
+                    {
+                        m.Box(shell,x-side*.18f,2.5f,z+i*1.05f,.07f,1.66f,.07f,Milk);
+                        m.Box(shell,x-side*.18f,2.5f+i*.8f,z,.07f,.07f,2.16f,Milk);
+                    }
+                }
+                m.Box(shell,x-side*.16f,Eaves*.5f,z0+Bay,.3f,Eaves,.3f,"5A4135");
+                float length=HallHalf/Flat+.45f;
+                var slope=m.Group(shell,"Połać",new Vector3(side*length*.5f*Flat,
+                    Eaves+.1f+(HallHalf-length*.5f*Flat)*Rise,mid));
+                slope.localRotation=Quaternion.Euler(0,0,-side*Slope);
+                m.Box(slope,0,0,0,length,.16f,Bay,"5A4135");
+                Tiles(slope,length,Bay,.1f,22,14,side,"3F5A66");
+            }
+            // The frame of the roof.
+            m.Box(shell,0,Eaves+.05f,z0+Bay-.16f,2*HallHalf,.22f,.22f,"5A4135");
+            m.Box(shell,0,Eaves+1.2f,z0+Bay-.16f,.2f,2.2f,.2f,"5A4135");
+            for(int side=-1;side<=1;side+=2) m.Box(shell,side*3.2f,Eaves+.95f,z0+Bay-.16f,.16f,1.8f,.16f,"5A4135");
+            // The number of the belt over both passages.
+            var boards=new Transform[2];
+            for(int k=0;k<2;k++)
+            {
+                float x=k==0?-9.05f:9.05f;
+                var board=boards[k]=m.Group(shell,"Numer",new Vector3(x,3.55f,z0+.35f));
+                m.Box(board,0,0,0,2.3f,.56f,.08f,Pine);
+                for(int s=-1;s<=1;s+=2)
+                {
+                    m.Box(board,0,s*.3f,0,2.4f,.07f,.12f,Gold);
+                    m.Can(board,s*.9f,.75f,0,.04f,.95f,Dark);
+                }
+            }
             for(int i=-1;i<=1;i++)
             {
-                m.Can(shell,i*4.4f,3.35f,belt-1.3f,.04f,1.1f,Dark);
-                m.Can(shell,i*4.4f,2.86f,belt-1.3f,.58f,.16f,Pine);
-                m.Can(shell,i*4.4f,2.75f,belt-1.3f,.4f,.1f,"FFFFBA");
+                m.Can(shell,i*4.4f,4.1f,belt-1.3f,.04f,1.7f,Dark);
+                m.Can(shell,i*4.4f,3.3f,belt-1.3f,.7f,.18f,Pine);
+                m.Can(shell,i*4.4f,3.18f,belt-1.3f,.5f,.1f,"FFFFBA");
             }
             m.Weld(shell);
-            m.Sign(board,"TAŚMA "+(bay+1),0,0,-.05f,.32f);
-            var light=m.Group(shell,"Lampa",new Vector3(0,2.7f,belt-1.3f)).gameObject.AddComponent<Light>();
-            light.type=LightType.Point; light.color=Hex("FFEBC8"); light.range=8.5f; light.intensity=5;
+            foreach(var board in boards) for(int s=0;s<2;s++)
+                m.Sign(board,"TAŚMA "+(bay+1),0,0,s==0?-.05f:.05f,.36f).transform.localRotation=Quaternion.Euler(0,180*s,0);
+            for(int s=-1;s<=1;s+=2)
+            {
+                var light=m.Group(shell,"Lampa",new Vector3(s*5,3.1f,belt-1.3f)).gameObject.AddComponent<Light>();
+                light.type=LightType.Point; light.color=Hex("FFEBC8"); light.range=9; light.intensity=4.6f;
+            }
+        }
 
+        void BuildBay(int bay,bool fresh)
+        {
+            float belt=BayShift(bay)+BeltZ;
             // The line itself: the same frame, copies of the six machines and rows of its own.
             var e=new Echo {root=m.Group(root,"Taśma "+(bay+1),Vector3.forward*BayShift(bay)),drums=new Transform[2],drop=fresh?2.6f:0};
             var frame=m.Group(e.root,"Rama",Vector3.zero);
@@ -228,32 +296,46 @@ namespace Potato
             Lift(e.root,e.drop);
             echoes.Add(e);
 
-            // Overhead: potatoes from the hopper. By the eastern wall: goods on their way to the chest.
-            var way=m.Group(shell,"Podajniki",Vector3.zero);
-            float before=bay==1?FirstWall+.9f:BayShift(bay-1)+BeltZ;
+            // Overhead: potatoes from the hopper to every belt, and goods from every belt to the chest.
+            var way=m.Group(root,"Podajniki",Vector3.zero);
             if(bay==1)
             {
                 feederWay.Add(new Vector3(Handling.HopperX,1.42f,BeltZ+.45f));
-                feederWay.Add(new Vector3(Handling.HopperX,FeederY,before));
+                feederWay.Add(new Vector3(Handling.HopperX,FeederY,FirstWall+.3f));
                 Track(way,feederWay[0],feederWay[1],.44f,Gold);
                 collectorWay.Add(new Vector3(CollectorX,1.16f,6.62f));
-                collectorWay.Add(new Vector3(CollectorX,CollectorY,FirstWall+1.9f));
+                collectorWay.Add(new Vector3(CollectorX,CollectorY,FirstWall+.9f));
                 Track(way,collectorWay[1],collectorWay[0],.8f,Gold);
             }
             var head=new Vector3(Handling.HopperX,FeederY,belt);
             Track(way,feederWay[feederWay.Count-1],head,.44f,Gold);
             feederWay.Add(head);
-            var tail=new Vector3(CollectorX,CollectorY,belt+.45f);
-            Track(way,tail,collectorWay[collectorWay.Count-1],.8f,Gold);
-            collectorWay.Add(tail);
+            Vector3 low=new Vector3(CollectorX,.8f,belt+.3f), high=new Vector3(CollectorX,CollectorY,belt-2);
+            Track(way,low,high,.8f,Gold);
+            Track(way,high,collectorWay[collectorWay.Count-1],.8f,Gold);
+            collectorWay.Add(high);
+            risers.Add((low,high));
+            Wall(way,CollectorX,.7f,belt-.35f,.9f,1.4f,1.3f);
             var hangers=m.Group(way,"Wieszaki",Vector3.zero);
-            for(int s=-1;s<=1;s+=2) m.Can(hangers,Handling.HopperX+s*.22f,3.35f,belt-.2f,.035f,1.2f,Dark);
-            for(int s=-1;s<=1;s+=2) for(int j=0;j<2;j++) m.Box(hangers,CollectorX+s*.36f,.27f,belt+.3f-j*2,.07f,.54f,.07f,Dark);
+            for(int s=-1;s<=1;s+=2)
+            {
+                m.Can(hangers,Handling.HopperX+s*.22f,4.15f,belt-.2f,.035f,2,Dark);
+                m.Can(hangers,CollectorX+s*.4f,4.15f,belt-2,.035f,2,Dark);
+                m.Box(hangers,CollectorX+s*.36f,.38f,belt+.1f,.07f,.76f,.07f,Dark);
+            }
             m.Weld(hangers);
-            Wall(shell,CollectorX,.4f,mid,.86f,.8f,Bay);
             while(fed.Count<Mathf.FloorToInt(Miles(feederWay)/.42f)) fed.Add(m.Soft(root,0,0,0,.19f,.145f,.155f,fed.Count%2==0?"B66B32":"C4803A"));
             while(collected.Count<Mathf.FloorToInt(Miles(collectorWay)/.55f)) collected.Add(NewRow());
+            while(risen.Count<Risen*risers.Count) risen.Add(NewRow());
         }
+        // Whether somebody standing here would be inside one of the belts.
+        public bool OnBelt(Vector3 at)
+        {
+            for(int bay=1;bay<f.BeltCount;bay++) if(Mathf.Abs(at.x)<7.2f && Mathf.Abs(at.z-BeltZ-BayShift(bay))<1.2f) return true;
+            return false;
+        }
+        // The nearest way out: the passage at the closer end of the belts.
+        public static Vector3 Passage(Vector3 at) => new Vector3(at.x<0?-8.6f:8.6f,at.y,at.z);
         static void Grounded(Transform t) => Lift(t,0);
         // Remembers which part of the copy follows which part of the first machine.
         static void Pair(Echo e,Transform from,Transform to,bool moves)
@@ -292,15 +374,16 @@ namespace Potato
             if(Time.frameCount==builtAt) return;
             bool fresh=hallReady;
             hallReady=true;
+            int room=Mathf.Min(bays+1,Farm.MaxBelts-1);
+            while(hallBays<room) BuildShell(++hallBays);
             while(echoes.Count<bays)
             {
                 BuildBay(echoes.Count+1,fresh);
-                if(!fresh) wallAt=Bay*echoes.Count;
-                else Sparkle(new Vector3(-6.5f,2,BayStart(echoes.Count)+1),1.4f);
+                if(fresh) Sparkle(new Vector3(-6.5f,2,BayStart(echoes.Count)+1),1.4f);
             }
-            if(wallAt!=Bay*bays || !fresh)
+            if(wallAt!=Bay*room || !fresh)
             {
-                wallAt=fresh?Mathf.MoveTowards(wallAt,Bay*bays,dt*3):Bay*bays;
+                wallAt=fresh?Mathf.MoveTowards(wallAt,Bay*room,dt*4):Bay*room;
                 hallEnd.localPosition=Vector3.forward*wallAt;
             }
             int offer=f.FullLine && bays<Farm.MaxBelts-1?bays:-2, cost=offer<0?0:game.PriceOf(Farm.Belts), key=offer*2+(f.cash>=cost?1:0);
@@ -312,10 +395,10 @@ namespace Potato
                 SetVisible(hallSign.transform,offer>=0);
                 if(offer>=0)
                 {
-                    hallPlot.localPosition=Vector3.forward*BayStart(bays+1);
-                    hallSign.transform.SetPositionAndRotation(new Vector3(-8.7f,0,BayStart(bays+1)+1.5f),Quaternion.Euler(0,52,0));
+                    hallPlot.localPosition=Vector3.forward*BayShift(bays+1);
+                    hallSign.transform.SetPositionAndRotation(new Vector3(-5.6f,0,BayStart(bays+1)+2.2f),Quaternion.Euler(0,24,0));
                     hallTitle.text=L("TAŚMA "+(bays+2));
-                    hallPrice.text=cost.ToString("#,0",System.Globalization.CultureInfo.InvariantCulture).Replace(',',' ')+" zł";
+                    Caption(hallPrice,Thousands(cost)+" zł",.32f,2.2f);
                     hallPrice.color=Hex(f.cash>=cost?"B8FF7A":Gold);
                 }
                 foreach(var e in echoes) foreach(var (from,to) in e.texts) to.text=from.text;
@@ -328,7 +411,7 @@ namespace Potato
                 Lift(e.root,e.drop);
                 if(e.drop==0) { Sparkle(new Vector3(0,1.2f,e.root.localPosition.z+BeltZ-.6f),1.6f); sound.Impact(3); }
             }
-            float ax=viewer.x, az=viewer.z-14;
+            float ax=viewer.x, az=viewer.z-20;
             if(ax*ax+az*az>HallSight*HallSight) return;
             foreach(var e in echoes) Follow(e);
             Ways(dt);
@@ -369,7 +452,7 @@ namespace Potato
                 v.root.localRotation=falling[i].root.localRotation;
             }
         }
-        // Potatoes overhead and goods by the wall.
+        // Potatoes and goods overhead.
         void Ways(float dt)
         {
             hallShift+=beltPace*dt;
@@ -394,6 +477,17 @@ namespace Potato
                 float far=Mathf.Repeat(i*goods/collected.Count-hallShift,goods);
                 v.root.localPosition=Along(collectorWay,far)+new Vector3(.12f*Mathf.Sin(i*2.4f),.05f,0);
                 v.root.localRotation=Quaternion.Euler(0,i*67%50-25,0);
+            }
+            for(int i=0;i<risen.Count;i++)
+            {
+                var v=risen[i];
+                SetVisible(v.root,carrying);
+                if(!carrying) continue;
+                Dress(v,new Row {stage=f.Made,count=f.RowSize,flavor=FlavorOf(i)});
+                var (low,high)=risers[i/Risen];
+                float leg=(high-low).magnitude;
+                v.root.localPosition=Vector3.Lerp(low,high,Mathf.Repeat(hallShift+(i%Risen)*leg/Risen,leg)/leg)+Vector3.up*.05f;
+                v.root.localRotation=Quaternion.Euler(-40,0,0);
             }
         }
         int FlavorOf(int i)

@@ -366,7 +366,7 @@ namespace Potato
                 SetVisible(k.motor,owned);
                 if(owned) k.pulley.localRotation=Quaternion.Euler(0,0,-k.phase*420);
                 else k.crank.localRotation=Quaternion.Euler(0,0,-k.spin);
-                int rank=owned?f.levels[Farm.Tuning]:0;
+                int rank=owned?f.Rank(i):0;
                 SetVisible(k.crown,rank>=ShownRank);
                 if(rank>=ShownRank) k.crown.localRotation=Quaternion.Euler(0,k.phase*300,0);
                 string light=!f.workshop?Tin:i==jam?owned && f.Queue(i)<8?Gold:"F2553D":busy?"94F869":owned?Gold:Tin;

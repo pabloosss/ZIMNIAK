@@ -71,7 +71,7 @@ namespace Potato
             if(missing!=shownOfferPrice)
             {
                 shownOfferPrice=missing;
-                offerPrice.text=game.StationCost+" zł";
+                Caption(offerPrice,Thousands(game.StationCost)+" zł",.2f,.8f);
                 offerPrice.color=Hex(missing>0?Gold:"94F869");
             }
             // Rocks a little as soon as the player can afford it.

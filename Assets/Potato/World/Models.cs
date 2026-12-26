@@ -98,7 +98,7 @@ namespace Potato
         readonly List<(TextMesh text,string label)> signs=new List<(TextMesh,string)>();
         public void Retell()
         {
-            foreach(var sign in signs) if(sign.text) sign.text.text=L(sign.label);
+            foreach(var sign in signs) if(sign.text && sign.label!="") sign.text.text=L(sign.label);
         }
         public TextMesh Sign(Transform p,string label,float x,float y,float z,float size,string color=Milk)
         {
@@ -119,6 +119,16 @@ namespace Potato
             render.receiveShadows=false;
             return text;
         }
+        // Writes on a sign in letters as large as fit in the given width, so a long number never
+        // runs under the picture beside it.
+        public static void Caption(TextMesh sign,string words,float size,float width)
+        {
+            float wide=0;
+            foreach(char c in words) wide+=c==' '?.2f:c=='/'?.34f:c=='1'?.42f:c>='0' && c<='9'?.6f:c=='z' || c=='ł'?.5f:.7f;
+            sign.text=words;
+            sign.characterSize=.18f*Mathf.Min(size,width/(1.22f*Mathf.Max(.1f,wide)));
+        }
+        public static string Thousands(long n) => n.ToString("#,0",System.Globalization.CultureInfo.InvariantCulture).Replace(',',' ');
         // Every static piece gets its own slight tint and darkens near the ground, so rows
         // of planks do not look like one flat sheet.
         public void Merge()

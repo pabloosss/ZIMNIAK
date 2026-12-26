@@ -66,6 +66,7 @@ static class CampaignTests
                     case Goal.Goods: f.hand=new Batch(2,90,Stage.Washed); ok=b.Sell(); break;
                     case Goal.SellPacks: case Goal.Order: f.hand=new Batch(20,90,Stage.Packed); ok=b.Sell(); break;
                     case Goal.Recipe: ok=b.BuyRecipe(m.id); break;
+                    case Goal.Set: for(int i=0;i<Farm.Machines;i++) while(f.Rank(i)<Farm.SetLevels[m.amount-1]) { f.cash=Farm.MaxCash; ok&=b.Improve(i); } break;
                     case Goal.Star: f.stars=1; break;
                     case Goal.Contract:
                         b.TickContracts();

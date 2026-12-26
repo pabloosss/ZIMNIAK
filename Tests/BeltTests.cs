@@ -67,6 +67,18 @@ static class BeltTests
             check(now.Upgrade() && now.Valid() && now.BeltCount==1 && now.RowSize>=113,"Bez wszystkich silników tempo oddają poziomy linii");
         }
 
+        // Version 0.16: motors without levels and a line that also sped them up.
+        foreach(int level in new[]{0,4,9,18})
+        {
+            var old=Ready(level);
+            old.owns[Farm.Belts]=true; old.extra[Farm.Belts]=1;
+            old.version=25;
+            double had=2*Math.Pow(1.285,level)*3*Farm.FirstMotor*(1+.05*level);
+            old.hopper=(int)(20*2*Math.Pow(1.285,level)*3); old.hopperGrades=90*old.hopper;
+            var now=JsonSerializer.Deserialize<Farm>(JsonSerializer.Serialize(old,Options),Options);
+            check(now.Upgrade() && now.Upgrade() && now.Valid() && now.BeltCount==3 && now.RowSize*now.MachineRate(0)>=had*.97 && now.LowestMachine>=1,"Zapis 0.16 z linią "+level+" nie traci tempa: "+now.LowestMachine+" poziom maszyn");
+        }
+
         f=Ready(18);
         f.owns[Farm.Belts]=true; f.extra[Farm.Belts]=3;
         f.owns[Farm.Courier]=true;

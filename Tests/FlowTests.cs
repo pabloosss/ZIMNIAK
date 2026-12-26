@@ -47,7 +47,7 @@ static class FlowTests
             int bonus=book.Deliver(amount);
             // Each harvest is fertilized. Its grade is 100, adding 2 zł per pack.
             int price=(int)rules.products[6].price+2;
-            int value=amount*price+bonus;
+            int value=(int)Math.Round(amount*price*f.MasteryFactor,MidpointRounding.AwayFromZero)+bonus;
             Require(b.DispatchQuote(out int count)==value && count==amount &&
                     b.Dispatch()==value && b.Dispatch()==0,"Niezgodna wycena lub podwójna sprzedaż");
             revenue+=value;

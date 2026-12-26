@@ -80,7 +80,6 @@ namespace Potato
             staffJob[hire]=-1;
             return true;
         }
-        bool AllMotors => f.FullLine && Array.TrueForAll(new[]{0,1,2,3,4,5},i => f.owns[i]);
         // Without a motor an employee turns the crank. With one, they still speed it up.
         public float Helped(int machine) => help[machine];
         bool BedTaken(int bed,int except=-1)
@@ -120,7 +119,7 @@ namespace Potato
                 if(post==Post.Belt)
                 {
                     // With motors everywhere the operator looks after all machines, so the whole line speeds up.
-                    if(AllMotors) for(int k=0;k<help.Length;k++) help[k]+=LineHand*pace;
+                    if(f.AllMotors) for(int k=0;k<help.Length;k++) help[k]+=LineHand*pace*f.LevelRate(k)/Farm.FirstMotor;
                     else help[job]+=HelpingHand*pace;
                 }
                 f.shifts[i]+=Math.Min(1,dt*pace/taskTime[(int)post]);
@@ -190,7 +189,7 @@ namespace Potato
             }
             if(!f.workshop) return -1;
             int now=staffJob[hire];
-            if(AllMotors && f.line.Count>0) return now>=0?now:hire%Farm.Machines;
+            if(f.AllMotors && f.line.Count>0) return now>=0?now:hire%Farm.Machines;
             if(now>=0 && f.Waiting(now) && !Taken(now)) return now;
             int jam=f.OutBlocked?-1:Bottleneck();
             if(jam>=0 && f.Waiting(jam) && !Taken(jam)) return jam;

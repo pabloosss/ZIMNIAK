@@ -45,7 +45,7 @@ namespace Potato
         }
         // The next level of an upgrade: what it gives now and what it will give.
         float Tag(int key,float cx,float y) => RankOf(key)>=MaxOf(key)?y:
-            PriceTag(cx,y,RankOf(key)==0?TitleOf(key):(key==FirstLevel+Farm.Tuning?L("Linia   "):"")+L(Effect(key,RankOf(key)))+"  →  "+L(Effect(key,RankOf(key)+1)),CostOf(key),NeedOf(key));
+            PriceTag(cx,y,RankOf(key)==0?TitleOf(key):L(Effect(key,RankOf(key)))+"  →  "+L(Effect(key,RankOf(key)+1)),CostOf(key),NeedOf(key));
         // A key and one word for things without a price.
         static void KeyTag(float cx,float y,string text)
         {

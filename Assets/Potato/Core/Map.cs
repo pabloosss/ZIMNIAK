@@ -5,7 +5,7 @@ namespace Potato
     {
         // Everywhere the player can walk: the farm with the orchard to the west, the pond and the forest
         // to the east and the yard behind the hall to the north.
-        public const float West=-28, East=42, South=-71, North=36, MidX=(West+East)*.5f, MidZ=(South+North)*.5f;
+        public const float West=-28, East=42, South=-71, North=46, MidX=(West+East)*.5f, MidZ=(South+North)*.5f;
         // The farm itself, inside the old fence. Only here do people, machines and fields need room.
         public const float FarmWest=-13.6f, FarmEast=20.2f, FarmNorth=8;
         // The road to the town runs behind the southern fence.
@@ -21,7 +21,7 @@ namespace Potato
         // Open ground outside the farm, where something worth the walk may turn up.
         public static readonly (float x,float z)[] Places=
         {
-            (-23.8f,-9), (-23.8f,-28), (-23.8f,-50), (31,-3.5f), (25.2f,-24.5f), (ClearingX,ClearingZ), (30,-38), (-4,29), (9,30), (-18,25)
+            (-23.8f,-9), (-23.8f,-28), (-23.8f,-50), (31,-3.5f), (25.2f,-24.5f), (ClearingX,ClearingZ), (30,-38), (-4,39), (8.6f,38), (-18,25)
         };
     }
 }

@@ -38,7 +38,7 @@ namespace Potato
             }
             else
             {
-                Paint.Box(0,0,width,height,new Color(.1f,.05f,.02f,panel==Panel.Store && shopPage==TreePage?.86f:paused?.66f:.5f),0);
+                Paint.Box(0,0,width,height,new Color(.1f,.05f,.02f,panel==Panel.Store && shopPage==UpgradePage?.6f:paused?.66f:.5f),0);
                 if(panel==Panel.Store) Store();
                 else if(panel==Panel.Goods) GoodsWindow();
                 else if(panel==Panel.Options) Options();

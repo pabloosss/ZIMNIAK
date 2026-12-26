@@ -5,13 +5,13 @@ using static Potato.Words;
 namespace Potato
 {
     // The window under Q: a bar on top with everything that can be opened, and below it
-    // either the tree of upgrades or a page about people, the town or a fresh farm.
+    // either the upgrades of the farm or a page about the town or a fresh farm.
     public sealed partial class Ranch
     {
-        const int TreePage=0, StaffPage=1, TownPage=2, FreshPage=3;
-        static readonly string[] shopTabs={"Ulepszenia","Ludzie","Miasto","Od nowa"};
-        static readonly int[] tabIcons={(int)Icon.Rise,Farm.Worker,Farm.Fame,(int)Icon.Golden};
-        static readonly Color[] tabTints={Hex("FFC94F"),Hex("F09A48"),Hex("D584B4"),Hex("EBC03A")};
+        const int UpgradePage=0, TownPage=1, FreshPage=2;
+        static readonly string[] shopTabs={"Ulepszenia","Miasto","Od nowa"};
+        static readonly int[] tabIcons={(int)Icon.Rise,Farm.Fame,(int)Icon.Golden};
+        static readonly Color[] tabTints={Hex("FFC94F"),Hex("D584B4"),Hex("EBC03A")};
         const float PageWidth=1142, PageHeight=520, Gap=11;
         static readonly Color button=Hex("8A6A48"), green=Hex("3F7F24");
         int shopPage;
@@ -21,14 +21,13 @@ namespace Potato
         {
             shopPage=page;
             starConfirm=false;
-            if(page==TreePage) OpenTree();
+            if(page==UpgradePage) OpenUpgrades();
         }
-        bool PageOpen(int page) => page==TreePage || (page==StaffPage?shopChapter>=1 || AnyoneHired || f.stars>0:
-            page==TownPage?f.FullLine:shopChapter>=5 || f.stars>0 || f.StarsAvailable>0);
+        bool PageOpen(int page) => page==UpgradePage || (page==TownPage?f.FullLine:shopChapter>=5 || f.stars>0 || f.StarsAvailable>0);
         // How many things on a page wait for the player.
         int Waiting(int page)
         {
-            if(page==TreePage) return ReadyUpgrades();
+            if(page==UpgradePage) return ReadyUpgrades();
             int n=0;
             if(page==TownPage) for(int i=0;i<Farm.ContractCount;i++) if(game.PacksFor(i)>0) n++;
             return n;
@@ -36,9 +35,9 @@ namespace Potato
 
         void Store()
         {
-            if(shopPage==TreePage) TreeGui();
+            if(shopPage==UpgradePage) UpgradesGui();
             ShopBar();
-            if(panel!=Panel.Store || shopPage==TreePage) return;
+            if(panel!=Panel.Store || shopPage==UpgradePage) return;
             // The farm stays in view around a page.
             float x=width/2-603, y=TopBar+Mathf.Max(8,(height-TopBar-566)/2);
             var tint=tabTints[shopPage];
@@ -47,8 +46,7 @@ namespace Potato
             Paint.Box(x+4,y+4,1198,550,tint,19);
             Paint.Box(x+12,y+12,1182,534,Color.Lerp(tint,cream,.7f),13);
             x+=32; y+=19;
-            if(shopPage==StaffPage) StaffItems(x,y);
-            else if(shopPage==TownPage) TownItems(x,y);
+            if(shopPage==TownPage) TownItems(x,y);
             else FreshFarm(x,y);
         }
 
@@ -71,7 +69,7 @@ namespace Potato
             {
                 if(!PageOpen(i)) continue;
                 bool on=shopPage==i;
-                float tab=i==TreePage?172:138;
+                float tab=i==UpgradePage?172:138;
                 bool over=!on && Paint.Over(x,9,tab,46);
                 Paint.Box(x,9,tab,46,line,15);
                 Paint.Box(x+2.5f,11.5f,tab-5,41,on?tabTints[i]:over?Hex("7A5236"):Hex("5A3A25"),13);
@@ -87,11 +85,11 @@ namespace Potato
                 if(Paint.Click(x,9,tab,46) && !on) { ShowPage(i); sound.Click(); }
                 x+=tab+6;
             }
-            if(shopPage!=TreePage || noticeLeft>0) return;
-            const string help="LPM   Kup, trzymaj: kupuj dalej     PPM   Przesuń     Q   Wróć";
+            if(shopPage!=UpgradePage || noticeLeft>0 || spot==(int)Spot.People) return;
+            const string help="LPM   Kup, trzymaj: kupuj dalej     A / D   Zmień miejsce     Q   Wróć";
             float bar=PromptWidth(Pieces(help),14)+36;
-            Pill(width/2-bar/2,height-42,bar,34);
-            Prompt(width/2-bar/2+18,height-42,bar-30,33,help,14,cream);
+            Pill(width/2-bar/2,height-37,bar,32);
+            Prompt(width/2-bar/2+18,height-37,bar-30,31,help,14,cream);
         }
         static void PageTitle(float x,float y,int page,string title)
         {

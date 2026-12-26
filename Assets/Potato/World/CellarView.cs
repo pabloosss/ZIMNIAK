@@ -31,8 +31,8 @@ namespace Potato
             m.Box(wall,0,2.38f,.38f,3.51f,.126f,1.02f,Pine);
             m.Box(wall,0,2.33f,-.124f,3.55f,.109f,.062f,Gold);
             m.Box(wall,0,1.905f,.58f,3.14f,.647f,.128f,Pine);
-            PotatoPicture(wall,-1.02f,1.905f,.5f,.62f);
-            cellarCount=m.Sign(wall,"",.3f,1.905f,.505f,.36f,Milk);
+            PotatoPicture(wall,-1.17f,1.905f,.5f,.56f);
+            cellarCount=m.Sign(wall,"",.36f,1.905f,.505f,.36f,Milk);
             m.Box(wall,0,1.473f,.601f,2.97f,.105f,.07f,Tin);
             var indicator=m.Group(root,"Wypełnienie",wall.TransformPoint(-1.455f,1.473f,.55f));
             indicator.rotation=wall.rotation;
@@ -97,7 +97,7 @@ namespace Potato
             {
                 previousRaw=f.rawStock.count;
                 previousLimit=f.CellarLimit;
-                cellarCount.text=f.CellarCount+" / "+previousLimit;
+                Caption(cellarCount,Thousands(f.CellarCount)+" / "+Thousands(previousLimit),.36f,2.2f);
                 for(int i=0;i<2;i++) extensions[i].gameObject.SetActive(f.Rank(Farm.Silo)>2*i);
                 cellarHeap.Fill(f.CellarCount,previousLimit);
                 float ratio=(float)f.CellarCount/previousLimit;

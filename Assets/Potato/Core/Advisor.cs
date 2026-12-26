@@ -80,7 +80,7 @@ namespace Potato
         }
 
         static readonly int[] morePotatoes={Farm.Sprinkler,Farm.Worker,Farm.Olek,Farm.Franek,Farm.Zosia,Farm.Staszek,Farm.Tools,Farm.Golden,Farm.Hives,Farm.Drone},
-            moreFeed={Farm.Bartek,Farm.Intake}, moreSpeed={Farm.Kasia,Farm.Belts},
+            moreFeed={Farm.Bartek,Farm.Intake}, moreSpeed={Farm.Belts},
             moreSales={Farm.Driver,Farm.Hania,Farm.Depot,Farm.Courier};
         Predicate<Mission> offered;   // What the shop shows. Null means everything.
         Mission NextLevel(int id) => MissingRequirement(id)!="" || Maxed(id)?null:new Mission(0,Goal.Buy,id,f.Rank(id)+1,"");
@@ -101,7 +101,8 @@ namespace Potato
                         f.levels[Farm.Compost]<rules.levels[Farm.Compost].max?new Mission(0,Goal.Raise,Farm.Compost,f.levels[Farm.Compost]+1,""):null);
                 case Choke.Hopper: return CheapestOf(moreFeed);
                 case Choke.Belt:
-                    int jam=Bottleneck();
+                    // The slowest machine first. More of anything else would only wait in front of it.
+                    int jam=Slowest>=0?Slowest:Bottleneck();
                     if(jam>=0 && NextLevel(jam)!=null) return NextLevel(jam);
                     return Cheapest(CheapestOf(moreSpeed),f.levels[Farm.Tuning]<rules.levels[Farm.Tuning].max?new Mission(0,Goal.Raise,Farm.Tuning,f.levels[Farm.Tuning]+1,""):null);
                 case Choke.Shelf: return f.workshop?CheapestOf(moreSales):NextLevel(Farm.Silo);
