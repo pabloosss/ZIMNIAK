@@ -254,7 +254,7 @@ namespace Potato
         {
             var part=new Batch();
             Pour(ref source,ref part,count);
-            foreach(var t in part.items) f.hopperGrades+=t.grade;
+            f.hopperGrades+=part.sum;
             f.hopper+=count;
         }
         public bool CatchInHopper(int id)

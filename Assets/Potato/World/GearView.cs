@@ -113,6 +113,7 @@ namespace Potato
                     case Gear.Hands: return cup.TransformPoint(0,.05f,.01f);
                     case Gear.Bucket: return pail.TransformPoint(0,.17f,0);
                     case Gear.Barrow: return playerBarrow.root.TransformPoint(0,.72f,.78f);
+                    case Gear.Tractor: return TrailerTop;
                     default: return horn.TransformPoint(0,0,.15f);
                 }
             }
@@ -129,7 +130,7 @@ namespace Potato
                 SetVisible(cart,gear==Gear.Barrow);
                 SetVisible(right,gear==Gear.Vacuum);
             }
-            if(gear==Gear.Vacuum) { SetVisible(picker,false); return; }
+            if(gear>=Gear.Vacuum) { SetVisible(picker,false); return; }
             var paint=m.Paint(f.hand.stage==Stage.Packed?game.rules.flavors[f.hand.flavor].color:stagePaint[(int)f.hand.stage]);
             (gear==Gear.Hands?cupLoad:gear==Gear.Bucket?pailLoad:cartLoad).Fill(f.hand,f.PailLimit,paint);
             pickTime=suction>.02f?pickTime+dt*13:0;

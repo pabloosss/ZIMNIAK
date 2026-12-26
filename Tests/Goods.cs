@@ -15,6 +15,13 @@ static class Goods
 
     // Empty fields. A new farm starts with the first one full.
     public static Plot[] Bare() => Array.ConvertAll(new int[Farm.MaxBeds], _ => new Plot());
+    // Raw potatoes as they were kept up to format 26: every one with a number of its own.
+    public static Batch Numbered(this Farm f, int count, int grade, Stage stage = Stage.Raw)
+    {
+        var lot = new Batch(count, grade, stage) {items = new Tuber[count]};
+        for (int i = 0; i < count; i++) lot.items[i] = new Tuber {id = f.nextId++, grade = grade, stage = stage};
+        return lot;
+    }
     // Room for twenty potatoes. Two bare hands hold only five.
     public static Farm Bucket(this Farm f) { f.owns[Farm.Pail] = true; return f; }
     // Picks a whole ripe patch and leaves the crop lying on the ground.

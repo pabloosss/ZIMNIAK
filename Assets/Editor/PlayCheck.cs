@@ -109,12 +109,12 @@ namespace Potato.Editor
                 migrated.DepotCount==8 && migrated.DepotLot(0).stage==Stage.Packed,"Migracja 0.1.3");
             migrated.owns[Farm.Drone]=true;
             migrated.owns[Farm.Lane]=migrated.disabled[Farm.Lane]=true;
-            migrated.land=18;
+            migrated.land=2*Farm.Patches;
             migrated.extra[Farm.Drone]=4;
-            migrated.plots[13].soil=Soil.Wet;
+            migrated.plots[13].soil=Soil.Growing;
             var modules=JsonUtility.FromJson<Farm>(JsonUtility.ToJson(migrated));
             Require(modules.Valid() && modules.Active(Farm.Drone) && !modules.Active(Farm.Lane) &&
-                modules.land==18 && modules.Rank(Farm.Drone)==5 && modules.plots[13].soil==Soil.Wet &&
+                modules.land==2*Farm.Patches && modules.Rank(Farm.Drone)==5 && modules.plots[13].soil==Soil.Growing &&
                 modules.mission==migrated.mission,"Ustawienia automatów, ziemia i poziomy");
             modules.earned=1234.5;
             modules.savedAt=1800000000;

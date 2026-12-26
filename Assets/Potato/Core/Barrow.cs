@@ -2,15 +2,16 @@ using System;
 
 namespace Potato
 {
-    // Every farmer pushes a wheelbarrow. A harvested bed is dug, planted and watered at once, then
-    // the next ripe one follows. The way to the store waits for a full load or an idle field.
+    // Every farmer has a wheelbarrow, later a trailer. A patch is picked and planted at once, then the nearest
+    // ripe one follows. The way to the store waits for a full load or an idle field.
     public sealed partial class Farm
     {
-        public const int BarrowBeds=3, BarrowLimit=2000;
+        public const int BarrowLimit=20000;
         // Maja carries numbered potatoes in workerLoad, the others only a count and the sum of grades.
         public int[] staffLoad=new int[Hires], staffGrades=new int[Hires];
-        // Room for the best crop of three patches, so a golden one never sends the farmer back early.
-        public int BarrowSize => BarrowBeds*YieldFor(true)*(owns[Golden]?Fields>OldLand?3:2:Fields>OldLand?2:1);
+        // Room for the best crop of so many patches, so a golden one never sends the farmer back early.
+        public int BarrowBeds => 3+3*Swath;
+        public int BarrowSize => Math.Min(BarrowLimit,BarrowBeds*BestYield*(owns[Golden]?Fields>OldLand?3:2:Fields>OldLand?2:1));
 
         bool BarrowsValid()
         {
@@ -42,18 +43,7 @@ namespace Potato
                 if(bed>=0 && Collectible(p,playerBed)) litter[bed]++;
             }
         }
-        int BedAt(Loose p)
-        {
-            int best=-1;
-            float least=float.MaxValue;
-            for(int i=0;i<f.Area;i++)
-            {
-                if(!OnBed(p,i,LitterReach)) continue;
-                float dx=p.x-FieldLayout.X(i), dz=p.z-FieldLayout.Z(i), d=dx*dx+dz*dz;
-                if(d<least) { best=i; least=d; }
-            }
-            return best;
-        }
+        int BedAt(Loose p) => FieldLayout.At(p.x,p.z,LitterReach,f.Fields);
         // Leave the potatoes around the player alone, they may be about to pick them up.
         bool Littered(int bed)
         {
@@ -71,17 +61,48 @@ namespace Potato
             bool Wants(int i,out int rank) => BedNeedsWork(i,out rank) && (rank<Pickup || Fits(load,i));
             if(now>=0 && now<f.Area && Free(now) && Wants(now,out _)) return now;
             if(load>0 && from>=0 && !Fits(load,from)) return UnloadTarget(load,from);
-            int best=-1, high=0;
+            int best=-1;
             bool soon=false;
+            float least=float.MaxValue, x=WhereX(hire), z=WhereZ(hire);
+            Crowds(hire);
             for(int i=0;i<f.Area;i++)
             {
                 if(!Free(i)) continue;
-                if(Wants(i,out int rank)) { if(rank>high) { best=i; high=rank; } }
-                else soon|=f.plots[i].soil==Soil.Wet && (1-f.plots[i].growth)*f.GrowthTime<SoonRipe;
+                if(!Wants(i,out int rank)) { soon|=f.plots[i].soil==Soil.Growing && (1-f.plots[i].growth)*f.GrowthTime<SoonRipe; continue; }
+                // The nearest patch, but rather one in a field where nobody else works.
+                float dx=FieldLayout.X(i)-x, dz=FieldLayout.Z(i)-z, far=(float)Math.Sqrt(dx*dx+dz*dz)+Crowd*crowds[Farm.FieldOf(i)]+(rank<Pickup?EmptyField:0);
+                if(far<least) { best=i; least=far; }
             }
             if(best>=0 || load==0) return best;
             // The walk to the store takes longer than these few seconds.
-            return soon && f.cash>=HarvestReserve?-1:UnloadTarget(load,from);
+            return soon?-1:UnloadTarget(load,from);
+        }
+        const float Crowd=30, EmptyField=12;
+        // How many other farmers work in each field.
+        readonly int[] crowds=new int[Farm.Rows];
+        void Crowds(int hire)
+        {
+            Array.Clear(crowds,0,crowds.Length);
+            if(hire>=0 && workerBed>=0 && f.owns[Farm.Worker] && !f.workerPaused) crowds[Farm.FieldOf(workerBed)]++;
+            for(int i=0;i<Farm.Hires;i++)
+                if(i!=hire && f.Working(i) && staffAt[i]==Post.Field && staffJob[i]>=0 && staffJob[i]<Farm.MaxBeds) crowds[Farm.FieldOf(staffJob[i])]++;
+        }
+        // Where a farmer is: by the last patch or the last place that took a load.
+        float WhereX(int hire) => hire<0?f.workerX:staffX[hire];
+        float WhereZ(int hire) => hire<0?f.workerZ:staffZ[hire];
+        internal readonly float[] staffX=Array.ConvertAll(new float[Farm.Hires],_ => -7f), staffZ=new float[Farm.Hires];
+        // Seconds of the way that are still left before the work begins.
+        readonly float[] trip=new float[Farm.Hires];
+        // Metres per second of a farmer.
+        public float FarmerSpeed(int hire) => FarmerSpeed(f.StaffPace(hire,Post.Field));
+        public float FarmerSpeed(float pace) => f.Tractors?Math.Min(9,5+.5f*pace):Math.Min(5.6f,2.4f+.35f*pace);
+        void SetOut(int hire,int job)
+        {
+            float x=job<Farm.MaxBeds?FieldLayout.X(job):job==Farm.StoreJob?Handling.CellarX:job==Farm.WashJob?Handling.HopperX:job==Farm.SellJob?DroneDeck.StallX:LaneLayout.BasketX(job-Farm.BasketJob);
+            float z=job<Farm.MaxBeds?FieldLayout.Z(job):job==Farm.StoreJob?Handling.CellarZ:job==Farm.WashJob?Handling.LineZ:job==Farm.SellJob?DroneDeck.StallZ:LaneLayout.BasketZ(job-Farm.BasketJob);
+            float dx=x-staffX[hire], dz=z-staffZ[hire];
+            trip[hire]=(float)Math.Sqrt(dx*dx+dz*dz)/(FarmerSpeed(hire)*f.FieldTempo);
+            staffX[hire]=x; staffZ[hire]=z;
         }
 
         // The basket by the field is always closer than the store. Until a feeder does it,
@@ -131,16 +152,12 @@ namespace Potato
 
         bool WorkBed(int hire,int i)
         {
-            var p=f.plots[i];
-            if(p.soil==Soil.Ripe)
+            if(f.plots[i].soil==Soil.Ripe)
             {
-                var crop=new Batch(f.CropLeft(i),Farm.GradeFor(p.enriched));
-                Harvested(crop.count);
-                LeaveSome(i,crop.count,crop.quality);
+                var crop=Reap(i);
                 f.staffLoad[hire]+=crop.count;
-                f.staffGrades[hire]+=crop.count*crop.quality;
+                f.staffGrades[hire]+=crop.sum;
                 filledAt[hire]=i;
-                p.Clear();
                 return true;
             }
             if(Littered(i))
@@ -148,8 +165,7 @@ namespace Potato
                 filledAt[hire]=i;
                 return PickUp(i,f.staffLoad[hire],t => { f.staffLoad[hire]++; f.staffGrades[hire]+=t.grade; })>0;
             }
-            if(p.soil==Soil.Wet) return Field(i);
-            return (p.soil!=Soil.Grass || Field(i)) && Field(i);
+            return Sow(i);
         }
         bool EmptyBarrow(int hire,int target)
         {
@@ -163,13 +179,6 @@ namespace Potato
             staffDropped[hire]=done;
             return done>0;
         }
-        // Potatoes without numbers get new ones as soon as they lie still again.
-        Batch Numbered(int count,int grades)
-        {
-            var items=new Tuber[count];
-            for(int i=0;i<count;i++)
-                items[i]=new Tuber {id=f.nextId++,grade=grades/count+(i<grades%count?1:0),stage=Stage.Raw};
-            return StackOf(items);
-        }
+        static Batch Numbered(int count,int grades) => RawBatch(count,grades);
     }
 }

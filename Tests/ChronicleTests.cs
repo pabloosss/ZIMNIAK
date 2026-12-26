@@ -54,7 +54,7 @@ static class ChronicleTests
         check(f.harvested>0 && f.Total(Stat.Grown)==f.harvested && b.NewFeat()==0,"Zbiór liczy ziemniaki do kroniki");
 
         // A save from 0.6.0 had no chronicle. Known sales give the harvest a sensible start.
-        var node=JsonNode.Parse(JsonSerializer.Serialize(new Farm {plots=Goods.Bare(),land=12,cash=500,workshop=true,steps=6,mission=33,goodsSold=60,rawSold=300,sold=40}.Bucket(),Options)).AsObject();
+        var node=JsonNode.Parse(JsonSerializer.Serialize(new Farm {plots=Goods.Bare(),land=48,cash=500,workshop=true,steps=6,mission=33,goodsSold=60,rawSold=300,sold=40}.Bucket(),Options)).AsObject();
         node["version"]=14;
         foreach(string list in new[]{"owns","extra","disabled"}) while(node[list].AsArray().Count>70) node[list].AsArray().RemoveAt(70);
         foreach(string added in new[]{"harvested","records","trips","feats","past","keepsakes","vault"}) node.Remove(added);

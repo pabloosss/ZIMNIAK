@@ -12,7 +12,9 @@ namespace Potato
         public Target bell;
         Transform bellSwing, oldFence;
         readonly Transform[] hives=new Transform[HiveCount], bees=new Transform[Bees];
-        readonly Transform[] goldBeds=new Transform[Farm.MaxBeds];
+        // Frames of single golden patches. On golden soil every patch is one, so there the flowers are enough.
+        readonly Transform[] goldBeds=new Transform[Farm.OldLand*Farm.Patches];
+        Mesh goldFrame;
         readonly Transform[] goldSparks=new Transform[24];
         float beeTrip=-1, bellMove;
         int seenFlights;
@@ -36,8 +38,7 @@ namespace Potato
                     frame.Lump(corner+Vector3.up*.36f,Vector3.one*.1f,8,12,low,high,0,1);
                 }
             }
-            var gold=m.Own(frame.Build("Złote pole"));
-            for(int i=0;i<goldBeds.Length;i++) goldBeds[i]=m.Piece(beds[i].transform,gold,m.Paint(Gold),Vector3.down*.02f);
+            goldFrame=m.Own(frame.Build("Złote pole"));
             for(int i=0;i<goldSparks.Length;i++) goldSparks[i]=m.Round(root,0,0,0,.05f,.05f,.05f,Lamp);
         }
 
@@ -110,22 +111,33 @@ namespace Potato
         // Grandpa's farm ended here. The fence goes down with the first field bought behind it.
         void BuildOldFence()
         {
-            const float z=FieldLayout.First-FieldLayout.Step*2.5f;
             var t=oldFence=m.Group(root,"Stary płot",Vector3.zero);
-            void Run(float from,float to)
+            // It runs behind the second line of fields by the lane and behind the first line of the outer ones.
+            const float inner=FieldLayout.First-FieldLayout.Step*1.5f, outer=FieldLayout.First-FieldLayout.Step*.5f-1, west=-28.9f, east=35.5f;
+            void Run(Vector3 from,Vector3 to)
             {
-                int posts=Mathf.RoundToInt((to-from)/1.9f);
+                float length=(to-from).magnitude;
+                bool along=Mathf.Abs(to.x-from.x)>.1f;
+                int posts=Mathf.RoundToInt(length/1.9f);
                 for(int j=0;j<=posts;j++)
                 {
-                    float x=Mathf.Lerp(from,to,(float)j/posts);
-                    m.Box(t,x,.5f,z,.13f,1+.1f*Hash(j,31),.13f,Wood,(Hash(j,7)-.5f)*7);
+                    var at=Vector3.Lerp(from,to,(float)j/posts);
+                    m.Box(t,at.x,.5f,at.z,.13f,1+.1f*Hash(j,31),.13f,Wood,(Hash(j,7)-.5f)*7);
                 }
-                for(int h=0;h<2;h++) m.Box(t,(from+to)*.5f,.36f+h*.4f,z-.08f,to-from,.12f,.05f,"8C7355",(Hash(h,(int)to)-.5f)*.8f);
-                var wall=m.Group(t,"Kolizja",new Vector3((from+to)*.5f,.6f,z));
-                wall.gameObject.AddComponent<BoxCollider>().size=new Vector3(to-from,1.2f,.2f);
+                var middle=(from+to)*.5f;
+                for(int h=0;h<2;h++) m.Box(t,middle.x-(along?0:.08f),.36f+h*.4f,middle.z-(along?.08f:0),along?length:.05f,.12f,along?.05f:length,"8C7355",along?(Hash(h,(int)to.x+50)-.5f)*.8f:0);
+                var wall=m.Group(t,"Kolizja",middle+Vector3.up*.6f);
+                wall.gameObject.AddComponent<BoxCollider>().size=new Vector3(along?length:.2f,1.2f,along?.2f:length);
             }
-            for(int j=0;j<4;j++) Run(Mathf.Lerp(Map.FarmWest+.2f,1.9f,j/4f),Mathf.Lerp(Map.FarmWest+.2f,1.9f,(j+1)/4f));
-            for(int j=0;j<4;j++) Run(Mathf.Lerp(4.7f,Map.FarmEast-.2f,j/4f),Mathf.Lerp(4.7f,Map.FarmEast-.2f,(j+1)/4f));
+            void Line(float x,float z,float toX,float toZ)
+            {
+                Vector3 a=new Vector3(x,0,z), b=new Vector3(toX,0,toZ);
+                int parts=Mathf.CeilToInt((b-a).magnitude/8);
+                for(int j=0;j<parts;j++) Run(Vector3.Lerp(a,b,(float)j/parts),Vector3.Lerp(a,b,(j+1f)/parts));
+            }
+            Line(Map.FarmWest+.2f,outer,west,outer); Line(west,inner,west,outer); Line(west,inner,1.9f,inner);
+            Line(4.7f,inner,east,inner); Line(east,inner,east,outer); Line(east,outer,Map.FarmEast-.2f,outer);
+            const float z=inner;
             var board=m.Group(t,"Tablica",new Vector3(5.75f,.95f,z+.1f));
             m.Box(board,0,0,0,1.75f,.72f,.06f,Pine);
             m.Box(board,0,.38f,0,1.85f,.07f,.1f,Oak);
@@ -190,18 +202,22 @@ namespace Potato
         {
             int next=0;
             float t=Time.time;
-            for(int i=0;i<goldBeds.Length;i++)
+            for(int i=0;i<f.Area;i++)
             {
                 var p=f.plots[i];
-                bool gold=i<f.Area && p.golden && p.soil>=Soil.Planted;
-                SetVisible(goldBeds[i],gold);
-                if(!gold) continue;
+                bool gold=p.golden && p.soil!=Soil.Empty;
+                if(i<goldBeds.Length)
+                {
+                    if(gold && !goldBeds[i]) goldBeds[i]=m.Piece(beds[i].transform,goldFrame,m.Paint(Gold),Vector3.down*.02f);
+                    if(goldBeds[i]) SetVisible(goldBeds[i],gold);
+                }
+                if(!gold || detailShown[i]!=Close) continue;
                 for(int j=0;j<GoldSparks && next<goldSparks.Length;j++,next++)
                 {
                     float k=Mathf.Repeat(t*.45f+j*.25f+i*.37f,1);
                     float a=j*2.4f+i;
                     SetVisible(goldSparks[next],true);
-                    goldSparks[next].position=beds[i].transform.position+new Vector3(Mathf.Cos(a)*1.7f,.25f+k*1.2f,Mathf.Sin(a)*1.5f);
+                    goldSparks[next].position=beds[i].transform.position+new Vector3(Mathf.Cos(a)*1.9f,.25f+k*1.2f,Mathf.Sin(a)*1.8f);
                     goldSparks[next].localScale=Vector3.one*(.075f*Mathf.Sin(k*Mathf.PI));
                 }
             }

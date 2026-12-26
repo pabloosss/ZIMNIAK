@@ -17,22 +17,6 @@ namespace Potato
         public float x,y,z,vx,vy,vz,rx,ry,rz,wx,wy,wz;
     }
 
-    public static class FieldLayout
-    {
-        // Two columns of large fields, one on each side of the lane. The first one lies to the east, next to
-        // the buying station. A field is three patches wide and two deep, and they touch each other.
-        public const float Width=4.3f, Depth=3.9f, FieldWidth=3*Width, FieldDepth=2*Depth, Step=FieldDepth+2.2f, First=-13.5f;
-        public const int Lines=Farm.Rows/2;
-        public static bool East(int field) => field%2==0;
-        public static float Middle(int field) => East(field)?12.15f:-5.55f;
-        public static float Centre(int field) => First-Step*(field/2);
-        public static float X(int i) => Middle(Farm.FieldOf(i))+(i%3-1)*Width;
-        public static float Z(int i) => Centre(Farm.FieldOf(i))+(i%Farm.Patches<3?.5f:-.5f)*Depth;
-        // How deep a point lies inside a field, in metres from its edge. Negative outside.
-        public static float Inside(int field,float x,float z) =>
-            Math.Min(FieldWidth/2-Math.Abs(x-Middle(field)),FieldDepth/2-Math.Abs(z-Centre(field)));
-    }
-
     public sealed partial class Farm
     {
         public const int Capacity=20, Pail=69;
@@ -41,30 +25,44 @@ namespace Potato
         public Tuber grip;
         public List<Loose> loose=new List<Loose>();
 
-        internal void Identify(ref Batch b)
+        // Up to format 26 every potato in a chest or a tank had a number of its own. Now only those that
+        // lie on the ground or in the hand have one, and a load is a count and the sum of the grades.
+        static bool Flatten(ref Batch b)
         {
-            // Up to format 10 washed and peeled potatoes were counted one by one as well.
-            if(b.Empty || b.stage>(version<11?Stage.Peeled:Stage.Raw) || b.items?.Length==b.count) return;
-            b.items=new Tuber[b.count];
-            for(int i=0;i<b.count;i++)
-                b.items[i]=new Tuber { id=nextId++,grade=b.quality,stage=b.stage };
+            if(b.Empty) { b=default; return true; }
+            if(b.stage!=Stage.Raw) { b.items=null; b.sum=0; return true; }
+            if(b.items==null || b.items.Length==0)
+            {
+                // It may have been summed up already.
+                if(b.sum/b.count!=b.quality) b.sum=b.quality*b.count;
+            }
+            else
+            {
+                if(b.items.Length!=b.count || !Array.TrueForAll(b.items,t => t.Valid)) return false;
+                b.sum=0;
+                foreach(var t in b.items) b.sum+=t.grade;
+            }
+            b.items=null;
+            b.quality=b.sum/b.count;
+            return true;
         }
 
         public bool Upgrade()
         {
             if(version==SaveVersion) return Valid();
-            if(version>=1) WidenCatalog();
-            if(version>=1 && version<21) { WidenStaff(); WidenLand(); }
+            if(version<1 || version>SaveVersion || plots==null) return false;
+            if(version<27) GrowFields();
+            WidenCatalog();
+            if(version<21) { WidenStaff(); WidenLand(); }
             if(version>=11 && version<SaveVersion) return UpgradeCampaign();
             if(version==10) return UpgradeLine();
             if(version==9) return UpgradeLine();
             if(version==8) return UpgradeLand();
             if(version==7) return UpgradeWorkshop();
             if(version==6) return UpgradeOrders();
-            if(version<1 || version>5 || owns==null || plots==null || slots==null) return false;
+            if(version>5 || owns==null || slots==null) return false;
             int expected=version<4?9:version==4?18:EquipmentCount;
             if(owns.Length!=expected && owns.Length!=EquipmentCount) return false;
-            if(plots.Length!=6 && plots.Length!=OldBeds && plots.Length!=SmallBeds && plots.Length!=MaxBeds) return false;
             Array.Resize(ref owns,EquipmentCount);
             if(version<5) disabled=new bool[EquipmentCount];
             if(disabled?.Length!=EquipmentCount) return false;
@@ -79,7 +77,6 @@ namespace Potato
                     owns[36+i]=disabled[36+i]=false;
                 }
             }
-            OpenLand();
             if(version<4 && (!rawStock.Empty || !washedStock.Empty)) return false;
             if(!BaseValid()) return false;
             // Old saves may have left the player, pail or loose crop under the new store.
@@ -95,8 +92,6 @@ namespace Potato
                 nextId=1;
                 loose=new List<Loose>();
                 grip=default;
-                Identify(ref hand); Identify(ref rack); Identify(ref crate); Identify(ref workerLoad);
-                foreach(var s in slots) if(s!=null) Identify(ref s.batch);
             }
             if(!MigrateBins()) return false;
             return UpgradeOrders();
@@ -121,37 +116,30 @@ namespace Potato
             workshop=true;
             return UpgradeLand();
         }
-        // Up to format 8 whole fields were bought from the catalog, twelve beds at most.
-        const int OldBeds=12, OldSilo3=12, OldField2=8, OldField3=36, OldField4=37;
-        void OpenLand()
+        // Up to format 8 whole fields of three small beds were bought from the catalog, up to format 22 there
+        // were small beds that made up a field by six, and up to format 26 a field was six patches. Every field
+        // the farm had is a large one now, already on its first level and full of ripe potatoes.
+        const int OldSilo3=12, OldField2=8, OldField3=36, OldField4=37;
+        void GrowFields()
         {
-            if(plots==null || plots.Length==MaxBeds) return;
-            var wide=new Plot[MaxBeds];
-            // Beds used to be counted from the left. Now the middle one comes first.
-            for(int i=0;i<MaxBeds;i++)
-            {
-                int from=i%3==0?i+1:i%3==1?i-1:i;
-                wide[i]=from<plots.Length && plots[from]!=null?plots[from]:new Plot();
-            }
-            plots=wide;
-            land=owns[OldField4]?12:owns[OldField3]?9:owns[OldField2]?6:3;
+            bool Had(int id) => owns!=null && id<owns.Length && owns[id];
+            int small=version>8?land:version>5 && Had(OldField4)?12:version>5 && Had(OldField3)?9:Had(OldField2)?6:3;
+            int fields=Math.Max(1,Math.Min(12,(Math.Max(1,small)+5)/6));
+            land=fields*Patches;
+            plots=Array.ConvertAll(new int[MaxBeds],_ => new Plot());
+            for(int i=0;i<land;i++) plots[i]=new Plot {soil=Soil.Ripe,growth=1,golden=GoldenSoil(i)};
+            fieldLevels=new int[Rows];
+            for(int i=0;i<fields;i++) fieldLevels[i]=1;
         }
-        // Up to format 20 the farm ended after ten fields.
+        // Up to format 20 the farm ended after ten fields and up to format 26 after twelve.
         void WidenLand()
         {
-            const int beds=30, fields=10;
-            if(plots?.Length==beds)
-            {
-                Array.Resize(ref plots,MaxBeds);
-                for(int i=beds;i<MaxBeds;i++) plots[i]=new Plot();
-            }
-            if(baskets?.Length==fields) Array.Resize(ref baskets,Rows);
-            if(basketGrades?.Length==fields) Array.Resize(ref basketGrades,Rows);
+            if(baskets!=null && baskets.Length<Rows) Array.Resize(ref baskets,Rows);
+            if(basketGrades!=null && basketGrades.Length<Rows) Array.Resize(ref basketGrades,Rows);
         }
         bool UpgradeLand()
         {
             if(owns?.Length!=EquipmentCount || disabled?.Length!=EquipmentCount) return false;
-            OpenLand();
             extra=new int[EquipmentCount];
             MergeMachines();
             // The large silo is now the third level of the first one.
@@ -163,7 +151,7 @@ namespace Potato
                 owns[i]=disabled[i]=false;
             }
             // The first lessons are behind anyone who has already played.
-            dug=rawSold=fed=1000;
+            dug=rawSold=sown=1000;
             return UpgradeLine();
         }
         // Up to format 9 the catalog had 54 entries and a single collecting drone.
@@ -210,12 +198,7 @@ namespace Potato
             for(int i=0;i<(transferQueue?.Length??0);i++) Settle(ref transferQueue[i]);
             grip.stage=Stage.Raw;
             if(loose!=null) foreach(var p in loose) if(p!=null) p.item.stage=Stage.Raw;
-            if(rawStock.Empty) rawStock=washedStock;
-            else if(!washedStock.Empty)
-            {
-                if(rawStock.items==null || washedStock.items==null) return false;
-                rawStock=Joined(rawStock,washedStock.items);
-            }
+            if(!Flatten(ref washedStock) || !AddCrop(ref rawStock,washedStock.count,washedStock.sum)) return false;
             washedStock=default;
             return UpgradeCampaign();
         }
@@ -239,29 +222,26 @@ namespace Potato
         }
         // Up to format 22 a field was three small beds and there were up to eighteen of them. Six small
         // beds make up one large field now. What was in the baskets and on the belt is sold.
-        const int SmallBeds=54;
         void JoinFields()
         {
-            if(version>22 || plots==null) return;
-            land=Math.Min(Rows,(Math.Max(1,land)+5)/6)*Patches;
-            plots=Array.ConvertAll(new int[MaxBeds],_ => new Plot());
-            for(int i=0;i<land;i++) { plots[i].soil=Soil.Ripe; plots[i].growth=1; }
+            if(version>26) return;
             if(baskets!=null) foreach(int n in baskets) cash=(int)Math.Min(MaxCash,(long)cash+Math.Max(0,n));
             if(parcels!=null) foreach(var p in parcels) cash=(int)Math.Min(MaxCash,(long)cash+Math.Max(0,p.count));
             baskets=new int[Rows];
             basketGrades=new int[Rows];
             parcels=new List<Parcel>();
-            if(extra?.Length==EquipmentCount) extra[Lane]=Math.Min(extra[Lane],Rows-2);
+            if(extra?.Length==EquipmentCount) extra[Lane]=Math.Min(extra[Lane],10);
+            // Loose potatoes might lie where a field is now. The player walks out of the way too.
+            if(loose!=null) foreach(var p in loose) if(p!=null) cash=Math.Min(MaxCash,cash+1);
+            loose=new List<Loose>();
+            playerX=3.25f; playerZ=-7; workerX=-6; workerZ=-1; bucketX=bucketZ=0;
+            if(version>22) return;
             // The tank of the vacuum used to hold this much at each level. Now the bucket comes first.
             int[] old={20,30,45,65,90,120,160,220,300};
             int held=old[Math.Min(Rank(Pail),old.Length-1)], gear=1;
             while(TankAt(gear)<held) gear++;
             owns[Pail]=true;
             extra[Pail]=gear-1;
-            // Loose potatoes might lie where a field is now. The player walks out of the way too.
-            if(loose!=null) foreach(var p in loose) if(p!=null) cash=Math.Min(MaxCash,cash+1);
-            loose=new List<Loose>();
-            playerX=3.25f; playerZ=-7; workerX=-6; workerZ=-1;
         }
         // Up to format 23 each motor had levels of its own and there was a wider belt beside them.
         // Now a single upgrade carries the whole line. It starts at a level that is at least as fast.
@@ -281,7 +261,6 @@ namespace Potato
             levels[Tuning]=steps>0?level:0;
             owns[OldWidth]=disabled[OldWidth]=false;
             extra[OldWidth]=0;
-            for(int i=OldLand*Patches;i<land;i++) if(plots[i].soil>=Soil.Planted) plots[i].golden=true;
         }
         const int TopLine=18;
         // Up to format 24 there was a single belt, and each level of the line gave two fifths more. The same
@@ -311,7 +290,7 @@ namespace Potato
         // Rows and loads that were packed under older rules.
         void FitLoads()
         {
-            if(hopper>HopperLimit) { hopperGrades=(int)((long)hopperGrades*HopperLimit/hopper); hopper=HopperLimit; }
+            if(hopper>HopperLimit) { cash=(int)Math.Min(MaxCash,cash+(long)(hopper-HopperLimit)); hopperGrades=(int)((long)hopperGrades*HopperLimit/hopper); hopper=HopperLimit; }
             for(int i=0;i<line.Count;i++) { var row=line[i]; row.count=Math.Min(row.count,RowSize); line[i]=row; }
             // The van carries less at a level than it did. What no longer fits has been sold.
             if(TruckCount<=TruckLoad) return;
@@ -330,8 +309,10 @@ namespace Potato
             Withdraw();
             MergeMachines();
             JoinBundles();
+            sown=Math.Max(sown,1000);
             if(!EmptyShelf()) return false;
             JoinFields();
+            if(!Flatten(ref hand) || !Flatten(ref workerLoad) || !Flatten(ref rawStock)) return false;
             JoinLine();
             ShareBelts();
             SplitSpeed();
@@ -348,19 +329,12 @@ namespace Potato
                 !rack.Empty || !crate.Empty || (shelves!=null && Array.Exists(shelves,b=>!b.Empty)) ||
                 !EquipmentValid() || !FieldsValid()) return false;
             var ids=new HashSet<int>();
+            // Nothing is ever numbered inside a load.
             bool Unique(Tuber t) => t.Valid && t.id<nextId && ids.Add(t.id);
             bool Inspect(Batch b)
             {
-                if(b.done<0 || (b.done!=0 && b.done>=b.count)) return false;
-                if(b.Empty || b.stage!=Stage.Raw) return (b.items?.Length??0)==0;
-                if(b.items?.Length!=b.count) return false;
-                int total=0;
-                foreach(var t in b.items)
-                {
-                    if(!Unique(t) || t.stage!=b.stage) return false;
-                    total+=t.grade;
-                }
-                return b.quality==total/b.count;
+                if(b.done<0 || (b.done!=0 && b.done>=b.count) || (b.items?.Length??0)!=0) return false;
+                return b.Empty || b.stage!=Stage.Raw?b.sum==0:b.sum>=b.count && b.sum<=100*b.count && b.quality==b.sum/b.count;
             }
             if(grip.id!=0 && !Unique(grip)) return false;
             foreach(var p in loose)
@@ -376,22 +350,36 @@ namespace Potato
 
     public sealed partial class Business
     {
-        // The player picks potatoes straight from a ripe patch. Returns how many went into the hands,
-        // the bucket, the wheelbarrow or the vacuum.
-        public int Gather(int bed,int most)
+        // The player picks potatoes straight from a ripe patch, starting with the quarter under the tool. Returns
+        // how many went into the hands, the bucket, the wheelbarrow, the vacuum or the tractor.
+        public int Gather(int bed,int most,int quarter=0)
         {
             if(bed<0 || bed>=f.Area || f.plots[bed].soil!=Soil.Ripe || !f.carrying || f.grip.Present || !f.hand.Empty && f.hand.stage!=Stage.Raw) return 0;
             var p=f.plots[bed];
-            int left=f.CropLeft(bed), count=Math.Min(Math.Min(most,left),f.PailLimit-f.hand.count);
+            int size=f.CropSize(bed), left=f.CropLeft(bed), count=Math.Min(Math.Min(most,left),f.PailLimit-f.hand.count);
             if(count<=0) return 0;
-            var crop=new Batch(count,Farm.GradeFor(p.enriched));
-            f.Identify(ref crop);
+            var crop=RawBatch(count,count*Farm.CropGrade);
             Move(ref crop,ref f.hand,false);
             Harvested(count);
             f.dug=(int)Math.Min(Farm.MaxCash,(long)f.dug+count);
             p.picked+=count;
-            if(count==left) p.Clear();
+            if(count==left) { p.Clear(); return count; }
+            // Once a quarter of the crop is gone, a quarter of the patch is bare.
+            for(int bare=Bare(p.cut);bare<p.picked*Farm.Quarters/size && bare<Farm.Quarters-1;bare++,quarter=0)
+            {
+                while((p.cut>>quarter&1)!=0) quarter=(quarter+1)%Farm.Quarters;
+                p.cut|=1<<quarter;
+            }
             return count;
+        }
+        static int Bare(int cut) => (cut&1)+(cut>>1&1)+(cut>>2&1)+(cut>>3&1);
+        // What still stands on one quarter of a ripe patch.
+        public int QuarterLeft(int bed,int quarter)
+        {
+            var p=f.plots[bed];
+            if(p.soil!=Soil.Ripe || (p.cut>>quarter&1)!=0) return 0;
+            int standing=Farm.Quarters-Bare(p.cut);
+            return standing<=1?f.CropLeft(bed):Math.Max(1,(f.CropLeft(bed)+standing-1)/standing);
         }
         public Loose Find(int id)
         {
@@ -421,18 +409,10 @@ namespace Potato
             f.grip=default;
             return true;
         }
-        public bool Withdraw(int selectedId=0)
+        public bool Withdraw()
         {
-            Batch b=f.hand;
-            if(f.grip.Present || b.Empty || b.stage>Stage.Peeled || b.done!=0) return false;
-            int index=b.count-1;
-            if(selectedId==0 && !f.carrying) return false;
-            if(selectedId!=0)
-            {
-                index=Array.FindIndex(b.items,t=>t.id==selectedId);
-                if(index<0) return false;
-            }
-            f.grip=Extract(ref f.hand,index);
+            if(f.grip.Present || !f.carrying || !Intact(f.hand)) return false;
+            f.grip=Extract(ref f.hand);
             return true;
         }
         public bool Release(Loose motion)

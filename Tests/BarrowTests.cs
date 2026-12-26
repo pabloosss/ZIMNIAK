@@ -28,32 +28,32 @@ static class BarrowTests
     public static void Run(Rules rules, Action<bool,string> check)
     {
         // The complaint: she harvests, does not plant, and walks to the store with 14 potatoes.
-        var f=new Farm {plots=Goods.Bare(),land=12,cash=500}.Bucket();
+        var f=new Farm {plots=Goods.Bare(),land=48,cash=500}.Bucket();
         f.owns[Farm.Worker]=true;
         f.levels[Farm.Compost]=6;
         var g=new Business(f,rules);
         foreach(var p in f.plots.Take(9)) p.soil=Soil.Ripe;
         int bed=g.WorkerTarget(), crop=f.CropSize(bed);
         g.WorkerAction(bed);
-        check(f.workerLoad.count==crop && g.WorkerTarget()==bed && g.WorkerAction(bed) && g.WorkerAction(bed) && f.plots[bed].soil==Soil.Planted,
-            "Po zbiorze Maja od razu sieje na tej samej grządce");
+        check(f.workerLoad.count==crop && f.plots[bed].soil==Soil.Growing,
+            "Jedno podejście Mai to zbiór i od razu nowe sadzenie");
         int harvests=1;
         for(int job;(job=g.WorkerTarget())<Farm.MaxBeds;)
         {
             if(f.plots[job].soil==Soil.Ripe) harvests++;
             if(!g.WorkerAction(job)) throw new Exception("Praca Mai");
         }
-        check(harvests>=3 && f.workerLoad.count>=3*crop && f.plots.Take(9).Count(p=>p.soil==Soil.Wet)==harvests && f.Valid(),
-            "Zbiera dalej, aż zapełni taczkę plonem z trzech kawałków pola, a każda zebrana jest znów obsiana");
+        check(harvests==f.BarrowBeds && f.workerLoad.count==harvests*crop && f.plots.Take(9).Count(p=>p.soil==Soil.Growing)==harvests && f.Valid(),
+            "Zbiera dalej, aż zapełni taczkę, a każda zebrana grządka jest znów obsiana");
         check(Unloads(g,Farm.StoreJob) && f.CellarCount==harvests*crop && f.Valid(),"Pełna taczka jedzie do magazynu i nic nie ginie");
 
         // A crop that is about to ripen is worth a short wait. A longer one is not.
-        f=new Farm {plots=Goods.Bare(),land=6,cash=100}.Bucket();
+        f=new Farm {plots=Goods.Bare(),land=24,cash=100}.Bucket();
         f.owns[Farm.Worker]=true;
         g=new Business(f,rules);
         f.plots[0].soil=Soil.Ripe;
-        f.plots[1]=new Plot {soil=Soil.Wet,enriched=true,growth=.985f};
-        for(int i=2;i<6;i++) f.plots[i]=new Plot {soil=Soil.Wet,enriched=true};
+        f.plots[1]=new Plot {soil=Soil.Growing,growth=.985f};
+        for(int i=2;i<24;i++) f.plots[i]=new Plot {soil=Soil.Growing};
         for(int i=0;i<5 && g.WorkerTarget()==0;i++) g.WorkerAction(0);
         bool waits=g.WorkerTarget()<0;
         f.plots[1].growth=.4f;
@@ -63,10 +63,10 @@ static class BarrowTests
         check(g.WorkerTarget()==Farm.StoreJob,"Bez pieniędzy na sadzeniaki od razu oddaje plon");
 
         // Nobody digs for the player's sake only: what lies on the ground gets picked up without a drone.
-        f=new Farm {plots=Goods.Bare(),land=6,cash=100,playerX=5,playerZ=0}.Bucket();
+        f=new Farm {plots=Goods.Bare(),land=24,cash=100,playerX=5,playerZ=0}.Bucket();
         f.owns[Farm.Worker]=true;
         g=new Business(f,rules);
-        f.plots[1].soil=Soil.Ripe;
+        foreach(var p in f.plots.Take(24)) p.soil=Soil.Growing;
         Litter(g,1);
         check(g.WorkerTarget()==1 && g.WorkerAction(1) && f.loose.Count==0 && f.workerLoad.count==4 && f.Valid(),"Bez drona Maja zbiera też ziemniaki leżące przy grządce");
         f.owns[Farm.Drone]=true;
@@ -76,7 +76,7 @@ static class BarrowTests
         check(f.loose.Count==4 && f.workerLoad.count==4,"Z dronem rozsypane ziemniaki zostają dla drona");
 
         // The hired farmers follow the same rules, and a break does not strand their load.
-        f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=12,cash=9000}.Bucket();
+        f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=48,cash=9000}.Bucket();
         f.owns[Farm.Olek]=f.owns[Farm.Intake]=true;
         g=new Business(f,rules);
         foreach(var p in f.plots.Take(9)) p.soil=Soil.Ripe;
@@ -85,11 +85,11 @@ static class BarrowTests
         {
             g.TickStaff(.05f,-1);
             if(f.CellarCount>200) f.rawStock=default;
-            foreach(var p in f.plots.Take(9)) if(p.soil==Soil.Wet && p.enriched) { p.growth=1; p.soil=Soil.Ripe; }
+            foreach(var p in f.plots.Take(9)) if(p.soil==Soil.Growing) { p.growth=1; p.soil=Soil.Ripe; }
             if(g.staffDropped.Sum()>0) { trips++; least=Math.Min(least,g.staffDropped.Sum()); }
             if(!f.Valid()) throw new Exception("Taczka Olka");
         }
-        check(trips>3 && least>=100,"Olek też wraca dopiero z pełną taczką");
+        check(trips>3 && least>=f.BarrowBeds*Farm.BaseYield,"Olek też wraca dopiero z pełną taczką");
         foreach(var p in f.plots.Take(9)) p.soil=Soil.Ripe;
         for(int i=0;i<4000 && f.staffLoad[1]==0;i++) g.TickStaff(.05f,-1);
         int load=f.staffLoad[1], stock=f.CellarCount;
@@ -102,7 +102,7 @@ static class BarrowTests
         // Without a feeder the belt gets the crop first. With one, everything waits in the store.
         foreach(bool feeder in new[]{false,true})
         {
-            f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=6,cash=9000,playerX=5,playerZ=0}.Bucket();
+            f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=24,cash=9000,playerX=5,playerZ=0}.Bucket();
             foreach(int id in new[]{Farm.Worker,Farm.Olek}) f.owns[id]=true;
             f.owns[Farm.Intake]=feeder;
             g=new Business(f,rules);
@@ -123,7 +123,7 @@ static class BarrowTests
             ("Maja i dron",new[]{Farm.Worker,Farm.Drone}),("Maja, narzędzia i dron",new[]{Farm.Worker,Farm.Tools,Farm.Drone}),
             ("wszystko naraz",new[]{Farm.Worker,Farm.Olek,Farm.Zosia,Farm.Tools,Farm.Drone,Farm.Lane,Farm.Sprinkler})})
         {
-            var f=new Farm {plots=Goods.Bare(),land=12,cash=9000,playerX=5,playerZ=0}.Bucket();
+            var f=new Farm {plots=Goods.Bare(),land=48,cash=9000,playerX=5,playerZ=0}.Bucket();
             foreach(int id in ids) f.owns[id]=true;
             if(f.owns[Farm.Tools]) f.extra[Farm.Tools]=ids.Length>4?5:2;
             var g=new Business(f,rules);

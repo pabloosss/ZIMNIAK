@@ -17,7 +17,7 @@ namespace Potato
         public const int Depot=71, DepotSize=250;
         public List<Lot> outMore=new List<Lot>();         // The other kinds, the oldest first.
 
-        public static int DepotAt(int level) => DepotSize*(1+level)*(4+level)/4;
+        public static int DepotAt(int level) => DepotSize*(1+level)*(4+level)*(6+level)/24;
         public int DepotLimit => DepotAt(Rank(Depot));
         public int DepotCount
         {

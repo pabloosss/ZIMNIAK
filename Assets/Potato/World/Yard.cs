@@ -40,6 +40,8 @@ namespace Potato
             BuildExtras();
             BuildGate();
             BuildLandSign();
+            BuildFieldSigns();
+            BuildTractor();
             BuildVan();
             BuildLane();
             BuildBoosts();
@@ -77,7 +79,7 @@ namespace Potato
         {
             var settings=NavMesh.GetSettingsByIndex(0);
             settings.overrideVoxelSize=true;
-            settings.voxelSize=.11f;
+            settings.voxelSize=.15f;
             navigation=NavMeshBuilder.BuildNavMeshData(settings,ground,
                 new Bounds(new Vector3((Map.FarmWest+Map.FarmEast)*.5f,0,(Map.South+Map.FarmNorth)*.5f),new Vector3(Map.FarmEast-Map.FarmWest+4,6,Map.FarmNorth-Map.South+6)),Vector3.zero,Quaternion.identity);
             if(navigation) instance=NavMesh.AddNavMeshData(navigation);
@@ -108,6 +110,7 @@ namespace Potato
         }
         static readonly Color grassA=Hex("63A03A"), grassB=Hex("83BC45"), grassC=Hex("A3D054"), meadow=Hex("78B040"),
             earthA=Hex("BE8E57"), earthB=Hex("D6A96C"), earthC=Hex("E6BF83"), rut=Hex("9A6C40"), lip=Hex("447C31");
+        const float Alleys=FieldLayout.First+FieldLayout.Step*.5f;
         // Trodden paths with ragged edges. The lane between both columns of fields leads
         // to the shop, the chute and the garage.
         static float PathDepth(float x,float z)
@@ -120,9 +123,11 @@ namespace Potato
             float path=Inside(0,1,18.4f,4.6f);
             path=Mathf.Max(path,Inside(5.2f,-4,4.6f,11.2f));
             path=Mathf.Max(path,Inside(3.25f,(Map.South+.8f)*.5f,2.3f,-Map.South-2));
-            // An alley in front of every pair of fields and behind the last one.
+            // Alleys between the lines of fields and between the columns.
             for(int row=0;row<=FieldLayout.Lines;row++)
-                path=Mathf.Max(path,Inside(3.3f,FieldLayout.First+FieldLayout.Step*(.5f-row),31,1.7f));
+                path=Mathf.Max(path,Inside(3.3f,FieldLayout.First+FieldLayout.Step*(.5f-row),124,1.7f));
+            path=Mathf.Max(path,Inside(35.5f,(Map.South+Alleys)*.5f,1.9f,Alleys-Map.South-2));
+            path=Mathf.Max(path,Inside(-28.9f,(Map.South+Alleys)*.5f,1.9f,Alleys-Map.South-2));
             path=Mathf.Max(path,Inside(-1.9f,-6.82f,9.4f,1.4f));
             path=Mathf.Max(path,Inside(12.4f,5.2f,7.6f,2.6f));
             // Around the hall, through the orchard, past the pond and into the forest.
@@ -132,8 +137,9 @@ namespace Potato
             path=Mathf.Max(path,Inside(1.8f,36.6f,31,3.4f));
             path=Mathf.Max(path,Inside(16.2f,20,1.9f,35));
             path=Mathf.Max(path,Inside(-17,-3.4f,14,1.7f));
-            path=Mathf.Max(path,Inside(-23.8f,-31,1.8f,58));
-            path=Mathf.Max(path,Inside(22.2f,-11.5f,2.1f,23));
+            path=Mathf.Max(path,Inside(OrchardX-2.6f,17,1.8f,42));
+            path=Mathf.Max(path,Inside(OrchardX-22,31.5f,40,1.7f));
+            path=Mathf.Max(path,Inside(20,-5,12,2.1f));
             path=Mathf.Max(path,ForestPath(x,z));
             return Mathf.Max(path,TrackDepth(x,z));
         }

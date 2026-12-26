@@ -36,7 +36,7 @@ static class CampaignTests
         f=new Farm {cash=0};
         b=new Business(f,rules);
         f.plots[0].Clear();
-        check(b.Tend(0) && b.Tend(0) && f.plots[0].soil==Soil.Planted && f.cash==0 && f.Valid(),"Bez pieniędzy też da się sadzić");
+        check(b.Tend(0) && !b.Tend(0) && f.plots[0].soil==Soil.Growing && f.cash==0 && f.Valid(),"Bez pieniędzy też da się sadzić");
 
         // Spend unlimited money strictly on the advice. Every step must be possible when it comes up.
         f=new Farm();
@@ -57,8 +57,9 @@ static class CampaignTests
                 {
                     case Goal.Dig: f.dug++; break;
                     case Goal.SellRaw: f.hand=new Batch(1); ok=b.Sell(); break;
-                    case Goal.Feed: f.fed++; break;
+                    case Goal.Plant: f.sown++; break;
                     case Goal.Land: ok=b.BuyLand(); break;
+                    case Goal.Field: ok=b.RaiseField(b.CheapestField); break;
                     case Goal.Buy: ok=f.owns[m.id]?b.Improve(m.id):b.Purchase(m.id); break;
                     case Goal.Raise: ok=b.Raise(m.id); break;
                     case Goal.Workshop: ok=b.OpenWorkshop(); break;
@@ -96,11 +97,11 @@ static class CampaignTests
         for(var m=b.Advice();m!=null;m=b.Advice())
         {
             f.cash=Farm.MaxCash;
-            bool ok=m.goal==Goal.Land?b.BuyLand():m.goal==Goal.Recipe?b.BuyRecipe(m.id):m.goal==Goal.Raise?b.Raise(m.id):
+            bool ok=m.goal==Goal.Land?b.BuyLand():m.goal==Goal.Field?b.RaiseField(b.CheapestField):m.goal==Goal.Recipe?b.BuyRecipe(m.id):m.goal==Goal.Raise?b.Raise(m.id):
                 f.owns[m.id]?b.Improve(m.id):b.Purchase(m.id);
             if(!ok || ++left>2000) throw new Exception("Porada bez pokrycia "+m.goal+" "+m.id);
         }
-        check(left>100 && f.land==Farm.MaxBeds && f.recipes.All(x=>x) && Enumerable.Range(0,Farm.LevelCount).All(i=>Farm.BundledLevel(i) || f.levels[i]==rules.levels[i].max) &&
+        check(left>100 && f.land==Farm.MaxBeds && f.fieldLevels.All(n=>n==Farm.FieldLevels) && f.recipes.All(x=>x) && Enumerable.Range(0,Farm.LevelCount).All(i=>Farm.BundledLevel(i) || f.levels[i]==rules.levels[i].max) &&
             Enumerable.Range(0,Farm.EquipmentCount).All(i=>!Farm.ForSale(i) || b.Maxed(i) || b.Outdated(i)),"Po kampanii porady prowadzą przez "+left+" kolejnych zakupów, aż do ostatniego");
 
         // The next farm repeats the campaign with a better start.

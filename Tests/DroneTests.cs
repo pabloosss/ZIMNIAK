@@ -8,11 +8,11 @@ static class DroneTests
 {
     static readonly JsonSerializerOptions Options=new() {IncludeFields=true,IgnoreReadOnlyProperties=true};
     static Farm Restore(Farm f) => JsonSerializer.Deserialize<Farm>(JsonSerializer.Serialize(f,Options),Options);
-    static Farm Open(int land=6) => new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=land,cash=1000}.Bucket();
+    static Farm Open(int land=24) => new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=land,cash=1000}.Bucket();
 
     public static void Run(Rules rules, Action<bool,string> check)
     {
-        var top=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=6,cash=Farm.MaxCash}.Bucket();
+        var top=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=24,cash=Farm.MaxCash}.Bucket();
         var boss=new Business(top,rules);
         boss.Purchase(Farm.Drone);
         while(boss.Improve(Farm.Drone)) {}

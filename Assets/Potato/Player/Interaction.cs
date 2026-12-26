@@ -55,13 +55,20 @@ namespace Potato
             if(!runSwitch) running=Keys.Held(Act.Run);
             else if(Keys.Down(Act.Run)) running=!running;
             else if(move.sqrMagnitude==0) running=false;
-            float speed=running?6.1f:3.85f;
-            body.Move((body.transform.TransformDirection(move.normalized)*speed*f.WalkRate-Vector3.up*6)*dt);
+            if(f.riding) DriveTick(dt);
+            else
+            {
+                float speed=running?6.1f:3.85f;
+                body.Move((body.transform.TransformDirection(move.normalized)*speed*f.WalkRate-Vector3.up*6)*dt);
+            }
+            var high=eye.transform.localPosition;
+            high.y=Mathf.MoveTowards(high.y,f.riding?SeatHigh:StandHigh,dt*2.4f);
+            eye.transform.localPosition=high;
             f.playerX=body.transform.position.x; f.playerZ=body.transform.position.z;
             aim=PointAt();
             Interact(dt);
             if(panel==Panel.Play) Stream(dt);
-            yard.Animate(move.sqrMagnitude>0,dt);
+            yard.Animate(move.sqrMagnitude>0 && !f.riding,dt);
             yard.FieldMotion(dt);
         }
         // The upgrade that stands under the crosshair: a machine, a chest, a basket or the van. Otherwise -1.
@@ -90,7 +97,9 @@ namespace Potato
             if(atMachine && Keys.Held(Act.Take) && MachineHere>=0 && !handsBusy)
                 handsBusy=!yard.LooseAhead(eye.transform.position,eye.transform.forward,f.PickupReach,f.StreamWidth);
             CrankTick(dt);
-            if(!key || waitRelease || !aim || !near) return;
+            if(!key || waitRelease) return;
+            if(f.riding && (!aim || !near || aim.kind==Kind.Plot)) { Dismount(); return; }
+            if(!aim || !near) return;
             int level=BuyableHere();
             if(level>=0?BuyHere(level):Use(aim)) yard.Press();
         }

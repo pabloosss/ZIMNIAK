@@ -49,42 +49,16 @@ namespace Potato
         }
 
         public const int WorkerPay = 1;
-        public bool Field(int i, bool employee = false)
+        // Planting is a single move: the soil is dug, planted and watered at once.
+        public bool Sow(int i, bool employee = false)
         {
-            if (i < 0 || i >= f.Area) return false;
-            Plot p = f.plots[i];
-            switch (p.soil)
-            {
-                case Soil.Grass: p.soil = Soil.Dug; break;
-                case Soil.Dug:
-                    // Without a penny left the player plants a few of the own potatoes, so nobody ever gets stuck.
-                    if (employee && f.cash < WorkerPay+Farm.SeedPrice) return false;
-                    if (f.cash >= Farm.SeedPrice) Pay(Farm.SeedPrice);
-                    PlantLuck(i);
-                    p.soil = Soil.Planted;
-                    break;
-                case Soil.Planted: p.soil = Soil.Wet; break;
-                case Soil.Wet:
-                    if (p.enriched || f.cash < Farm.FeedPrice) return false;
-                    Pay(Farm.FeedPrice);
-                    f.fed++;
-                    p.enriched = true;
-                    break;
-                case Soil.Ripe:
-                    // The player picks by hand, see Gather.
-                    if(!employee) return false;
-                    Batch crop = new Batch(f.CropLeft(i), Farm.GradeFor(p.enriched));
-                    if(!Fits(f.workerLoad.count,i)) return false;
-                    f.Identify(ref crop);
-                    Harvested(crop.count);
-                    PayWage(WorkerPay);
-                    LeaveSome(i,crop.count,crop.quality);
-                    Move(ref crop,ref f.workerLoad,false);
-                    carriedFrom = i;
-                    p.Clear();
-                    break;
-                default: return false;
-            }
+            if (i < 0 || i >= f.Area || f.plots[i].soil != Soil.Empty) return false;
+            // Without a penny left the player plants a few of the own potatoes, so nobody ever gets stuck.
+            if (employee && f.cash < Farm.SeedPrice) return false;
+            if (f.cash >= Farm.SeedPrice) Pay(Farm.SeedPrice);
+            PlantLuck(i);
+            f.plots[i].soil = Soil.Growing;
+            f.sown = Math.Min(Farm.MaxCash, f.sown + 1);
             return true;
         }
 
@@ -115,8 +89,7 @@ namespace Potato
             for (int i = 0; i < f.Area; i++)
             {
                 var p = f.plots[i];
-                Sprinkle(i);
-                if (p.soil != Soil.Wet) continue;
+                if (p.soil != Soil.Growing) continue;
                 p.growth = Math.Min(1, p.growth + tempo * dt / f.GrowthTime);
                 if (p.growth >= 1) p.soil = Soil.Ripe;
             }
@@ -125,8 +98,8 @@ namespace Potato
             Watch(dt);
         }
 
-        // Maja looks after the beds from the spade to the harvest. She keeps the bed she has chosen
-        // until it needs nothing more, so she never turns back halfway.
+        // Maja picks and plants. She keeps the patch she has chosen until it needs nothing more,
+        // so she never turns back halfway.
         int workerBed=-1;
         public int WorkerTarget()
         {
@@ -146,15 +119,15 @@ namespace Potato
             }
             return Pass(target,-1,TendBed,() => f.workerLoad.count);
         }
-        bool TendBed(int target)
+        bool TendBed(int i)
         {
-            var p=f.plots[target];
-            if(p.soil!=Soil.Ripe && Littered(target))
-            {
-                carriedFrom=target;
-                return PickUp(target,f.workerLoad.count,t => Append(ref f.workerLoad,t))>0;
-            }
-            return Field(target,true);
+            if(f.plots[i].soil!=Soil.Ripe && !Littered(i)) return Sow(i,true);
+            carriedFrom=i;
+            if(f.plots[i].soil!=Soil.Ripe) return PickUp(i,f.workerLoad.count,t => Append(ref f.workerLoad,t))>0;
+            var crop=Reap(i);
+            PayWage(WorkerPay);
+            Move(ref crop,ref f.workerLoad,false);
+            return true;
         }
     }
 }

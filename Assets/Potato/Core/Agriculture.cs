@@ -5,10 +5,10 @@ namespace Potato
     public sealed partial class Farm
     {
         public const int Greenhouse=18, Drone=25;
-        public const int SeedPrice=1, FeedPrice=1;
+        public const int SeedPrice=1;
 
         // Sprinklers and tunnels add up. Maja walks and works faster with every level.
-        public float GrowthRate => 1+.05f*extra[Sprinkler]+.1f*Rank(Greenhouse);
+        public float GrowthRate => 1+.05f*Rank(Sprinkler)+.1f*Rank(Greenhouse);
         public float WorkerPace => (1+.2f*extra[Worker])*ToolRate*FieldTempo;
     }
 

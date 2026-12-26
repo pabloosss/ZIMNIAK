@@ -17,7 +17,7 @@ static class LineTests
         Business g=null;
         void Reset(params int[] devices)
         {
-            f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=6,cash=100000}.Bucket();
+            f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=24,cash=100000}.Bucket();
             g=new Business(f,rules);
             foreach(int id in devices) if(!g.Purchase(id)) throw new Exception("Nie można kupić "+id);
             // The rhythm below is counted for motors of the fourth level, which run at the base speed.
@@ -33,7 +33,6 @@ static class LineTests
         Reset();
         for(int i=0;i<2;i++) Fill(20);
         f.hand=new Batch(7,80);
-        f.Identify(ref f.hand);
         check(f.HopperLimit==40 && g.PourIn()==0 && f.hand.count==7 && f.hopper==40,"Lej mieści 20 rzędów, nadmiar zostaje w wiadrze");
         Run(30);
         check(f.Queue(0)==f.line.Count && f.line[0].at==Farm.Gate(0) && f.work[0]==0 && f.line.Count==4 && f.Valid(),
@@ -199,7 +198,6 @@ static class LineTests
 
         f=new Farm {plots=Goods.Bare(),hand=new Batch(5)}.Bucket();
         g=new Business(f,rules);
-        f.Identify(ref f.hand);
         g.Withdraw();
         check(g.PourIn()==0 && f.grip.Present && f.hand.count==4,"Zamknięta chipsownia nie przyjmuje ziemniaków do leja");
         f.workshop=true; f.steps=6;
@@ -214,7 +212,7 @@ static class LineTests
         f.levels[Farm.Tuning]=1;
         for(int n=0;n<40;n++)
         {
-            f.hand=new Batch(20,99+n%2); f.Identify(ref f.hand); g.PourIn(); f.hand=default;
+            f.hand=new Batch(20,99+n%2); g.PourIn(); f.hand=default;
             for(int k=0;k<40;k++) g.Tick(.05f);
             f.outCount=f.outGrades=0;
             if(f.hopperGrades>100*f.hopper || !f.Valid()) throw new Exception("Jakość w leju w kroku "+n);
@@ -231,7 +229,7 @@ static class LineTests
         for(int n=0;n<20000;n++)
         {
             g.Tick((float)random.NextDouble()*.12f);
-            if(n%150==0 && f.hand.Empty) { f.hand=new Batch(random.Next(1,21),random.Next(60,101)); f.Identify(ref f.hand); poured+=f.hand.count; }
+            if(n%150==0 && f.hand.Empty) { f.hand=new Batch(random.Next(1,21),random.Next(60,101)); poured+=f.hand.count; }
             if(n%9==0) { g.PourIn(random.Next(3)==0); g.Turn(random.Next(6),random.Next(1,5)); }
             if(n%2000==0) sold+=Clear(f);
             if(n%311==0) { f=Reload(f); if(!f.Upgrade()) throw new Exception("Odczyt "+n); g=new Business(f,rules); }

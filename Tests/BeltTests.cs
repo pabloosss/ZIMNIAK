@@ -56,15 +56,15 @@ static class BeltTests
             var doc=JsonSerializer.SerializeToNode(old,Options).AsObject();
             foreach(string name in new[]{"owns","extra","disabled"}) doc[name]=new JsonArray(doc[name].AsArray().Take(79).Select(x=>x.DeepClone()).ToArray());
             var now=doc.Deserialize<Farm>(Options);
-            check(now.Upgrade() && now.Upgrade() && now.Valid() && now.RowSize>=had && now.levels[Farm.Tuning]>=level && now.hopper==20*had && now.cash>=500 &&
-                (now.TruckCount==1150 || now.cash==7500),"Zapis 0.15 z linią "+level+" nie traci tempa, a brakujące taśmy dostaje za darmo");
+            check(now.Upgrade() && now.Upgrade() && now.Valid() && now.RowSize*now.MachineRate(0)>=had*Farm.MotorAt(1)*(1+.05*level)*.999 && now.levels[Farm.Tuning]>=level && now.hopper==Math.Min(20*had,now.HopperLimit) && now.cash>=500 &&
+                (now.TruckCount==1150 || now.cash>=7500),"Zapis 0.15 z linią "+level+" nie traci tempa, a brakujące taśmy dostaje za darmo");
         }
         {
             var old=Ready(12);
             old.owns[3]=false;
             old.version=24;
             var now=JsonSerializer.Deserialize<Farm>(JsonSerializer.Serialize(old,Options),Options);
-            check(now.Upgrade() && now.Valid() && now.BeltCount==1 && now.RowSize>=113,"Bez wszystkich silników tempo oddają poziomy linii");
+            check(now.Upgrade() && now.Valid() && now.BeltCount==1 && now.RowSize*now.MachineRate(0)>=113*Farm.MotorAt(1)*1.6,"Bez wszystkich silników tempo oddają poziomy linii");
         }
 
         // Version 0.16: motors without levels and a line that also sped them up.
@@ -89,7 +89,7 @@ static class BeltTests
         f.earned=Farm.StarIncome*1000;
         check(nine==9 && f.StarsAvailable==10,"Dziesiąty złoty ziemniak kosztuje tysiąc razy tyle co pierwszy");
         var small=Ready(0);
-        check(small.TruckAt(1)==20 && small.CargoAt(1)==3 && f.TruckAt(1)>1000 && f.CargoAt(1)>300 && new Business(f,rules).StaffLoad>1000,"Auto, dron i sprzedawczyni biorą tym więcej, im większa hala");
+        check(small.TruckAt(1)==20 && small.CargoAt(1)==3 && f.TruckAt(1)>=600 && f.CargoAt(1)>=90 && new Business(f,rules).StaffLoad>=300,"Auto, dron i sprzedawczyni biorą tym więcej, im większa hala");
 
         // Golden soil: twice the crop, three times with luck. A farmer has room for it.
         f=Ready(0);
@@ -99,6 +99,6 @@ static class BeltTests
         f.plots[bed]=new Plot {soil=Soil.Ripe,growth=1,golden=true};
         int twice=f.CropSize(bed);
         f.plots[bed].lucky=true;
-        check(twice==2*f.YieldFor(false) && f.CropSize(bed)==3*f.YieldFor(false) && f.BarrowSize>=3*f.CropSize(bed) && f.Valid(),"Podwójny plon działa też na złotej ziemi, a taczka mieści trzy takie zbiory");
+        check(twice==2*f.YieldOf(Farm.Rows-1) && f.CropSize(bed)==3*f.YieldOf(Farm.Rows-1) && f.BarrowSize>=3*f.CropSize(bed) && f.Valid(),"Podwójny plon działa też na złotej ziemi, a taczka mieści trzy takie zbiory");
     }
 }

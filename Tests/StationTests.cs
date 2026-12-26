@@ -12,7 +12,7 @@ static class StationTests
 
     public static void Run(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm {plots=Goods.Bare(),land=6,cash=100000}.Bucket();
+        var f=new Farm {plots=Goods.Bare(),land=24,cash=100000}.Bucket();
         var b=new Business(f,rules);
         void Crank(int rounds)
         {
@@ -47,7 +47,7 @@ static class StationTests
         check(sells && b.StationCost==0 && b.StationGain==0 && !b.BuildStation(),"Skup płaci za towar z każdego etapu, a siódmej maszyny nie ma");
 
         // Potatoes already past the new machine leave the belt as they are.
-        f=new Farm {plots=Goods.Bare(),land=6,cash=1000,workshop=true,steps=1}.Bucket();
+        f=new Farm {plots=Goods.Bare(),land=24,cash=1000,workshop=true,steps=1}.Bucket();
         b=new Business(f,rules);
         for(int i=0;i<2;i++) { f.hand=new Batch(15); b.PourIn(); }
         for(int i=0;i<3000 && (f.line.Count==0 || f.line[0].at<5);i++) { b.Tick(.02f); if(f.Waiting(0) && f.work[0]<1) b.Turn(0,1); }
@@ -72,7 +72,7 @@ static class StationTests
         check(b.BuyRecipe(1) && f.Valid(),"Solniczka otwiera przepisy");
 
         // Goods of every kind in the chest, in the van and with the employees.
-        f=new Farm {plots=Goods.Bare(),cash=200000,workshop=true,steps=3,land=6}.Bucket();
+        f=new Farm {plots=Goods.Bare(),cash=200000,workshop=true,steps=3,land=24}.Bucket();
         b=new Business(f,rules);
         f.Put(new Batch(30,96,Stage.Washed));
         f.Put(new Batch(12,90,Stage.Sliced));
@@ -98,7 +98,7 @@ static class StationTests
         f=doc.Deserialize<Farm>(Options);
         check(f.steps==0 && f.Upgrade() && f.steps==6 && f.FullLine && f.Outbox.stage==Stage.Packed && f.OnLine==19 && f.cash==77 && f.version==Farm.SaveVersion && f.Stored()==14,
             "Zapis w formacie 13 zachowuje całą linię i towar");
-        old=new Farm {plots=Goods.Bare(),version=13,land=6,cash=12,dug=20,rawSold=20,fed=3};
+        old=new Farm {plots=Goods.Bare(),version=13,land=6,cash=12,dug=20,rawSold=20,sown=3};
         doc=JsonSerializer.SerializeToNode(old,Options).AsObject();
         doc.Remove("steps");
         f=doc.Deserialize<Farm>(Options);

@@ -1,96 +1,117 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 using static Potato.Models;
 
 namespace Potato
 {
-    // The beds and what grows in them. Every stage of growth is one mesh shared by the whole farm,
-    // with thick leaves and an ink line. A bed jumps from stage to stage with a small bounce.
+    // The beds and what grows in them. Every stage of growth is one mesh shared by the whole farm, in three
+    // versions for three distances, with thick leaves and an ink line up close. A bed jumps from stage to stage with a small bounce.
     public sealed partial class Yard
     {
-        const int Weeds=0, Planted=1, Sprouts=2, Ripe=5, Bloomings=3, Shares=8, Shrubs=20;
-        // The last stage comes in three colours of flowers, one for each field in turn, and in eight
-        // sizes: the more potatoes have been picked from a patch, the fewer plants are left on it.
-        readonly Mesh[] cropMeshes=new Mesh[Ripe+(Bloomings+1)*Shares];
-        readonly MeshFilter[] plants=new MeshFilter[Farm.MaxBeds];
-        readonly MeshRenderer[] soils=new MeshRenderer[Farm.MaxBeds];
-        readonly Transform[] sprinklers=new Transform[Farm.MaxBeds], sprays=new Transform[Farm.MaxBeds], pellets=new Transform[Farm.MaxBeds];
-        readonly int[] cropShown=new int[Farm.MaxBeds], soilShown=new int[Farm.MaxBeds];
+        // How a patch can look: bare, three stages of growth and ripe with four colours of flowers.
+        const int Fallow=0, Sprouts=1, Ripe=4, Bloomings=3, Looks=Ripe+Bloomings+1, Shrubs=24;
+        // Leaves and flowers can be made out only from up close. Farther away a plant is a few round shapes,
+        // and at the other end of the farm a single one.
+        const int Close=0, Midway=1, Distant=2, Details=3;
+        const float CloseReach=15, MidwayReach=42, WildReach=48;
+        readonly Mesh[,] cropMeshes=new Mesh[Looks,Details], quarterMeshes=new Mesh[Bloomings+1,Details];
+        readonly Mesh[] soilMeshes=new Mesh[Details], wildMeshes=new Mesh[Details];
+        readonly MeshFilter[] plants=new MeshFilter[Farm.MaxBeds], soils=new MeshFilter[Farm.MaxBeds], overgrown=new MeshFilter[Farm.MaxBeds];
+        readonly MeshRenderer[] soilPaints=new MeshRenderer[Farm.MaxBeds], plantSkins=new MeshRenderer[Farm.MaxBeds];
+        readonly int[] cropShown=new int[Farm.MaxBeds], soilShown=new int[Farm.MaxBeds], detailShown=new int[Farm.MaxBeds];
         readonly float[] cropJump=new float[Farm.MaxBeds], bedPulse=new float[Farm.MaxBeds];
-        static readonly string[] soilPaint={"8D9A4C","966141","966141","493029","493029"};
+        // Quarters that still stand on a patch that the player has begun to pick. They come from a common pool.
+        readonly int[] standAt=System.Array.ConvertAll(new int[Farm.MaxBeds*Farm.Quarters],_ => -1);
+        readonly bool[] parted=new bool[Farm.MaxBeds];
+        readonly List<MeshFilter> stands=new List<MeshFilter>();
+        readonly Stack<int> spareStands=new Stack<int>();
+        static readonly string[] soilPaint={"966141","5A3423","493029"};
 
-        const float Furrow=FieldLayout.Width/5, PatchX=FieldLayout.Width/2, PatchZ=FieldLayout.Depth/2;
-        // Twenty plants in five rows, on top of the ridges.
-        static Vector3 PlantAt(int n) => new Vector3((n%5-2)*Furrow,.13f,(n/5-1.5f)*FieldLayout.Depth/4);
-        // How many eighths of a ripe crop still stand.
-        int ShareOf(int i) => Mathf.Clamp(Mathf.CeilToInt(Shares*(float)f.CropLeft(i)/f.CropSize(i)),1,Shares);
-        // -1 is bare soil.
-        static int StageOf(Plot p) => p.soil==Soil.Grass?Weeds:p.soil==Soil.Dug?-1:p.soil==Soil.Planted?Planted:
-            p.soil==Soil.Ripe?Ripe:p.growth<.24f?Sprouts:p.growth<.6f?Sprouts+1:Sprouts+2;
+        const float Furrow=FieldLayout.Width/6, PatchX=FieldLayout.Width/2, PatchZ=FieldLayout.Depth/2;
+        // Six plants in each quarter, on top of the ridges. All four quarters look alike.
+        static Vector3 PlantAt(int n)
+        {
+            int q=n/6;
+            return new Vector3((q%2*2-1)*PatchX/2,0,(1-q/2*2)*PatchZ/2)+InQuarter(n%6);
+        }
+        static Vector3 InQuarter(int n) => new Vector3((n%3-1)*Furrow,.13f,(n/3-.5f)*PatchZ/2);
+        static int LookOf(Plot p,int field) => p.soil==Soil.Empty?Fallow:p.soil==Soil.Ripe?Ripe+(p.golden?Bloomings:field%Bloomings):
+            p.growth<.24f?Sprouts:p.growth<.6f?Sprouts+1:Sprouts+2;
 
         void Field()
         {
-            for(int row=0;row<RowCount;row++) { BuildFieldFrame(row); BuildFieldSign(row); }
+            for(int row=0;row<RowCount;row++) BuildFieldFrame(row);
             BuildCrops();
-            var ground=m.Own(SoilRows());
-            Mesh sprinkler=m.Own(SprinklerShape()), spray=m.Own(SprayShape()), specks=m.Own(PelletShape());
+            for(int k=0;k<Details;k++) soilMeshes[k]=m.Own(SoilRows(k));
             for(int i=0;i<beds.Length;i++)
             {
-                float x=FieldLayout.X(i), z=FieldLayout.Z(i);
-                beds[i]=Hit(Kind.Plot,i,new Vector3(x,.08f,z),new Vector3(FieldLayout.Width,.19f,FieldLayout.Depth));
+                beds[i]=Hit(Kind.Plot,i,new Vector3(FieldLayout.X(i),.08f,FieldLayout.Z(i)),new Vector3(FieldLayout.Width,.19f,FieldLayout.Depth));
                 var t=beds[i].transform;
-                soils[i]=m.Piece(t,ground,m.Paint(soilPaint[0]),Vector3.zero).GetComponent<MeshRenderer>();
-                plants[i]=m.Piece(t,cropMeshes[Weeds],m.CropPaint,Vector3.zero,i%2*180).GetComponent<MeshFilter>();
-                pellets[i]=m.Piece(t,specks,m.ClayPaint,Vector3.zero,i%2*180,1,false);
-                sprinklers[i]=m.Piece(t,sprinkler,m.ClayPaint,new Vector3(Furrow*.5f,.1f,0),0,1.5f);
-                sprays[i]=m.Piece(sprinklers[i],spray,m.Paint("83DBF4"),Vector3.zero,0,1.25f,false);
-                SetVisible(pellets[i],false);
-                SetVisible(sprays[i],false);
-                cropShown[i]=Weeds;
+                soils[i]=m.Piece(t,soilMeshes[Distant],m.Paint(soilPaint[0]),Vector3.zero,0,1,false).GetComponent<MeshFilter>();
+                plants[i]=m.Piece(t,cropMeshes[Fallow,Distant],m.CropPaint,Vector3.zero,0,1,false).GetComponent<MeshFilter>();
+                soilPaints[i]=soils[i].GetComponent<MeshRenderer>();
+                plantSkins[i]=plants[i].GetComponent<MeshRenderer>();
+                cropShown[i]=detailShown[i]=-1;
+                beds[i].gameObject.SetActive(false);
             }
+            BuildRain();
         }
 
-        // The bed as the player sees it now. Meshes and colours change only together with the stage.
+        // How closely a patch is seen now. A little slack keeps it from switching to and fro.
+        int DetailOf(int i,int now)
+        {
+            float dx=Mathf.Max(0,Mathf.Abs(viewer.x-FieldLayout.X(i))-PatchX), dz=Mathf.Max(0,Mathf.Abs(viewer.z-FieldLayout.Z(i))-PatchZ), far=dx*dx+dz*dz;
+            float near=CloseReach+(now==Close?2:0), middle=MidwayReach+(now>=0 && now<=Midway?3:0);
+            return far<near*near?Close:far<middle*middle?Midway:Distant;
+        }
+
+        // The bed as the player sees it now. Meshes and colours change only together with the stage or the distance.
         void BedsView(float dt)
         {
             for(int i=0;i<beds.Length;i++)
             {
                 bool here=i<f.Area;
+                int detail=DetailOf(i,detailShown[i]);
+                bool closer=detail!=detailShown[i];
+                detailShown[i]=detail;
+                WildView(i,!here,detail,closer);
                 SetVisible(beds[i].transform,here);
-                SetVisible(overgrown[i],!here);
                 if(!here) continue;
                 var p=f.plots[i];
-                int stage=StageOf(p), soil=(int)p.soil;
-                if(soilShown[i]!=soil)
+                int look=LookOf(p,Farm.FieldOf(i)), soil=(int)p.soil;
+                if(soilShown[i]!=soil) { soilShown[i]=soil; soilPaints[i].sharedMaterial=m.Paint(soilPaint[soil]); }
+                if(closer)
                 {
-                    soilShown[i]=soil;
-                    soils[i].sharedMaterial=m.Paint(soilPaint[soil]);
+                    soils[i].sharedMesh=soilMeshes[detail];
+                    plantSkins[i].shadowCastingMode=detail==Distant?ShadowCastingMode.Off:ShadowCastingMode.On;
                 }
-                int look=stage<Ripe?stage:Ripe+(f.plots[i].golden?Bloomings:Farm.FieldOf(i)%Bloomings)*Shares+ShareOf(i)-1;
                 if(cropShown[i]!=look)
                 {
                     // Time zero means a farm that has just been opened: everything stands still.
-                    cropJump[i]=dt<=0?0:stage==Ripe && cropShown[i]>=Ripe?.3f:1;
+                    cropJump[i]=dt<=0 || cropShown[i]<0?0:1;
                     cropShown[i]=look;
-                    SetVisible(plants[i].transform,look>=0);
-                    if(look>=0) plants[i].sharedMesh=cropMeshes[look];
+                    closer=true;
                 }
-                SetVisible(sprinklers[i],f.owns[Farm.Sprinkler]);
-                SetVisible(pellets[i],p.enriched);
-                if(stage<0) continue;
+                if(closer) plants[i].sharedMesh=cropMeshes[look,detail];
+                bool part=look>=Ripe && p.cut!=0;
+                if(part || parted[i]) StandView(i,part?p.cut:-1,look-Ripe,detail);
                 cropJump[i]=Mathf.Max(0,cropJump[i]-dt*2.6f);
+                // Nobody can see leaves move at the other end of the farm.
+                if(detail==Distant && cropJump[i]<=0 && !closer) continue;
                 float tall=1, wide=1;
-                if(stage>=Sprouts && stage<Ripe)
+                if(look>=Sprouts && look<Ripe)
                 {
-                    float part=stage==Sprouts?p.growth/.24f:stage==Sprouts+1?(p.growth-.24f)/.36f:(p.growth-.6f)/.4f;
-                    tall=.84f+.2f*part;
-                    wide=.96f+.06f*part;
+                    float grown=look==Sprouts?p.growth/.24f:look==Sprouts+1?(p.growth-.24f)/.36f:(p.growth-.6f)/.4f;
+                    tall=.84f+.2f*grown;
+                    wide=.97f+.03f*grown;
                 }
-                else if(stage==Ripe)
+                else if(look>=Ripe && detail<Distant)
                 {
                     // A ripe bed cannot wait to be picked.
                     float sway=Mathf.Sin(Time.time*4.2f+i*1.9f);
                     tall=1+.05f*sway;
-                    wide=1-.018f*sway;
+                    wide=1-.01f*sway;
                 }
                 if(cropJump[i]>0)
                 {
@@ -100,99 +121,185 @@ namespace Potato
                 plants[i].transform.localScale=new Vector3(wide,tall,wide);
             }
         }
+        // Shows the standing quarters of a patch, or puts all of them away when cut is negative.
+        void StandView(int i,int cut,int colour,int detail)
+        {
+            parted[i]=cut>=0;
+            plantSkins[i].enabled=cut<0;
+            for(int q=0;q<Farm.Quarters;q++)
+            {
+                ref int at=ref standAt[i*Farm.Quarters+q];
+                bool shown=cut>=0 && (cut>>q&1)==0;
+                if(!shown)
+                {
+                    if(at<0) continue;
+                    SetVisible(stands[at].transform,false);
+                    spareStands.Push(at);
+                    at=-1;
+                    continue;
+                }
+                if(at<0)
+                {
+                    if(spareStands.Count==0) { spareStands.Push(stands.Count); stands.Add(m.Piece(root,quarterMeshes[0,0],m.CropPaint,Vector3.zero).GetComponent<MeshFilter>()); }
+                    at=spareStands.Pop();
+                    stands[at].transform.position=new Vector3(FieldLayout.QuarterX(i,q),.08f,FieldLayout.QuarterZ(i,q));
+                    SetVisible(stands[at].transform,true);
+                }
+                var mesh=quarterMeshes[colour,detail];
+                if(stands[at].sharedMesh!=mesh) stands[at].sharedMesh=mesh;
+            }
+        }
+        // Land that is not bought yet is a meadow. From afar the painted ground is enough.
+        void WildView(int i,bool wild,int detail,bool closer)
+        {
+            bool shown=wild && detail<Distant;
+            if(shown && !overgrown[i]) { overgrown[i]=m.Piece(root,wildMeshes[detail],m.GrassPaint,new Vector3(FieldLayout.X(i),0,FieldLayout.Z(i)),i%2*180,1,false).GetComponent<MeshFilter>(); }
+            if(!overgrown[i]) return;
+            SetVisible(overgrown[i].transform,shown);
+            if(shown && closer) overgrown[i].sharedMesh=wildMeshes[detail];
+        }
 
         // Low boards around a whole field, cut into short pieces.
         void BuildFieldFrame(int field)
         {
             var t=fieldFrames[field]=m.Group(root,"Rama pola "+(field+1),new Vector3(FieldLayout.Middle(field),0,FieldLayout.Centre(field)));
             if(field>0) { Copy(fieldFrames[0],t); return; }
-            const float w=FieldLayout.FieldWidth/2, d=FieldLayout.FieldDepth/2;
+            const float w=FieldLayout.FieldWidth/2, d=FieldLayout.FieldDepth/2, along=FieldLayout.FieldWidth/12, over=FieldLayout.FieldDepth/8;
             for(int s=-1;s<=1;s+=2)
             {
-                for(int j=0;j<6;j++) m.Box(t,-w+(j+.5f)*w/3,.07f,s*(d+.05f),w/3-.02f,.2f,.09f,j%2==0?Oak:"D7954F");
-                for(int j=0;j<4;j++) m.Box(t,s*(w+.05f),.07f,-d+(j+.5f)*d/2,.09f,.2f,d/2-.02f,j%2==0?"D7954F":Oak);
+                for(int j=0;j<12;j++) m.Box(t,-w+(j+.5f)*along,.07f,s*(d+.05f),along-.02f,.2f,.09f,j%2==0?Oak:"D7954F");
+                for(int j=0;j<8;j++) m.Box(t,s*(w+.05f),.07f,-d+(j+.5f)*over,.09f,.2f,over-.02f,j%2==0?"D7954F":Oak);
                 for(int e=-1;e<=1;e+=2) m.Box(t,s*(w+.05f),.16f,e*(d+.05f),.2f,.44f,.2f,Wood);
             }
             m.Weld(t);
         }
         readonly Transform[] fieldFrames=new Transform[RowCount];
 
-        // Flat furrows with five heaped rows between them, in a single mesh. Patches of a field join without a gap.
-        Mesh SoilRows()
+        // Flat furrows with six heaped rows between them, in a single mesh. Patches of a field join without a gap.
+        Mesh SoilRows(int detail)
         {
             var s=new Sculpt();
-            var dark=new Color(.62f,.62f,.62f,0);
+            var dark=detail==Distant?new Color(.84f,.84f,.84f,0):new Color(.62f,.62f,.62f,0);
             int first=s.Add(new Vector3(-PatchX,.08f,-PatchZ),Vector3.up,dark,new Vector2(-PatchX,-PatchZ));
             s.Add(new Vector3(PatchX,.08f,-PatchZ),Vector3.up,dark,new Vector2(PatchX,-PatchZ));
             s.Add(new Vector3(-PatchX,.08f,PatchZ),Vector3.up,dark,new Vector2(-PatchX,PatchZ));
             s.Add(new Vector3(PatchX,.08f,PatchZ),Vector3.up,dark,new Vector2(PatchX,PatchZ));
             s.Quad(first,first+1,first+2,first+3);
-            var ridge=new Sculpt(m.Ridge(.74f,.16f,FieldLayout.Depth/2));
-            for(int j=-2;j<=2;j++) for(int e=-1;e<=1;e+=2)
-                s.Append(ridge,Matrix4x4.TRS(new Vector3(j*Furrow,.072f,e*PatchZ/2),Quaternion.Euler(0,(j+e)%2*180,0),Vector3.one),1,new Vector2(j*.37f,j*.21f+e),false);
+            if(detail==Midway)
+                for(int j=0;j<6;j++)
+                {
+                    // A plain roof instead of a heaped row.
+                    float x=(j-2.5f)*Furrow;
+                    var light=new Color(1,1,1,0);
+                    for(int e=-1;e<=1;e+=2)
+                    {
+                        var up=new Vector3(e*.4f,1,0).normalized;
+                        int o=s.Add(new Vector3(x+e*.33f,.08f,-PatchZ),up,dark,new Vector2(x+e*.33f,-PatchZ));
+                        s.Add(new Vector3(x,.2f,-PatchZ),up,light,new Vector2(x,-PatchZ));
+                        s.Add(new Vector3(x+e*.33f,.08f,PatchZ),up,dark,new Vector2(x+e*.33f,PatchZ));
+                        s.Add(new Vector3(x,.2f,PatchZ),up,light,new Vector2(x,PatchZ));
+                        s.Quad(o,o+1,o+2,o+3);
+                    }
+                }
+            if(detail==Close)
+            {
+                var ridge=new Sculpt(m.Ridge(.70f,.16f,FieldLayout.Depth/2));
+                for(int j=0;j<6;j++) for(int e=-1;e<=1;e+=2)
+                    s.Append(ridge,Matrix4x4.TRS(new Vector3((j-2.5f)*Furrow,.072f,e*PatchZ/2),Quaternion.Euler(0,(j+e)%2*180,0),Vector3.one),1,new Vector2(j*.37f,j*.21f+e),false);
+            }
             return s.Build("Ziemia na polu");
         }
 
         void Copy(Transform from,Transform to)
         {
-            foreach(var part in from.GetComponentsInChildren<MeshFilter>())
+            foreach(var part in from.GetComponentsInChildren<MeshFilter>(true))
                 if(part.sharedMesh && part.GetComponent<MeshRenderer>().enabled)
                     m.Piece(to,part.sharedMesh,part.GetComponent<MeshRenderer>().sharedMaterial,Vector3.zero);
         }
         void BuildCrops()
         {
-            var dice=new System.Random(29);
-            var up=Vector3.up;
             Color low=Tone("4C8A2B"), high=Tone("9ED24A"), yellow=Tone("FFC93A"), eye=Tone("F08A24");
-            var s=new Sculpt();
-            // Weeds between two crops: thick tufts and a few dandelions.
-            for(int i=0;i<48;i++)
+            for(int detail=0;detail<Details;detail++)
             {
-                var at=new Vector3((i%8-3.5f)*FieldLayout.Width/8+Between(dice,-.17f,.17f),.12f,(i/8-2.5f)*FieldLayout.Depth/6+Between(dice,-.2f,.2f));
-                Tuft(s,dice,at,Between(dice,.18f,.34f),low,high);
-                if(i%6==2) Flower(s,at+new Vector3(.08f,Between(dice,.22f,.32f),.06f),new Vector3(.2f,1,-.3f),.07f,9,yellow,eye,low);
-            }
-            cropMeshes[Weeds]=m.Own(s.Build("Chwasty"));
-            // Planted: pieces of potato look out of the rows and wait for water.
-            s=new Sculpt();
-            for(int n=0;n<Shrubs;n++)
-            {
-                var at=PlantAt(n)+up*.08f;
-                Tuber(s,dice,at,1.25f);
-                for(int e=-1;e<=1;e+=2) Blade(s,at+up*.045f,new Vector3(e*.55f,1,.3f*e).normalized,.1f,.032f,.1f,Tone("8CC63F"),Tone("C6EB6B"),at,.3f);
-            }
-            cropMeshes[Planted]=m.Own(s.Build("Sadzeniaki"));
-            for(int stage=Sprouts;stage<cropMeshes.Length;stage++)
-            {
-                s=new Sculpt();
-                bool ripe=stage>=Ripe;
-                int rings=Mathf.Min(3,stage-Sprouts+1), colour=(stage-Ripe)/Shares, share=ripe?(stage-Ripe)%Shares+1:Shares;
-                float size=stage==Sprouts?.86f:stage==Sprouts+1?1.12f:!ripe?1.45f:1.62f;
-                // The last look belongs to golden patches: yellow flowers and golden potatoes.
-                bool gold=colour==Bloomings;
-                var petal=Tone(gold?"FFD84A":colour==0?"FFFDF4":colour==1?"E3C4FF":"FFD0DC");
-                for(int k=0;k<Mathf.CeilToInt(Shrubs*(float)share/Shares);k++)
+                // A bare patch: tilled soil with a few weeds that show where to plant.
+                var dice=new System.Random(29);
+                var s=new Sculpt();
+                for(int i=0;i<(detail==Close?18:detail==Midway?8:0);i++)
                 {
-                    // Seven steps through twenty places, so gaps open all over the patch. Every plant keeps its shape.
-                    int n=k*7%Shrubs;
-                    var own=new System.Random(n*31+5);
-                    var at=PlantAt(n);
-                    float turn=n*1.13f+(ripe?2:stage*.4f), big=size*Between(own,.93f,1.08f);
-                    Shrub(s,at,big,turn,rings);
-                    if(!ripe) continue;
-                    // Flowers on top, and big potatoes that lie on the ground beside the plant.
-                    for(int j=0;j<3;j++)
-                    {
-                        float a=turn+j*2.1f;
-                        Flower(s,at+new Vector3(.12f*Mathf.Cos(a),.40f*big+.035f*j,.12f*Mathf.Sin(a)),new Vector3(Mathf.Cos(a)*.5f,1,Mathf.Sin(a)*.5f),.075f,5,petal,yellow,low);
-                    }
-                    float side=n%2==0?1:-1;
-                    Tuber(s,own,at+new Vector3(.30f*side,.03f,-.34f),1.75f,gold);
-                    Tuber(s,own,at+new Vector3(-.24f*side,.03f,-.40f),1.5f,gold);
-                    Tuber(s,own,at+new Vector3(-.05f*side,.05f,.42f),1.6f,gold);
+                    var at=new Vector3((i%6-2.5f)*Furrow+Between(dice,.2f,.5f),.12f,(i/6-1)*FieldLayout.Depth/3+Between(dice,-.4f,.4f));
+                    Tuft(s,dice,at,Between(dice,.12f,.24f),low,high);
                 }
-                cropMeshes[stage]=m.Own(s.Build("Krzaki"));
+                cropMeshes[Fallow,detail]=m.Own(s.Build("Chwasty"));
+                for(int look=Sprouts;look<Looks;look++)
+                {
+                    var part=new Sculpt();
+                    for(int n=0;n<6;n++) Plant(part,InQuarter(n),n,look,detail);
+                    if(look>=Ripe) quarterMeshes[look-Ripe,detail]=m.Own(part.Build("Ćwiartka krzaków"));
+                    s=new Sculpt();
+                    for(int q=0;q<Farm.Quarters;q++) s.Append(part,Matrix4x4.Translate(PlantAt(q*6)-InQuarter(0)),1,Vector2.zero,false);
+                    cropMeshes[look,detail]=m.Own(s.Build("Krzaki"));
+                }
+                // A meadow that nobody has bought yet.
+                var wild=new Sculpt();
+                for(int j=0;j<(detail==Close?330:detail==Midway?56:0);j++)
+                    Models.Tuft(wild,dice,Between(dice,-PatchX,PatchX),Between(dice,-PatchZ,PatchZ),detail==Close?5:3,Between(dice,.12f,.3f)*(detail==Close?1:1.35f),detail==Close?.018f:.045f,Tone(grassA),Tone("A7C653"));
+                wildMeshes[detail]=m.Own(wild.Build("Dzikie pole"));
             }
+        }
+        // One plant of a quarter at one stage, as closely as it is seen.
+        static void Plant(Sculpt s,Vector3 at,int n,int look,int detail)
+        {
+            bool ripe=look>=Ripe, gold=look==Ripe+Bloomings;
+            int rings=Mathf.Min(3,look-Sprouts+1), colour=look-Ripe;
+            var own=new System.Random(n*31+5);
+            float size=(look==Sprouts?.86f:look==Sprouts+1?1.12f:!ripe?1.40f:1.52f)*Between(own,.93f,1.08f), turn=n*1.13f+(ripe?2:look*.4f);
+            // Golden patches have yellow flowers and golden potatoes.
+            var petal=Tone(gold?"FFD84A":colour==0?"FFFDF4":colour==1?"E3C4FF":"FFD0DC");
+            Color yellow=Tone("FFC93A"), low=Tone("4C8A2B"), deep=Tone("2F7D33"), leaf=Tone("5DAE36"), young=Tone("A5DA4E");
+            if(detail==Close)
+            {
+                Shrub(s,at,size,turn,rings);
+                if(!ripe) return;
+                // Flowers on top, and big potatoes that lie on the ground beside the plant.
+                for(int j=0;j<3;j++)
+                {
+                    float a=turn+j*2.1f;
+                    Flower(s,at+new Vector3(.12f*Mathf.Cos(a),.40f*size+.035f*j,.12f*Mathf.Sin(a)),new Vector3(Mathf.Cos(a)*.5f,1,Mathf.Sin(a)*.5f),.075f,5,petal,yellow,low);
+                }
+                float side=n%2==0?1:-1;
+                Tuber(s,own,at+new Vector3(.28f*side,.03f,-.36f),1.75f,gold);
+                Tuber(s,own,at+new Vector3(-.22f*side,.03f,-.44f),1.5f,gold);
+                Tuber(s,own,at+new Vector3(-.05f*side,.05f,.44f),1.6f,gold);
+                return;
+            }
+            // The same outline from fewer pieces: a round bush with a few leaves that stick out.
+            float wide=(rings==1?.13f:rings==2?.25f:.30f)*size, tall=(rings==1?.12f:rings==2?.17f:.20f)*size;
+            var middle=at+Vector3.up*tall*.9f;
+            if(detail==Distant)
+            {
+                s.Lump(middle,new Vector3(wide*1.1f,tall*1.1f,wide*1.1f),3,5,Color.Lerp(deep,leaf,.5f),ripe?Color.Lerp(young,petal,.25f):Color.Lerp(leaf,young,.7f),.1f,turn);
+                return;
+            }
+            s.Lump(middle,new Vector3(wide*.8f,tall,wide*.8f),4,7,Fade(deep,1,.2f),Fade(Color.Lerp(leaf,young,.6f),1,.4f),.16f,turn);
+            for(int j=0;j<(rings==1?3:6);j++)
+            {
+                float a=turn+j*2.4f;
+                var way=new Vector3(Mathf.Cos(a),j%2==0?.4f:1.1f,Mathf.Sin(a)).normalized;
+                Vector3 side=Vector3.Cross(Vector3.up,way).normalized*(.10f*size), root=at+Vector3.up*(.1f*size), tip=root+way*(.40f*size*(rings==1?.6f:1)), knee=Vector3.Lerp(root,tip,.55f)+Vector3.up*.05f;
+                var up=Vector3.Cross(way,side).normalized;
+                if(up.y<0) up=-up;
+                Color dark=Fade(leaf,.9f,.3f), light=Fade(young,1,.5f);
+                int o=s.Add(root,up,dark), l=s.Add(knee-side,up,dark), r=s.Add(knee+side,up,light), e=s.Add(tip,up,light);
+                s.Face(o,l,r); s.Face(l,e,r); s.Face(o,r,l); s.Face(l,r,e);
+            }
+            if(!ripe) return;
+            for(int j=0;j<3;j++)
+            {
+                float a=turn+j*2.1f;
+                s.Lump(at+new Vector3(.13f*Mathf.Cos(a),.42f*size+.03f*j,.13f*Mathf.Sin(a)),new Vector3(.075f,.035f,.075f),3,5,petal,petal,0,a);
+            }
+            for(int j=-1;j<=1;j+=2)
+                s.Lump(at+new Vector3(.24f*j,.04f,-.40f*j),new Vector3(.13f,.09f,.11f),3,6,Tone(gold?"B86A00":"7E4F28"),Tone(gold?"FFD23C":"C48F54"),0,j);
         }
         // A round bush: broad dark leaves below, smaller and brighter ones on top.
         static void Shrub(Sculpt s,Vector3 root,float size,float turn,int rings)
@@ -291,7 +398,42 @@ namespace Potato
             s.Lump(at,radius,9,14,Tone(gold?"B86A00":"7E4F28"),Tone(gold?"FFD23C":"C48F54"),.05f,Between(dice,0,6));
         }
 
-        // A blue post with a golden cross-piece that spins.
+        // Three tall sprinklers in the middle of every field.
+        const int Rains=3;
+        readonly Transform[] rains=new Transform[RowCount];
+        readonly Transform[,] sprays=new Transform[RowCount,Rains];
+        void BuildRain()
+        {
+            Mesh post=m.Own(SprinklerShape()), drops=m.Own(SprayShape());
+            for(int field=0;field<RowCount;field++)
+            {
+                var t=rains[field]=m.Group(root,"Zraszacze pola "+(field+1),new Vector3(FieldLayout.Middle(field),.1f,FieldLayout.Centre(field)));
+                for(int j=0;j<Rains;j++)
+                {
+                    var at=new Vector3((j-1)*2*FieldLayout.Width,0,0);
+                    m.Piece(t,post,m.ClayPaint,at,0,2.8f);
+                    sprays[field,j]=m.Piece(t,drops,m.Paint("83DBF4"),at,j*50,1,false);
+                }
+            }
+        }
+        // Water falls for a while on whatever has just been planted.
+        void RainView(float dt)
+        {
+            for(int field=0;field<RowCount;field++)
+            {
+                bool here=field<f.Fields && f.owns[Farm.Sprinkler];
+                SetVisible(rains[field],here);
+                if(!here) continue;
+                bool wet=false;
+                for(int i=field*Farm.Patches;i<(field+1)*Farm.Patches && !wet;i++) wet=f.plots[i].soil==Soil.Growing && f.plots[i].growth<.08f;
+                for(int j=0;j<Rains;j++)
+                {
+                    SetVisible(sprays[field,j],wet);
+                    if(wet) sprays[field,j].Rotate(0,dt*(j%2==0?150:-150),0);
+                }
+            }
+        }
+        // A blue post with a golden cross-piece.
         static Mesh SprinklerShape()
         {
             Color post=Tone("2F8FB0"), gold=Tone(Gold), red=Tone("E2452F");
@@ -310,23 +452,14 @@ namespace Potato
         {
             var s=new Sculpt();
             var white=new Color(1,1,1,0);
-            for(int e=-1;e<=1;e+=2) for(int j=0;j<9;j++)
+            // Two bent jets of small drops that reach far over the field.
+            for(int e=-1;e<=1;e+=2) for(int j=0;j<26;j++)
             {
-                float t=(j+.6f)/9, a=t*.5f;
-                var at=new Vector3(e*Mathf.Cos(a),0,e*Mathf.Sin(a))*(.17f+1.25f*t)+Vector3.up*(.42f+.62f*t-1.12f*t*t);
-                s.Lump(at,new Vector3(.030f,.042f,.030f)*(1.15f-.45f*t),5,8,white,white);
+                float t=(j+.6f)/26, a=t*.7f;
+                var at=new Vector3(e*Mathf.Cos(a),0,e*Mathf.Sin(a))*(.4f+6.4f*t)+Vector3.up*(1.2f+2.6f*t-3.7f*t*t);
+                s.Lump(at,new Vector3(.045f,.06f,.045f)*(1.15f-.5f*t),4,6,white,white);
             }
             return s.Build("Woda ze zraszacza");
-        }
-        // Grains of feed on the rows.
-        static Mesh PelletShape()
-        {
-            var s=new Sculpt();
-            var dice=new System.Random(17);
-            for(int j=0;j<70;j++)
-                s.Lump(new Vector3((j%5-2)*Furrow+Between(dice,-.17f,.17f),.22f,(j/5-6.5f)*FieldLayout.Depth/14+Between(dice,-.08f,.08f)),Vector3.one*Between(dice,.024f,.033f),4,6,
-                    Tone(j%2==0?"E9A13B":"FFF0C8"),Tone(j%2==0?"FFC765":"FFFFFF"));
-            return s.Build("Nawóz");
         }
     }
 }

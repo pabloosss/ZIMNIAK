@@ -24,9 +24,8 @@ namespace Potato
             Orchard();
             Pond();
             Road();
-            Windmill(-16,15);
-            Farmhouse(29,13);
-            Tractor(new Vector3(12.9f,0,4.9f));
+            Windmill(MillX,MillZ);
+            Farmhouse(HouseX,HouseZ);
             Scarecrow(new Vector3(14.6f,0,-8.95f));
             // Lamps along the middle lane show the way to the far fields.
             for(int j=0;j<=FieldLayout.Lines;j++) LaneLamp(4.75f,FieldLayout.First+FieldLayout.Step*(.5f-j));
@@ -45,14 +44,14 @@ namespace Potato
             for(int j=0;j<2;j++) for(int i=0;i<2;i++)
                 sheet.Add(new Vector3((i-.5f)*w,0,(j-.5f)*d),Vector3.up,Color.white,new Vector2(i,j));
             sheet.Quad(0,1,2,3);
-            var ground=m.Land("Ziemia",1024,x,z,w,d,GroundMap,true);
+            var ground=m.Land("Ziemia",1536,x,z,w,d,GroundMap,true);
             ground.SetFloat("_Turf",1);
             foreach(var (part,color) in new[]{("_GrassLow",grassA),("_GrassMid",grassB),("_GrassTop",grassC),("_Lip",lip),("_Rut",rut),
                 ("_EarthLow",earthA),("_EarthMid",earthB),("_EarthTop",earthC),("_Meadow",meadow)}) ground.SetColor(part,color);
             m.Piece(root,m.Own(sheet.Build("Ziemia")),ground,new Vector3(x,.004f,z),0,1,false);
             var dice=new System.Random(3);
             var stones=new Sculpt();
-            for(int j=0;j<7600;j++)
+            for(int j=0;j<14000;j++)
             {
                 float px=Between(dice,Map.West,Map.East), pz=Between(dice,Map.South,Map.North);
                 float path=Bare(px,pz);
@@ -77,7 +76,8 @@ namespace Potato
             return Mathf.Sqrt(dx*dx+dz*dz);
         }
         // Size of the painted sheet: the land and a few metres of meadow around it.
-        const float SheetX=98, SheetZ=148;
+        const float SheetX=Map.East-Map.West+28, SheetZ=Map.North-Map.South+40;
+        const float MillX=-16, MillZ=15, HouseX=31, HouseZ=27;
         static float Relief(float x,float z)
         {
             float away=Beyond(x,z);
@@ -106,7 +106,7 @@ namespace Potato
         }
         void Countryside()
         {
-            const float x=3, z=-10, w=660;
+            const float x=Map.MidX, z=Map.MidZ, w=660;
             const int around=120, rings=46;
             var s=new Sculpt();
             for(int j=0;j<=rings;j++) for(int i=0;i<=around;i++)
@@ -208,7 +208,7 @@ namespace Potato
             if(x<-6.7f && x>-9.6f && z>-8.5f && z<1.2f || x>6.4f && x<10.4f && z>-3.4f && z<7.2f) return false;
             if(x>11 && x<15.2f && z>-8.4f && z<-3.4f) return false;
             return !Near(x,z,PondAt.x,PondAt.z,8.4f) && Mathf.Abs(z-Map.Road)>3.3f &&
-                !(Mathf.Abs(x-29)<4.2f && Mathf.Abs(z-13)<3.3f) && !Near(x,z,-16,15,2.9f);
+                !(Mathf.Abs(x-HouseX)<4.2f && Mathf.Abs(z-HouseZ)<3.3f) && !Near(x,z,MillX,MillZ,2.9f);
         }
         void Meadow()
         {
@@ -244,32 +244,23 @@ namespace Potato
                 }
                 if(s.Count>0) m.Piece(grass,m.Own(s.Build("Łąka")),m.GrassPaint,Vector3.zero,0,1,false);
             }
-            // Fields that are not bought yet stay overgrown.
-            var wild=new Sculpt();
-            Color low=Tone(grassA), high=Tone("A7C653");
-            for(int j=0;j<330;j++)
-                Models.Tuft(wild,dice,Between(dice,-PatchX,PatchX),Between(dice,-PatchZ,PatchZ),5,Between(dice,.12f,.3f),.018f,low,high);
-            var mesh=m.Own(wild.Build("Dzikie pole"));
-            for(int i=0;i<overgrown.Length;i++)
-                overgrown[i]=m.Piece(root,mesh,m.GrassPaint,new Vector3(FieldLayout.X(i),0,FieldLayout.Z(i)),i%2*180,1,false);
         }
         Transform grass;
-        readonly Transform[] overgrown=new Transform[Farm.MaxBeds];
 
         void Woods()
         {
             var dice=new System.Random(12);
-            for(int j=0;j<260;j++)
+            for(int j=0;j<420;j++)
             {
-                float a=j*2.4f, r=Between(dice,38,106), s=Between(dice,.85f,1.5f);
+                float a=j*2.4f, r=Between(dice,70,150), s=Between(dice,.85f,1.5f);
                 float x=Map.MidX+Mathf.Cos(a)*r, z=Map.MidZ+Mathf.Sin(a)*r;
                 // Leave the farm, the road, the pond and the buildings in the open.
                 if(Map.Inside(x,z,3.6f) || Mathf.Abs(z-Map.Road)<5.4f || z>-3 && Mathf.Abs(x-TrackX)<3.4f) continue;
                 var kind=Noise(x*.06f+4,z*.06f+9)>.56f?Models.Wild.Spruce:j%4==0?Models.Wild.Birch:Models.Wild.Oak;
-                m.Tree(root,kind,j%3+(r>62?3:0),x,z,kind==Models.Wild.Spruce?s*1.2f:s,j*47);
+                m.Tree(root,kind,j%3+(r>95?3:0),x,z,kind==Models.Wild.Spruce?s*1.2f:s,j*47);
             }
             // Bushes along the outer side of the fence.
-            for(int j=0;j<150;j++)
+            for(int j=0;j<190;j++)
             {
                 bool east=j%2==0;
                 float x=(east?Map.East+1.3f:Map.West-1.3f)+Between(dice,-.3f,.5f), z=Between(dice,Map.South+1,Map.North-1);
@@ -280,24 +271,25 @@ namespace Potato
 
         void Orchard()
         {
-            // Two rows of apple trees with a grassy alley between them and the western fence.
-            for(int j=0;j<34;j++)
+            // Rows of apple trees with grassy alleys between them. Clearings and the mill stay open.
+            for(int k=0;k<8;k++) for(int j=0;j<9;j++)
             {
-                float x=OrchardX-(j%2)*3.6f, z=1-(j/2)*4.1f;
-                m.Tree(root,Models.Wild.Apple,j%3,x,z,1.12f+.12f*(j%3),j*83);
+                float x=OrchardX-k*5.1f, z=Map.OrchardSouth+2.6f+j*5.4f+(k%2)*1.8f;
+                if(System.Array.Exists(Map.Places,p => Near(x,z,p.x,p.z,2.6f)) || Near(x,z,MillX,MillZ,5) || Near(x,z,-21.5f,6.4f,3)) continue;
+                m.Tree(root,Models.Wild.Apple,(j+k)%3,x,z,1.12f+.12f*((j+2*k)%3),(j*9+k)*83);
                 Trunk(x,z);
             }
             // Baskets of apples and a ladder left against a tree.
             for(int j=0;j<5;j++)
             {
-                float x=OrchardX-1.9f+.25f*(j%2), z=-5.2f-j*12.6f;
+                float x=OrchardX-2.6f-5.1f*j, z=8.6f+(j%3)*10.8f;
                 m.Can(set,x,.2f,z,.56f,.38f,Oak);
                 m.Can(set,x,.39f,z,.6f,.05f,Wood);
                 for(int i=0;i<9;i++) m.Round(set,x+.19f*Mathf.Cos(i*2.4f)*Mathf.Sqrt(i/9f),.42f+.03f*(i%2),z+.19f*Mathf.Sin(i*2.4f)*Mathf.Sqrt(i/9f),.15f,.14f,.15f,i%3==0?"9BBF3B":"D23F31");
                 Wall(x,.3f,z,.6f,.6f,.6f);
             }
-            for(int s=-1;s<=1;s+=2) m.Limb(set,new Vector3(OrchardX-1.2f,0,-14.5f+s*.28f),new Vector3(OrchardX-.3f,2.6f,-14.5f+s*.17f),.07f,Oak);
-            for(int j=0;j<7;j++) m.Box(set,OrchardX-1.2f+.9f*(j+1)/8,2.6f*(j+1)/8,-14.5f,.06f,.05f,.5f,Oak);
+            for(int s=-1;s<=1;s+=2) m.Limb(set,new Vector3(OrchardX-1.2f,0,20.2f+s*.28f),new Vector3(OrchardX-.3f,2.6f,20.2f+s*.17f),.07f,Oak);
+            for(int j=0;j<7;j++) m.Box(set,OrchardX-1.2f+.9f*(j+1)/8,2.6f*(j+1)/8,20.2f,.06f,.05f,.5f,Oak);
             for(int j=0;j<5;j++)
             {
                 float x=-5+(j<3?j:j-2.5f)*1.41f, y=j<3?.69f:1.88f, z=Map.South-1.87f;
@@ -307,7 +299,7 @@ namespace Potato
                     m.Can(set,x,y,z+s*.36f,1.405f,.064f,Pine).localEulerAngles=Vector3.right*90;
             }
         }
-        const float OrchardX=-17;
+        const float OrchardX=-21.6f;
         // Nobody walks through a trunk.
         void Trunk(float x,float z,float wide=.5f) => Wall(x,1.2f,z,wide,2.4f,wide);
 
@@ -318,8 +310,8 @@ namespace Potato
             var stand=new System.Collections.Generic.List<Vector2>();
             for(int j=0;j<900 && stand.Count<76;j++)
             {
-                float x=Between(dice,Map.ForestWest,Map.East-.9f), z=Between(dice,Map.South+1.2f,Map.ForestNorth);
-                if(Near(x,z,Map.ClearingX,Map.ClearingZ,Map.Clearing) || ForestPath(x,z)>-1.1f || Near(x,z,30,-38,2.4f)) continue;
+                float x=Between(dice,Map.ForestWest,Map.East-.9f), z=Between(dice,Map.ForestSouth,Map.North-1.2f);
+                if(Near(x,z,Map.ClearingX,Map.ClearingZ,Map.Clearing) || ForestPath(x,z)>-1.1f) continue;
                 if(stand.Exists(p => Near(x,z,p.x,p.y,2.5f))) continue;
                 stand.Add(new Vector2(x,z));
                 // A spruce is wide down to the ground, so it stays out of the path.
@@ -329,14 +321,14 @@ namespace Potato
             }
             for(int j=0;j<34;j++)
             {
-                float x=Between(dice,Map.ForestWest,Map.East-1), z=Between(dice,Map.South+1,Map.ForestNorth+1);
+                float x=Between(dice,Map.ForestWest,Map.East-1), z=Between(dice,Map.ForestSouth-1,Map.North-1);
                 if(Near(x,z,Map.ClearingX,Map.ClearingZ,Map.Clearing-.6f) || ForestPath(x,z)>-.5f) continue;
                 m.Bush(root,j%3,x,z,Between(dice,.55f,.95f),j*71);
             }
             // Toadstools in rings along the path.
             for(int j=0;j<26;j++)
             {
-                float x=Between(dice,Map.ForestWest,Map.East-1), z=Between(dice,Map.South+1,Map.ForestNorth), tall=Between(dice,.09f,.2f);
+                float x=Between(dice,Map.ForestWest,Map.East-1), z=Between(dice,Map.ForestSouth,Map.North-1), tall=Between(dice,.09f,.2f);
                 m.Can(set,x,tall*.5f,z,tall*.42f,tall,Milk);
                 m.Round(set,x,tall,z,tall*1.35f,tall*.8f,tall*1.35f,j%3==0?"9A6338":Red);
             }
@@ -366,17 +358,21 @@ namespace Potato
             }
             Wall(cx,.6f,cz+4,2.7f,1.2f,1.5f);
         }
-        // How deep a point lies inside the path from the lane to the clearing, in metres. It winds a little.
+        // How deep a point lies inside the path from the yard to the clearing, in metres. It passes south of the pond.
         static float ForestPath(float x,float z)
         {
             float way=-1000;
-            if(z<Map.PondZ && z>Map.ClearingZ-2) way=1.1f-Mathf.Abs(x-ForestLine(z));
+            if(x>24 && x<Map.ClearingX+1)
+            {
+                float slope=ForestLine(x+.5f)-ForestLine(x-.5f);
+                way=1.1f-Mathf.Abs(z-ForestLine(x))/Mathf.Sqrt(1+slope*slope);
+            }
             return Mathf.Max(way,Map.Clearing-1.6f-Mathf.Sqrt((x-Map.ClearingX)*(x-Map.ClearingX)+(z-Map.ClearingZ)*(z-Map.ClearingZ)));
         }
-        static float ForestLine(float z)
+        static float ForestLine(float x)
         {
-            float t=Mathf.Clamp01((Map.PondZ-7-z)/(Map.PondZ-7-Map.ClearingZ));
-            return Mathf.Lerp(22.2f,Map.ClearingX,Mathf.SmoothStep(0,1,t))+1.3f*Mathf.Sin(z*.24f)*t;
+            float t=Mathf.Clamp01((x-34)/(Map.ClearingX-34));
+            return Mathf.Lerp(-4.6f,Map.ClearingZ,Mathf.SmoothStep(0,1,t))+.8f*Mathf.Sin(x*.3f)*t;
         }
 
         // Behind the hall: grandpa's old cart, a well, stacked crates and a heap of straw.
@@ -422,9 +418,9 @@ namespace Potato
             for(int j=0;j<5;j++) Hay(-22.6f+(j%3)*1.05f,6.4f+j/3*.1f,3+j*7,j<3?0:.46f);
             Wall(-21.5f,.5f,6.4f,3.2f,1,.9f);
             // The house, the mill and the water stop everybody.
-            Wall(29,2,13,7.6f,4,5.7f);
-            Wall(24.85f,.12f,13,.9f,.24f,1.7f);
-            Wall(-16,2,15,4,4,4);
+            Wall(HouseX,2,HouseZ,7.6f,4,5.7f);
+            Wall(HouseX-4.15f,.12f,HouseZ,.9f,.24f,1.7f);
+            Wall(MillX,2,MillZ,4,4,4);
             for(int j=0;j<12;j++)
             {
                 float a=j*Mathf.PI/6, r=Bank(a)-1.1f;
@@ -710,61 +706,6 @@ namespace Potato
                 m.Can(set,s*7.26f,2.34f,2.58f,.2f,.04f,Dark);
                 NightLamp(s*7.1f,2.45f,2.3f,7);
             }
-        }
-        void Tractor(Vector3 at)
-        {
-            var t=m.Group(set,"Traktor",at);
-            t.localRotation=Quaternion.Euler(0,-152,0);
-            // Bonnet, grille and cab floor.
-            m.Box(t,0,.92f,.78f,.72f,.56f,1.5f,Red);
-            m.Can(t,0,1.17f,.78f,.7f,1.48f,Red).localEulerAngles=Vector3.right*90;
-            m.Box(t,0,.98f,1.53f,.6f,.62f,.06f,Dark);
-            for(int j=-3;j<=3;j++) m.Box(t,j*.075f,.98f,1.57f,.02f,.56f,.03f,Tin);
-            for(int s=-1;s<=1;s+=2) for(int j=0;j<4;j++) m.Box(t,s*.365f,.95f,.5f+j*.16f,.02f,.3f,.06f,Dark);
-            m.Box(t,0,.72f,-.35f,.8f,.3f,1.5f,Dark);
-            m.Box(t,0,1.02f,.0f,.7f,.5f,.16f,Red);
-            var wheel=m.Can(t,0,1.42f,-.14f,.42f,.035f,Dark);
-            wheel.localEulerAngles=Vector3.right*-28;
-            m.Limb(t,new Vector3(0,1.2f,0),new Vector3(0,1.42f,-.14f),.045f,Tin);
-            m.Soft(t,0,1.14f,-.66f,.56f,.16f,.5f,"805236");
-            m.Soft(t,0,1.42f,-.9f,.54f,.5f,.14f,"805236");
-            m.Can(t,.24f,1.75f,1.05f,.08f,.95f,Tin);
-            m.Can(t,.24f,1.6f,1.05f,.14f,.4f,Dark);
-            for(int s=-1;s<=1;s+=2)
-            {
-                m.Can(t,s*.3f,1.2f,1.56f,.19f,.1f,Tin).localEulerAngles=Vector3.right*90;
-                m.Can(t,s*.3f,1.2f,1.6f,.15f,.06f,Lamp).localEulerAngles=Vector3.right*90;
-                for(int e=0;e<2;e++) m.Limb(t,new Vector3(s*.56f,1.3f,-1f+e*.95f),new Vector3(s*.52f,2.72f,-.95f+e*.85f),.055f,Dark);
-                // Bent mudguards over the rear wheels.
-                for(int j=0;j<7;j++)
-                {
-                    float a=(28+j*21)*Mathf.Deg2Rad;
-                    var plate=m.Box(t,s*.78f,.72f+Mathf.Sin(a)*.82f,-.5f+Mathf.Cos(a)*.82f,.46f,.035f,.33f,Red);
-                    plate.localEulerAngles=Vector3.right*(90-a*Mathf.Rad2Deg);
-                }
-                Wheel(t,new Vector3(s*.78f,.72f,-.5f),1.44f,.4f,s);
-                Wheel(t,new Vector3(s*.6f,.42f,1.2f),.84f,.27f,s);
-            }
-            m.Box(t,0,2.75f,-.52f,1.3f,.08f,1.35f,Red);
-            m.Box(t,0,2.8f,-.52f,1.1f,.05f,1.1f,Milk);
-            Wall(at.x,1,at.z,2.5f,2,3);
-        }
-        void Wheel(Transform t,Vector3 at,float size,float width,int side)
-        {
-            var hub=m.Group(t,"Koło",at);
-            hub.localEulerAngles=Vector3.forward*90;
-            m.Can(hub,0,0,0,size*.94f,width,Dark);
-            // Tread blocks give the tyre a grip.
-            for(int j=0;j<20;j++)
-            {
-                float a=j*Mathf.PI/10;
-                for(int e=-1;e<=1;e+=2)
-                    m.Box(hub,Mathf.Cos(a+e*.08f)*size*.47f,e*width*.24f,Mathf.Sin(a+e*.08f)*size*.47f,size*.07f,width*.44f,size*.07f,Dark)
-                        .localRotation=Quaternion.Euler(0,-a*Mathf.Rad2Deg,0)*Quaternion.Euler(e*22,0,0);
-            }
-            m.Can(hub,0,-side*width*.46f,0,size*.56f,.09f,Gold);
-            m.Can(hub,0,-side*width*.52f,0,size*.2f,.09f,Dark);
-            for(int j=0;j<6;j++) m.Can(hub,Mathf.Cos(j*1.047f)*size*.19f,-side*width*.56f,Mathf.Sin(j*1.047f)*size*.19f,.045f,.05f,Tin);
         }
         void Scarecrow(Vector3 at)
         {

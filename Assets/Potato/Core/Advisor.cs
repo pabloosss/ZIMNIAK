@@ -98,6 +98,7 @@ namespace Potato
             {
                 case Choke.Field:
                     return Cheapest(CheapestOf(morePotatoes),f.land<Farm.MaxBeds?new Mission(0,Goal.Land,0,f.Fields+1,""):null,
+                        CheapestField>=0?new Mission(0,Goal.Field,0,f.TopField+1,""):null,
                         f.levels[Farm.Compost]<rules.levels[Farm.Compost].max?new Mission(0,Goal.Raise,Farm.Compost,f.levels[Farm.Compost]+1,""):null);
                 case Choke.Hopper: return CheapestOf(moreFeed);
                 case Choke.Belt:
@@ -140,6 +141,7 @@ namespace Potato
             switch(m.goal)
             {
                 case Goal.Land: return BuyLand();
+                case Goal.Field: return RaiseField(CheapestField);
                 case Goal.Buy: return f.owns[m.id]?Improve(m.id):Purchase(m.id);
                 case Goal.Raise: return Raise(m.id);
                 case Goal.Workshop: return OpenWorkshop();

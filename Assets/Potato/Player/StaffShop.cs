@@ -127,7 +127,7 @@ namespace Potato
         string BedWork(int bed)
         {
             var p=f.plots[bed];
-            string work=p.soil==Soil.Ripe || game.LitterAt(bed)?"Zbiera":p.soil==Soil.Planted?"Podlewa":p.soil==Soil.Wet?"Nawozi":"Sadzi";
+            string work=p.soil==Soil.Ripe || game.LitterAt(bed)?"Zbiera":"Sadzi";
             return L(work)+L(", pole ")+(bed/Farm.Patches+1);
         }
         string MajaState

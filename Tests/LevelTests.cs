@@ -40,8 +40,8 @@ static class LevelTests
         }
         check(paid && f.Valid(),"Każdy poziom jest droższy od poprzedniego, opłacony raz i kończy się na limicie");
         check(Restore(f).Valid() && Restore(f).extra.SequenceEqual(f.extra),"Maksymalne poziomy przechodzą przez zapis");
-        check(Math.Abs(f.WalkRate-1.6f)<.001f && f.Gear==Gear.Vacuum && f.PailLimit==1200 && f.PickRate>70 && f.CellarLimit==9*Farm.CellarStep && f.RowsPerTurn==5 && f.RowSize==2*Farm.MaxBelts && f.DroneLoad==22 &&
-            Math.Abs(f.GrowthRate-2.8f)<.001f && Math.Abs(f.MachineRate(0)-Farm.MotorAt(10)*1.45f)<.001f,"Najwyższe poziomy butów, odkurzacza, silosu, rąk, drona i pola");
+        check(Math.Abs(f.WalkRate-1.6f)<.001f && f.HasTractor && f.Gear==Gear.Vacuum && f.PailLimit==4000 && f.PickRate>70 && f.CellarLimit==Farm.CellarAt(8) && f.RowsPerTurn==5 && f.RowSize==2*Farm.MaxBelts && f.DroneLoad==22 &&
+            Math.Abs(f.GrowthRate-2.85f)<.001f && Math.Abs(f.MachineRate(0)-Farm.MotorAt(10)*1.45f)<.001f,"Najwyższe poziomy butów, odkurzacza, silosu, rąk, drona i pola");
 
         Automation(rules,active,check);
     }
@@ -49,7 +49,7 @@ static class LevelTests
     static void Automation(Rules rules,int[] active,Action<bool,string> check)
     {
         const float dt=.0625f;
-        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=12,cash=2000000,workerPaused=true}.Bucket();
+        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=48,cash=2000000,workerPaused=true}.Bucket();
         var g=new Business(f,rules);
         // Thinner slices would add goods that nobody has harvested. BoostTests cover them.
         foreach(int i in active) if(i!=Farm.Slices && i!=Farm.Pail && !g.Purchase(i)) throw new Exception("Zakup "+i);

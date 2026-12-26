@@ -15,9 +15,10 @@ namespace Potato
     {
         public const float X=2.6f, Height=2.62f, TurnZ=-5.1f, EndX=-7.4f, StoreZ=-3.05f, Drop=1.25f, BasketLip=.92f;
         public const float Run=X-EndX, Slope=2.4f;
-        public static float BasketX(int field) => FieldLayout.East(field)?4.85f:1.75f;
-        // Baskets stand by the lane, halfway along the side of their field.
-        public static float BasketZ(int field) => FieldLayout.Centre(field);
+        // Baskets of the inner fields stand by the lane, halfway along the side. Those of the outer ones stand at
+        // the corner of the field, and their belt runs to the lane between the inner fields.
+        public static float BasketX(int field) => FieldLayout.Outer(field)?FieldLayout.Middle(field)+(FieldLayout.East(field)?-1:1)*(FieldLayout.FieldWidth/2+1.8f):FieldLayout.East(field)?4.85f:1.75f;
+        public static float BasketZ(int field) => FieldLayout.Centre(field)-(FieldLayout.Outer(field)?FieldLayout.FieldDepth/2+1.3f:0);
         public static float Rise => Height-BasketLip;
         public static float Spur(int field) => Math.Abs(BasketX(field)-X);
         public static float Length(int field) => Rise+Spur(field)+Math.Abs(BasketZ(field)-TurnZ)+Run+Slope;
@@ -25,7 +26,7 @@ namespace Potato
 
     public sealed partial class Farm
     {
-        public const int Lane=70, BasketLimit=600, Portion=20, FullPortion=400;
+        public const int Lane=70, BasketLimit=8000, Portion=20, FullPortion=2500;
         public const float LaneSpeed=2.4f, LaneGap=.6f;
         // What lies in each basket. Potatoes on the belt lose their numbers and get new ones in the store.
         public int[] baskets=new int[Rows], basketGrades=new int[Rows];
@@ -74,10 +75,7 @@ namespace Potato
         }
         static int GradesOf(Batch b)
         {
-            if(b.items==null) return b.quality*b.count;
-            int sum=0;
-            foreach(var t in b.items) sum+=t.grade;
-            return sum;
+            return b.stage==Stage.Raw?b.sum:b.quality*b.count;
         }
 
         public int PreviewLoad(int field)

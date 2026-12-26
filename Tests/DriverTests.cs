@@ -47,7 +47,7 @@ static class DriverTests
         g.ToggleBreak(Farm.Driver);
 
         // Potatoes: the reserve stays for the line.
-        f.rawStock=new Batch(75); f.Identify(ref f.rawStock);
+        f.rawStock=new Batch(75);
         int raw=f.rawSold;
         Drive(1);
         check(f.truckRaw==15 && f.rawStock.count==Farm.RawReserve && Math.Abs(f.truckValue-1.2*15*f.RawPrice(rules,90))<.001 && f.Valid(),"Ziemniaki ponad zapas dla linii też jadą do miasta");
@@ -68,7 +68,7 @@ static class DriverTests
         // The pail.
         f.carrying=true; f.hand=new Batch(6,90,Stage.Packed);
         check(g.Room(Into.Van)==6 && g.Shoot(Into.Van,2)==2 && g.Shoot(Into.Van,99)==4 && f.hand.Empty && f.truckPacks==6 && g.Shoot(Into.Van,99)==0,"Paczki można wystrzelić do auta");
-        f.hand=new Batch(4); f.Identify(ref f.hand);
+        f.hand=new Batch(4);
         check(g.Shoot(Into.Van,99)==4 && f.truckRaw==4 && f.Valid(),"Surowe ziemniaki też");
         Drive(12+g.TripTime+1);
 
@@ -81,7 +81,6 @@ static class DriverTests
 
         // A new field farm can use the driver before the chip line is open.
         var early=new Farm {plots=Goods.Bare(),cash=rules.machines[Farm.Driver].cost,rawStock=new Batch(30)}.Bucket();
-        early.Identify(ref early.rawStock);
         var e=new Business(early,rules);
         check(e.Purchase(Farm.Driver),"Kierowcę można mieć przed chipsownią");
         for(int i=0;i<400;i++) e.TickDriver(.1f);
@@ -95,7 +94,7 @@ static class DriverTests
         // Format 11 did not know the driver.
         var old=new Farm {plots=Goods.Bare(),version=11,workshop=true,steps=6,cash=70,land=6,sold=40,order=1,mission=25};
         old.owns[0]=old.owns[1]=old.owns[2]=old.owns[Farm.Triple]=old.owns[61]=true;
-        old.dug=old.rawSold=old.fed=old.peelsSold=1000;
+        old.dug=old.rawSold=old.sown=old.peelsSold=1000;
         foreach(int i in new[]{Farm.Rake,Farm.Sprinkler,Farm.Boots}) old.owns[i]=true;
         old.levels[Farm.Compost]=old.levels[Farm.Brand]=1;
         old.hopper=3; old.hopperGrades=270;

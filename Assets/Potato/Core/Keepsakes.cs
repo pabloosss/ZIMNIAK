@@ -36,7 +36,7 @@ namespace Potato
             new Keepsake("Proca","Za skrzynią na plony, gdzie nikt nie zagląda.",
                 "Zabrana sąsiadowi w 1961 roku. Oddam, jak przeprosi."),
             new Keepsake("Stary plan pola","Wyjdzie z ziemi, gdy kupisz trzecie pole.",
-                "Narysowałem tu dwanaście pól, kiedy miałem jedno. Teraz widzisz, że plan był dobry, tylko ja za wolny.",Stat.Beds,3),
+                "Narysowałem tu dwadzieścia pól, kiedy miałem jedno. Teraz widzisz, że plan był dobry, tylko ja za wolny.",Stat.Beds,3),
             new Keepsake("Puchar z dożynek","Komisja przyzna go za trzy rekordowe bulwy złapane na taśmie.",
                 "Za ziemniaka większego od buta. But był mój, rozmiar 45.",Stat.Records,3),
             new Keepsake("List od burmistrza","Przyjdzie z miasta po dziesięciu wykonanych umowach.",

@@ -13,7 +13,6 @@ static class VacuumTests
     {
         var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,cash=1000,hand=new Batch(count,grade)};
         f.owns[Farm.Pail]=true; f.extra[Farm.Pail]=3;
-        f.Identify(ref f.hand);
         return f;
     }
     static void Wait(Business g,float seconds) { for(float t=0;t<seconds;t+=.05f) g.Tick(.05f); }
@@ -42,12 +41,11 @@ static class VacuumTests
         check(shots==60 && Math.Abs(f.cash-cash-exact)<=1 && f.rawSold==60 && f.Valid() && Restore(f).change==f.change,"Sprzedaż po jednym ziemniaku nie gubi groszy");
 
         f=Loaded(80); g=new Business(f,rules);
-        var ids=f.hand.items.Select(t => t.id).ToHashSet();
         int into=g.Shoot(Into.Hopper,25);
         check(into==25 && f.hopper==25 && f.hand.count==55 && g.Shoot(Into.Hopper,500)==Math.Min(55,f.HopperLimit-25) && f.hopper==Math.Min(80,f.HopperLimit) && f.Valid(),"Lej przyjmuje strzały tylko do pełna");
         f=Loaded(80); g=new Business(f,rules);
-        check(g.Shoot(Into.Cellar,30)==30 && f.rawStock.count==30 && g.Draw(12)==12 && f.hand.count==62 && f.rawStock.items.Concat(f.hand.items).Select(t => t.id).ToHashSet().SetEquals(ids) && f.Valid(),
-            "Skrzynia na plony oddaje te same ziemniaki");
+        check(g.Shoot(Into.Cellar,30)==30 && f.rawStock.count==30 && g.Draw(12)==12 && f.hand.count==62 && f.rawStock.count==18 && f.rawStock.sum==18*90 && f.hand.sum==62*90 && f.Valid(),
+            "Skrzynia na plony oddaje ziemniaki z tą samą jakością");
         check(g.Shoot(Into.Goods,10)==10 && f.DepotCount==10 && g.Shoot(Into.Basket,99,0)==0 && g.Shoot(Into.Town,5)==0 && f.hand.count==52 && f.Valid(),"Skrzynia na towary przyjmuje ziemniaki, a kosza i umowy bez zgody nie ma");
         g.Shoot(Into.Cellar,999);
         f.Store((int)Stage.Packed,2,15,15*95);
@@ -56,10 +54,9 @@ static class VacuumTests
             "Ze skrzyni najpierw wychodzi najdroższy towar i nic się nie miesza");
 
         f=Loaded(3); g=new Business(f,rules);
-        int first=f.hand.items[f.hand.items.Length-1].id;
         bool all=true;
         for(int i=0;i<3;i++) all&=g.Eject(new Loose {x=0,y=1,z=-5,vx=3});
-        check(all && !g.Eject(new Loose {x=0,y=1,z=-5}) && f.hand.Empty && f.loose.Count==3 && f.loose.Any(p => p.item.id==first) && f.Valid(),"Wystrzelone ziemniaki leżą na ziemi");
+        check(all && !g.Eject(new Loose {x=0,y=1,z=-5}) && f.hand.Empty && f.loose.Count==3 && f.loose.Select(p => p.item.id).Distinct().Count()==3 && f.Valid(),"Wystrzelone ziemniaki leżą na ziemi");
         f.hand=new Batch(4,95,Stage.Packed);
         check(!g.Eject(new Loose {x=0,y=1,z=-5}) && f.hand.count==4,"Paczek nie rozsypuje się po podwórku");
     }
@@ -76,10 +73,10 @@ static class VacuumTests
             g.Tick(.05f);
         }
         seen.Add(f.plots[0].soil);
-        check(seen.SequenceEqual(new[]{Soil.Grass,Soil.Dug,Soil.Planted,Soil.Wet,Soil.Ripe}) && !g.Tend(0) && !g.BedReady(0) && f.fed==1 && f.Valid(),"Jeden przycisk robi na polu wszystko od trawy do dojrzałych ziemniaków");
+        check(seen.SequenceEqual(new[]{Soil.Empty,Soil.Growing,Soil.Ripe}) && !g.Tend(0) && !g.BedReady(0) && f.sown==1 && f.Valid(),"Jeden przycisk robi na polu wszystko od trawy do dojrzałych ziemniaków");
         f=new Farm {plots=Goods.Bare(),cash=0}; g=new Business(f,rules);
-        check(g.Tend(0) && f.plots[0].soil==Soil.Dug && g.BedReady(0) && g.Tend(0) && f.cash==0,"Bez pieniędzy gracz sadzi własne ziemniaki"); f.cash=0; g.Tend(0);
-        check(f.plots[0].soil==Soil.Wet && !g.BedReady(0) && !g.Tend(0) && !g.BedReady(99),"Rosnąca grządka czeka, gdy nie ma na nawóz");
+        check(g.BedReady(0) && g.Tend(0) && f.cash==0 && f.plots[0].soil==Soil.Growing,"Bez pieniędzy gracz sadzi własne ziemniaki");
+        check(!g.BedReady(0) && !g.Tend(0) && !g.BedReady(99),"Rosnąca grządka nie potrzebuje niczego");
         f.owns[Farm.Rake]=true; float before=new Farm {plots=Goods.Bare()}.BedSeconds;
         check(f.BedSeconds<before,"Mocniejszy odkurzacz szybciej uprawia");
     }
@@ -114,7 +111,7 @@ static class VacuumTests
         check(g.Gather(-1,5)==0 && g.Gather(f.Area,5)==0 && g.Gather(0,5)==0,"Nie da się zbierać poza polem");
         // A bucket, a wheelbarrow, and the vacuum at the end.
         var order=Enumerable.Range(0,rules.machines[Farm.Pail].max+1).Select(Farm.GearAt).ToArray();
-        check(order[0]==Gear.Hands && order[1]==Gear.Bucket && order[2]==Gear.Barrow && order[Farm.VacuumGear]==Gear.Vacuum && order.Zip(order.Skip(1)).All(p => p.Second>=p.First),"Najpierw ręce, potem wiadro, taczka i odkurzacz");
+        check(order[0]==Gear.Hands && order[1]==Gear.Bucket && order[2]==Gear.Barrow && order[Farm.VacuumGear]==Gear.Vacuum && order[Farm.TractorGear]==Gear.Tractor && order.Zip(order.Skip(1)).All(p => p.Second>=p.First),"Najpierw ręce, potem wiadro, taczka, odkurzacz i traktor");
         // Fields do not touch the lane, the fence or each other.
         bool clear=true;
         for(int i=0;i<Farm.Rows;i++)

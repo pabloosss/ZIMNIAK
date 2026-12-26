@@ -69,7 +69,7 @@ namespace Potato
             // A chest, a hopper, a basket or the van: how full it is, the next level and how to use it.
             void Store(int icon,string title,int count,int limit,string hint)
             {
-                float at=Plate(cx,y,icon,title,count+" / "+limit,(float)count/limit,count>=limit);
+                float at=Plate(cx,y,icon,title,Number(count)+" / "+Number(limit),(float)count/limit,count>=limit);
                 if(here>=0) at=Tag(here,cx,at);
                 if(Learning) Hint(cx,at,hint);
             }
@@ -82,6 +82,18 @@ namespace Potato
                         PriceTag(cx,y,rules.recipes[aim.index].station,game.StationCost,aim.index>f.steps?rules.recipes[f.steps].station:"");
                     return;
                 case Kind.Gate: if(near) PriceTag(cx,y,"Garaż z myjką",rules.workshop); return;
+                case Kind.Field:
+                {
+                    int i=aim.index, level=f.fieldLevels[i];
+                    float at=Plate(cx,y,LandCard,L("Pole ")+(i+1),L("poziom ")+level+" / "+Farm.FieldLevels,(float)level/Farm.FieldLevels);
+                    if(near) Tag(FirstField+i,cx,at);
+                    return;
+                }
+                case Kind.Tractor:
+                    if(!near) return;
+                    if(f.HasTractor) KeyTag(cx,y,"E   Wsiądź na traktor");
+                    else { float at=Plate(cx,y,(int)Icon.Gear,"Traktor dziadka",""); Hint(cx,at,L("Ruszy, gdy Noszenie będzie na poziomie ")+Farm.TractorGear); }
+                    return;
                 case Kind.Land: if(near) PriceTag(cx,y,TitleOf(LandCard),game.LandCost); return;
                 case Kind.Hall:
                 {
@@ -108,7 +120,7 @@ namespace Potato
                 case Kind.Outbox:
                 {
                     if(!f.workshop) return;
-                    float at=Plate(cx,y,Farm.Depot,"Towary",f.DepotCount+" / "+f.DepotLimit,(float)f.DepotCount/f.DepotLimit,f.DepotFree<=0);
+                    float at=Plate(cx,y,Farm.Depot,"Towary",Number(f.DepotCount)+" / "+Number(f.DepotLimit),(float)f.DepotCount/f.DepotLimit,f.DepotFree<=0);
                     if(near) KeyTag(cx,at,"E   Otwórz");
                     return;
                 }
@@ -132,7 +144,7 @@ namespace Potato
         {
             int i=aim.index;
             var p=f.plots[i];
-            if(p.soil==Soil.Wet)
+            if(p.soil==Soil.Growing)
             {
                 const float w=212;
                 float x=cx-w/2;
@@ -155,7 +167,7 @@ namespace Potato
                 if(Learning) Hint(cx,y+50,"LPM   Trzymaj i zbieraj");
                 return;
             }
-            if(Learning) Hint(cx,y,"LPM   "+(p.soil==Soil.Grass?L("Przekop"):p.soil==Soil.Dug?L("Posadź"):L("Podlej")));
+            if(Learning) Hint(cx,y,"LPM   Posadź nowe ziemniaki");
         }
     }
 }

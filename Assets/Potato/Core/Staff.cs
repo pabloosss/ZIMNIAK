@@ -57,8 +57,8 @@ namespace Potato
         // Hania knows her customers and gets a tenth more than the buying station pays.
         public const double StallBonus=1.1;
         public int StaffLoad => f.Scaled(StaffHands);
-        // Seconds for one task at each post, the walk included.
-        static readonly float[] taskTime={8,10,7,10};
+        // Seconds for one task at each post, the walk included. Farmers walk first and work then.
+        static readonly float[] taskTime={5,10,7,10};
         const float HelpingHand=.6f, LineHand=.06f, Patience=3;
         // The jobs of the store keeper.
         public const int FillHopper=0, SellSpare=1, PickLoose=2;
@@ -112,9 +112,10 @@ namespace Potato
                     if(job>=0) staffAt[i]=Post.Field;
                 }
                 Post post=staffAt[i];
-                if(job!=staffJob[i] && post==Post.Field) f.shifts[i]=0;
+                if(job!=staffJob[i] && post==Post.Field) { f.shifts[i]=0; if(job>=0) SetOut(i,job); }
                 staffJob[i]=job;
                 if(job<0) continue;
+                if(post==Post.Field && trip[i]>0) { trip[i]-=dt; continue; }
                 float pace=f.StaffPace(i,post);
                 if(post==Post.Belt)
                 {
@@ -145,22 +146,15 @@ namespace Potato
         int JobAt(Post post,int hire,int workingBed) =>
             post==Post.Field?FieldJob(hire,workingBed):post==Post.Belt?BeltJob(hire):post==Post.Store?StoreJob():StallJob();
 
-        // Everything a bed may need, the most urgent first: harvest, potatoes on the ground, water, a new plant, fertilizer.
-        const int Pickup=5, Harvest=6;
+        // Everything a patch may need, the most urgent first: harvest, potatoes on the ground, a new plant.
+        const int Planting=2, Pickup=5, Harvest=6;
         bool BedNeedsWork(int i,out int rank)
         {
             rank=0;
             var p=f.plots[i];
             if(p.soil!=Soil.Ripe && Littered(i)) { rank=Pickup; return true; }
-            switch(p.soil)
-            {
-                case Soil.Ripe: rank=Harvest; return true;
-                case Soil.Planted: rank=3; return !f.owns[Farm.Sprinkler];
-                case Soil.Wet:
-                    rank=1;
-                    return !p.enriched && p.growth<.8f && f.cash>=HarvestReserve+Farm.FeedPrice+StaffPay;
-                default: rank=2; return f.cash>=Farm.SeedPrice+StaffPay;
-            }
+            rank=p.soil==Soil.Ripe?Harvest:Planting;
+            return p.soil==Soil.Ripe || p.soil==Soil.Empty && f.cash>=Farm.SeedPrice+StaffPay;
         }
         int FieldJob(int hire,int workingBed)
         {

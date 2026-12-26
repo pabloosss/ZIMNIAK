@@ -19,7 +19,9 @@ namespace Potato
             drawing=shooting=false;
             workingBed=-1;
             drawDebt=shotDebt=0;
+            driveSpeed=0;
             yard?.LetGo();
+            yard?.ShowSwath(false,Vector3.zero,0,1);
             sound?.Hum(0);
         }
         // How many pieces fall on this frame. The first one goes at once.
@@ -63,7 +65,10 @@ namespace Potato
             shooting=shoot && !f.hand.Empty;
             if(shoot) ShootOut(from,dir,dt);
             yard.VacuumPose(end,draw,dt);
-            sound.Hum(draw && f.Gear==Gear.Vacuum?1:0);
+            bool ground=end.y<1.25f && FieldLayout.At(end.x,end.z,.4f,f.Fields)>=0;
+            yard.ShowSwath(ground && !f.riding && !(aim && aim.kind!=Kind.Plot),end,f.yaw,f.StripWidth);
+            if(f.riding) HarvestTick(dt);
+            else sound.Hum(draw && f.Gear==Gear.Vacuum?1:0);
         }
         void DrawIn(Vector3 from,Vector3 dir,Vector3 end,float dt)
         {
@@ -74,9 +79,10 @@ namespace Potato
             if(Chase(from,dir,dt)) return;
             if(aim && (aim.kind==Kind.Cellar || aim.kind==Kind.Outbox)) { DrawFromChest(dt); return; }
             if(blocked) Complain(FullText);
+            if(f.riding) return;
             // Whoever looks at the field from a step away reaches the plants in front, unless the player looks up.
             if(end.y>1.25f) return;
-            WorkField(end,dt);
+            WorkField(end,body.transform.forward,dt);
         }
         void DrawFromChest(float dt)
         {
@@ -114,76 +120,92 @@ namespace Potato
             Pop(at+Vector3.up*.6f,"+"+Zl(game.ChanceWon),yellow,46);
             Notify(L(text)+"   +"+Zl(game.ChanceWon));
         }
-        // Work on the ground around the end of the reach: ripe patches are picked, the rest gets its next stage.
-        void WorkField(Vector3 end,float dt)
+        // One quarter of a patch in front of the player.
+        struct Quarter { public int bed, quarter; public float far; }
+        readonly System.Collections.Generic.List<Quarter> strip=new System.Collections.Generic.List<Quarter>();
+        static readonly System.Comparison<Quarter> nearer=(a,b) => a.far.CompareTo(b.far);
+        // Work on the strip across the way of the player: ripe quarters are picked, bare patches get new potatoes.
+        void WorkField(Vector3 at,Vector3 ahead,float dt)
         {
-            float nearest=float.MaxValue, ripeNear=float.MaxValue;
-            int ripe=-1;
+            float half=f.StripWidth/2+.6f, along=f.Gear==Gear.Tractor?1.9f:f.Gear==Gear.Vacuum?1.8f:1.3f, reach=Mathf.Max(half,along)+4;
+            float nearest=float.MaxValue;
+            strip.Clear();
             for(int i=0;i<f.Area;i++)
             {
-                var bed=yard.beds[i].transform.position;
-                // From the edge of the patch, not from its middle.
-                float dx=Mathf.Max(0,Mathf.Abs(end.x-bed.x)-FieldLayout.Width/2), dz=Mathf.Max(0,Mathf.Abs(end.z-bed.z)-FieldLayout.Depth/2), off=Mathf.Sqrt(dx*dx+dz*dz);
-                if(off>f.StreamWidth*.5f) { bedWork[i]=0; continue; }
+                float mx=FieldLayout.X(i)-at.x, mz=FieldLayout.Z(i)-at.z;
                 var soil=f.plots[i].soil;
-                if(soil==Soil.Ripe)
+                if(soil==Soil.Growing || Mathf.Abs(mx)>reach || Mathf.Abs(mz)>reach) { bedWork[i]=0; continue; }
+                bool bare=false;
+                float close=float.MaxValue;
+                for(int q=0;q<Farm.Quarters;q++)
                 {
-                    if(off<ripeNear) { ripeNear=off; ripe=i; }
-                    continue;
+                    float x=FieldLayout.QuarterX(i,q)-at.x, z=FieldLayout.QuarterZ(i,q)-at.z, far=x*x+z*z;
+                    bool under=Mathf.Abs(x)<=FieldLayout.Width/4 && Mathf.Abs(z)<=FieldLayout.Depth/4;
+                    if(!under && (Mathf.Abs(x*ahead.x+z*ahead.z)>along || Mathf.Abs(x*ahead.z-z*ahead.x)>half)) continue;
+                    if(soil==Soil.Ripe) { if(game.QuarterLeft(i,q)>0) strip.Add(new Quarter {bed=i,quarter=q,far=under?0:far}); }
+                    else { bare=true; close=Mathf.Min(close,far); }
                 }
-                // Hands do one patch at a time. The wide stream of the vacuum does all it reaches.
-                if(f.Gear!=Gear.Vacuum && off>0) { bedWork[i]=0; continue; }
-                if(off<nearest) { nearest=off; workingBed=i; }
-                if(!game.BedReady(i)) continue;
+                if(!bare) { bedWork[i]=0; continue; }
+                if(close<nearest) { nearest=close; workingBed=i; }
                 bedWork[i]+=dt;
                 if(bedWork[i]<f.BedSeconds) continue;
                 bedWork[i]=0;
-                Finish(i,soil);
+                if(!game.Tend(i)) continue;
+                yard.BedImpact(i);
+                sound.Soil();
             }
-            if(ripe>=0) PickCrop(ripe,end,dt);
+            if(strip.Count>0) PickStrip(ahead,dt);
         }
-        void PickCrop(int bed,Vector3 end,float dt)
+        void PickStrip(Vector3 ahead,float dt)
         {
             workingBed=-1;
-            if(!f.hand.Empty && f.hand.stage!=Stage.Raw || f.hand.count>=f.PailLimit) { Complain(FullText); return; }
-            int n=Portion(ref drawDebt,f.PickRate,dt);
-            if(n==0) return;
-            bool golden=f.plots[bed].golden;
-            int crop=f.CropSize(bed), got=game.Gather(bed,n);
-            if(got==0) return;
-            var middle=yard.beds[bed].transform.position;
-            for(int i=0;i<Mathf.Min(got,3);i++)
+            if(!f.hand.Empty && f.hand.stage!=Stage.Raw || f.hand.count>=f.PailLimit)
             {
-                float a=Random.value*6.28f, r=Random.value*f.StreamWidth*.6f;
-                var at=new Vector3(Mathf.Clamp(end.x+Mathf.Cos(a)*r,middle.x-1.9f,middle.x+1.9f),.25f,Mathf.Clamp(end.z+Mathf.Sin(a)*r,middle.z-1.7f,middle.z+1.7f));
-                yard.Fly(at,yard.NozzleMouth,Stage.Raw,0,true,.05f);
+                if(!f.riding) Complain(FullText);
+                drawDebt=0;
+                return;
             }
-            pickDirt-=got;
-            if(pickDirt<=0) { pickDirt=8; yard.DirtBurst(new Vector3(end.x,.2f,end.z),5,.7f); }
-            Swallow(got);
-            if(f.plots[bed].soil==Soil.Ripe) return;
-            // The last potato of a patch.
-            sound.Dig();
-            yard.DirtBurst(middle+Vector3.up*.2f,18,1.4f);
-            Pop(middle+Vector3.up*.6f,"+"+crop,golden?yellow:cream,golden?38:28,Icon.Raw);
-            if(golden) yard.Sparkle(middle+Vector3.up*.5f,1.6f);
+            int n=Portion(ref drawDebt,f.PickRate,dt), all=0, shown=0;
+            if(n==0) return;
+            strip.Sort(nearer);
+            foreach(var part in strip)
+            {
+                int bed=part.bed, most=Mathf.Min(n,game.QuarterLeft(bed,part.quarter));
+                if(most<=0) continue;
+                bool golden=f.plots[bed].golden;
+                int crop=f.CropSize(bed), got=game.Gather(bed,most,part.quarter);
+                if(got==0) break;
+                n-=got; all+=got;
+                var spot=new Vector3(FieldLayout.QuarterX(bed,part.quarter),.25f,FieldLayout.QuarterZ(bed,part.quarter));
+                if(shown<3)
+                {
+                    shown++;
+                    float a=Random.value*6.28f, r=Random.value*.9f;
+                    yard.Fly(spot+new Vector3(Mathf.Cos(a)*r,0,Mathf.Sin(a)*r),yard.NozzleMouth,Stage.Raw,0,true,.05f);
+                }
+                pickDirt-=got;
+                if(pickDirt<=0) { pickDirt=Mathf.Max(8,f.PickRate*.09f); yard.DirtBurst(new Vector3(spot.x,.2f,spot.z),5,.8f); }
+                if(f.plots[bed].soil!=Soil.Ripe) Cleared(bed,crop,golden);
+                if(n<=0) break;
+            }
+            if(all>0) Swallow(all);
         }
-        int pickDirt;
-        void Finish(int i,Soil soil)
+        float pickDirt;
+        // The last potato of a patch.
+        void Cleared(int bed,int crop,bool golden)
         {
-            if(!game.Tend(i)) return;
-            yard.BedImpact(i,soil);
-            if(soil==Soil.Dug) sound.Click();
-            else if(soil==Soil.Planted) sound.Water();
-            else if(soil==Soil.Wet) sound.Soil();
-            else sound.Dig();
+            var middle=yard.beds[bed].transform.position;
+            sound.Dig();
+            yard.DirtBurst(middle+Vector3.up*.2f,14,1.4f);
+            Pop(middle+Vector3.up*.6f,"+"+crop,golden?yellow:cream,golden?34:28,Icon.Raw);
+            if(golden && f.Fields<=Farm.OldLand) yard.Sparkle(middle+Vector3.up*.5f,1.6f);
         }
 
         // What the player holds, in words.
         string FullText => !f.hand.Empty && f.hand.stage!=Stage.Raw?L(HeldIn)+L(" jest już inny towar   •   PPM   Wrzuć"):
-            (f.Gear==Gear.Hands?L("Masz pełne ręce"):f.Gear==Gear.Bucket?L("Wiadro jest pełne"):f.Gear==Gear.Barrow?L("Taczka jest pełna"):L("Zbiornik jest pełny"))+L("   •   PPM   Wrzuć do SKUPU");
-        string HeldIn => f.Gear==Gear.Hands?"W rękach":f.Gear==Gear.Bucket?"W wiadrze":f.Gear==Gear.Barrow?"Na taczce":"W zbiorniku";
-        string EmptyText => f.Gear==Gear.Hands?"Masz puste ręce":f.Gear==Gear.Bucket?"Wiadro jest puste":f.Gear==Gear.Barrow?"Taczka jest pusta":"Zbiornik jest pusty";
+            (f.Gear==Gear.Hands?L("Masz pełne ręce"):f.Gear==Gear.Bucket?L("Wiadro jest pełne"):f.Gear==Gear.Barrow?L("Taczka jest pełna"):f.riding?L("Przyczepa jest pełna"):L("Zbiornik jest pełny"))+L("   •   PPM   Wrzuć do SKUPU");
+        string HeldIn => f.Gear==Gear.Hands?"W rękach":f.Gear==Gear.Bucket?"W wiadrze":f.Gear==Gear.Barrow?"Na taczce":f.riding?"Na przyczepie":"W zbiorniku";
+        string EmptyText => f.Gear==Gear.Hands?"Masz puste ręce":f.Gear==Gear.Bucket?"Wiadro jest puste":f.Gear==Gear.Barrow?"Taczka jest pusta":f.riding?"Przyczepa jest pusta":"Zbiornik jest pusty";
 
         static bool Place(Target t,out Into place)
         {

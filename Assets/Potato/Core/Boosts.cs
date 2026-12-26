@@ -58,11 +58,11 @@ namespace Potato
             if(f.beeTimer<f.BeeInterval(f.Rank(Farm.Hives))) return;
             // The bees choose the field that still has the longest to wait.
             int best=-1;
-            float most=.4f;
+            float most=1.6f;
             for(int field=0;field<f.Fields;field++)
             {
                 float left=0;
-                for(int i=field*Farm.Patches;i<(field+1)*Farm.Patches;i++) if(f.plots[i].soil==Soil.Wet) left+=1-f.plots[i].growth;
+                for(int i=field*Farm.Patches;i<(field+1)*Farm.Patches;i++) if(f.plots[i].soil==Soil.Growing) left+=1-f.plots[i].growth;
                 if(left>most) { best=field; most=left; }
             }
             if(best<0) return;
@@ -72,7 +72,7 @@ namespace Potato
             for(int i=best*Farm.Patches;i<(best+1)*Farm.Patches;i++)
             {
                 var p=f.plots[i];
-                if(p.soil!=Soil.Wet) continue;
+                if(p.soil!=Soil.Growing) continue;
                 p.growth=1;
                 p.soil=Soil.Ripe;
             }

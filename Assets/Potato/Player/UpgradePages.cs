@@ -35,7 +35,7 @@ namespace Potato
             }
             return all;
         }
-        static int SpotOf(int key) => System.Array.FindIndex(spotKeys,keys => System.Array.IndexOf(keys,key)>=0);
+        static int SpotOf(int key) => IsField(key)?(int)Spot.Field:System.Array.FindIndex(spotKeys,keys => System.Array.IndexOf(keys,key)>=0);
 
         struct Fleck { public float x, y, vx, vy, age, life; public Color color; }
         // What lies under the mouse: written down while drawing, read by the next step of the game.
@@ -89,6 +89,7 @@ namespace Potato
         {
             int n=0;
             foreach(int key in spotKeys[s]) if(Offered(key) && CanBuy(key)) n++;
+            if(s==(int)Spot.Field) for(int i=0;i<f.Fields;i++) if(CanBuy(FirstField+i)) n++;
             return n;
         }
         // A machine further down the belt or a recipe nobody can use yet would only be noise.
@@ -232,7 +233,7 @@ namespace Potato
             int later=0, soon=-1;
             foreach(int key in spotKeys[spot])
             {
-                if(spot==(int)Spot.Line && key<Farm.Machines) continue;
+                if(spot==(int)Spot.Line && key<Farm.Machines || key==LandCard) continue;
                 if(Offered(key)) page.Add(key);
                 else if(!(key<FirstLevel && key!=LandCard && game.Outdated(key)) && !IsFlavor(key))
                 {
@@ -242,9 +243,9 @@ namespace Potato
                 }
             }
             if(soon>=0) page.Add(soon);
-            bool belt=spot==(int)Spot.Line, people=spot==(int)Spot.People;
-            int across=belt?Mathf.Max(3,page.Count):3, rows=(page.Count+across-1)/across;
-            float tall=people?546:56+(belt?BeltHeight+10:0)+rows*(CardHeight+10)+6;
+            bool belt=spot==(int)Spot.Line, people=spot==(int)Spot.People, fields=spot==(int)Spot.Field;
+            int across=fields?2:belt?Mathf.Max(3,page.Count):3, rows=(page.Count+across-1)/across;
+            float tall=people?546:fields?56+MapTall+16:56+(belt?BeltHeight+10:0)+rows*(CardHeight+10)+6;
             // The sheet hangs on the chosen place.
             Paint.Box(x-1,SheetTop+6,SheetWidth+2,tall+2,new Color(0,0,0,.4f),22);
             Paint.Box(x,SheetTop,SheetWidth,tall,line,20);
@@ -257,7 +258,9 @@ namespace Potato
             else
             {
                 if(belt) { BeltBoard(left,top,SheetWidth-44); top+=BeltHeight+10; }
-                float w=(SheetWidth-44-(across-1)*10)/across;
+                if(fields) FieldMap(left,top);
+                float near=fields?MapWide+12:0, w=(SheetWidth-44-near-(across-1)*10)/across;
+                left+=near;
                 for(int i=0;i<page.Count;i++) UpgradeCard(page[i],left+i%across*(w+10),top+i/across*(CardHeight+10),w,CardHeight);
             }
             if(!Paint.Repaint) return;
@@ -335,7 +338,7 @@ namespace Potato
                 case Spot.Line: return f.workshop?PerMinute(game.packed.PerMinute):Zl(rules.workshop);
                 case Spot.Sales: return PerMinute(game.shipped.PerMinute);
                 case Spot.Price: return Money(f.workshop?f.MadePrice(rules,95):f.RawPrice(rules,95));
-                case Spot.You: return Farm.TankAt(f.Rank(Farm.Pail))+L(" szt.");
+                case Spot.You: return Number(Farm.TankAt(f.Rank(Farm.Pail)))+L(" szt.");
                 case Spot.People:
                     int n=f.owns[Farm.Worker]?1:0;
                     for(int i=0;i<Farm.Hires;i++) if(f.owns[Farm.HireId(i)]) n++;
