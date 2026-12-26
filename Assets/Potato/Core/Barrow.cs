@@ -9,8 +9,8 @@ namespace Potato
         public const int BarrowBeds=3, BarrowLimit=2000;
         // Maja carries numbered potatoes in workerLoad, the others only a count and the sum of grades.
         public int[] staffLoad=new int[Hires], staffGrades=new int[Hires];
-        // Room for the crop of three patches, whatever the yield is.
-        public int BarrowSize => BarrowBeds*YieldFor(true);
+        // Room for the best crop of three patches, so a golden one never sends the farmer back early.
+        public int BarrowSize => BarrowBeds*YieldFor(true)*(owns[Golden]?Fields>OldLand?3:2:Fields>OldLand?2:1);
 
         bool BarrowsValid()
         {

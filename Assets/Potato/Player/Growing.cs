@@ -21,7 +21,7 @@ namespace Potato
             Outlined(x+left/2+36,y+150,200,70,"+"+gain,54,gain>0?yellow:muted);
             Text(x+20,y+234,left-40,34,"Każdy złoty ziemniak to na zawsze +10% do cen",20,bark,true,TextAnchor.MiddleCenter);
             Text(x+20,y+264,left-40,26,"Zaczynasz od jednego pola. Pamiątki i osiągnięcia zostają.",15.5f,soft,true,TextAnchor.MiddleCenter);
-            double from=Farm.StarIncome*gain*gain, to=Farm.StarIncome*(gain+1)*(gain+1);
+            double from=Farm.StarAt(gain), to=Farm.StarAt(gain+1);
             Bar(x+90,y+306,left-180,22,(float)((f.earned-from)/(to-from)),yellow);
             Text(x+20,y+330,left-40,26,L("Następny, gdy zarobisz jeszcze ")+Zl(System.Math.Max(0,to-f.earned)),15,soft,true,TextAnchor.MiddleCenter);
             bool start=Button(x+left/2-190,y+376,380,64,gain==0?"Jeszcze za wcześnie":starConfirm?"Na pewno? Kliknij jeszcze raz":"Załóż nową farmę",gain>0,

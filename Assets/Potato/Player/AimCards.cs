@@ -83,6 +83,13 @@ namespace Potato
                     return;
                 case Kind.Gate: if(near) PriceTag(cx,y,"Garaż z myjką",rules.workshop); return;
                 case Kind.Land: if(near) PriceTag(cx,y,TitleOf(LandCard),game.LandCost); return;
+                case Kind.Hall:
+                {
+                    float at=Plate(cx,y,Farm.Belts,"Hala",f.BeltCount+L(" z ")+Farm.MaxBelts,(float)f.BeltCount/Farm.MaxBelts);
+                    if(here>=0) Tag(here,cx,at);
+                    else Hint(cx,at,L("Najpierw: ")+game.MissingRequirement(Farm.Belts));
+                    return;
+                }
                 case Kind.Sale:
                 {
                     int worth=f.Quote(rules)*(game.chance==Chance.Rush?(int)Business.RushFactor:1), ready=near?game.StockQuote(out int count):0;

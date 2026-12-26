@@ -195,9 +195,9 @@ static class GrowthTests
 
     static void Stars(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=6,earned=14999,stars=2}.Bucket();
+        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=6,earned=Farm.StarIncome-1,stars=2}.Bucket();
         check(f.StarsAvailable==0,"Za wcześnie na złotego ziemniaka");
-        f.earned=15000*9;
+        f.earned=Farm.StarIncome*27;
         var next=f.Successor();
         check(f.StarsAvailable==3 && next.stars==5 && next.cash==5+250 && next.earned==0 && next.Valid() &&
             !next.owns.Any(x=>x) && next.sold==0,"Nowa farma zachowuje tylko złote ziemniaki i kapitał startowy");

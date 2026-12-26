@@ -165,16 +165,16 @@ Piekarnia	Bakery
 Stadion	Stadium
 Szkoła	School
 Babcia zapisała tu, jak usmażyć najlepsze chipsy na świecie. Ostatnia strona jest w piwnicy.	Grandma wrote down how to fry the best chips in the world. The last page is in the cellar.
-Daleko na południu, za ostatnim polem po stronie stawu.	Far to the south, behind the last field on the pond side.
+W lesie, na pniu przy starym ognisku.	In the forest, on a log by the old fireplace.
 Harmonijka	Harmonica
 Kaszkiet	Flat cap
 Klient znajdzie go w starej szufladzie, gdy sprzedasz tysiąc paczek.	A customer will find it in an old drawer when you have sold a thousand packets.
 Klucz trzynastka	Size 13 spanner
 Komisja przyzna go za trzy rekordowe bulwy złapane na taśmie.	The jury will award it for three record potatoes caught on the belt.
-Kto za wcześnie wstaje, ten potem drzemie na słomie.	Those who get up too early nap on the straw later.
+Kto za wcześnie wstaje, ten potem drzemie na słomie, na starym wozie za halą.	Those who get up too early nap on the straw later, on the old cart behind the hall.
 List od burmistrza	Letter from the mayor
-Na samym końcu drogi między polami najdalej niesie się melodia.	At the very end of the road between the fields a tune carries the farthest.
-Najdalszy kąt od garażu, po tej stronie, gdzie zachodzi słońce.	The farthest corner from the garage, on the side where the sun sets.
+Na pomoście nad stawem najdalej niesie się melodia.	From the jetty by the pond a tune carries the farthest.
+Na samym końcu sadu, w kącie, gdzie zachodzi słońce.	At the very end of the orchard, in the corner where the sun sets.
 Narysowałem tu dwanaście pól, kiedy miałem jedno. Teraz widzisz, że plan był dobry, tylko ja za wolny.	I drew twelve fields here when I had just one. Now you can see the plan was good, only I was too slow.
 Nasze pierwsze zbiory. Trzy worki i jeden odcisk. Babcia mówiła, że to ona kopała.	Our first harvest. Three sacks and one blister. Grandma said she did the digging.
 Pierwsza odmiana, którą wyhodowałem. Miała smakować jak ziemniak i smakowała. Pełny sukces.	The first variety I ever bred. It was meant to taste like a potato, and it did. A full success.
@@ -907,3 +907,27 @@ operatorka	operator
 pomocnik	helper
 rolnik	farmer
 sprzedawczyni	seller
+Nowa taśma	New belt
+Cała taśma z sześcioma maszynami i silnikami. Hala rośnie.	A whole belt with six machines and motors. The hall grows.
+Silnik: 	Motor: 
+Każdy poziom linii przepuszcza o ponad jedną czwartą więcej.	Every level of the line lets over a quarter more through.
+Ziemniaki same wjadą do leja. Bartek dosypie resztę.	The potatoes ride into the hopper by themselves. Bartek adds the rest.
+Hala urośnie do tyłu, a w niej stanie druga taśma, od razu z silnikami. Dwa razy więcej chipsów.	The hall grows at the back and gets a second belt, motors included. Twice as many chips.
+Trzy taśmy naraz. Lej sam dzieli ziemniaki.	Three belts at once. The hopper shares out the potatoes by itself.
+Hala znów rośnie, a wszystko dalej wpada do jednej skrzyni.	The hall grows again, and everything still falls into one chest.
+Piąta taśma. Hala jest pełna, jak w prawdziwej fabryce.	The fifth belt. The hall is full, like a real factory.
+Pilnuje maszyn, więc cała hala pracuje szybciej.	Looks after the machines, so the whole hall works faster.
+Sprzedaje towar ze skrzyni stałym klientom. Płacą o 10% więcej niż skup.	Sells goods from the chest to regular customers. They pay 10% more than the buying station.
+ taśma	 belt
+ taśmy	 belts
+ taśm	 belts
+tyle taśm naraz robi chipsy	belts that make chips at once
+miejsc na polu daje podwójny plon, a na złotej ziemi potrójny	of the places give a double crop, and on golden soil a triple one
+w rzędzie na każdej taśmie	in a row on every belt
+Hala	Hall
+Najpierw: 	First: 
+Taśmy × 	Belts × 
+TAŚMA 2	BELT 2
+TAŚMA 3	BELT 3
+TAŚMA 4	BELT 4
+TAŚMA 5	BELT 5

@@ -214,6 +214,7 @@ StaffTests.Run(rules,Check);
 BarrowTests.Run(rules,Check);
 LaneTests.Run(rules,Check);
 BoostTests.Run(rules,Check);
+BeltTests.Run(rules,Check);
 ChronicleTests.Run(rules,Check);
 StationTests.Run(rules,Check);
 VacuumTests.Run(rules,Check);

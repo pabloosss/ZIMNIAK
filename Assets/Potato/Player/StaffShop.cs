@@ -72,7 +72,7 @@ namespace Potato
                 sound.Click();
                 Save(false);
             }
-            string now=id==Farm.Driver?f.TruckLoad.ToString():Effect(id,f.Rank(id)), then=id==Farm.Driver?Farm.TruckAt(f.Rank(id)+1).ToString():Effect(id,f.Rank(id)+1);
+            string now=id==Farm.Driver?f.TruckLoad.ToString():Effect(id,f.Rank(id)), then=id==Farm.Driver?f.TruckAt(f.Rank(id)+1).ToString():Effect(id,f.Rank(id)+1);
             if(game.Maxed(id)) { Text(x+left,y+108,StaffWidth-left-14,34,L(now)+(id==Farm.Driver?L(" sztuk"):"")+L(", najwyższy poziom"),15,green,true); return true; }
             float wide=Paint.Width(now,16,true);
             Text(x+12,y+108,92,34,L("poziom ")+f.Rank(id),14,soft,true,TextAnchor.MiddleCenter);

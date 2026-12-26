@@ -46,8 +46,9 @@ namespace Potato
         public Soil soil;
         public float growth;
         public bool enriched, golden;     // A golden bed gives twice the crop.
+        public bool lucky;                // Golden by luck. On golden soil this makes it three times the crop.
         public int picked;                // Potatoes already taken from a ripe patch.
-        public void Clear() { soil = Soil.Grass; growth = 0; picked = 0; enriched = golden = false; }
+        public void Clear() { soil = Soil.Grass; growth = 0; picked = 0; enriched = golden = lucky = false; }
     }
 
     // An empty batch has count == 0. Value semantics allow atomic hand-offs.

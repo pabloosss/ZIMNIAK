@@ -37,28 +37,7 @@ namespace Potato
         void BuildConveyor()
         {
             Wall(0,.45f,BeltZ,13.1f,.9f,1.02f);
-            // Frame of the belt. The slats are one mesh that slides by a single step and starts again.
-            float middle=(BeltStart+BeltEnd)*.5f, length=Farm.Length;
-            m.Box(set,middle,.76f,BeltZ,length+.16f,.1f,.66f,Dark);
-            for(int s=-1;s<=1;s+=2)
-            {
-                m.Box(set,middle,.85f,BeltZ+s*.425f,length+.34f,.17f,.07f,Gold);
-                m.Box(set,middle,.945f,BeltZ+s*.425f,length+.36f,.035f,.09f,Milk);
-                for(int i=0;i<=6;i++)
-                    m.Box(set,BeltStart+.12f+i*(length-.24f)/6,.39f,BeltZ+s*.4f,.09f,.78f,.09f,Dark);
-                m.Box(set,middle,.2f,BeltZ+s*.4f,length-.2f,.05f,.05f,Tin);
-            }
-            slats=m.Group(root,"Taśma",new Vector3(BeltStart,.872f,BeltZ));
-            int count=Mathf.RoundToInt(length/SlatStep);
-            for(int i=0;i<count;i++) m.Box(slats,(i+.5f)*SlatStep,0,0,SlatStep-.018f,.045f,.76f,i%8==0?"4B5F69":"3E4C55");
-            m.Weld(slats);
-            for(int i=0;i<2;i++)
-            {
-                var drum=drums[i]=m.Group(root,"Walec",new Vector3(i==0?BeltStart:BeltEnd,.80f,BeltZ));
-                m.Can(drum,0,0,0,.18f,.76f,Tin).localEulerAngles=Vector3.right*90;
-                for(int j=0;j<3;j++) m.Box(drum,0,0,0,.19f,.03f,.74f,Dark,j*60);
-                m.Weld(drum);
-            }
+            slats=BeltFrame(set,root,drums);
             BuildFloor();
             BuildHopper();
             BuildElevator();
@@ -97,21 +76,6 @@ namespace Potato
             // A striped line marks how close to the machines one may stand.
             for(int i=0;i<44;i++)
                 m.Box(set,-6.62f+i*.3f,.058f,4.86f,.3f,.012f,.09f,i%2==0?Gold:Dark);
-            // Supplies along the back wall.
-            for(int i=0;i<3;i++)
-            {
-                if(i<2) m.Soft(set,-3.65f+.5f*i,.24f,7.06f,.56f,.44f,.5f,i%2==0?"EFE2C6":"D9C49A");
-                m.Can(set,2.15f+.42f*i,.36f,7.1f,.38f,.68f,i==1?Gold:"5B6670");
-                m.Can(set,2.15f+.42f*i,.71f,7.1f,.4f,.04f,Dark);
-                m.Can(set,5.02f+.3f*i,.36f,7.1f,.27f,.66f,i==0?Red:i==1?Gold:Blue);
-                m.Can(set,5.02f+.3f*i,.36f,7.1f,.09f,.72f,Milk);
-            }
-            for(int i=0;i<2;i++)
-            {
-                var pipe=m.Can(set,0,1.27f+.13f*i,7.36f,.07f,13.8f,i==0?Tin:Blue);
-                pipe.localEulerAngles=Vector3.forward*90;
-                for(int j=-3;j<=3;j++) m.Box(set,j*2.05f,1.335f,7.4f,.06f,.3f,.1f,Dark);
-            }
         }
 
         void BuildHopper()
@@ -236,9 +200,9 @@ namespace Potato
         string RowColor(Stage stage,int flavor) =>
             stage==Stage.Raw?"B66B32":stage==Stage.Washed?"E8AF59":stage==Stage.Peeled?"FFE8A1":stage==Stage.Sliced?"FFE39D":
             stage==Stage.Fried?Gold:stage==Stage.Salted?flavor==0?"FFD772":game.rules.flavors[flavor].color:game.rules.flavors[flavor].color;
-        RowView NewRow()
+        RowView NewRow(Transform parent=null)
         {
-            var v=new RowView {root=m.Group(root,"Rząd",Vector3.zero)};
+            var v=new RowView {root=m.Group(parent?parent:root,"Rząd",Vector3.zero)};
             var body=m.Piece(v.root,Portion(0,2,false),m.Paint(Oak),Vector3.zero);
             var trim=m.Piece(v.root,Portion((int)Stage.Packed,2,true),m.Paint(Gold),Vector3.zero,0,1,false);
             v.body=body.GetComponent<MeshFilter>(); v.bodyPaint=body.GetComponent<MeshRenderer>();

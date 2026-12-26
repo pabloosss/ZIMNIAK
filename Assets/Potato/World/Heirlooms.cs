@@ -11,8 +11,8 @@ namespace Potato
         // Where the hidden ones lie and how they are turned. The rest is earned and has no place.
         static readonly (Vector3 at,float turn)[] hiding=
         {
-            (new Vector3(14.02f,.03f,-8.72f),30), (new Vector3(11.22f,.03f,4.45f),125), (new Vector3(13.4f,.47f,7.05f),25), (new Vector3(3.3f,.03f,Map.South+.65f),15),
-            (new Vector3(Map.West+.6f,.02f,Map.South+.65f),40), (new Vector3(Map.East-.16f,.86f,-1.62f),-90), (new Vector3(Map.East-.65f,.02f,Map.South+.7f),-135), (new Vector3(-9.45f,.03f,.2f),60)
+            (new Vector3(14.02f,.03f,-8.72f),30), (new Vector3(11.22f,.03f,4.45f),125), (new Vector3(2.7f,1.31f,31.2f),25), (new Vector3(Map.PondX-7.3f,.36f,Map.PondZ+.4f),15),
+            (new Vector3(Map.West+.6f,.02f,Map.South+.65f),40), (new Vector3(GateWest-.5f,.86f,Map.North-.16f),180), (new Vector3(Map.ClearingX+1.9f,.47f,Map.ClearingZ+1.3f),-135), (new Vector3(-9.45f,.03f,.2f),60)
         };
         public readonly Target[] keepsakes=new Target[8];
         public Target cellarHatch;

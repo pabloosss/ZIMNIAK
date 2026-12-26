@@ -2,7 +2,7 @@ using System;
 
 namespace Potato
 {
-    // Three things that help the whole field, each in its own way: golden beds give twice as much,
+    // Three things that help the whole field, each in its own way: golden beds give one crop more,
     // bees make a field ripe at once, and the bell gets everybody and everything to hurry for a while.
     public sealed partial class Farm
     {
@@ -40,7 +40,8 @@ namespace Potato
             seeds++;
             // Multiplying by an odd number mixes the counter well enough for a chance like this one.
             uint dice=(uint)(f.nextId+seeds)*2654435761u;
-            f.plots[bed].golden=Farm.GoldenSoil(bed) || (dice>>16)%100<f.GoldenChance;
+            f.plots[bed].lucky=(dice>>16)%100<f.GoldenChance;
+            f.plots[bed].golden=Farm.GoldenSoil(bed) || f.plots[bed].lucky;
         }
 
         void TickBoosts(float dt)

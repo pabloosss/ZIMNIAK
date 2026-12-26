@@ -29,6 +29,9 @@ namespace Potato
         public float ChanceTurn { get; private set; }       // Where the runner is heading, in radians.
         public int ChancePrize { get; private set; }
         public int ChanceWon { get; private set; }          // Paid out by the last one that was won.
+        // The place outside the farm where it has turned up, or -1. It is a longer walk, so it pays more.
+        public int Spot { get; private set; }=-1;
+        public const float FarPrize=1.5f;
         public bool MoleUp { get; private set; }
         public int Rescued { get; private set; }            // How many the guard drone has brought.
         // In the last seconds the guard sets off.
@@ -107,17 +110,27 @@ namespace Potato
             grab=0;
             ChanceTime=ChanceLeft=kind==Chance.Giant?60:kind==Chance.Rush?35:45;
             ChancePrize=kind==Chance.Rush?0:(int)Math.Min(Farm.MaxCash/100,Math.Round(4+f.land+pace*(kind==Chance.Giant?22:16)));
+            Spot=kind==Chance.Giant || kind==Chance.Mole?f.Fields>=2 && Dice(2)==0?Dice(Map.Places.Length):-1:-1;
+            if(Spot>=0) ChancePrize=(int)Math.Min(Farm.MaxCash/100,ChancePrize*FarPrize);
             Hide(6,14);
             MoleUp=false;
             moleClock=1;
         }
-        // A place on the ground some way off the player: between the beds or in the yard.
+        // A place on the ground some way off the player: between the beds, in the yard or at the chosen spot.
         void Hide(float near,float far)
         {
+            if(Spot>=0)
+            {
+                // The mole comes up a step or two away from the last hole.
+                float wide=chance==Chance.Mole?1.2f:.4f;
+                ChanceX=Map.Places[Spot].x+Roll(-wide,wide);
+                ChanceZ=Map.Places[Spot].z+Roll(-wide,wide);
+                return;
+            }
             float best=float.MaxValue, bx=ChanceX, bz=ChanceZ;
             for(int n=0;n<40;n++)
             {
-                float x=Roll(Map.West+5,Map.East-2), z=Roll(South+.8f,-1.7f);
+                float x=Roll(Map.FarmWest+5,Map.FarmEast-2), z=Roll(South+.8f,-1.7f);
                 if(!Open(x,z)) continue;
                 float d=(float)Math.Sqrt((x-f.playerX)*(x-f.playerX)+(z-f.playerZ)*(z-f.playerZ));
                 float miss=d<near?near-d:d>far?d-far:0;
@@ -150,7 +163,7 @@ namespace Potato
             float turn=(wish-ChanceTurn+9*(float)Math.PI)%(2*(float)Math.PI)-(float)Math.PI;
             ChanceTurn+=Math.Max(-5*dt,Math.Min(5*dt,turn));
             float x=ChanceX+(float)Math.Sin(ChanceTurn)*speed*dt, z=ChanceZ+(float)Math.Cos(ChanceTurn)*speed*dt;
-            float east=z>Yard?5.6f:Map.East-1.6f, west=z>Yard?-6.4f:Map.West+1.6f;
+            float east=z>Yard?5.6f:Map.FarmEast-1.6f, west=z>Yard?-6.4f:Map.FarmWest+1.6f;
             if(x<west || x>east || z<South || z>-1.5f)
             {
                 // At the edge he turns back towards the middle.

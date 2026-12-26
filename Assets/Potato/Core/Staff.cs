@@ -53,11 +53,14 @@ namespace Potato
 
     public sealed partial class Business
     {
-        public const int StaffPay=1, StaffLoad=10;
+        public const int StaffPay=1, StaffHands=10;
+        // Hania knows her customers and gets a tenth more than the buying station pays.
+        public const double StallBonus=1.1;
+        public int StaffLoad => f.Scaled(StaffHands);
         // Seconds for one task at each post, the walk included.
         static readonly float[] taskTime={8,10,7,10};
-        const float HelpingHand=.6f, Patience=3;
-        // The jobs of the store keeper. The first one ends when a machine takes it over, the rest never does.
+        const float HelpingHand=.6f, LineHand=.06f, Patience=3;
+        // The jobs of the store keeper.
         public const int FillHopper=0, SellSpare=1, PickLoose=2;
         // What everybody is doing right now: a bed, a machine or a store job. -1 means nothing to do.
         public readonly int[] staffJob=Array.ConvertAll(new int[Farm.Hires],i => -1);
@@ -77,6 +80,7 @@ namespace Potato
             staffJob[hire]=-1;
             return true;
         }
+        bool AllMotors => f.FullLine && Array.TrueForAll(new[]{0,1,2,3,4,5},i => f.owns[i]);
         // Without a motor an employee turns the crank. With one, they still speed it up.
         public float Helped(int machine) => help[machine];
         bool BedTaken(int bed,int except=-1)
@@ -113,7 +117,12 @@ namespace Potato
                 staffJob[i]=job;
                 if(job<0) continue;
                 float pace=f.StaffPace(i,post);
-                if(post==Post.Belt) help[job]+=HelpingHand*pace;
+                if(post==Post.Belt)
+                {
+                    // With motors everywhere the operator looks after all machines, so the whole line speeds up.
+                    if(AllMotors) for(int k=0;k<help.Length;k++) help[k]+=LineHand*pace;
+                    else help[job]+=HelpingHand*pace;
+                }
                 f.shifts[i]+=Math.Min(1,dt*pace/taskTime[(int)post]);
                 if(f.shifts[i]<1) continue;
                 f.shifts[i]=0;
@@ -181,6 +190,7 @@ namespace Potato
             }
             if(!f.workshop) return -1;
             int now=staffJob[hire];
+            if(AllMotors && f.line.Count>0) return now>=0?now:hire%Farm.Machines;
             if(now>=0 && f.Waiting(now) && !Taken(now)) return now;
             int jam=f.OutBlocked?-1:Bottleneck();
             if(jam>=0 && f.Waiting(jam) && !Taken(jam)) return jam;
@@ -193,10 +203,10 @@ namespace Potato
             return best;
         }
 
-        // Whatever has to be carried and has no machine yet. The hopper comes first, because the belt waits for it.
+        // Whatever has to be carried. The hopper comes first, because the belt waits for it.
         int StoreJob()
         {
-            bool crop=f.workshop && !f.owns[Farm.Intake] && !f.rawStock.Empty && Intact(f.rawStock) && f.HopperFree>=Math.Min(StaffLoad,f.rawStock.count);
+            bool crop=f.workshop && !f.rawStock.Empty && Intact(f.rawStock) && f.HopperFree>=Math.Min(StaffLoad,f.rawStock.count);
             if(crop) return FillHopper;
             if(SpareCrop>=StaffLoad) return SellSpare;
             return !f.Active(Farm.Drone) && LooseLot()!=null?PickLoose:-1;
@@ -244,7 +254,7 @@ namespace Potato
             if(kind>=0)
             {
                 lot=f.TakeLot(kind,Math.Min(StaffLoad,Spare(kind)));
-                money=LotValue(lot)+(IsPacks(lot)?f.BonusAt(lot.count):0);
+                money=(int)Math.Round(LotValue(lot)*(lot.stage==Stage.Raw?1:StallBonus))+(IsPacks(lot)?f.BonusAt(lot.count):0);
                 if(lot.stage==Stage.Raw) f.CountRaw(lot.count);
                 if(f.DepotCount==0) f.courierTimer=0;
             }

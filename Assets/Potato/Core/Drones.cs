@@ -17,7 +17,8 @@ namespace Potato
         internal const int MaxLoad=40;
         // Flights also get shorter with every field, so a larger farm needs no other drones.
         public float DroneRate => FieldRate*(1+.05f*extra[Drone]);
-        public int CargoLoad => 3*Rank(Cargo);
+        public int CargoLoad => CargoAt(Rank(Cargo));
+        public int CargoAt(int level) => Scaled(3*level);
         // Metres per second.
         public float DroneSpeed => Math.Min(22,5*DroneRate);
         public int DroneCrop { get { int sum=0; foreach(int n in droneBag) sum+=n; return sum; } }

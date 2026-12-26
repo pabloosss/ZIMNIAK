@@ -14,7 +14,7 @@ namespace Potato
         public double truckValue;         // What the town will pay for it.
         public float truckWait, truckTrip; // Seconds since the first piece, and the part of the trip behind the van.
 
-        public static int TruckAt(int level) => 10*(int)System.Math.Round(2*System.Math.Pow(1.5,level-1));
+        public int TruckAt(int level) => Scaled(10+10*level);
         public int TruckLoad => TruckAt(1+extra[Driver]);
         public int TruckCount => truckPacks+truckRaw+truckHalf;
         public int TruckFree => TruckLoad-TruckCount;
@@ -110,7 +110,7 @@ namespace Potato
         {
             var lot=f.DepotLot(kind);
             if(!IsPacks(lot) || !f.Active(Farm.Cargo) || PacksLot!=kind) return lot.count;
-            return Math.Max(0,lot.count-Math.Min(Farm.Capacity,f.CargoLoad));
+            return Math.Max(0,lot.count-f.CargoLoad);
         }
         void Stow(Batch goods)
         {

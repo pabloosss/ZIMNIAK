@@ -58,8 +58,17 @@ namespace Potato
             while(orderDone>=OrderSize(order)) orderDone-=OrderSize(order++);
         }
 
-        public const double StarIncome=15000;
-        public int StarsAvailable => (int)Math.Sqrt(earned/StarIncome);
+        // Every next star asks for much more than the one before: the income grows with the cube of their number.
+        public const double StarIncome=250000;
+        public static double StarAt(int number) => StarIncome*Math.Pow(number,3);
+        public int StarsAvailable
+        {
+            get
+            {
+                int n=(int)Math.Cbrt(earned/StarIncome);
+                return StarAt(n+1)<=earned?n+1:n;
+            }
+        }
         public Farm Successor()
         {
             int total=stars+StarsAvailable;
@@ -88,7 +97,7 @@ namespace Potato
             if(levels?.Length!=LevelCount || Array.Exists(levels,n=>n<0 || n>1000) ||
                 recipes?.Length!=FlavorCount || !recipes[0] || flavor<0 || flavor>=FlavorCount || !recipes[flavor]) return false;
             return stars>=0 && order>=0 && orderDone>=0 && orderDone<OrderSize(order) &&
-                earned>=0 && !double.IsInfinity(earned) && autoRate>=0 && autoRate<1e7f && savedAt>=0;
+                earned>=0 && !double.IsInfinity(earned) && autoRate>=0 && !float.IsInfinity(autoRate) && savedAt>=0;
         }
     }
 

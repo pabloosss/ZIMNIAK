@@ -24,7 +24,7 @@ MonoBehaviour:
     description: "Więcej ziemniaków w rzędzie i szybsza cała taśma."
     cost: 130
     max: 18
-    growth: 1.85
+    growth: 1.65
   - label: "Żyzna gleba"
     description: "Więcej ziemniaków z każdego pola."
     cost: 140

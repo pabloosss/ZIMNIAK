@@ -125,9 +125,12 @@ static class StaffTests
         f.owns[Farm.Intake]=true;
         FillStore(f);
         g.TickStaff(.05f,-1);
-        check(g.staffJob[bartek]==Business.SellSpare,"Z podajnikiem do leja Bartek sprzedaje to, co się nie mieści");
+        check(g.staffJob[bartek]==Business.FillHopper,"Bartek dosypuje do leja także wtedy, gdy pracuje podajnik");
+        f.hopper=f.HopperLimit; f.hopperGrades=90*f.hopper;
+        g.TickStaff(.05f,-1);
+        check(g.staffJob[bartek]==Business.SellSpare,"Gdy lej jest pełny, sprzedaje to, co się nie mieści");
         Work(g,60);
-        check(f.rawStock.count<=f.CellarLimit*4/5+Business.StaffLoad && f.rawSold>=10 && f.Valid(),"W magazynie zostaje miejsce na następny zbiór");
+        check(f.rawStock.count<=f.CellarLimit*4/5+g.StaffLoad && f.rawSold>=10 && f.Valid(),"W magazynie zostaje miejsce na następny zbiór");
         check(g.Helping(bartek) && g.staffAt[bartek]==Post.Field && f.plots.Take(3).Any(p=>p.soil!=Soil.Grass),"Gdy nie ma co nosić, pomaga na polu");
         FillStore(f);
         int crop=f.rawSold;
