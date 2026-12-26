@@ -12,13 +12,13 @@ namespace Potato
         List<Tip> tips=new List<Tip>();
 
         // The shop card of a purchase, or -1 when it has no "now and after".
-        static int TipKey(Mission m) => m.goal==Goal.Recipe || m.goal==Goal.Workshop || m.goal==Goal.Station?-1:MissionKey(m);
+        int TipKey(Mission m) => m.goal==Goal.Recipe || m.goal==Goal.Workshop || m.goal==Goal.Station?-1:MissionKey(m);
         string TipTitle(Mission m)
         {
             int key=TipKey(m);
             if(key<0) return MissionTitle(m);
             int level=RankOf(key)+1;
-            return L(TitleOf(key))+(key!=LandCard && level>1?L(", poziom ")+level:"");
+            return L(TitleOf(key))+(key!=LandCard && (level>1 || IsField(key))?L(", poziom ")+level:"");
         }
         string TipHint(Mission m) => Keys.Prose(m.hint!=""?m.hint:m.goal==Goal.Station?rules.recipes[m.amount-1].description:TipKey(m)>=0?AboutOf(TipKey(m)):"");
         // Recommends only what the shop already shows.
@@ -57,7 +57,7 @@ namespace Potato
             if(lane && weak>0) weak++;
             bool narrow=each<130;
             int busy=0;
-            for(int i=0;i<f.Area;i++) if(f.plots[i].soil==Soil.Wet || f.plots[i].soil==Soil.Ripe) busy++;
+            for(int i=0;i<f.Area;i++) if(f.plots[i].soil!=Soil.Empty) busy++;
             int at=0;
             void Stage(int icon,string name,string value,string detail,float fill,int people)
             {
@@ -78,7 +78,7 @@ namespace Potato
             Stage(LandCard,"Pole",PerMinute(game.grown.PerMinute),L("rośnie ")+busy+L(" z ")+f.Area,(float)busy/f.Area,
                 f.PeopleAt(Post.Field)+(f.owns[Farm.Worker] && !f.workerPaused?1:0));
             if(lane) Stage(Farm.Lane,"Taśma",f.InTransit+L(" szt."),L("pola ")+Mathf.Min(f.Linked,f.Fields)+L(" z ")+f.Fields,(float)f.InTransit/(Farm.BasketLimit*Mathf.Max(1,f.Linked)),0);
-            Stage(Farm.Silo,"Plony",f.CellarCount+" / "+f.CellarLimit,f.workshop?L("w leju ")+f.hopper+" / "+f.HopperLimit:"ziemniaki do sprzedania",
+            Stage(Farm.Silo,"Plony",Number(f.CellarCount)+" / "+Number(f.CellarLimit),f.workshop?L("w leju ")+f.hopper+" / "+f.HopperLimit:"ziemniaki do sprzedania",
                 (float)f.CellarCount/f.CellarLimit,f.PeopleAt(Post.Store));
             if(f.workshop)
             {
@@ -87,7 +87,7 @@ namespace Potato
                 for(int i=0;i<Farm.Machines;i++) if(f.owns[i]) motors++;
                 Stage(FirstLevel+Farm.Tuning,f.BeltCount>1?L("Taśmy × ")+f.BeltCount:lane?"Maszyny":"Taśma",PerMinute(game.packed.PerMinute),speed>0?L("może ")+PerMinute(speed*60):L("silniki ")+motors+L(" z ")+f.steps,
                     speed>0?(float)game.packed.PerMinute/(speed*60):(float)motors/f.steps,f.PeopleAt(Post.Belt));
-                Stage(Farm.Depot,"Towary",f.DepotCount+" / "+f.DepotLimit,f.DepotKinds<2?"czeka na sprzedaż":f.DepotKinds+(f.DepotKinds<5?L(" rodzaje"):L(" rodzajów")),(float)f.DepotCount/f.DepotLimit,0);
+                Stage(Farm.Depot,"Towary",Number(f.DepotCount)+" / "+Number(f.DepotLimit),f.DepotKinds<2?"czeka na sprzedaż":f.DepotKinds+(f.DepotKinds<5?L(" rodzaje"):L(" rodzajów")),(float)f.DepotCount/f.DepotLimit,0);
             }
             double made=f.workshop?game.packed.PerMinute:game.grown.PerMinute;
             Stage((int)Icon.Coin,"Sprzedaż",PerMinute(game.shipped.PerMinute),"+"+Zl(game.earning.PerMinute)+L(" / min"),

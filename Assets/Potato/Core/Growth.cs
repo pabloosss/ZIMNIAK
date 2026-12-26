@@ -12,6 +12,15 @@ namespace Potato
         public const int Brand=0, Tuning=1, Compost=2, Grid=3, Orders=4, NightShift=5, LevelCount=6;
         public const int FlavorCount=5;
         public const int MaxCash=2000000000;
+        // The price of the next level of anything. Long lists of levels rise more slowly near the end, so that
+        // even the last one can be paid for and each is dearer than the one before.
+        const double Knee=5e6, TopPrice=1.2e9;
+        internal static int PriceOn(int cost,double growth,int max,int level)
+        {
+            double price=cost*Math.Pow(growth,level), last=cost*Math.Pow(growth,max-1);
+            if(price>Knee && last>TopPrice) price=Knee*Math.Pow(price/Knee,Math.Log(TopPrice/Knee)/Math.Log(last/Knee));
+            return (int)Math.Min(MaxCash,Math.Round(price));
+        }
         public int[] levels=new int[LevelCount];
         public bool[] recipes={true,false,false,false,false};
         public int flavor, order, orderDone, stars;     // The flavour of the last row that was salted.
@@ -23,7 +32,7 @@ namespace Potato
         public const int UnitsPerZloty=10;
         public double PriceFactor => (1+.08*levels[Brand])*(1+.1*stars)*Heritage*ZealFactor*FieldFactor*MasteryFactor;
         // A larger farm has a better name in town, so every field raises all prices.
-        public const double FieldBonus=.1;
+        public const double FieldBonus=.025;
         public double FieldFactor => 1+FieldBonus*(Fields-1);
         // Every recipe makes all packets dearer, so the line can make each flavour in turn.
         public int RecipePrice(Rules rules)
@@ -111,7 +120,7 @@ namespace Potato
         int LevelPrice(int i,int level)
         {
             var d=rules.levels[i];
-            return (int)Math.Min(Farm.MaxCash,Math.Round(d.cost*Math.Pow(d.growth,level)));
+            return Farm.PriceOn(d.cost,d.growth,d.max,level);
         }
         public bool Raise(int i)
         {

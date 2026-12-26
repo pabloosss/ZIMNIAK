@@ -8,9 +8,9 @@ static class FlowTests
     public static void Run(Rules rules, Action<bool,string> check)
     {
         const float dt=.125f;
-        const int opening=5000, perCrop=50;
+        const int opening=5000, perCrop=Farm.BaseYield;
         var json=new JsonSerializerOptions { IncludeFields=true, IgnoreReadOnlyProperties=true };
-        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=6,cash=opening }.Bucket();
+        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=24,cash=opening }.Bucket();
         var b=new Business(f,rules);
         int investments=rules.machines.Take(8).Sum(m=>m.cost);
         for(int i=0;i<8;i++)
@@ -45,7 +45,7 @@ static class FlowTests
         {
             int amount=f.DepotCount;
             int bonus=book.Deliver(amount);
-            // Each harvest is fertilized. Its grade is 100, adding 2 zł per pack.
+            // The grade of every harvest is 100, which adds 2 zł per pack.
             int price=(int)rules.products[6].price+2;
             int value=(int)Math.Round(amount*price*f.MasteryFactor,MidpointRounding.AwayFromZero)+bonus;
             Require(b.DispatchQuote(out int count)==value && count==amount &&
@@ -78,7 +78,7 @@ static class FlowTests
             foreach(var row in f.line) Count(row.count,row.quality,row.stage);
             expenses=investments+sown+crops+work/10+small/100;
             Require(f.energyRemainder==work%10 && f.groszy==small%100 && f.Valid() && f.hand.Empty && !f.grip.Present && f.loose.Count==0 &&
-                units==crops*perCrop && f.sold==shipped && f.nextId==1+units,"Nie zgadza się liczba porcji");
+                units==crops*perCrop && f.sold==shipped,"Nie zgadza się liczba porcji");
             Require(f.cash==opening+revenue-expenses && f.income==revenue-priorRevenue &&
                 f.expenses==expenses-priorExpenses,"Nie zgadza się saldo lub przepływy dnia");
             Require(f.produced==packed-priorPacked && f.todaySold==shipped-priorSales,"Nie zgadza się raport dnia");
@@ -91,10 +91,8 @@ static class FlowTests
         {
             bool drain=step>=productionSteps;
             // Nothing new ripens at the end, so Maja only brings the last load home.
-            if(drain) foreach(var p in f.plots.Take(f.Area)) { p.soil=Soil.Wet; p.enriched=true; p.growth=0; }
+            if(drain) foreach(var p in f.plots.Take(f.Area)) { p.soil=Soil.Growing; p.growth=0; }
             if(drain && f.workerLoad.Empty) f.workerPaused=true;
-            // The ledger needs equal harvests.
-            foreach(var p in f.plots) p.enriched|=p.soil==Soil.Wet;
             b.Tick(dt);
             if(f.day!=day)
             {
@@ -110,9 +108,11 @@ static class FlowTests
                 {
                     if(job==Farm.WashJob) direct++;
                     else if(job==Farm.StoreJob) buffered++;
-                    else if(f.plots[job].soil==Soil.Dug) sown++;
                     else if(f.plots[job].soil==Soil.Ripe) crops++;
+                    // One visit is enough to pick a patch and to plant it again.
+                    int planted=f.sown;
                     Require(b.WorkerAction(job),"Pracownica nie wykonała dostępnej czynności");
+                    sown+=f.sown-planted;
                 }
             }
             if(step%16==0 && b.FromCellar()>0) { b.PourIn(); b.ToCellar(); fed++; }

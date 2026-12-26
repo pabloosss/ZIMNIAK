@@ -42,7 +42,7 @@ namespace Potato
                 }
             }
             Vector3 P(float x,float z) => new Vector3(x,0,z);
-            Side(P(-w,-d),P(w,-d),6); Side(P(w,-d),P(w,d),4); Side(P(w,d),P(-w,d),6); Side(P(-w,d),P(-w,-d),4);
+            Side(P(-w,-d),P(w,-d),11); Side(P(w,-d),P(w,d),7); Side(P(w,d),P(-w,d),11); Side(P(-w,d),P(-w,-d),7);
             landRope=m.Piece(root,m.Own(rope.Build("Sznur wokół pola")),m.MeshPaint,Vector3.zero);
             LandSignView();
         }
@@ -55,9 +55,7 @@ namespace Potato
                 SetVisible(landSign.transform,f.land<Farm.MaxBeds);
                 if(f.land<Farm.MaxBeds)
                 {
-                    // The board faces the lane.
-                    bool east=FieldLayout.East(f.Fields);
-                    landSign.transform.SetPositionAndRotation(new Vector3(east?5.15f:1.45f,0,FieldLayout.Centre(f.Fields)+2.6f),Quaternion.Euler(0,east?90:-90,0));
+                    landSign.transform.SetPositionAndRotation(FieldSide(f.Fields,2.8f),SideTurn(f.Fields));
                     landRope.position=new Vector3(FieldLayout.Middle(f.Fields),0,FieldLayout.Centre(f.Fields));
                 }
                 SetVisible(landRope,f.land<Farm.MaxBeds);

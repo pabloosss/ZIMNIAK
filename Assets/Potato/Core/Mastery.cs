@@ -25,7 +25,7 @@ namespace Potato
         };
         static readonly int[][] spotLevels={new[]{Compost},new int[0],new[]{Tuning},new[]{NightShift},new[]{Brand,Orders},new int[0],new int[0],new int[0]};
         // All levels that can be bought in a place. The catalog lives in the data, and a test compares both.
-        static readonly int[] spotTotals={80,33,91,53,40,24,78,26};
+        static readonly int[] spotTotals={188,41,91,53,40,25,78,26};
         public static int[] GearOf(Spot s) => spotGear[(int)s];
         public static int[] LevelsOf(Spot s) => spotLevels[(int)s];
         public static int LevelsIn(Spot s) => spotTotals[(int)s];
@@ -36,7 +36,7 @@ namespace Potato
             foreach(int id in spotGear[(int)s]) sum+=Rank(id);
             foreach(int id in spotLevels[(int)s]) sum+=levels[id];
             // The first field was a gift, and so was the salt.
-            if(s==Spot.Field) sum+=Fields-1;
+            if(s==Spot.Field) { sum+=Fields-1; foreach(int n in fieldLevels) sum+=n; }
             if(s==Spot.Price) for(int i=1;i<FlavorCount;i++) if(recipes[i]) sum++;
             return sum;
         }

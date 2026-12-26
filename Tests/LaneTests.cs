@@ -12,7 +12,7 @@ static class LaneTests
 
     public static void Run(Rules rules,Action<bool,string> check)
     {
-        var f=new Farm {plots=Goods.Bare(),land=12,cash=100000,workshop=true,steps=6}.Bucket();
+        var f=new Farm {plots=Goods.Bare(),land=48,cash=100000,workshop=true,steps=6}.Bucket();
         var b=new Business(f,rules);
         f.hand=new Batch(12,90);
         check(b.LoadBasket(0)==0 && f.hand.count==12 && f.Linked==0 && b.Purchase(Farm.Lane) && f.Linked==2,"Pierwszy zakup taśmy podłącza dwa pola");
@@ -30,15 +30,14 @@ static class LaneTests
         // Mixed grades survive the trip as a sum, so the average cannot drift.
         f.hand=new Batch(7,81); b.LoadBasket(0);
         f.hand=new Batch(6,100); b.LoadBasket(0);
-        int grades=f.basketGrades[0], before=f.rawStock.items.Sum(t=>t.grade);
+        int grades=f.basketGrades[0], before=f.rawStock.sum;
         for(int i=0;i<1500;i++) { b.Tick(.02f); if(i%50==0) saved&=Restore(f).Valid(); }
-        check(saved && f.InTransit==0 && f.rawStock.items.Sum(t=>t.grade)-before==grades && f.rawStock.items.Select(t=>t.id).Distinct().Count()==25,"Różna jakość przechodzi przez taśmę co do punktu");
+        check(saved && f.InTransit==0 && f.rawStock.sum-before==grades && f.rawStock.count==25,"Różna jakość przechodzi przez taśmę co do punktu");
 
         // A full store does not stop the belt: whatever finds no room is sold.
         f.hand=new Batch(20,90); b.LoadBasket(1);
         var filler=new Batch(f.CellarLimit-3,90);
         f.rawStock=default;
-        f.Identify(ref filler);
         f.rawStock=filler;
         int cash=f.cash, soldBefore=f.rawSold;
         for(int i=0;i<2000;i++) { b.Tick(.02f); valid&=f.Valid(); }
@@ -48,9 +47,9 @@ static class LaneTests
         f=new Farm {plots=Goods.Bare(),land=Farm.MaxBeds,cash=2000000000,workshop=true,steps=6}.Bucket();
         b=new Business(f,rules);
         b.Purchase(Farm.Lane);
-        while(b.Improve(Farm.Lane)) {}
-        check(f.Linked==Farm.Rows && b.Maxed(Farm.Lane),"Jedenaście poziomów podłącza wszystkie pola");
-        b.Improve(Farm.Silo); b.Purchase(Farm.Silo); while(b.Improve(Farm.Silo)) {}
+        while((f.cash=Farm.MaxCash)>0 && b.Improve(Farm.Lane)) {}
+        check(f.Linked==Farm.Rows && b.Maxed(Farm.Lane),"Dziewiętnaście poziomów podłącza wszystkie pola");
+        b.Improve(Farm.Silo); b.Purchase(Farm.Silo); while((f.cash=Farm.MaxCash)>0 && b.Improve(Farm.Silo)) {}
         bool apart=true;
         for(int i=0;i<Farm.Rows;i++) { f.hand=new Batch(20,90); b.LoadBasket(i); f.hand=new Batch(20,90); b.LoadBasket(i); }
         for(int i=0;i<4000;i++)
@@ -59,13 +58,13 @@ static class LaneTests
             var at=f.parcels.Select(p=>p.left).OrderBy(n=>n).ToArray();
             for(int n=1;n<at.Length;n++) apart&=at[n]-at[n-1]>Farm.LaneGap-.06f || at[n-1]==0;
         }
-        check(apart && f.CellarCount==40*Farm.Rows && f.InTransit==0 && f.Valid(),"Porcje z dwunastu pól nie wpadają na siebie");
+        check(apart && f.CellarCount==40*Farm.Rows && f.InTransit==0 && f.Valid(),"Porcje z dwudziestu pól nie wpadają na siebie");
 
         // Heavy traffic from the far fields must not lock the near baskets out.
         f=new Farm {plots=Goods.Bare(),land=Farm.MaxBeds,cash=2000000000,workshop=true,steps=6}.Bucket();
         b=new Business(f,rules);
         b.Purchase(Farm.Lane);
-        while(b.Improve(Farm.Lane)) {}
+        while((f.cash=Farm.MaxCash)>0 && b.Improve(Farm.Lane)) {}
         int poured=0, worst=0;
         valid=true;
         for(int i=0;i<12000;i++)
@@ -75,24 +74,25 @@ static class LaneTests
             if(i>2000) worst=Math.Max(worst,f.baskets.Max());
             if(i%100==0) valid&=f.Valid();
         }
-        check(valid && poured==240*Farm.Rows*8 && worst<Farm.BasketLimit/2,"Ciężki ruch z dwunastu pól nie zapycha żadnego kosza");
+        check(valid && poured==240*Farm.Rows*8 && worst<Farm.BasketLimit/2,"Ciężki ruch z dwudziestu pól nie zapycha żadnego kosza");
 
         // Maja, the gardener and the drones use the closest basket.
-        f=new Farm {plots=Goods.Bare(),land=12,cash=100000,workshop=true,steps=6}.Bucket();
+        f=new Farm {plots=Goods.Bare(),land=48,cash=100000,workshop=true,steps=6}.Bucket();
         b=new Business(f,rules);
         b.Purchase(Farm.Lane); b.Purchase(Farm.Worker);
-        f.plots[7].soil=Soil.Ripe;
-        check(b.WorkerTarget()==7 && b.WorkerAction(7) && BarrowTests.Unloads(b,Farm.BasketJob+1) &&
-            f.baskets[1]==40 && f.workerLoad.Empty && f.xp==1 && f.Valid(),"Maja wsypuje plon do kosza przy polu");
+        foreach(var p in f.plots.Take(48)) p.soil=Soil.Growing;
+        f.plots[31].soil=Soil.Ripe;
+        check(b.WorkerTarget()==31 && b.WorkerAction(31) && BarrowTests.Unloads(b,Farm.BasketJob+1) &&
+            f.baskets[1]==14 && f.workerLoad.Empty && f.xp==1 && f.Valid(),"Maja wsypuje plon do kosza przy polu");
         f.workerPaused=true;
         b.Purchase(Farm.Olek);
         f.plots[4].soil=Soil.Ripe;
         for(int i=0;i<8000 && f.baskets[0]==0;i++) b.TickStaff(.05f,-1);
-        check(f.baskets[0]>=40 && f.staffLoad.Sum()==0 && f.Valid(),"Olek też korzysta z kosza");
+        check(f.baskets[0]>=14 && f.staffLoad.Sum()==0 && f.Valid(),"Olek też korzysta z kosza");
         b.Purchase(Farm.Drone);
         int Flights(bool lane)
         {
-            var g=new Farm {plots=Goods.Bare(),land=12,cash=100000,workshop=true,steps=6,workerPaused=true}.Bucket();
+            var g=new Farm {plots=Goods.Bare(),land=48,cash=100000,workshop=true,steps=6,workerPaused=true}.Bucket();
             var c=new Business(g,rules);
             if(lane) c.Purchase(Farm.Lane);
             c.Purchase(Farm.Drone);
@@ -118,7 +118,7 @@ static class LaneTests
             Handling.BasketCrossing(3,x,lip-.2f,z,x,lip+.1f,z)==-1 && Handling.BasketCrossing(3,x+.9f,lip+.2f,z,x+.9f,lip-.1f,z)==-1,"Rzut do kosza liczy się przez jego brzeg");
 
         // A save from 0.6.0 had a shorter catalog and no baskets.
-        var node=JsonNode.Parse(JsonSerializer.Serialize(new Farm {plots=Goods.Bare(),land=12,cash=500,workshop=true,steps=4,mission=33,goodsSold=60}.Bucket(),Options)).AsObject();
+        var node=JsonNode.Parse(JsonSerializer.Serialize(new Farm {plots=Goods.Bare(),land=48,cash=500,workshop=true,steps=4,mission=33,goodsSold=60}.Bucket(),Options)).AsObject();
         node["version"]=14;
         foreach(string list in new[]{"owns","extra","disabled"}) while(node[list].AsArray().Count>70) node[list].AsArray().RemoveAt(70);
         foreach(string added in new[]{"baskets","basketGrades","parcels"}) node.Remove(added);

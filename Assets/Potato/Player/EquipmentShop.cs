@@ -29,29 +29,29 @@ namespace Potato
         // The furthest chapter reached. A save from an older version may have to come back to a few new steps.
         int shopChapter;
 
-        static bool IsFlavor(int key) => key>=FirstFlavor;
+        static bool IsFlavor(int key) => key>=FirstFlavor && key<FirstField;
         // A place at the belt where the machine itself has not been bought yet.
         bool IsStation(int key) => key>=0 && key<Farm.Machines && key>=f.steps;
-        bool Unlocked(int key) => f.stars>0 || RankOf(key)>0 || IsGoal(key) || !unlocks.TryGetValue(key,out int chapter) || shopChapter>=chapter;
+        bool Unlocked(int key) => IsField(key)?key-FirstField<f.Fields:f.stars>0 || RankOf(key)>0 || IsGoal(key) || !unlocks.TryGetValue(key,out int chapter) || shopChapter>=chapter;
         bool Listed(int key) => Unlocked(key) && !(key<FirstLevel && key!=LandCard && game.Outdated(key));
 
-        int RankOf(int key) => key==LandCard?f.Fields:IsFlavor(key)?f.recipes[key-FirstFlavor]?1:0:key>=FirstLevel?f.levels[key-FirstLevel]:f.Rank(key);
-        int MaxOf(int key) => key==LandCard?Farm.Rows:IsFlavor(key)?1:key>=FirstLevel?rules.levels[key-FirstLevel].max:rules.machines[key].max;
-        int CostOf(int key) => key==LandCard?game.LandCost:IsFlavor(key)?rules.flavors[key-FirstFlavor].cost:
+        int RankOf(int key) => IsField(key)?f.fieldLevels[key-FirstField]:key==LandCard?f.Fields:IsFlavor(key)?f.recipes[key-FirstFlavor]?1:0:key>=FirstLevel?f.levels[key-FirstLevel]:f.Rank(key);
+        int MaxOf(int key) => IsField(key)?Farm.FieldLevels:key==LandCard?Farm.Rows:IsFlavor(key)?1:key>=FirstLevel?rules.levels[key-FirstLevel].max:rules.machines[key].max;
+        int CostOf(int key) => IsField(key)?game.FieldPrice(key-FirstField):key==LandCard?game.LandCost:IsFlavor(key)?rules.flavors[key-FirstFlavor].cost:
             key>=FirstLevel?game.LevelCost(key-FirstLevel):IsStation(key)?game.StationCost:game.PriceOf(key);
-        string TitleOf(int key) => key==LandCard?f.Fields<Farm.OldLand?"Nowe wielkie pole":"Pole na złotej ziemi":IsFlavor(key)?rules.flavors[key-FirstFlavor].label:
+        string TitleOf(int key) => IsField(key)?L("Pole ")+(key-FirstField+1):key==LandCard?f.Fields<Farm.OldLand?"Nowe wielkie pole":"Pole na złotej ziemi":IsFlavor(key)?rules.flavors[key-FirstFlavor].label:
             key>=FirstLevel?rules.levels[key-FirstLevel].label:IsStation(key)?rules.recipes[key].station:key==Farm.Pail?GearName(Mathf.Min(f.Rank(key)+1,MaxOf(key))):rules.machines[key].label;
         // What the player will carry potatoes with at a level.
-        static string GearName(int level) => level<=1?"Wiadro":level==Farm.BarrowGear?"Taczka":level<Farm.VacuumGear?"Większa taczka":level==Farm.VacuumGear?"Odkurzacz":"Większy zbiornik";
+        static string GearName(int level) => level<=1?"Wiadro":level==Farm.BarrowGear?"Taczka":level<Farm.VacuumGear?"Większa taczka":level==Farm.VacuumGear?"Odkurzacz":level<Farm.TractorGear?"Większy zbiornik":level==Farm.TractorGear?"Traktor":"Większa przyczepa";
         static int GearIcon(int level) => (int)(level<=0?Icon.Hands:level<Farm.BarrowGear?Icon.Pail:level<Farm.VacuumGear?Icon.Cart:Icon.Bucket);
-        string AboutOf(int key) => key==LandCard?f.Fields<Farm.OldLand?"Pełne ziemniaków. Każde pole podnosi też wszystkie ceny.":"Złota ziemia: dwa razy więcej ziemniaków i wyższe ceny.":
+        string AboutOf(int key) => IsField(key)?"O połowę więcej ziemniaków z całego pola.":key==LandCard?f.Fields<Farm.OldLand?"Pełne ziemniaków. Każde pole podnosi też wszystkie ceny.":"Złota ziemia: dwa razy więcej ziemniaków i wyższe ceny.":
             IsFlavor(key)?"Nowy smak. Każda paczka jest droższa.":
             key>=FirstLevel?rules.levels[key-FirstLevel].description:IsStation(key)?rules.recipes[key].description:rules.machines[key].description;
-        string NeedOf(int key) => key==LandCard?"":IsFlavor(key)?f.steps<Farm.SaltStep?rules.recipes[Farm.SaltStep-1].station:"":
+        string NeedOf(int key) => key==LandCard || IsField(key)?"":IsFlavor(key)?f.steps<Farm.SaltStep?rules.recipes[Farm.SaltStep-1].station:"":
             key<FirstLevel?IsStation(key)?key>f.steps?rules.recipes[key-1].station:"":f.owns[key] && key!=Farm.Lane?"":game.MissingRequirement(key):
             f.steps<Farm.LevelStep(key-FirstLevel)?f.workshop?rules.recipes[Farm.LevelStep(key-FirstLevel)-1].station:"Garaż":"";
         bool CanBuy(int key) => RankOf(key)<MaxOf(key) && f.cash>=CostOf(key) && NeedOf(key)=="";
-        bool BuyCard(int key) => key==LandCard?game.BuyLand():IsFlavor(key)?game.BuyRecipe(key-FirstFlavor):key>=FirstLevel?game.Raise(key-FirstLevel):
+        bool BuyCard(int key) => IsField(key)?game.RaiseField(key-FirstField):key==LandCard?game.BuyLand():IsFlavor(key)?game.BuyRecipe(key-FirstFlavor):key>=FirstLevel?game.Raise(key-FirstLevel):
             f.owns[key]?game.Improve(key):game.Purchase(key);
 
         // The one number that a level changes, in the words of the player.
@@ -60,13 +60,14 @@ namespace Potato
             string Seconds(float n) => L("co ")+n.ToString("0.#",digits)+" s";
             float pace=Farm.RateAt(key<FirstLevel && key>=0?key:Farm.Machines,level);
             if(key==LandCard) return level+(level==1?L(" pole"):level<5?L(" pola"):L(" pól"));
+            if(IsField(key)) return Number(f.FieldCrop(key-FirstField,Mathf.Min(level,Farm.FieldLevels)))+L(" szt.");
             if(IsFlavor(key)) return Money(PackPriceWith(key-FirstFlavor,level>0));
             if(key>=FirstLevel)
                 switch(key-FirstLevel)
                 {
                     case Farm.Brand: return "+"+8*level+"%";
                     case Farm.Tuning: return Farm.RowAt(level)+L(" szt.");
-                    case Farm.Compost: return "+"+10*level+L(" szt.");
+                    case Farm.Compost: return "+"+Farm.SoilYield*level+L(" szt.");
                     case Farm.Orders: return "+"+15*level+"%";
                     default: return 10+5*level+"%, "+(2+level)+" h";
                 }
@@ -74,22 +75,22 @@ namespace Potato
             {
                 case Farm.Rake: return "+"+25*level+"%";
                 case Farm.Boots: case Farm.Tools: return "+"+(key==Farm.Tools?20:10)*level+"%";
-                case Farm.Pail: return Farm.TankAt(level)+L(" szt.");
-                case Farm.Silo: return Farm.CellarStep*(1+level)+L(" szt.");
+                case Farm.Pail: return Number(Farm.TankAt(level))+L(" szt.");
+                case Farm.Silo: return Number(Farm.CellarAt(level))+L(" szt.");
                 case Farm.Lane: return level==0?"brak":Farm.LaneFields(level)+(Farm.LaneFields(level)<5?L(" pola"):L(" pól"));
-                case Farm.Depot: return Farm.DepotAt(level)+L(" szt.");
+                case Farm.Depot: return Number(Farm.DepotAt(level))+L(" szt.");
                 case Farm.Triple: return 1+level+(level==0?L(" rząd"):level<4?L(" rzędy"):L(" rzędów"));
                 case Farm.Golden: return Farm.GoldenStep*level+"%";
                 case Farm.Belts: return 1+level+(level==0?L(" taśma"):level<4?L(" taśmy"):L(" taśm"));
                 case Farm.Slices: return 100+10*level+L(" szt.");
             }
             if(Farm.IsHire(key)) return level==0?"brak":100+20*(level-1)+"%";
-            if(level==0) return key<Farm.Machines?"korba":key==Farm.Sprinkler?"ręcznie":key==Farm.Guard?"0%":"brak";
+            if(level==0) return key<Farm.Machines?"korba":key==Farm.Sprinkler || key==Farm.Guard?"0%":"brak";
             // With the people who help at this machine, so the number is the same everywhere.
             if(key<Farm.Machines) return PerMinute(f.owns[key]?game.Steady(key)*pace/Farm.MotorAt(f.Rank(key)):60*f.RowSize*pace*f.LineRate/rules.machines[key].seconds);
             switch(key)
             {
-                case Farm.Sprinkler: return "+"+(5*(level-1)+10*Mathf.Max(0,level-Farm.RoofLevel+1))+"%";
+                case Farm.Sprinkler: return "+"+(5*level+10*Mathf.Max(0,level-Farm.RoofLevel+1))+"%";
                 case Farm.Hives: return Seconds(f.BeeInterval(level));
                 case Farm.Bell: return Farm.BellSeconds(level)+" s";
                 case Farm.Intake: return PerSecond(f.HopperLimit/2/game.IntakeSeconds(level));
@@ -118,6 +119,7 @@ namespace Potato
         string Measure(int key)
         {
             if(key==LandCard) return "tyle wielkich pól uprawiasz";
+            if(IsField(key)) return "z całego pola";
             if(IsFlavor(key)) return "cena każdej paczki chipsów";
             if(IsStation(key)) return "cena ziemniaka po tej maszynie";
             if(key<Farm.Machines) return "szybkość maszyny";
@@ -160,8 +162,9 @@ namespace Potato
         string Milestone(int key,out int level)
         {
             int rank=RankOf(key);
-            var steps=key==Farm.Tools?new[]{(Farm.OnePass,"wszystko za jednym podejściem"),(Farm.WholeField,"całe pole za jednym podejściem")}:
-                key==Farm.Sprinkler?new[]{(1,"nikt już nie podlewa ręcznie"),(Farm.RoofLevel,"szklarnia, od teraz +15% na poziom")}:
+            var steps=key==Farm.Tools?new[]{(Farm.SmallTractor,"rolnicy na małych traktorach"),(Farm.LargeTractor,"duże traktory, cały pas naraz")}:
+                key==Farm.Pail?new[]{(Farm.BarrowGear,"taczka"),(Farm.VacuumGear,"odkurzacz, szeroki pas"),(Farm.TractorGear,"własny traktor, pas na 9 metrów")}:
+                key==Farm.Sprinkler?new[]{(Farm.RoofLevel,"szklarnia, od teraz +15% na poziom")}:
                 key==Farm.Courier?new[]{(Farm.PalletLevel,"premia za każde 20 paczek naraz")}:
                 key==FirstLevel+Farm.Orders?new[]{(Farm.TrustLevel,"miasto też płaci więcej")}:
                 key==FirstLevel+Farm.Brand?new[]{(Farm.QualityLevel,"dopłata za jakość od 95")}:

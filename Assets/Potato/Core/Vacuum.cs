@@ -2,35 +2,42 @@ using System;
 
 namespace Potato
 {
-    // What the player carries potatoes with: first the bare hands, then a bucket, a wheelbarrow and at last
-    // the vacuum. The left button picks up, the right one throws in.
+    // What the player carries potatoes with: first the bare hands, then a bucket, a wheelbarrow, the
+    // vacuum and at last a tractor with a trailer. The left button picks up, the right one throws in.
     // Every hand-off happens here, so the view can never lose or double a potato.
     public sealed partial class Farm
     {
         // How many pieces fit with each level of the upgrade, and what the player holds then.
-        static readonly int[] tank={5,Capacity,100,150,220,400,600,850,1200};
-        public const int BarrowGear=2, VacuumGear=5;
-        public static Gear GearAt(int rank) => rank<=0?Gear.Hands:rank<BarrowGear?Gear.Bucket:rank<VacuumGear?Gear.Barrow:Gear.Vacuum;
-        public Gear Gear => GearAt(Rank(Pail));
+        static readonly int[] tank={5,Capacity,100,150,220,400,700,1500,2600,4000};
+        public const int BarrowGear=2, VacuumGear=5, TractorGear=7;
+        // The player sits on the tractor. Off it, the vacuum fills the trailer.
+        [NonSerialized] public bool riding;
+        public bool HasTractor => Rank(Pail)>=TractorGear;
+        public static Gear GearAt(int rank) => rank<=0?Gear.Hands:rank<BarrowGear?Gear.Bucket:rank<VacuumGear?Gear.Barrow:rank<TractorGear?Gear.Vacuum:Gear.Tractor;
+        public Gear Gear => riding && HasTractor?Gear.Tractor:HasTractor?Gear.Vacuum:GearAt(Rank(Pail));
         public int PailLimit => tank[Math.Min(Rank(Pail),tank.Length-1)];
         public static int TankAt(int rank) => tank[Math.Max(0,Math.Min(rank,tank.Length-1))];
-        // How far the player reaches, and the radius around the crosshair at that distance. The vacuum clears whole rows.
-        public float PickupReach => Gear==Gear.Vacuum?6.5f:3.4f;
-        public float StreamWidth => Gear==Gear.Vacuum?3.4f:.9f;
-        // Pieces a second from a ripe patch.
-        static readonly float[] pickSpeed={6,10,22,70};
+        // How far the player reaches, and the radius around the crosshair at that distance.
+        public float PickupReach => Gear>=Gear.Vacuum?6.5f:3.4f;
+        public float StreamWidth => Gear>=Gear.Vacuum?3.4f:.9f;
+        // How wide a strip of the field the player clears while walking, in metres.
+        static readonly float[] strip={1.4f,1.7f,2.6f,5,9};
+        public static float StripAt(int rank) => strip[(int)GearAt(rank)];
+        public float StripWidth => strip[(int)Gear];
+        // Pieces a second from ripe patches.
+        static readonly float[] pickSpeed={7,14,40,150,900};
         public static float SpeedAt(int rank) => 1+.25f*rank;
         public float PickRate => pickSpeed[(int)Gear]*SpeedAt(Rank(Rake));
         // A full load leaves in about two seconds, whatever its size.
         public float ShotRate => 6+PailLimit/2.2f;
-        // Seconds of work that one stage of a bed needs under the stream.
-        public float BedSeconds => (Gear==Gear.Vacuum?.3f:.45f)/SpeedAt(Rank(Rake));
+        // Seconds that planting one patch takes.
+        public float BedSeconds => (Gear==Gear.Tractor?.06f:Gear==Gear.Vacuum?.22f:.5f)/SpeedAt(Rank(Rake));
         // Fractions of a złoty left over from selling one potato at a time.
         public double change;
         bool VacuumValid() => change>=0 && change<1;
     }
 
-    public enum Gear { Hands, Bucket, Barrow, Vacuum }
+    public enum Gear { Hands, Bucket, Barrow, Vacuum, Tractor }
     public enum Into { Sale, Cellar, Hopper, Basket, Goods, Town, Van }
 
     public sealed partial class Business
@@ -141,21 +148,15 @@ namespace Potato
             if(f.hand.Empty || f.hand.stage!=Stage.Raw || f.grip.Present || motion==null || motion.item.Present) return false;
             Batch one=default;
             Pour(ref f.hand,ref one,1);
-            motion.item=one.items[0];
+            motion.item=Extract(ref one);
             f.loose.Add(motion);
             return true;
         }
-        // Which stage of a bed the stream would work on. Dry soil, seed, water and food take the same tool.
-        public bool BedReady(int i)
-        {
-            if(i<0 || i>=f.Area) return false;
-            var p=f.plots[i];
-            if(p.soil==Soil.Ripe) return false;
-            return p.soil!=Soil.Wet || !p.enriched && f.cash>Farm.FeedPrice;
-        }
+        // A bare patch waits for new potatoes. One move does it all.
+        public bool BedReady(int i) => i>=0 && i<f.Area && f.plots[i].soil==Soil.Empty;
         public bool Tend(int i)
         {
-            if(!BedReady(i) || !Field(i)) return false;
+            if(!Sow(i)) return false;
             Cheer(.012f);
             return true;
         }

@@ -13,18 +13,18 @@ MonoBehaviour:
   m_Name: Progress
   m_EditorClassIdentifier:
   land: 450
-  landGrowth: 5.2
+  landGrowth: 3.6
   levels:
   - label: "Marka"
     description: "Droższy cały towar."
     cost: 300
     max: 22
-    growth: 1.98
+    growth: 2.23
   - label: "Linia"
     description: "Więcej ziemniaków w każdym rzędzie, na każdej taśmie."
-    cost: 130
+    cost: 90
     max: 18
-    growth: 1.65
+    growth: 1.6
   - label: "Żyzna gleba"
     description: "Więcej ziemniaków z każdego pola."
     cost: 140
@@ -39,12 +39,12 @@ MonoBehaviour:
     description: "Wyższe nagrody za zamówienia i umowy."
     cost: 8400
     max: 14
-    growth: 2.33
+    growth: 3
   - label: "Nocna zmiana"
     description: "Farma zarabia, gdy nie grasz."
     cost: 4500
     max: 8
-    growth: 3.17
+    growth: 4.48
   flavors:
   - label: "Solone"
     color: "B84332"

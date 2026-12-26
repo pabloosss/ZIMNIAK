@@ -309,6 +309,26 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 - [ ] W wersji Windows sprawdzić zmianę rozdzielczości, pełny ekran i trzy poziomy grafiki.
 - [ ] Przed wydaniem na Steam ustalić nazwę firmy i produktu w ustawieniach projektu, a zapisy przenieść do nowego folderu.
 
+## 0.18.0 • ogromne pola i nowe zbieranie
+
+- [x] Dwadzieścia pól, każde pięć razy większe niż dotąd (28 × 18 m), w czterech kolumnach.
+- [x] Zbieranie całego pasa podczas marszu. Im lepszy sprzęt, tym szerszy pas.
+- [x] Sadzenie jednym ruchem. Koniec z kopaniem, podlewaniem i nawożeniem.
+- [x] Traktor do jazdy jako sprzęt po odkurzaczu. Rolnicy też jeżdżą traktorami.
+- [x] Każde pole ma pięć własnych poziomów i tabliczkę, a pod Q jest mapa pól.
+- [x] Skrzynia na plony do 40 000, a na towary do 39 000 sztuk.
+- [x] Sad, staw i las przeniesione na północ, obok hali.
+- [x] Drony zbieracze szybciej sprzątają duże pola.
+- [x] Format zapisu 27 z migracją i testem starej farmy.
+
+### Weryfikacja 0.18.0
+
+- [x] Testy zasad gry i kompilacja z bibliotekami Unity.
+- [x] Symulacja tempa do 170. minuty.
+- [x] Pola, jazda, mapa pól, hala, sad, staw i las obejrzane w silniku zastępczym, także po angielsku. Osiem minut gry prawdziwym sterowaniem.
+- [ ] Płynność w Unity z dwudziestoma polami i pięcioma taśmami.
+- [ ] Prowadzenie traktora myszą i klawiszami w Unity.
+
 ## 0.17.0 • ulepszenia jak mapa farmy i dużo większa hala
 
 - [x] Ekran pod **Q** ułożony jak droga ziemniaka: osiem miejsc, a pod wybranym tylko jego ulepszenia.

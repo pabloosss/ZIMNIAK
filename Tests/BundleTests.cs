@@ -10,7 +10,7 @@ static class BundleTests
 
     public static void Run(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=6,cash=Farm.MaxCash}.Bucket();
+        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=24,cash=Farm.MaxCash}.Bucket();
         var g=new Business(f,rules);
         int Buy(int id,int level) { while(f.Rank(id)<level) if(!(f.owns[id]?g.Improve(id):g.Purchase(id))) throw new Exception("Zakup "+id); f.cash=Farm.MaxCash; return f.Rank(id); }
         void Raise(int id,int level) { while(f.levels[id]<level) if(!g.Raise(id)) throw new Exception("Poziom "+id); f.cash=Farm.MaxCash; }
@@ -23,7 +23,7 @@ static class BundleTests
         Buy(Farm.Sprinkler,Farm.RoofLevel-1);
         bool bare=!f.owns[Farm.Greenhouse];
         Buy(Farm.Sprinkler,Farm.RoofLevel);
-        check(bare && f.Rank(Farm.Greenhouse)==1 && Math.Abs(f.GrowthRate-grow-.45f)<.001f,"Ósmy poziom zraszaczy stawia szklarnie");
+        check(bare && f.Rank(Farm.Greenhouse)==1 && Math.Abs(f.GrowthRate-grow-.5f)<.001f,"Ósmy poziom zraszaczy stawia szklarnie");
         Buy(Farm.Courier,Farm.PalletLevel+1);
         check(f.PalletBonus==20,"Kurier od piątego poziomu daje premię za palety");
         double town=f.ContractFactor(0);

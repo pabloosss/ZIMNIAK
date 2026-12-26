@@ -46,6 +46,18 @@ namespace Potato
                 straight=false;
                 if(NavMesh.SamplePosition(who.position,out _,1,NavMesh.AllAreas)) agent.enabled=true;
             }
+            // A tractor at work rolls straight along its strip.
+            public void Glide(Vector3 to,float speed,float dt)
+            {
+                Stop();
+                var gap=to-who.position;
+                gap.y=0;
+                if(gap.sqrMagnitude<.0001f) return;
+                var step=Vector3.ClampMagnitude(gap,speed*dt);
+                if(agent && agent.enabled && agent.isOnNavMesh) agent.Move(step);
+                else who.position+=step;
+                who.rotation=Quaternion.Slerp(who.rotation,Quaternion.LookRotation(gap),Mathf.Clamp01(dt*6));
+            }
             // True while the figure is still on its way.
             public bool Go(Vector3 to,float near,float speed,float dt)
             {
@@ -161,8 +173,15 @@ namespace Potato
                 if(!here || dt<=0) continue;
                 var place=Workplace(i);
                 float speed=2.6f*Mathf.Min(2.2f,f.StaffPace(i,game.staffAt[i]));
-                bool walking=p.walker.Go(place.stand,.3f,speed,dt);
-                if(walking) p.stride+=dt*4.4f*speed;
+                bool field=f.Working(i) && game.staffAt[i]==Post.Field, drives=field && f.Tractors;
+                if(field) speed=game.FarmerSpeed(i);
+                int job=game.staffJob[i];
+                // Once on the strip a tractor goes along it as the work gets done.
+                bool sweeps=drives && job>=0 && job<Farm.MaxBeds && f.shifts[i]>0 && (PassSpot(job,f.shifts[i])-p.root.position).sqrMagnitude<64;
+                if(sweeps) p.walker.Glide(PassSpot(job,f.shifts[i]),12,dt);
+                bool walking=!sweeps && p.walker.Go(place.stand,drives?.8f:.3f,speed,dt);
+                if(sweeps) p.stride=0;
+                else if(walking) p.stride+=dt*4.4f*speed;
                 else
                 {
                     var look=place.look-p.root.position;
@@ -171,12 +190,11 @@ namespace Potato
                 }
                 bool busy=!walking && game.staffJob[i]>=0;
                 p.work=busy?p.work+dt*7:0;
-                p.unit.localEulerAngles=Vector3.right*(busy && game.staffAt[i]==Post.Field?16+Mathf.Sin(p.work)*11:0);
-                bool barrow=f.Working(i) && game.staffAt[i]==Post.Field;
-                Step(p.body,walking,busy,barrow,p.stride,p.work,dt);
+                p.unit.localEulerAngles=Vector3.right*(busy && field && !drives?16+Mathf.Sin(p.work)*11:0);
+                if(drives) Sit(p.body); else Step(p.body,walking,busy,field,p.stride,p.work,dt);
                 SetVisible(p.load,place.carries);
                 if(game.staffDropped[i]>0) PourOut(BarrowTop(p.barrow),game.staffDrop[i],game.staffDropped[i]);
-                BarrowView(p.barrow,barrow,f.staffLoad[i],f.BarrowSize,walking,busy && game.staffAt[i]==Post.Field && game.staffJob[i]<Farm.MaxBeds,dt);
+                BarrowView(p.barrow,p.unit,field,f.staffLoad[i],f.BarrowSize,walking,busy && field && job<Farm.MaxBeds,dt);
             }
         }
     }

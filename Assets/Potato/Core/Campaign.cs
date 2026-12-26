@@ -2,7 +2,7 @@ using System;
 
 namespace Potato
 {
-    public enum Goal { Dig, SellRaw, Feed, Land, Buy, Raise, Workshop, SellPacks, Order, Recipe, Star, Contract, Goods, Station, Set }
+    public enum Goal { Dig, SellRaw, Plant, Land, Field, Buy, Raise, Workshop, SellPacks, Order, Recipe, Star, Contract, Goods, Station, Set }
 
     // One step of the campaign: something to do or to buy, and why it is worth it.
     public sealed class Mission
@@ -12,7 +12,7 @@ namespace Potato
         public readonly string hint;
         public Mission(int part, Goal what, int which, int count, string why, int prize=0)
         { chapter=part; goal=what; id=which; amount=count; hint=why; reward=prize; }
-        public bool Paid => goal==Goal.Land || goal==Goal.Buy || goal==Goal.Raise || goal==Goal.Workshop || goal==Goal.Station || goal==Goal.Recipe;
+        public bool Paid => goal==Goal.Land || goal==Goal.Field || goal==Goal.Buy || goal==Goal.Raise || goal==Goal.Workshop || goal==Goal.Station || goal==Goal.Recipe;
     }
 
     public static class Campaign
@@ -28,14 +28,15 @@ namespace Potato
             new Mission(0,Goal.Buy,Farm.Pail,1,"Naciśnij Q i kup wiadro. Zmieści dwadzieścia ziemniaków zamiast pięciu."),
             new Mission(0,Goal.SellRaw,0,75,"Z wiadrem jeden kurs daje cztery razy więcej.",10),
             new Mission(0,Goal.Buy,Farm.Rake,1,"Szybsze ręce to krótsze zbieranie."),
-            new Mission(0,Goal.Feed,0,1,"Puste miejsce na polu obsadź od nowa. Trzymaj na nim LPM, aż ziemia dostanie nawóz.",10),
+            new Mission(0,Goal.Plant,0,4,"Gdzie nic nie rośnie, trzymaj LPM na ziemi. Jeden ruch i nowe ziemniaki już rosną.",10),
             new Mission(0,Goal.Buy,Farm.Pail,2,"Taczka mieści sto ziemniaków."),
 
-            new Mission(1,Goal.Buy,Farm.Sprinkler,1,"Zraszacze same podlewają całe pole."),
-            new Mission(1,Goal.Buy,Farm.Worker,1,"Twoja pierwsza rolniczka. Sama sadzi, podlewa, nawozi i zbiera."),
+            new Mission(1,Goal.Buy,Farm.Sprinkler,1,"Ze zraszaczami ziemniaki rosną szybciej."),
+            new Mission(1,Goal.Buy,Farm.Worker,1,"Twoja pierwsza rolniczka. Sama zbiera i sadzi."),
             new Mission(1,Goal.Buy,Farm.Boots,1,"Mniej czasu na bieganie między polem a skupem."),
-            new Mission(1,Goal.Raise,Farm.Compost,1,"Każdy kawałek pola da o dziesięć ziemniaków więcej."),
+            new Mission(1,Goal.Raise,Farm.Compost,1,"Więcej ziemniaków z każdego miejsca na każdym polu."),
             new Mission(1,Goal.Workshop,0,1,"W środku czeka taśma i pierwsza maszyna: myjka. Za umyte ziemniaki skup płaci więcej."),
+            new Mission(1,Goal.Field,0,1,"Stań przy tabliczce pola i naciśnij E. Każdy poziom pola to o połowę więcej ziemniaków."),
             new Mission(1,Goal.Land,0,2,"Drugie wielkie pole, od razu pełne ziemniaków."),
 
             new Mission(2,Goal.Goods,0,6,"Wrzuć ziemniaki do leja, a potem trzymaj LPM na myjce, żeby kręcić korbą. Umyte sprzedaj w skupie.",10),
@@ -71,7 +72,7 @@ namespace Potato
             new Mission(3,Goal.Buy,Farm.Driver,1,"Sam zabiera towar ze skrzyni. W mieście dostaje o 20% więcej niż w skupie."),
             new Mission(3,Goal.Buy,Farm.Tools,1,"Lepsze narzędzia przyspieszają wszystkich rolników naraz."),
             new Mission(3,Goal.Buy,Farm.Drone,1,"Zbiera wszystko, co leży na ziemi, i znajduje ziemniaki przeoczone przez rolników. To dodatkowy plon."),
-            new Mission(3,Goal.Buy,Farm.Franek,1,"Trzeci rolnik. Tylu pracowników, ile pól: wtedy nic nie czeka."),
+            new Mission(3,Goal.Buy,Farm.Franek,1,"Trzeci rolnik. Każdy bierze inne pole i idzie pas za pasem."),
             new Mission(3,Goal.Buy,Farm.Intake,1,"Ziemniaki same wjadą do leja. Bartek dosypie resztę."),
             new Mission(3,Goal.Buy,Farm.Slices,1,"Krajalnica zrobi więcej plasterków z tych samych ziemniaków."),
 
@@ -84,7 +85,7 @@ namespace Potato
             new Mission(4,Goal.Buy,Farm.Zosia,1,"Kolejna para rąk na pole. W zakładce Ludzie każdemu wybierzesz zajęcie."),
             new Mission(4,Goal.Buy,Farm.Silo,3,"Nadmiar plonu poczeka na linię zamiast blokować pole."),
             new Mission(4,Goal.Buy,Farm.Driver,3,"Większe i szybsze auto. Kierowca zabiera więcej i prędzej wraca."),
-            new Mission(4,Goal.Buy,Farm.Tools,Farm.OnePass,"Od trzeciego poziomu rolnik zbiera, sadzi i nawozi za jednym podejściem."),
+            new Mission(4,Goal.Buy,Farm.Tools,Farm.SmallTractor,"Od trzeciego poziomu rolnicy jeżdżą małymi traktorami i biorą pół pasa naraz."),
 
             new Mission(5,Goal.Buy,Farm.Belts,1,"Hala urośnie do tyłu, a w niej stanie druga taśma, od razu z silnikami. Dwa razy więcej chipsów."),
             new Mission(5,Goal.Buy,Farm.Guard,1,"Złapie uciekiniera, olbrzyma albo kreta, gdy Ty nie zdążysz, i przyniesie część nagrody."),
@@ -101,7 +102,7 @@ namespace Potato
             new Mission(6,Goal.Buy,Farm.Belts,2,"Trzy taśmy naraz. Lej sam dzieli ziemniaki."),
             new Mission(6,Goal.Raise,Farm.Orders,Farm.TrustLevel,"Od piątego poziomu lepiej płaci też miasto za umowy."),
             new Mission(6,Goal.Buy,Farm.Staszek,1,"Piąty rolnik. Cała załoga razem obsłuży nawet największe pole."),
-            new Mission(6,Goal.Buy,Farm.Pail,8,"Największy zbiornik: tysiąc dwieście ziemniaków naraz."),
+            new Mission(6,Goal.Buy,Farm.Pail,Farm.TractorGear,"Własny traktor. Wsiądź klawiszem E: zbiera i sadzi pas szeroki na dziewięć metrów."),
             new Mission(6,Goal.Recipe,2,1,"Ser i cebula. Paczki znowu drożeją."),
             new Mission(6,Goal.Buy,Farm.Sprinkler,Farm.RoofLevel,"Na ósmym poziomie pola dostają szklarnie, a ziemniaki rosną dużo szybciej."),
             new Mission(6,Goal.Contract,0,25,"Całe miasto je Twoje chipsy.",15000),
@@ -113,7 +114,7 @@ namespace Potato
             new Mission(7,Goal.Buy,Farm.Golden,4,"Co piąte miejsce na polu da dwa razy więcej."),
             new Mission(7,Goal.Buy,Farm.Courier,Farm.PalletLevel,"Od piątego poziomu dostajesz premię za każde 20 paczek w wysyłce."),
             new Mission(7,Goal.Order,0,300,"Trzysta zamówień. Twoje chipsy zna już cała okolica.",50000),
-            new Mission(7,Goal.Buy,Farm.Tools,Farm.WholeField,"Od szóstego poziomu rolnik obrabia całe pole naraz."),
+            new Mission(7,Goal.Buy,Farm.Tools,Farm.LargeTractor,"Od szóstego poziomu rolnicy mają duże traktory. Jeden przejazd to cały pas pola."),
             new Mission(7,Goal.Buy,Farm.Hives,5,"Pszczoły wylatują częściej, więc pola dojrzewają szybciej."),
             new Mission(7,Goal.Recipe,3,1,"Ostre chilli. Każdy smak podnosi cenę wszystkich paczek."),
             new Mission(7,Goal.Buy,Farm.Drone,6,"Cztery drony naraz sprzątną pole w kilka chwil."),
@@ -138,7 +139,7 @@ namespace Potato
     public sealed partial class Farm
     {
         // Counters for the first lessons and the number of finished campaign steps.
-        public int mission, dug, rawSold, fed;
+        public int mission, dug, rawSold, sown;
 
         public int Chapter => mission<Campaign.Count?Campaign.At(mission).chapter:Campaign.Chapters.Length-1;
         public int Reached(Mission m)
@@ -147,7 +148,8 @@ namespace Potato
             {
                 case Goal.Dig: return dug;
                 case Goal.SellRaw: return rawSold;
-                case Goal.Feed: return fed;
+                case Goal.Plant: return sown;
+                case Goal.Field: return TopField;
                 case Goal.Land: return Fields;
                 case Goal.Buy: return Rank(m.id);
                 case Goal.Raise: return levels[m.id];
@@ -169,7 +171,7 @@ namespace Potato
             while(mission<Campaign.Count && Done(Campaign.At(mission))) mission++;
         }
         internal void CountRaw(int count) => rawSold=(int)Math.Min(MaxCash,(long)rawSold+count);
-        bool MissionsValid() => mission>=0 && mission<=Campaign.Count && dug>=0 && rawSold>=0 && fed>=0;
+        bool MissionsValid() => mission>=0 && mission<=Campaign.Count && dug>=0 && rawSold>=0 && sown>=0;
     }
 
     public sealed partial class Business
@@ -180,6 +182,7 @@ namespace Potato
             switch(m.goal)
             {
                 case Goal.Land: return LandCost;
+                case Goal.Field: return CheapestField<0?0:FieldPrice(CheapestField);
                 case Goal.Buy: return PriceOf(m.id);
                 case Goal.Raise: return LevelCost(m.id);
                 case Goal.Workshop: case Goal.Station: return StationCost;
@@ -194,6 +197,7 @@ namespace Potato
             switch(m.goal)
             {
                 case Goal.Land: price=PriceOfLand(m.amount-1); break;
+                case Goal.Field: price=FieldPrice(0,m.amount-1); break;
                 case Goal.Buy: price=PriceAt(m.id,m.amount-1); break;
                 case Goal.Raise: price=LevelPrice(m.id,m.amount-1); break;
                 case Goal.Workshop: price=rules.workshop; break;
@@ -225,6 +229,7 @@ namespace Potato
                 m=new Mission(Campaign.Chapters.Length-1,goal,id,amount,why);
             }
             if(f.land<Farm.MaxBeds) Offer(Goal.Land,0,f.Fields+1,LandCost,"Więcej ziemniaków dla linii.");
+            if(CheapestField>=0) Offer(Goal.Field,0,f.TopField+1,FieldPrice(CheapestField),"Więcej ziemniaków dla linii.");
             for(int i=0;i<Farm.FlavorCount;i++)
                 if(!f.recipes[i]) Offer(Goal.Recipe,i,1,rules.flavors[i].cost,"Droższe paczki.");
             for(int i=0;i<Farm.EquipmentCount;i++)

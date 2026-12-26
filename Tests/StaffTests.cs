@@ -10,7 +10,7 @@ static class StaffTests
     static Farm Restore(Farm f) => JsonSerializer.Deserialize<Farm>(JsonSerializer.Serialize(f,Options),Options);
     static void Work(Business g,float seconds,int bed=-1) { for(float t=0;t<seconds;t+=.05f) g.TickStaff(.05f,bed); }
     static int Hire(Post talent) => Enumerable.Range(0,Farm.Hires).First(i=>Farm.Talent(i)==talent);
-    static (Farm,Business) With(Rules rules,Post post,int land=6)
+    static (Farm,Business) With(Rules rules,Post post,int land=24)
     {
         var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=land,cash=1000}.Bucket();
         f.owns[Farm.HireId(Hire(post))]=true;
@@ -52,8 +52,8 @@ static class StaffTests
         var (f,g)=With(rules,Post.Field);
         f.owns[Farm.Intake]=true;
         Work(g,150);
-        check(f.plots.Take(6).All(p=>p.soil==Soil.Wet && p.enriched) && f.wagesToday==f.tasksDone[Hire(Post.Field)] && f.wagesToday==18,
-            "Rolnik sam sadzi, podlewa i nawozi wszystkie grządki, a za każdą pracę dostaje 1 zł");
+        check(f.plots.Take(24).All(p=>p.soil==Soil.Growing) && f.wagesToday==f.tasksDone[Hire(Post.Field)] && f.wagesToday==24,
+            "Rolnik sam obsadza całe pole, a za każdą pracę dostaje 1 zł");
         foreach(var p in f.plots.Take(3)) p.soil=Soil.Ripe;
         int crop=Enumerable.Range(0,3).Sum(f.CropSize);
         // The player is standing at the first bed.
@@ -67,7 +67,7 @@ static class StaffTests
         check(f.plots.Take(3).All(p=>p.soil!=Soil.Ripe) && f.cash==0 && f.Valid(),"Przy pustej kasie rolnik dalej zbiera plon, a farma nie ma długów");
         f.cash=100;
         FillStore(f);
-        foreach(var p in f.plots.Take(3)) { p.Clear(); p.soil=Soil.Ripe; }
+        foreach(var p in f.plots.Take(24)) { p.Clear(); p.soil=Soil.Ripe; }
         f.hopper=f.HopperLimit; f.hopperGrades=90*f.hopper;
         int sold=f.rawSold;
         for(int i=0;i<4000 && f.rawSold<sold+120;i++) g.TickStaff(.05f,-1);
@@ -76,21 +76,21 @@ static class StaffTests
     // The complaint was: Maja stops and does nothing.
     static void Maja(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=6,cash=100}.Bucket();
+        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=24,cash=100}.Bucket();
         f.owns[Farm.Worker]=true;
         var g=new Business(f,rules);
-        for(int i=0;i<4;i++) g.WorkerAction(g.WorkerTarget());
-        check(f.plots[0].soil==Soil.Wet && f.plots[0].enriched && f.plots[1].soil==Soil.Grass && g.WorkerTarget()==1,"Maja kopie, sadzi, podlewa i nawozi jedną grządkę do końca, a potem idzie do następnej");
-        g.WorkerAction(1);
-        f.plots[0].soil=Soil.Ripe;
-        check(g.WorkerTarget()==1,"Maja nie zawraca w pół drogi, gdy dojrzeje inna grządka");
-        for(int i=0;i<3;i++) g.WorkerAction(g.WorkerTarget());
-        check(g.WorkerTarget()==0 && g.WorkerAction(0) && f.workerLoad.count>=4,"Dojrzały plon jest ważniejszy od reszty pracy");
-        while(g.WorkerTarget()==0) g.WorkerAction(0);
-        check(g.WorkerTarget()==2 && g.WorkerAction(2) && f.plots[2].soil==Soil.Dug,"Potem przychodzi kolej na ostatnią grządkę");
+        int first=g.WorkerTarget();
+        check(g.WorkerAction(first) && f.plots[first].soil==Soil.Growing && f.plots.Count(p=>p.soil==Soil.Growing)==1 && g.WorkerTarget()!=first,"Maja sadzi kawałek pola jednym ruchem i idzie do następnego");
+        int next=g.WorkerTarget();
+        f.plots[first].soil=Soil.Ripe;
+        check(g.WorkerTarget()==next,"Maja nie zawraca w pół drogi, gdy dojrzeje inna grządka");
+        g.WorkerAction(next);
+        check(g.WorkerTarget()==first && g.WorkerAction(first) && f.workerLoad.count==Farm.BaseYield && f.plots[first].soil==Soil.Growing,"Dojrzały plon jest ważniejszy od reszty pracy");
+        int third=g.WorkerTarget();
+        check(third!=first && third!=next && g.WorkerAction(third) && f.plots[third].soil==Soil.Growing,"Potem przychodzi kolej na resztę pola");
 
         // A long day with a full store, an empty till and other people around: there is always a next step.
-        f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=12,cash=0}.Bucket();
+        f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=48,cash=0}.Bucket();
         foreach(int id in new[]{Farm.Worker,Farm.Olek,Farm.Franek,Farm.Zosia,Farm.Bartek}) f.owns[id]=true;
         g=new Business(f,rules);
         FillStore(f);
@@ -104,7 +104,7 @@ static class StaffTests
             int bed=g.WorkerTarget();
             if(bed>=0 && bed<f.Area && Enumerable.Range(0,Farm.Hires).Any(h=>g.staffAt[h]==Post.Field && g.staffJob[h]==bed)) clash++;
             // Somebody has to be at work whenever a bed waits.
-            bool waits=f.plots.Take(12).Any(p=>p.soil==Soil.Ripe || p.soil==Soil.Planted);
+            bool waits=f.plots.Take(12).Any(p=>p.soil==Soil.Ripe);
             still=waits && bed<0 && g.staffJob.All(j=>j<0)?still+1:0;
             longest=Math.Max(longest,still);
             if(!f.Valid()) throw new Exception("Załoga na polu "+i);
@@ -115,7 +115,6 @@ static class StaffTests
     {
         var (f,g)=With(rules,Post.Store);
         f.rawStock=new Batch(25,90);
-        f.Identify(ref f.rawStock);
         Work(g,40);
         check(f.hopper==25 && f.rawStock.Empty && f.Valid(),"Magazynier przesypuje cały zapas do leja i nic nie gubi");
 
@@ -129,15 +128,15 @@ static class StaffTests
         f.hopper=f.HopperLimit; f.hopperGrades=90*f.hopper;
         g.TickStaff(.05f,-1);
         check(g.staffJob[bartek]==Business.SellSpare,"Gdy lej jest pełny, sprzedaje to, co się nie mieści");
-        Work(g,60);
+        Work(g,240);
         check(f.rawStock.count<=f.CellarLimit*4/5+g.StaffLoad && f.rawSold>=10 && f.Valid(),"W magazynie zostaje miejsce na następny zbiór");
-        check(g.Helping(bartek) && g.staffAt[bartek]==Post.Field && f.plots.Take(3).Any(p=>p.soil!=Soil.Grass),"Gdy nie ma co nosić, pomaga na polu");
+        check(g.Helping(bartek) && g.staffAt[bartek]==Post.Field && f.plots.Take(3).Any(p=>p.soil!=Soil.Empty),"Gdy nie ma co nosić, pomaga na polu");
         FillStore(f);
         int crop=f.rawSold;
-        Work(g,40);
+        Work(g,60);
         check(f.rawSold>crop && f.Valid(),"Na swoje stanowisko wraca sam, gdy pojawi się praca");
         f.rawStock=default;
-        foreach(var p in f.plots.Take(3)) { p.Clear(); p.soil=Soil.Wet; p.enriched=true; p.growth=0; }
+        foreach(var p in f.plots.Take(24)) { p.Clear(); p.soil=Soil.Growing; p.growth=0; }
         f.staffLoad[bartek]=f.staffGrades[bartek]=0;
         f.loose.Add(new Loose {item=new Tuber {id=f.nextId++,grade=90},x=5,y=.24f,z=-1});
         int stock=f.rawStock.count;
@@ -172,7 +171,6 @@ static class StaffTests
         Work(g,60);
         check(f.DepotCount==0 && f.sold==15 && f.cash>cash && f.Valid(),"Sprzedawczyni sprzedaje paczki ze skrzyni");
         f.rawStock=new Batch(Farm.RawReserve+10,90);
-        f.Identify(ref f.rawStock);
         Work(g,60);
         check(f.rawStock.count==Farm.RawReserve,"Zapas ziemniaków dla taśmy nie idzie na sprzedaż");
     }
@@ -188,11 +186,11 @@ static class StaffTests
         g.PourIn();
         check(f.hopper+f.hand.count==100 && f.Valid(),"Pełna taczka wsypuje się do leja bez strat");
         while(!g.Maxed(Farm.Pail)) if((f.cash=Farm.MaxCash)>0 && !g.Improve(Farm.Pail)) throw new Exception("Zbiornik");
-        check(f.PailLimit==1200 && f.Valid(),"Największy odkurzacz mieści 1200 sztuk");
+        check(f.PailLimit==4000 && f.Valid(),"Największa przyczepa traktora mieści 4000 sztuk");
     }
     static void Yard(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm {plots=Goods.Bare(),land=6,cash=100}.Bucket();
+        var f=new Farm {plots=Goods.Bare(),land=24,cash=100}.Bucket();
         f.owns[Farm.Drone]=true;
         var g=new Business(f,rules);
         // One by the path to the stall, one inside the garage.
@@ -205,7 +203,7 @@ static class StaffTests
     }
     static void Advice(Rules rules, Action<bool,string> check)
     {
-        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=6,cash=5000,mission=Campaign.Count}.Bucket();
+        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=24,cash=5000,mission=Campaign.Count}.Bucket();
         for(int i=0;i<Farm.Machines;i++) f.owns[i]=true;
         f.owns[Farm.Boots]=true;
         var g=new Business(f,rules);
@@ -222,7 +220,6 @@ static class StaffTests
     static void FillStore(Farm f)
     {
         f.rawStock=new Batch(f.CellarLimit,90);
-        f.Identify(ref f.rawStock);
     }
 
     static void OldSave(Action<bool,string> check)
@@ -231,7 +228,6 @@ static class StaffTests
         var old=new Farm {plots=Goods.Bare(),version=12,workshop=true,steps=6,cash=321,land=12,sold=80,order=2,mission=30};
         old.owns[0]=old.owns[Farm.Driver]=old.owns[64]=true;
         old.hand=new Batch(20,80);
-        old.Identify(ref old.hand);
         var doc=JsonSerializer.SerializeToNode(old,Options).AsObject();
         foreach(string name in new[]{"posts","shifts","tasksDone","wagesToday"}) doc.Remove(name);
         foreach(string name in new[]{"owns","extra","disabled"}) while(doc[name].AsArray().Count>65) doc[name].AsArray().RemoveAt(65);

@@ -35,10 +35,10 @@ namespace Potato
             RefreshTips();
         }
         // Bought under Q and not at some place on the farm.
-        static bool InTree(Mission m) => m.goal!=Goal.Land && m.goal!=Goal.Workshop && m.goal!=Goal.Station;
+        static bool InTree(Mission m) => m.goal!=Goal.Land && m.goal!=Goal.Field && m.goal!=Goal.Workshop && m.goal!=Goal.Station;
         bool GoalAffordable => goalNow!=null && goalNow.Paid && !f.Done(goalNow) && f.cash>=game.PriceOf(goalNow);
 
-        static int MissionKey(Mission m) => m==null?-1:m.goal==Goal.Land?LandCard:m.goal==Goal.Buy?m.id:
+        int MissionKey(Mission m) => m==null?-1:m.goal==Goal.Land?LandCard:m.goal==Goal.Field?game.CheapestField<0?-1:FirstField+game.CheapestField:m.goal==Goal.Buy?m.id:
             m.goal==Goal.Raise?FirstLevel+m.id:m.goal==Goal.Recipe?FirstFlavor+m.id:-1;
         bool IsGoal(int key) => goalNow!=null && !f.Done(goalNow) &&
             (goalNow.goal==Goal.Station || goalNow.goal==Goal.Workshop?key==f.steps:
@@ -49,7 +49,8 @@ namespace Potato
             {
                 case Goal.Dig: return (int)Icon.Raw;
                 case Goal.SellRaw: return (int)Icon.Coin;
-                case Goal.Feed: return FeedIcon;
+                case Goal.Plant: return FirstLevel+Farm.Compost;
+                case Goal.Field: return LandCard;
                 case Goal.SellPacks: return (int)Icon.Packed;
                 case Goal.Goods: return (int)Icon.Washed;
                 case Goal.Workshop: return 0;
@@ -67,7 +68,8 @@ namespace Potato
             {
                 case Goal.Dig: return "Zbierz pierwsze ziemniaki";
                 case Goal.SellRaw: return L("Sprzedaj ")+m.amount+L(" ziemniaków");
-                case Goal.Feed: return "Obsadź puste miejsce";
+                case Goal.Plant: return "Posadź nowe ziemniaki";
+                case Goal.Field: return L("Pole na poziomie ")+m.amount;
                 case Goal.Land: return m.amount==f.Fields+1?"Kup następne wielkie pole":L("Miej ")+L(Effect(LandCard,m.amount));
                 case Goal.Buy: return m.id==Farm.Pail?L("Kup: ")+L(GearName(m.amount)):m.amount==1?L("Kup: ")+L(rules.machines[m.id].label):L(rules.machines[m.id].label)+L(", poziom ")+m.amount;
                 case Goal.Raise: return L(rules.levels[m.id].label)+L(", poziom ")+m.amount;

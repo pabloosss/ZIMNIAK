@@ -38,28 +38,30 @@ namespace Potato
         }
     }
 
-    public enum Soil { Grass, Dug, Planted, Wet, Ripe }
+    public enum Soil { Empty, Growing, Ripe }
     public enum Stage { Raw, Washed, Peeled, Sliced, Fried, Salted, Packed }
 
     [Serializable] public class Plot
     {
         public Soil soil;
         public float growth;
-        public bool enriched, golden;     // A golden bed gives twice the crop.
+        public bool golden;               // A golden bed gives twice the crop.
         public bool lucky;                // Golden by luck. On golden soil this makes it three times the crop.
         public int picked;                // Potatoes already taken from a ripe patch.
-        public void Clear() { soil = Soil.Grass; growth = 0; picked = 0; enriched = golden = lucky = false; }
+        public int cut;                   // Its bare quarters, one bit for each.
+        public void Clear() { soil = Soil.Empty; growth = 0; picked = cut = 0; golden = lucky = false; }
     }
 
     // An empty batch has count == 0. Value semantics allow atomic hand-offs.
     [Serializable] public struct Batch
     {
         public int count, quality, done, flavor;
-        public Tuber[] items;
+        public int sum;                   // Of the grades of raw potatoes, so that sharing a load never changes its worth.
+        public Tuber[] items;             // Read only by the migration.
         public Stage stage;
         public bool Empty => count == 0;
         public Batch(int size, int grade = 90, Stage step = Stage.Raw)
-        { count = size; quality = grade; stage = step; done=0; flavor=0; items=null; }
+        { count = size; quality = grade; stage = step; done=0; flavor=0; items=null; sum=step==Stage.Raw?size*grade:0; }
     }
 
     [Serializable] public class Slot
@@ -110,7 +112,7 @@ namespace Potato
             return Map.Inside(playerX,playerZ,3) && Math.Abs(pitch)<=90 &&
                 Map.Inside(workerX,workerZ,3) && Map.Inside(bucketX,bucketZ,3) &&
                 day > 0 && time >= 0 && time < Day &&
-                Array.TrueForAll(plots, p => p != null && (int)p.soil >= 0 && (int)p.soil <= 4 && p.growth>=0 && p.growth<=1) &&
+                Array.TrueForAll(plots, p => p != null && p.soil >= Soil.Empty && p.soil <= Soil.Ripe && p.growth>=0 && p.growth<=1) &&
                 ValidBatch(hand,PailLimit) && ValidBatch(crate) && ValidBatch(workerLoad,BarrowLimit) && BarrowsValid() && ValidBatch(rack);
         }
         static bool ValidBatch(Batch b, int limit = Capacity) => b.flavor >= 0 && b.flavor < FlavorCount &&

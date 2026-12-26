@@ -7,10 +7,10 @@ namespace Potato
         // Washed potatoes were stored apart up to format 10.
         public Batch rawStock, washedStock;
         public int CellarCount => rawStock.count;
-        public const int CellarStep=400;
-        public int CellarLimit => CellarStep*(1+Rank(Silo));
+        static readonly int[] cellar={1000,2000,3500,6000,9500,14000,21000,30000,40000};
+        public static int CellarAt(int rank) => cellar[Math.Max(0,Math.Min(rank,cellar.Length-1))];
+        public int CellarLimit => CellarAt(Rank(Silo));
 
-        // Use the same ID set as the rest of the save, including loose tubers.
         bool CellarValid(Func<Batch, bool> inspect) =>
             rawStock.count >= 0 && rawStock.count <= CellarLimit && rawStock.done == 0 && rawStock.stage == Stage.Raw &&
             rawStock.quality >= 0 && rawStock.quality <= 100 && inspect(rawStock) && washedStock.Empty;
@@ -52,7 +52,7 @@ namespace Potato
         {
             int count = PreviewWithdrawal(single);
             if (count == 0) return 0;
-            if (single) f.grip = Extract(ref f.rawStock, f.rawStock.count - 1);
+            if (single) f.grip = Extract(ref f.rawStock);
             else Pour(ref f.rawStock, ref f.hand, count);
             return count;
         }
@@ -69,24 +69,12 @@ namespace Potato
 
         public bool CanStoreCrop(int count) => count > 0 && count <= f.CellarLimit - f.CellarCount;
 
-        // Keep the remaining prefix in place. Splitting once avoids repeated array
-        // copies for each potato, and StackOf recalculates both grades from the IDs.
-        void Pour(ref Batch source, ref Batch target, int count)
+        // Moves a part of a load of raw potatoes with its share of the grades.
+        static void Pour(ref Batch source, ref Batch target, int count)
         {
-            if (count == source.count || count == 1)
-            {
-                Move(ref source, ref target, count == 1);
-                return;
-            }
-            f.Identify(ref source);
-            f.Identify(ref target);
-            var remaining = new Tuber[source.count - count];
-            var combined = new Tuber[target.count + count];
-            Array.Copy(source.items, remaining, remaining.Length);
-            if (!target.Empty) Array.Copy(target.items, combined, target.count);
-            Array.Copy(source.items, remaining.Length, combined, target.count, count);
-            source = StackOf(remaining);
-            target = StackOf(combined);
+            int sum = count == source.count ? source.sum : (int)((long)source.sum * count / source.count);
+            target = RawBatch(target.count + count, target.sum + sum);
+            source = count == source.count ? default : RawBatch(source.count - count, source.sum - sum);
         }
     }
 }

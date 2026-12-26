@@ -109,7 +109,7 @@ namespace Potato
             burst=0;
             grab=0;
             ChanceTime=ChanceLeft=kind==Chance.Giant?60:kind==Chance.Rush?35:45;
-            ChancePrize=kind==Chance.Rush?0:(int)Math.Min(Farm.MaxCash/100,Math.Round(4+f.land+pace*(kind==Chance.Giant?22:16)));
+            ChancePrize=kind==Chance.Rush?0:(int)Math.Min(Farm.MaxCash/100,Math.Round(4+6*f.Fields+pace*(kind==Chance.Giant?22:16)));
             Spot=kind==Chance.Giant || kind==Chance.Mole?f.Fields>=2 && Dice(2)==0?Dice(Map.Places.Length):-1:-1;
             if(Spot>=0) ChancePrize=(int)Math.Min(Farm.MaxCash/100,ChancePrize*FarPrize);
             Hide(6,14);
@@ -130,7 +130,7 @@ namespace Potato
             float best=float.MaxValue, bx=ChanceX, bz=ChanceZ;
             for(int n=0;n<40;n++)
             {
-                float x=Roll(Map.FarmWest+5,Map.FarmEast-2), z=Roll(South+.8f,-1.7f);
+                float x=Roll(West+2,East-2), z=Roll(South+.8f,-1.7f);
                 if(!Open(x,z)) continue;
                 float d=(float)Math.Sqrt((x-f.playerX)*(x-f.playerX)+(z-f.playerZ)*(z-f.playerZ));
                 float miss=d<near?near-d:d>far?d-far:0;
@@ -141,7 +141,10 @@ namespace Potato
             ChanceX=bx; ChanceZ=bz;
         }
         // The southern edge of the land that the player already uses.
-        float South => FieldLayout.Centre(f.Fields-1)-FieldLayout.FieldDepth/2-1.2f;
+        float South => FieldLayout.South(f.Fields)-1.1f;
+        // The sides of the fields that the player already has.
+        float West => f.Fields>5?Map.FarmWest:-29.5f;
+        float East => f.Fields>4?Map.FarmEast:36;
         const float Yard=-9.2f;
         bool Open(float x,float z)
         {
@@ -149,7 +152,7 @@ namespace Potato
             if(z>Yard && x>5.4f) return false;
             // So does the crop chest, on the other side.
             if(z>-5.2f && x<-4.6f) return false;
-            for(int i=0;i<f.Fields;i++) if(FieldLayout.Inside(i,x,z)>-.35f) return false;
+            if(FieldLayout.At(x,z,.35f,f.Fields)>=0) return false;
             for(int i=0;i<f.Fields;i++)
                 if(Math.Abs(x-LaneLayout.BasketX(i))<.8f && Math.Abs(z-LaneLayout.BasketZ(i))<.8f) return false;
             return true;
@@ -163,7 +166,7 @@ namespace Potato
             float turn=(wish-ChanceTurn+9*(float)Math.PI)%(2*(float)Math.PI)-(float)Math.PI;
             ChanceTurn+=Math.Max(-5*dt,Math.Min(5*dt,turn));
             float x=ChanceX+(float)Math.Sin(ChanceTurn)*speed*dt, z=ChanceZ+(float)Math.Cos(ChanceTurn)*speed*dt;
-            float east=z>Yard?5.6f:Map.FarmEast-1.6f, west=z>Yard?-6.4f:Map.FarmWest+1.6f;
+            float east=z>Yard?5.6f:East-1.6f, west=z>Yard?-6.4f:West+1.6f;
             if(x<west || x>east || z<South || z>-1.5f)
             {
                 // At the edge he turns back towards the middle.

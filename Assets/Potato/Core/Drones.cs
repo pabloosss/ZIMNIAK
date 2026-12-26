@@ -20,7 +20,7 @@ namespace Potato
         public int CargoLoad => CargoAt(Rank(Cargo));
         public int CargoAt(int level) => Scaled(3*level);
         // Metres per second.
-        public float DroneSpeed => Math.Min(22,5*DroneRate);
+        public float DroneSpeed => Math.Min(24,8*DroneRate);
         public int DroneCrop { get { int sum=0; foreach(int n in droneBag) sum+=n; return sum; } }
         // More collectors may leave more potatoes on the ground at once.
         public int LooseLimit => 2*Capacity+10*Collectors;
@@ -55,7 +55,7 @@ namespace Potato
         internal readonly System.Collections.Generic.List<Grab> grabs=new System.Collections.Generic.List<Grab>();
         internal readonly int[] droneDrop=new int[Farm.MaxCollectors], droneDropped=new int[Farm.MaxCollectors];
         internal const int ToStore=-1, ToStall=-2;
-        const float GrabReach=1.5f, NextStop=5, GrabTime=.4f, DropTime=.25f;
+        const float GrabReach=2.2f, NextStop=10, GrabTime=.4f, DropTime=.25f;
         internal int cargoSlot=-1, cargoLot=-1;
         public int CargoFlights { get; private set; }
 

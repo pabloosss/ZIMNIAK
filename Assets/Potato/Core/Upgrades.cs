@@ -78,7 +78,7 @@ namespace Potato
         internal int PriceAt(int id,int rank)
         {
             var d=rules.machines[id];
-            return (int)Math.Min(Farm.MaxCash,Math.Round(d.cost*Math.Pow(d.growth,rank)));
+            return Farm.PriceOn(d.cost,d.growth,d.max,rank);
         }
         public bool Improve(int id)
         {

@@ -8,7 +8,7 @@ static class DispatchTests
     {
         var options = new JsonSerializerOptions { IncludeFields = true, IgnoreReadOnlyProperties = true };
         string Save(Farm farm) => JsonSerializer.Serialize(farm, options);
-        var f = new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=6,cash=22, income=12, sold=16, day=3, carrying=false }.Bucket();
+        var f = new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=24,cash=22, income=12, sold=16, day=3, carrying=false }.Bucket();
         var b = new Business(f, rules);
         f.hand = new Batch(2,90,Stage.Packed);
         f.grip = new Tuber { id=f.nextId++, grade=94 };

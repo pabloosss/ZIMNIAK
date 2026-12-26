@@ -49,6 +49,7 @@ namespace Potato
             scene=new GameObject("Gospodarstwo").transform;
             scene.SetParent(transform,false);
             f=state; game=new Business(f,rules);
+            f.riding=false;
             HoldVacuum();
             yard=new Yard(scene,game,paint,cratePrefab);
             ShowPicture();
@@ -251,6 +252,11 @@ namespace Potato
                 case Kind.Gate: case Kind.Station:
                     if(Dear(game.StationCost) || t.kind==Kind.Station && t.index>f.steps) return false;
                     return BuyStation();
+                case Kind.Field: return BuyHere(FirstField+t.index);
+                case Kind.Tractor:
+                    if(!f.HasTractor) return false;
+                    Mount();
+                    return false;
                 case Kind.Land:
                     if(Dear(game.LandCost) || !game.BuyLand()) return false;
                     sound.Fanfare();

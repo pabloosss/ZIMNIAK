@@ -4,8 +4,8 @@ namespace Potato
 {
     public sealed partial class Farm
     {
-        public const string GameVersion="0.17.0";
-        public const int SaveVersion=26;
+        public const string GameVersion="0.18.0";
+        public const int SaveVersion=27;
         // Up to format 19 goods stood in three crates on a shelf. Read only by the migration.
         public Batch[] bins=Array.Empty<Batch>(), transferQueue=Array.Empty<Batch>();
         // Versions 1-5 stored alternating A/B bins as rack, crate and shelves.
@@ -34,14 +34,13 @@ namespace Potato
                 foreach(var b in list ?? Array.Empty<Batch>())
                 {
                     if(b.Empty) continue;
-                    if(!ValidBatch(b,int.MaxValue) || b.stage==Stage.Raw && b.items?.Length!=b.count) return false;
                     var lot=b;
+                    if(!ValidBatch(b,int.MaxValue) || !Flatten(ref lot)) return false;
                     if(lot.stage==Stage.Raw)
                     {
-                        var fits=new Tuber[Math.Max(0,Math.Min(lot.count,CellarLimit-CellarCount))];
-                        Array.Copy(lot.items,fits,fits.Length);
-                        if(fits.Length>0) rawStock=Joined(rawStock,fits);
-                        lot.count-=fits.Length;
+                        int fits=Math.Max(0,Math.Min(lot.count,CellarLimit-CellarCount)), part=(int)((long)lot.sum*fits/lot.count);
+                        if(!AddCrop(ref rawStock,fits,part)) return false;
+                        lot.count-=fits;
                     }
                     int stored=workshop?Math.Max(0,Math.Min(lot.count,DepotFree)):0;
                     if(stored>0) Store((int)lot.stage,lot.flavor,stored,stored*lot.quality);
@@ -50,14 +49,15 @@ namespace Potato
             bins=transferQueue=Array.Empty<Batch>();
             return true;
         }
-        internal static Batch Joined(Batch a,Tuber[] more)
+        // Puts so many raw potatoes with this sum of grades on top of a lot from an old save.
+        static bool AddCrop(ref Batch lot,int count,int sum)
         {
-            var all=new Tuber[a.count+more.Length];
-            if(!a.Empty) a.items.CopyTo(all,0);
-            more.CopyTo(all,a.count);
-            int sum=0;
-            foreach(var t in all) sum+=t.grade;
-            return new Batch(all.Length,sum/all.Length) {items=all};
+            if(!Flatten(ref lot)) return false;
+            if(count==0) return true;
+            sum+=lot.sum;
+            count+=lot.count;
+            lot=new Batch(count,sum/count) {sum=sum};
+            return true;
         }
     }
 
@@ -74,60 +74,31 @@ namespace Potato
         {
             if (single)
             {
-                Append(ref target, Extract(ref source, source.count - 1));
+                Append(ref target, Extract(ref source));
                 return;
             }
-            f.Identify(ref source);
             if (target.Empty)
             {
                 Transfer(ref source, ref target);
                 return;
             }
-            if (source.stage != Stage.Raw)
-            {
-                AddPacks(ref target, source);
-                source = default;
-                return;
-            }
-            f.Identify(ref target);
-            var merged = new Tuber[target.count + source.count];
-            Array.Copy(target.items, merged, target.count);
-            Array.Copy(source.items, 0, merged, target.count, source.count);
-            target = StackOf(merged);
+            if (source.stage != Stage.Raw) AddPacks(ref target, source);
+            else target = RawBatch(target.count + source.count, target.sum + source.sum);
             source = default;
         }
 
-        // Derive the grade from individual tubers. Averaging already rounded batch
-        // scores would change the price after repeatedly splitting and combining.
-        static Batch StackOf(Tuber[] items)
-        {
-            int sum = 0;
-            foreach (Tuber t in items) sum += t.grade;
-            return new Batch(items.Length, sum / items.Length, items[0].stage) { items = items };
-        }
+        // The grade follows from the sum. Averaging already rounded loads would change the price after
+        // repeatedly splitting and combining.
+        static Batch RawBatch(int count, int sum) => new Batch(count, sum / count) { sum = sum };
 
-        void Append(ref Batch target, Tuber item)
-        {
-            f.Identify(ref target);
-            var items = new Tuber[target.count + 1];
-            if (!target.Empty) Array.Copy(target.items, items, target.count);
-            items[target.count] = item;
-            target = StackOf(items);
-        }
+        static void Append(ref Batch target, Tuber item) => target = RawBatch(target.count + 1, target.sum + item.grade);
 
-        Tuber Extract(ref Batch source, int index)
+        // One potato out of a load. It gets a number of its own again.
+        Tuber Extract(ref Batch source)
         {
-            f.Identify(ref source);
-            Tuber picked = source.items[index];
-            if (source.count == 1) source = default;
-            else
-            {
-                var other = new Tuber[source.count - 1];
-                Array.Copy(source.items, other, index);
-                Array.Copy(source.items, index + 1, other, index, other.Length - index);
-                source = StackOf(other);
-            }
-            return picked;
+            int grade = source.quality;
+            source = source.count == 1 ? default : RawBatch(source.count - 1, source.sum - grade);
+            return new Tuber { id = f.nextId++, grade = grade, stage = Stage.Raw };
         }
     }
 }

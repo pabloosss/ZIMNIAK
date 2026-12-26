@@ -20,7 +20,7 @@ namespace Potato
         };
         static readonly (string title,string text)[] stops=
         {
-            ("Twoje pole","Jedno, ale wielkie. Miejsca wystarczy na dwanaście takich."),
+            ("Twoje pole","Jedno, ale wielkie. Miejsca wystarczy na dwadzieścia takich."),
             ("Skup","Tu sprzedasz surowe ziemniaki, a później coraz droższy towar z taśmy."),
             ("Garaż dziadka","Za bramą czeka pusta taśma. Kupisz myjkę, obieraczkę, krajalnicę… aż do paczek chipsów.")
         };
