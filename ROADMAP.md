@@ -321,7 +321,9 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 
 - [x] Testy zasad gry, w tym zamiany tekstów i tłumaczenia danych. Kompilacja z bibliotekami Unity.
 - [x] Ekrany po angielsku, zmiana klawiszy i kilkanaście minut gry prawdziwym sterowaniem w silniku zastępczym.
-- [ ] Pobranie Unity Localization i utworzenie tabeli w edytorze.
+- [x] Unity pobiera Unity Localization (konsola Pawła).
+- [x] 0.15.1: skrypt tabeli widzi część gry z językiem, a materiał Oak ma nazwę zgodną z plikiem.
+- [ ] Utworzenie tabeli tekstów w edytorze.
 - [ ] Tryby ekranu, limit klatek, jasność i głośności w Unity.
 - [ ] Zbudowana gra na Windows po angielsku.
 
