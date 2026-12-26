@@ -6,7 +6,7 @@ namespace Potato
     {
         // IDs are append-only. The first nine belong to the original catalog.
         public const int Silo=11, Rake=13,
-            Triple=14, Intake=15, Courier=17, EquipmentCount=79;
+            Triple=14, Intake=15, Courier=17, EquipmentCount=80;
         public const int FirstModule=18;
         // Purchases withdrawn in 0.1.9 and their last prices, refunded once on migration.
         // Fields are now sold bed by bed, so their entries only mark the ID as taken.
@@ -64,6 +64,8 @@ namespace Potato
             switch(id)
             {
                 case Farm.Tools: case Farm.Bell: if(!f.HasFarmers) return "Rolnik"; break;
+                // A second belt comes with motors, so the first one has to run by itself too.
+                case Farm.Belts: for(int i=0;i<Farm.Machines;i++) if(!f.owns[i]) return Words.L("Silnik: ")+Words.L(rules.recipes[i].station); break;
                 // Another field on the belt makes sense only when there is one.
                 case Farm.Lane: if(f.owns[id] && !Maxed(id) && f.Linked>=f.Fields) return Words.L("Pole ")+(f.Linked+1); break;
             }

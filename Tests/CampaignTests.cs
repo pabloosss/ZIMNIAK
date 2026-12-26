@@ -69,7 +69,7 @@ static class CampaignTests
                     case Goal.Star: f.stars=1; break;
                     case Goal.Contract:
                         b.TickContracts();
-                        f.Put(new Batch(20,90,Stage.Packed));
+                        f.Put(new Batch(f.contracts[0].size-f.contracts[0].done,90,Stage.Packed));
                         ok=b.ShipContract(0);
                         f.Clear();
                         break;

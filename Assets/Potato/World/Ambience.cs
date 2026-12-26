@@ -8,7 +8,7 @@ namespace Potato
     {
         readonly Transform[] smoke=new Transform[20], butterflies=new Transform[9], birds=new Transform[7],
             fireflies=new Transform[28], drifting=new Transform[12], ducks=new Transform[4];
-        static readonly Vector3 Chimney=new Vector3(30.5f,6.35f,14.2f), PondAt=new Vector3(32,0,-15);
+        static readonly Vector3 Chimney=new Vector3(30.5f,6.35f,14.2f), PondAt=new Vector3(Map.PondX,0,Map.PondZ);
 
         void BuildAmbience()
         {
@@ -99,13 +99,13 @@ namespace Potato
                 SetVisible(fireflies[i],dark);
                 if(!dark) continue;
                 float a=t*.21f+i*1.37f;
-                fireflies[i].position=new Vector3(-9+(i*7.31f)%28f+Mathf.Sin(a*1.9f)*.8f,.65f+.5f*Mathf.Sin(a*2.3f+i),Map.South+1+(i*7.17f)%64+Mathf.Cos(a*1.4f)*.8f);
+                fireflies[i].position=new Vector3(-24+(i*7.31f)%60f+Mathf.Sin(a*1.9f)*.8f,.65f+.5f*Mathf.Sin(a*2.3f+i),Map.South+1+(i*9.17f)%98+Mathf.Cos(a*1.4f)*.8f);
                 fireflies[i].localScale=Vector3.one*(.045f*Mathf.Max(0,Mathf.Sin(t*1.7f+i*2.4f)));
             }
             for(int i=0;i<drifting.Length;i++)
             {
                 float k=Mathf.Repeat(t*.085f+i*.391f,1);
-                drifting[i].position=new Vector3(Map.West-3.6f+(i%4)*.9f+k*2.6f+.3f*Mathf.Sin(k*9+i),2.6f*(1-k)+.02f,-1.5f-i*3.7f+.25f*Mathf.Cos(k*8));
+                drifting[i].position=new Vector3(OrchardX-3+(i%4)*.9f+k*2.6f+.3f*Mathf.Sin(k*9+i),2.6f*(1-k)+.02f,-1.5f-i*3.7f+.25f*Mathf.Cos(k*8));
                 drifting[i].rotation=Quaternion.Euler(200*k+i*40,310*k,130*k);
                 drifting[i].localScale=new Vector3(.07f,.006f,.045f)*Mathf.Min(1,(1-k)*8);
             }

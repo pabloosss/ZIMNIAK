@@ -4,10 +4,10 @@ using static Potato.Models;
 
 namespace Potato
 {
-    // The driver's van, its parking place, the gate in the eastern fence and the road to the town.
+    // The driver's van, its parking place, the gate in the northern fence and the road to the town.
     public sealed partial class Yard
     {
-        const float TrackZ=.6f, TrackX=22.4f, GateNorth=2.2f, GateSouth=-1f;
+        const float TrackZ=.6f, TrackX=22.4f, GateWest=TrackX-1.6f, GateEast=TrackX+1.6f;
         public Target truck;
         public Vector3 TruckSpot => parking;
         static readonly Vector3 parking=new Vector3(12.2f,0,TrackZ);
@@ -133,11 +133,12 @@ namespace Potato
             BagPicture(vanSign,-.62f,1.36f,-.04f,.46f,Red);
             vanText=m.Sign(vanSign,"",.2f,1.35f,-.05f,.27f);
 
-            gateLeaf=m.Group(root,"Brama wjazdowa",new Vector3(Map.East,0,GateSouth));
+            gateLeaf=m.Group(root,"Brama wjazdowa",new Vector3(GateEast,0,Map.North));
             for(int h=0;h<3;h++) m.Box(gateLeaf,0,.35f+h*.34f,1.6f,.08f,.13f,3.06f,h==1?Milk:Oak);
             for(int j=0;j<2;j++) m.Box(gateLeaf,0,.69f,.12f+j*2.96f,.1f,.9f,.1f,Wood);
             m.Box(gateLeaf,.02f,.69f,1.6f,.06f,.1f,3.1f,Milk).localEulerAngles=Vector3.right*13;
             m.Weld(gateLeaf);
+            gateLeaf.localRotation=Quaternion.Euler(0,-90,0);
             VanView(0);
         }
 
@@ -174,12 +175,12 @@ namespace Potato
                 van.rotation=Quaternion.LookRotation(ahead);
                 driver.localScale=new Vector3(1,1+.03f*Mathf.Sin(Time.time*2.4f),1);
             }
-            bool near=!home && visible && Mathf.Abs(at.x-Map.East)<4.2f && at.z<4;
+            bool near=!home && visible && Mathf.Abs(at.z-Map.North)<6;
             float swing=Mathf.MoveTowards(gateSwing,near?1:0,dt*2.2f);
             if(swing!=gateSwing || dt==0)
             {
                 gateSwing=swing;
-                gateLeaf.localRotation=Quaternion.Euler(0,Mathf.SmoothStep(0,1,swing)*95,0);
+                gateLeaf.localRotation=Quaternion.Euler(0,Mathf.SmoothStep(0,1,swing)*95-90,0);
             }
             if(!owned) return;
             int crates=f.TruckCount==0?0:Mathf.Clamp(Mathf.CeilToInt((float)load.Length*f.TruckCount/f.TruckLoad),1,load.Length);

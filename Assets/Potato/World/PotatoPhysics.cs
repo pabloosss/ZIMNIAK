@@ -132,10 +132,10 @@ namespace Potato
                 if(CatchHopper(p,v,ref a)) continue;
                 if(CatchBasket(p,v,ref a)) continue;
                 if(CatchDepot(p,v,ref a)) continue;
-                if(!Map.Inside(a.x,a.z,-.14f) || a.z>7.72f || a.y<-.3f || a.y>7f)
+                if(!Map.Inside(a.x,a.z,-.14f) || a.y<-.3f || a.y>7f)
                 {
                     // A throw over the fence returns to the accessible path.
-                    a=new Vector3(Mathf.Clamp(a.x,Map.West+3,a.z<-5?Map.East-2:6),.48f,Mathf.Clamp(a.z,Map.South+1.72f,2));
+                    a=new Vector3(Mathf.Clamp(a.x,Map.West+3,Map.East-2),.48f,Mathf.Clamp(a.z,Map.South+1.72f,Map.North-1.72f));
                     v.body.position=a;
                     v.body.linearVelocity=Vector3.zero;
                     v.body.angularVelocity=Vector3.zero;

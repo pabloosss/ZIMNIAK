@@ -17,8 +17,8 @@ namespace Potato
         public Contract[] contracts=Array.ConvertAll(new int[ContractCount],_ => new Contract());
         public int contractSeed, contractsDone;
 
-        // Deliveries stop growing at 60 packets, before the bonus for larger offers.
-        internal int ContractSize(int slot) => (6+2*Math.Min(contractsDone,27))*(2+slot)/2;
+        // Deliveries stop growing after 27 of them. From then on only the line makes them larger.
+        internal int ContractSize(int slot) => Scaled((6+2*Math.Min(contractsDone,27))*(2+slot)/2);
         // Larger offers and every level of the town's trust add a tenth to the price.
         public double ContractFactor(int slot) => 1.4+.1*slot+.1*Rank(Fame);
 
@@ -26,7 +26,7 @@ namespace Potato
         {
             if(contracts?.Length!=ContractCount || contractSeed<0 || contractsDone<0) return false;
             return Array.TrueForAll(contracts,c => c!=null && (c.size==0?c.done==0:
-                FullLine && c.size>0 && c.size<=1000 && c.done>=0 && c.done<c.size && c.client>=0 && c.client<Clients.Length));
+                FullLine && c.size>0 && c.size<=1000000 && c.done>=0 && c.done<c.size && c.client>=0 && c.client<Clients.Length));
         }
     }
 

@@ -53,7 +53,8 @@ namespace Potato
         public bool Upgrade()
         {
             if(version==SaveVersion) return Valid();
-            if(version>=1 && version<21) { WidenCatalog(); WidenStaff(); WidenLand(); }
+            if(version>=1) WidenCatalog();
+            if(version>=1 && version<21) { WidenStaff(); WidenLand(); }
             if(version>=11 && version<SaveVersion) return UpgradeCampaign();
             if(version==10) return UpgradeLine();
             if(version==9) return UpgradeLine();
@@ -167,10 +168,10 @@ namespace Potato
         }
         // Up to format 9 the catalog had 54 entries and a single collecting drone.
         // Format 10 had 61 of them, format 11 had 62, format 12 had 65 and formats 13 and 14 had 70,
-        // formats 15 and 16 had 71, format 17 had 72 and formats 18 to 20 had 75.
+        // formats 15 and 16 had 71, format 17 had 72, formats 18 to 20 had 75 and formats 21 to 24 had 79.
         void WidenCatalog()
         {
-            bool Old<T>(T[] list) => list?.Length==54 || list?.Length==61 || list?.Length==62 || list?.Length==65 || list?.Length==70 || list?.Length==71 || list?.Length==72 || list?.Length==75;
+            bool Old<T>(T[] list) => list?.Length==54 || list?.Length==61 || list?.Length==62 || list?.Length==65 || list?.Length==70 || list?.Length==71 || list?.Length==72 || list?.Length==75 || list?.Length==79;
             if(Old(owns)) Array.Resize(ref owns,EquipmentCount);
             if(Old(disabled)) Array.Resize(ref disabled,EquipmentCount);
             if(Old(extra)) Array.Resize(ref extra,EquipmentCount);
@@ -276,13 +277,32 @@ namespace Potato
             }
             if(slowest==float.MaxValue) slowest=FirstMotor;
             double had=row*slowest*(1+.1*levels[Tuning]);
-            while(level<TopLine && (RowAt(level)<row || RowAt(level)*FirstMotor*PaceAt(level)<had)) level++;
+            while(level<TopLine && (SingleRow(level)<row || SingleRow(level)*FirstMotor*PaceAt(level)<had)) level++;
             levels[Tuning]=steps>0?level:0;
             owns[OldWidth]=disabled[OldWidth]=false;
             extra[OldWidth]=0;
             for(int i=OldLand*Patches;i<land;i++) if(plots[i].soil>=Soil.Planted) plots[i].golden=true;
         }
         const int TopLine=18;
+        // Up to format 24 there was a single belt, and each level of the line gave two fifths more. The same
+        // strength now comes from more belts. Nobody loses speed: the belts that make up for it come free.
+        static int SingleRow(int level) => (int)Math.Round(2*Math.Pow(1.4,level));
+        void ShareBelts()
+        {
+            if(version>24) return;
+            int had=SingleRow(levels[Tuning]), belts=1;
+            if(FullLine && Array.TrueForAll(new[]{0,1,2,3,4,5},i => owns[i]))
+                while(belts<MaxBelts && RowAt(levels[Tuning])*belts<had) belts++;
+            if(belts>1) { owns[Belts]=true; extra[Belts]=belts-2; }
+            while(levels[Tuning]<TopLine && RowSize<had) levels[Tuning]++;
+            if(hopper>HopperLimit) { hopperGrades=(int)((long)hopperGrades*HopperLimit/hopper); hopper=HopperLimit; }
+            for(int i=0;i<line.Count;i++) { var row=line[i]; row.count=Math.Min(row.count,RowSize); line[i]=row; }
+            // The van carries less at a level than it did. What no longer fits has been sold.
+            if(TruckCount<=TruckLoad) return;
+            cash=(int)Math.Min(MaxCash,cash+truckValue);
+            truckPacks=truckRaw=truckHalf=0;
+            truckValue=0;
+        }
         bool UpgradeCampaign()
         {
             // Up to format 13 the garage came with all six machines.
@@ -297,6 +317,7 @@ namespace Potato
             if(!EmptyShelf()) return false;
             JoinFields();
             JoinLine();
+            ShareBelts();
             version=SaveVersion;
             // New steps were added between the old ones, so find the first one still ahead.
             mission=0;

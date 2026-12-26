@@ -1,5 +1,5 @@
 // Every icon is drawn in a 96 × 96 box. Order here is the order in the sheet, so only append.
-// The first 79 match equipment ids, the next 6 levels, the next 5 flavours, then Icon in Paint.cs.
+// The first 80 match equipment ids, the next 6 levels, the next 5 flavours, then Icon in Paint.cs.
 const O='#3a2216', W=3.6;
 const st=`stroke="${O}" stroke-width="${W}" stroke-linejoin="round" stroke-linecap="round"`;
 const p=(d,f)=>`<path d="${d}" fill="${f}" ${st}/>`;
@@ -221,6 +221,8 @@ const equipment=[
  r(10,10,76,10,4,wood)+l('M48 20V28',O,8)+at(48,54,1,10,p('M-9-28C-6-34 6-34 9-28C22-22 18 4 30 18H-30C-18 4-22-22-9-28Z',gold)+r(-34,16,68,9,4,goldD)+c(0,31,7,dark)+hi('M-11-18C-14-8-13 0-17 9',4))+l('M12 38C6 46 6 56 11 64M84 38C90 46 90 56 85 64',gold,5),
  // 78 thinner slices
  [[18,64,0],[30,57,1],[42,50,2],[54,43,3],[66,36,4]].map(([x,y])=>at(x,y,1,0,`<ellipse rx="9" ry="21" transform="rotate(24)" fill="#ffd766" ${st}/><ellipse rx="4.5" ry="14" transform="rotate(24)" fill="none" stroke="#efae3a" stroke-width="2.6"/>`)).join('')+at(80,28,1,0,l('M0-18V-2',O,2))+at(74,70,.86,0,plus(0,0)),
+ // 79 a hall with several belts
+ p('M8 40L48 14L88 40V86H8Z',red)+f('M12 42L48 19L84 42V48L48 26L12 48Z','#fff',.25)+r(18,44,60,42,3,dark)+[56,68,80].map((y,i)=>r(12+i*2,y-5,72-i*4+4,9,4.5,steel)+[0,1,2,3].map(k=>`<ellipse cx="${24+i*2+k*(16-i)}" cy="${y-6}" rx="5" ry="3.6" fill="#ffd766" stroke="${O}" stroke-width="2"/>`).join('')).join('')+at(82,26,.86,0,plus(0,0)),
 ];
 // salt grains under the shaker
 equipment[4]+=[[22,64],[14,74],[28,78],[18,86],[34,88],[30,66]].map(([x,y])=>`<rect x="${x-3}" y="${y-3}" width="6" height="6" rx="1.5" fill="#fff" stroke="${O}" stroke-width="1.8"/>`).join('');
@@ -311,4 +313,4 @@ const single=[
  at(38,28,.62,-14,potato())+at(60,28,.62,16,potato())+at(49,18,.62,4,potato())+p('M20 32H82L72 62H32Z',teal)+l('M24 36L6 24',O,9)+l('M24 36L6 24',wood,4.5)+l('M38 62L30 84',O,8)+l('M38 62L30 84',wood,4)+c(68,72,15,dark)+c(68,72,6,gold), // Cart
 ];
 module.exports=[...equipment,...levels,...flavors,...single];
-if(equipment.length!==79||levels.length!==6||flavors.length!==5) throw Error('Zła liczba ikon '+equipment.length);
+if(equipment.length!==80||levels.length!==6||flavors.length!==5) throw Error('Zła liczba ikon '+equipment.length);

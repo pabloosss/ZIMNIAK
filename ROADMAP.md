@@ -309,6 +309,25 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 - [ ] W wersji Windows sprawdzić zmianę rozdzielczości, pełny ekran i trzy poziomy grafiki.
 - [ ] Przed wydaniem na Steam ustalić nazwę firmy i produktu w ustawieniach projektu, a zapisy przenieść do nowego folderu.
 
+## 0.16.0 • pięć taśm i większy teren
+
+- [x] Do pięciu taśm z chipsami. Pierwsza powstaje maszyna po maszynie, następne kupuje się w całości, z silnikami.
+- [x] Hala rosnąca do tyłu, z szerokimi przejściami, jednym lejem i jedną skrzynią na towary.
+- [x] Teren ponad dwa razy większy: sad, staw z pomostem, las z polaną, plac za halą.
+- [x] Wielka bulwa i kret także w nowych miejscach, z większą nagrodą. Pięć pamiątek ma nowe kryjówki.
+- [x] Linia słabsza i tańsza, moc dają taśmy. Każde pole po pierwszej godzinie podnosi zarobek o 16–34%, a nie o 3–7%.
+- [x] Ładunki ludzi, kierowcy, drona i umów rosną z produkcją. Złotych ziemniaków jest mniej, a taczki rolników mieszczą złoty plon.
+- [x] Zapis nie psuje się już przy bardzo dużym zarobku. Podwójny plon działa też na złotych polach.
+- [x] Format zapisu 25 z migracją i testem starej farmy.
+
+### Weryfikacja 0.16.0
+
+- [x] Testy zasad gry i kompilacja z bibliotekami Unity.
+- [x] Symulacja tempa: druga taśma około 45. minuty, trzecia około 78., czwarta około 118., pole 12 po 155 minutach.
+- [x] Zakup taśmy, hala i nowe miejsca obejrzane w silniku zastępczym, także po angielsku. Dwanaście minut gry prawdziwym sterowaniem.
+- [ ] Płynność w Unity z pięcioma taśmami i dwunastoma polami: hala dodaje około 900 rysowanych części.
+- [ ] Chodzenie po sadzie, lesie, pomoście i między taśmami w Unity.
+
 ## 0.15.0 • angielski i ustawienia
 
 - [x] Cała gra po polsku i angielsku, razem z tablicami na farmie. Przełącznik w ustawieniach i na ekranie tytułowym, bez ponownego startu.

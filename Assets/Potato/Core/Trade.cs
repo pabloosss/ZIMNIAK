@@ -6,7 +6,7 @@ namespace Potato
     {
         public const int Surplus=42, Premium=44, Pallet=46;
         public const int RawReserve=60, PalletSize=20;
-        public int SurplusLoad => 10*Rank(Surplus);
+        public int SurplusLoad => Scaled(10*Rank(Surplus));
         public int PalletBonus => 10*Rank(Pallet);
         public float surplusTimer;
 

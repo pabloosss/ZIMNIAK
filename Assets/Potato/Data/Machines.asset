@@ -487,3 +487,9 @@ MonoBehaviour:
     seconds: 1
     max: 9
     growth: 4.13
+  - label: "Nowa taśma"
+    description: "Cała taśma z sześcioma maszynami i silnikami. Hala rośnie."
+    cost: 60000
+    seconds: 1
+    max: 4
+    growth: 3.8

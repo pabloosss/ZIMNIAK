@@ -59,6 +59,7 @@ namespace Potato
             new Node(Farm.Slices,FirstLevel+Farm.Tuning,Line,4.05f,-1.75f),
             new Node(Farm.Intake,FirstLevel+Farm.Tuning,Line,2.05f,-2.52f),
             new Node(Farm.Depot,5,Line,5.55f,-1.18f),
+            new Node(Farm.Belts,5,Line,6.75f,-1.35f),
 
             new Node(Farm.Surplus,LandCard,Sales,.75f,1.12f),
             new Node(Farm.Driver,Farm.Surplus,Sales,1.85f,1.3f),

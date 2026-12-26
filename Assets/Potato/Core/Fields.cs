@@ -23,7 +23,7 @@ namespace Potato
         public int YieldFor(bool enriched) => BaseYield+10*((enriched?1:0)+levels[Compost]);
         public static int GradeFor(bool enriched) => Math.Min(100,BaseGrade+(enriched?10:0));
         public float GrowthTime => BaseGrowth/GrowthRate;
-        public int CropSize(int i) => YieldFor(plots[i].enriched)*(plots[i].golden?2:1);
+        public int CropSize(int i) => YieldFor(plots[i].enriched)*(plots[i].golden?GoldenSoil(i) && plots[i].lucky?3:2:1);
         // What still lies on a ripe patch after the player has taken a part of it.
         public int CropLeft(int i) => Math.Max(1,CropSize(i)-plots[i].picked);
 

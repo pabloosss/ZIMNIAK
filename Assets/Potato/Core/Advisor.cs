@@ -80,7 +80,7 @@ namespace Potato
         }
 
         static readonly int[] morePotatoes={Farm.Sprinkler,Farm.Worker,Farm.Olek,Farm.Franek,Farm.Zosia,Farm.Staszek,Farm.Tools,Farm.Golden,Farm.Hives,Farm.Drone},
-            moreFeed={Farm.Bartek,Farm.Intake}, moreSpeed={Farm.Kasia},
+            moreFeed={Farm.Bartek,Farm.Intake}, moreSpeed={Farm.Kasia,Farm.Belts},
             moreSales={Farm.Driver,Farm.Hania,Farm.Depot,Farm.Courier};
         Predicate<Mission> offered;   // What the shop shows. Null means everything.
         Mission NextLevel(int id) => MissingRequirement(id)!="" || Maxed(id)?null:new Mission(0,Goal.Buy,id,f.Rank(id)+1,"");

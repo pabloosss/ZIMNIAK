@@ -58,7 +58,7 @@ static class DriverTests
         // Levels.
         f.cash=100000;
         float slow=g.TripTime;
-        check(g.Improve(Farm.Driver) && f.TruckLoad==30 && f.Rank(Farm.Truck)==1 && Farm.TruckAt(3)==40 && Farm.TruckAt(11)>1000 && Math.Abs(g.TripTime-slow/1.15f)<.001f,"Poziomy zwiększają ładunek i skracają kurs");
+        check(g.Improve(Farm.Driver) && f.TruckLoad==30 && f.Rank(Farm.Truck)==1 && f.TruckAt(3)==40 && f.TruckAt(11)==120 && Math.Abs(g.TripTime-slow/1.15f)<.001f,"Poziomy zwiększają ładunek i skracają kurs");
         f.Put(new Batch(40,90,Stage.Packed));
         Drive(1.2f);
         check(!f.TruckHome && f.truckPacks==30 && f.Stored()==10 && f.Valid(),"Pełne auto rusza od razu, a reszta czeka");

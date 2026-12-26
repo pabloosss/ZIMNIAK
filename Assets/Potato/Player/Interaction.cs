@@ -74,6 +74,7 @@ namespace Potato
                 case Kind.Cellar: return Unlocked(Farm.Silo)?Farm.Silo:-1;
                 case Kind.Hopper: return Unlocked(Farm.Intake)?Farm.Intake:-1;
                 case Kind.Basket: return Unlocked(Farm.Lane)?Farm.Lane:-1;
+                case Kind.Hall: return game.MissingRequirement(Farm.Belts)==""?Farm.Belts:-1;
                 case Kind.Truck: return f.owns[Farm.Driver]?Farm.Driver:-1;
                 default: return -1;
             }

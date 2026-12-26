@@ -35,6 +35,7 @@ namespace Potato
             cargo.Reserve(f.workshop?f.Made:Stage.Washed,5);
             BuildConveyor();
             BuildMachines();
+            BuildHallPlot();
             BuildCellar();
             BuildExtras();
             BuildGate();
@@ -47,7 +48,9 @@ namespace Potato
             m.Merge();
             BuildPaths();
             MakeWorker();
+            builtAt=Time.frameCount;
         }
+        readonly int builtAt;
 
         Target Hit(Kind kind,int i,Vector3 position,Vector3 size,bool trigger=false)
         {
@@ -64,9 +67,10 @@ namespace Potato
             ground.Add(new NavMeshBuildSource {shape=NavMeshBuildSourceShape.Box,
                 transform=Matrix4x4.TRS(center,Quaternion.identity,Vector3.one),size=size,area=area});
         }
-        void Wall(float x,float y,float z,float w,float h,float d)
+        void Wall(float x,float y,float z,float w,float h,float d) => Wall(root,x,y,z,w,h,d);
+        void Wall(Transform parent,float x,float y,float z,float w,float h,float d)
         {
-            var tr=m.Group(root,"Kolizja",new Vector3(x,y,z));
+            var tr=m.Group(parent,"Kolizja",new Vector3(x,y,z));
             tr.gameObject.AddComponent<BoxCollider>().size=new Vector3(w,h,d);
         }
         void BuildPaths()
@@ -75,7 +79,7 @@ namespace Potato
             settings.overrideVoxelSize=true;
             settings.voxelSize=.11f;
             navigation=NavMeshBuilder.BuildNavMeshData(settings,ground,
-                new Bounds(new Vector3((Map.West+Map.East)*.5f,0,Map.MidZ),new Vector3(Map.East-Map.West+4,6,Map.North-Map.South+6)),Vector3.zero,Quaternion.identity);
+                new Bounds(new Vector3((Map.FarmWest+Map.FarmEast)*.5f,0,(Map.South+Map.FarmNorth)*.5f),new Vector3(Map.FarmEast-Map.FarmWest+4,6,Map.FarmNorth-Map.South+6)),Vector3.zero,Quaternion.identity);
             if(navigation) instance=NavMesh.AddNavMeshData(navigation);
         }
         public void Dispose()
@@ -121,6 +125,16 @@ namespace Potato
                 path=Mathf.Max(path,Inside(3.3f,FieldLayout.First+FieldLayout.Step*(.5f-row),31,1.7f));
             path=Mathf.Max(path,Inside(-1.9f,-6.82f,9.4f,1.4f));
             path=Mathf.Max(path,Inside(12.4f,5.2f,7.6f,2.6f));
+            // Around the hall, through the orchard, past the pond and into the forest.
+            const float back=FirstWall+Bay*(Farm.MaxBelts-1);
+            path=Mathf.Max(path,Inside(0,(4+back)*.5f+.4f,17,back-2.4f));
+            path=Mathf.Max(path,Inside(-10.4f,14.5f,2.4f,28));
+            path=Mathf.Max(path,Inside(3,28.2f,28.6f,3));
+            path=Mathf.Max(path,Inside(16.2f,15.4f,1.9f,27));
+            path=Mathf.Max(path,Inside(-17,-3.4f,14,1.7f));
+            path=Mathf.Max(path,Inside(-23.8f,-31,1.8f,58));
+            path=Mathf.Max(path,Inside(22.2f,-11.5f,2.1f,23));
+            path=Mathf.Max(path,ForestPath(x,z));
             return Mathf.Max(path,TrackDepth(x,z));
         }
         // How deep a point lies in bare earth, in metres from the ragged edge of the turf.
@@ -139,7 +153,7 @@ namespace Potato
             .5f*Noise(x*.62f+9,z*.62f)+.38f*Noise(x*.21f+2,z*.21f+6)+.12f*Noise(x*3.1f,z*3.1f);
         // The yard blends into the plain meadow well before the edge of its sheet.
         static float Showing(float x,float z) =>
-            Mathf.Clamp01(Mathf.Max(Mathf.Min(33-Mathf.Abs(x-3),54-Mathf.Abs(z-Map.MidZ))/6,TrackDepth(x,z)*3));
+            Mathf.Clamp01(Mathf.Max(Mathf.Min(SheetX*.5f-2-Mathf.Abs(x-Map.MidX),SheetZ*.5f-2-Mathf.Abs(z-Map.MidZ))/6,TrackDepth(x,z)*3));
         // The colour of the turf at one point, for the blades that grow out of it.
         static Color TurfColor(float x,float z)
         {
@@ -149,10 +163,7 @@ namespace Potato
         void Garage()
         {
             m.Box(set,0,.015f,5.3f,14.8f,.05f,5.2f,"BAA080");
-            m.Box(set,0,1.85f,7.6f,14.8f,3.7f,.2f,Red);
-            Wall(0,2,7.55f,15,4,.3f);
-            for(int i=-18;i<=18;i++)
-                m.Box(set,i*.4f,1.85f,7.47f,.055f,3.7f,.06f,"962F25");
+            BuildHallEnd();
             for(int side=-1;side<=1;side+=2)
             {
                 m.Box(set,7.35f*side,1.85f,5.35f,.2f,3.7f,4.6f,Red);
@@ -168,18 +179,6 @@ namespace Potato
                 {
                     float peak=1.9f-j*.092f;
                     m.Box(set,side*(j+.5f)*.4f,3.42f+.5f*peak,2.82f,.41f,peak,.14f,Red);
-                    // The rear gable used to be open to the sky.
-                    m.Box(set,side*(j+.5f)*.4f,3.42f+.5f*peak,7.6f,.41f,peak,.16f,Red);
-                }
-                for(int j=0;j<3;j++)
-                {
-                    float x=side*(1+j*2);
-                    m.Box(set,x,2.48f,7.3f,1.48f,1.09f,.08f,"70ACBA");
-                    for(int t=-1;t<=1;t++)
-                    {
-                        m.Box(set,x+t*.73f,2.48f,7.21f,.065f,1.13f,.08f,Milk);
-                        m.Box(set,x,2.48f+t*.54f,7.21f,1.5f,.07f,.08f,Milk);
-                    }
                 }
             }
             m.Box(set,0,3.51f,2.72f,14.9f,.22f,.36f,Milk);

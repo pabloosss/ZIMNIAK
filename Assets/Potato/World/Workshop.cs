@@ -75,6 +75,8 @@ namespace Potato
         {
             AnimateDirt(delta);
             if(f.workshop || !lineShown) { lineShown=true; MachinesView(delta); LineView(delta); }
+            viewer=cam.transform.position;
+            HallView(delta);
             LaneMotion(delta);
             StallView(delta);
             BoostsView(delta);

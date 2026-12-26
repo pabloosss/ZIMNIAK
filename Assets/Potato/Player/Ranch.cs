@@ -54,7 +54,7 @@ namespace Potato
             ShowPicture();
             var player=new GameObject("Gracz").transform;
             player.SetParent(scene,false);
-            player.position=new Vector3(Mathf.Clamp(f.playerX,Map.West+.6f,Map.East-.6f),.09f,Mathf.Clamp(f.playerZ,Map.South+.55f,7));
+            player.position=new Vector3(Mathf.Clamp(f.playerX,Map.West+.6f,Map.East-.6f),.09f,Mathf.Clamp(f.playerZ,Map.South+.55f,Map.North-.55f));
             player.gameObject.layer=2; // Ignore Raycast. Keep the controller out of interaction probes.
             body=player.gameObject.AddComponent<CharacterController>();
             body.height=1.8f; body.radius=.31f; body.center=Vector3.up*.92f;

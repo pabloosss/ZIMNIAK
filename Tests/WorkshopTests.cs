@@ -54,7 +54,7 @@ static class WorkshopTests
         for(int q=60;q<=100;q++) better&=f.PackPrice(rules,q)-b.PieceCost-.6>f.RawPrice(rules,q)*1.4;
         check(better,"Chipsy zostawiają więcej z każdego ziemniaka niż sprzedaż na surowo");
 
-        f=new Farm{workshop=true,steps=6,land=6,stars=3,earned=15000};
+        f=new Farm{workshop=true,steps=6,land=6,stars=3,earned=Farm.StarIncome};
         var next=f.Successor();
         check(!next.workshop && next.stars==4 && next.Valid() && Math.Abs(next.RawPrice(rules,90)-1.4)<1e-9,
             "Nowa farma znów zaczyna od ziemniaków, a złote ziemniaki podnoszą ich cenę");

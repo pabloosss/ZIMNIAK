@@ -124,8 +124,8 @@ namespace Potato
                 var wall=m.Group(t,"Kolizja",new Vector3((from+to)*.5f,.6f,z));
                 wall.gameObject.AddComponent<BoxCollider>().size=new Vector3(to-from,1.2f,.2f);
             }
-            for(int j=0;j<4;j++) Run(Mathf.Lerp(Map.West+.2f,1.9f,j/4f),Mathf.Lerp(Map.West+.2f,1.9f,(j+1)/4f));
-            for(int j=0;j<4;j++) Run(Mathf.Lerp(4.7f,Map.East-.2f,j/4f),Mathf.Lerp(4.7f,Map.East-.2f,(j+1)/4f));
+            for(int j=0;j<4;j++) Run(Mathf.Lerp(Map.FarmWest+.2f,1.9f,j/4f),Mathf.Lerp(Map.FarmWest+.2f,1.9f,(j+1)/4f));
+            for(int j=0;j<4;j++) Run(Mathf.Lerp(4.7f,Map.FarmEast-.2f,j/4f),Mathf.Lerp(4.7f,Map.FarmEast-.2f,(j+1)/4f));
             var board=m.Group(t,"Tablica",new Vector3(5.75f,.95f,z+.1f));
             m.Box(board,0,0,0,1.75f,.72f,.06f,Pine);
             m.Box(board,0,.38f,0,1.85f,.07f,.1f,Oak);

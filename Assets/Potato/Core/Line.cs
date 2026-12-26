@@ -33,11 +33,19 @@ namespace Potato
         public float momentum, flow;                      // Speed gained by an unbroken stream of packets.
         public int groszy, sincePrize;                    // Hundredths of a złoty not yet paid for materials.
 
-        // The whole line grows with one upgrade: every level lets two fifths more through in each row
+        // The hall holds up to five belts. The first one is built machine by machine, the others are bought
+        // whole. All of them take from one hopper, move together and fill one chest, so a row in this list
+        // stands for the same row on every belt and its count is the sum of them.
+        public const int Belts=79, MaxBelts=5;
+        public int BeltCount => 1+Rank(Belts);
+        // One upgrade serves every belt: each level lets over a quarter more through in each row
         // and moves everything a little faster. A row looks fuller until it holds six pieces.
-        public static int RowAt(int level) => (int)Math.Round(2*Math.Pow(1.4,level));
+        public static int RowAt(int level) => (int)Math.Ceiling(2*Math.Pow(1.285,level)-1e-6);
+        // People, the van and the town handle larger loads as the line grows, so none of them is ever left behind.
+        public float Scale => Math.Max(1,RowSize/8f);
+        public int Scaled(int load) => (int)Math.Round(load*Scale);
         public static float PaceAt(int level) => 1+.05f*level;
-        public int RowSize => RowAt(levels[Tuning]);
+        public int RowSize => RowAt(levels[Tuning])*BeltCount;
         // How many pieces stand for a row of this many.
         public int Pieces(int count) => Math.Max(1,Math.Min(MaxRow,(int)Math.Ceiling(count*(double)Math.Min(MaxRow,2+levels[Tuning])/RowSize)));
         public int RowsPerTurn => 1+Rank(Triple);

@@ -54,9 +54,9 @@ static class LineTests
             f.cash=Farm.MaxCash;
             float had=g.LineThroughput;
             int row=f.RowSize;
-            grows&=g.Raise(Farm.Tuning) && f.RowSize>row && g.LineThroughput>had*1.25f && Near(f.BeltSpeed,1.3f*Farm.PaceAt(level)) && f.Pieces(f.RowSize)<=Farm.MaxRow && f.Pieces(1)==1;
+            grows&=g.Raise(Farm.Tuning) && f.RowSize>row && g.LineThroughput>had*1.2f && Near(f.BeltSpeed,1.3f*Farm.PaceAt(level)) && f.Pieces(f.RowSize)<=Farm.MaxRow && f.Pieces(1)==1;
         }
-        check(grows && f.Pieces(f.RowSize)==Farm.MaxRow && f.Valid(),"Każdy poziom linii przepuszcza co najmniej o jedną czwartą więcej, a silnik ma jeden poziom");
+        check(grows && f.Pieces(f.RowSize)==Farm.MaxRow && f.Valid(),"Każdy poziom linii przepuszcza co najmniej o jedną piątą więcej, a silnik ma jeden poziom");
 
         // One machine can work through a whole hopper before the next crank is touched.
         Reset();
