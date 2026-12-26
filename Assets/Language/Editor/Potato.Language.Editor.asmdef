@@ -2,8 +2,10 @@
     "name": "Potato.Language.Editor",
     "rootNamespace": "Potato.Editor",
     "references": [
+        "Potato.Language",
         "Unity.Localization",
-        "Unity.Localization.Editor"
+        "Unity.Localization.Editor",
+        "Unity.ResourceManager"
     ],
     "includePlatforms": [
         "Editor"
