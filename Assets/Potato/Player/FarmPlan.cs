@@ -142,7 +142,7 @@ namespace Potato
         {
             Rule(x,y-6,w);
             Text(x+3,y-1,300,24,"Co teraz kupić",16,yellow,true);
-            Text(x+w-403,y-1,400,24,Keys.Prose("Trzymaj Tab i naciśnij numer"),13.5f,muted,true,TextAnchor.MiddleRight);
+            Text(x+w-403,y-1,400,24,Keys.Prose("Trzymaj Tab i naciśnij numer. Więcej pod Q."),13.5f,muted,true,TextAnchor.MiddleRight);
             for(int i=0;i<tips.Count;i++)
             {
                 var m=tips[i].buy;

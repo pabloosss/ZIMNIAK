@@ -34,14 +34,15 @@ namespace Potato
             gearIcon=GearIcon(Mathf.Min(f.Rank(Farm.Pail)+1,rules.machines[Farm.Pail].max));
             RefreshTips();
         }
-        // Bought in the tree and not at some place on the farm.
+        // Bought under Q and not at some place on the farm.
         static bool InTree(Mission m) => m.goal!=Goal.Land && m.goal!=Goal.Workshop && m.goal!=Goal.Station;
         bool GoalAffordable => goalNow!=null && goalNow.Paid && !f.Done(goalNow) && f.cash>=game.PriceOf(goalNow);
 
         static int MissionKey(Mission m) => m==null?-1:m.goal==Goal.Land?LandCard:m.goal==Goal.Buy?m.id:
             m.goal==Goal.Raise?FirstLevel+m.id:m.goal==Goal.Recipe?FirstFlavor+m.id:-1;
         bool IsGoal(int key) => goalNow!=null && !f.Done(goalNow) &&
-            (goalNow.goal==Goal.Station || goalNow.goal==Goal.Workshop?key==f.steps:MissionKey(goalNow)==key);
+            (goalNow.goal==Goal.Station || goalNow.goal==Goal.Workshop?key==f.steps:
+            goalNow.goal==Goal.Set?key>=0 && key<Farm.Machines && f.Rank(key)<Farm.SetLevels[goalNow.amount-1]:MissionKey(goalNow)==key);
         int MissionIcon(Mission m)
         {
             switch(m.goal)
@@ -53,6 +54,7 @@ namespace Potato
                 case Goal.Goods: return (int)Icon.Washed;
                 case Goal.Workshop: return 0;
                 case Goal.Station: return m.amount-1;
+                case Goal.Set: return FirstLevel+Farm.Tuning;
                 case Goal.Order: return (int)Icon.Order;
                 case Goal.Star: return (int)Icon.Golden;
                 case Goal.Contract: return Farm.Fame;
@@ -71,6 +73,7 @@ namespace Potato
                 case Goal.Raise: return L(rules.levels[m.id].label)+L(", poziom ")+m.amount;
                 case Goal.Workshop: return "Otwórz garaż z myjką";
                 case Goal.Station: return L("Postaw: ")+L(rules.recipes[m.amount-1].station);
+                case Goal.Set: return L("Wszystkie maszyny na poziomie ")+Farm.SetLevels[m.amount-1];
                 case Goal.Goods: return L("Sprzedaj ")+m.amount+L(" umytych ziemniaków");
                 case Goal.SellPacks: return L("Sprzedaj ")+m.amount+L(" paczek chipsów");
                 case Goal.Order: return m.amount==1?"Zrealizuj zamówienie":L("Zrealizuj ")+m.amount+L(" zamówień");

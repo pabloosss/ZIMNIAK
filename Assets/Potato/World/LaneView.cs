@@ -306,7 +306,7 @@ namespace Potato
             int key=!f.Active(Farm.Lane)?-2:count;
             if(key==b.shown) return;
             b.shown=key;
-            b.text.text=key==-2?"II":count+" / "+Farm.BasketLimit;
+            Caption(b.text,key==-2?"II":Thousands(count)+" / "+Farm.BasketLimit,.15f,.46f);
         }
     }
 }

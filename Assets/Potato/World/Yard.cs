@@ -126,11 +126,11 @@ namespace Potato
             path=Mathf.Max(path,Inside(-1.9f,-6.82f,9.4f,1.4f));
             path=Mathf.Max(path,Inside(12.4f,5.2f,7.6f,2.6f));
             // Around the hall, through the orchard, past the pond and into the forest.
-            const float back=FirstWall+Bay*(Farm.MaxBelts-1);
-            path=Mathf.Max(path,Inside(0,(4+back)*.5f+.4f,17,back-2.4f));
-            path=Mathf.Max(path,Inside(-10.4f,14.5f,2.4f,28));
-            path=Mathf.Max(path,Inside(3,28.2f,28.6f,3));
-            path=Mathf.Max(path,Inside(16.2f,15.4f,1.9f,27));
+            path=Mathf.Max(path,Inside(0,(4+HallNorth)*.5f+.6f,2*HallHalf+2.2f,HallNorth-2));
+            path=Mathf.Max(path,Inside(-9.4f,4.4f,4.4f,8));
+            path=Mathf.Max(path,Inside(-12.6f,20.5f,1.9f,34));
+            path=Mathf.Max(path,Inside(1.8f,36.6f,31,3.4f));
+            path=Mathf.Max(path,Inside(16.2f,20,1.9f,35));
             path=Mathf.Max(path,Inside(-17,-3.4f,14,1.7f));
             path=Mathf.Max(path,Inside(-23.8f,-31,1.8f,58));
             path=Mathf.Max(path,Inside(22.2f,-11.5f,2.1f,23));
@@ -162,7 +162,7 @@ namespace Potato
         }
         void Garage()
         {
-            m.Box(set,0,.015f,5.3f,14.8f,.05f,5.2f,"BAA080");
+            m.Box(set,0,.015f,5.4f,14.8f,.05f,5.4f,"BAA080");
             BuildHallEnd();
             for(int side=-1;side<=1;side+=2)
             {

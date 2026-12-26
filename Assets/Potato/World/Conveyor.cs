@@ -31,6 +31,8 @@ namespace Potato
         TextMesh hopperText, gaugeText;
         int shownHopper=-1, shownBoost=-1, seenDelivered, nextFall;
         bool lineShown;
+        // Part of a turn of the slats, for the picture of the belt under Q.
+        public float BeltTravel => beltShift/(SlatStep*8);
         float beltShift, beltPace, heapHeight, hopperKnock, sparkTime;
         Vector3 sparkFrom;
 
@@ -331,7 +333,7 @@ namespace Potato
             int key=f.hopper*1000+f.HopperLimit;
             if(key==shownHopper) return;
             shownHopper=key;
-            hopperText.text=f.hopper+" / "+f.HopperLimit;
+            Caption(hopperText,Thousands(f.hopper)+" / "+Thousands(f.HopperLimit),.19f,.8f);
         }
         void ElevatorView()
         {

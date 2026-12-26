@@ -2,7 +2,7 @@ using System;
 
 namespace Potato
 {
-    public enum Goal { Dig, SellRaw, Feed, Land, Buy, Raise, Workshop, SellPacks, Order, Recipe, Star, Contract, Goods, Station }
+    public enum Goal { Dig, SellRaw, Feed, Land, Buy, Raise, Workshop, SellPacks, Order, Recipe, Star, Contract, Goods, Station, Set }
 
     // One step of the campaign: something to do or to buy, and why it is worth it.
     public sealed class Mission
@@ -48,7 +48,7 @@ namespace Potato
             new Mission(2,Goal.Buy,Farm.Olek,1,"Jeden rolnik na jedno pole. We dwoje z Mają nakarmią taśmę, gdy Ty kręcisz korbą."),
             new Mission(2,Goal.Buy,2,1,"Każda nowa maszyna może od razu dostać tani silnik."),
             new Mission(2,Goal.Buy,Farm.Depot,1,"Stań przy skrzyni na końcu taśmy i naciśnij E. Zmieści się dwa razy więcej."),
-            new Mission(2,Goal.Raise,Farm.Tuning,1,"Jedno ulepszenie dla całej taśmy: więcej ziemniaków w każdym rzędzie i szybsze maszyny."),
+            new Mission(2,Goal.Raise,Farm.Tuning,1,"Więcej ziemniaków w każdym rzędzie. Działa na całej taśmie."),
             new Mission(2,Goal.Station,0,4,"Z plasterków powstają chrupiące chipsy. Od teraz zużywasz olej."),
             new Mission(2,Goal.Buy,3,1,"Chipsy same wypływają z oleju."),
             new Mission(2,Goal.Raise,Farm.Brand,1,"Marka podnosi cenę wszystkiego, co schodzi z taśmy."),
@@ -60,10 +60,11 @@ namespace Potato
             new Mission(2,Goal.Order,0,1,"Każda sprzedana paczka liczy się do zamówienia. Za całe dostajesz nagrodę.",20),
 
             new Mission(3,Goal.Buy,Farm.Bell,1,"Zadzwoń klawiszem E, a całe pole przyspieszy dwa razy. Potem dzwon odpoczywa minutę."),
-            new Mission(3,Goal.Raise,Farm.Tuning,3,"Linia ma nadążać za polem. Klawisz Tab zawsze pokaże, co hamuje resztę."),
+            new Mission(3,Goal.Buy,3,2,"Frytkownica jest najwolniejsza, więc cała taśma na nią czeka. Stań przy niej i naciśnij E."),
+            new Mission(3,Goal.Raise,Farm.Tuning,3,"Linia ma nadążać za polem. Pod Q, w miejscu Taśma, zobaczysz, co hamuje resztę."),
             new Mission(3,Goal.Buy,Farm.Pail,3,"Większa taczka. Sto pięćdziesiąt ziemniaków na jeden kurs."),
             new Mission(3,Goal.Buy,Farm.Depot,3,"Więcej miejsca w skrzyni. Taśma nie staje, gdy nie zdążysz sprzedać."),
-            new Mission(3,Goal.Raise,Farm.Tuning,5,"Każdy poziom linii przepuszcza o ponad jedną czwartą więcej."),
+            new Mission(3,Goal.Raise,Farm.Tuning,5,"Każdy poziom linii to więcej ziemniaków w rzędzie."),
             new Mission(3,Goal.Buy,Farm.Lane,1,"Koniec noszenia. Wrzuć plon do kosza przy polu, a taśma zawiezie go do skrzyni."),
             new Mission(3,Goal.Buy,Farm.Bartek,1,"Dosypuje do leja i sprzedaje nadwyżkę ziemniaków. W wolnej chwili pomaga na polu."),
             new Mission(3,Goal.Buy,Farm.Pail,Farm.VacuumGear,"Odkurzacz do ziemniaków. Wciąga całe rzędy, a w zbiorniku mieści czterysta sztuk."),
@@ -77,6 +78,7 @@ namespace Potato
             new Mission(4,Goal.Buy,Farm.Golden,1,"Co jakiś czas kawałek pola w złotej ramie da dwa razy więcej ziemniaków."),
             new Mission(4,Goal.Buy,Farm.Courier,1,"Zabiera to, czego nie zdąży zawieźć kierowca. Po zwykłej cenie, ale całą skrzynię naraz."),
             new Mission(4,Goal.Contract,0,1,"Wrzuć paczki w tablicę MIASTO. Miasto płaci więcej niż skup.",60),
+            new Mission(4,Goal.Set,0,1,"Wszystkie sześć maszyn na poziomie 4 to komplet. Cała hala przyspiesza na stałe o 15%.",3000),
             new Mission(4,Goal.Raise,Farm.Tuning,9,"Linia znów zostaje w tyle. Przyspiesz ją, a cały plon zamieni się w chipsy."),
             new Mission(4,Goal.Recipe,1,1,"Nowy smak podnosi cenę każdej paczki."),
             new Mission(4,Goal.Buy,Farm.Zosia,1,"Kolejna para rąk na pole. W zakładce Ludzie każdemu wybierzesz zajęcie."),
@@ -103,6 +105,7 @@ namespace Potato
             new Mission(6,Goal.Recipe,2,1,"Ser i cebula. Paczki znowu drożeją."),
             new Mission(6,Goal.Buy,Farm.Sprinkler,Farm.RoofLevel,"Na ósmym poziomie pola dostają szklarnie, a ziemniaki rosną dużo szybciej."),
             new Mission(6,Goal.Contract,0,25,"Całe miasto je Twoje chipsy.",15000),
+            new Mission(6,Goal.Set,0,2,"Drugi komplet: wszystkie maszyny na poziomie 7. Znowu 15% szybciej.",60000),
             new Mission(6,Goal.Raise,Farm.Tuning,14,"Szybsza linia nadąży za nowymi polami."),
             new Mission(6,Goal.Raise,Farm.Brand,Farm.QualityLevel,"Od dwunastego poziomu dochodzi dopłata do paczek najlepszej jakości."),
 
@@ -121,6 +124,7 @@ namespace Potato
             new Mission(8,Goal.Buy,Farm.Driver,7,"Prawdziwa ciężarówka na prawdziwe zakupy."),
             new Mission(8,Goal.Contract,0,60,"Miasto nie wyobraża sobie dnia bez Twoich chipsów.",200000),
             new Mission(8,Goal.Recipe,4,1,"Trufla podnosi cenę paczki najbardziej ze wszystkich smaków."),
+            new Mission(8,Goal.Set,0,3,"Trzeci komplet: wszystkie maszyny na najwyższym poziomie.",1000000),
             new Mission(8,Goal.Raise,Farm.Brand,15,"Marka, którą zna cały kraj."),
             new Mission(8,Goal.Land,0,Farm.Rows,"Wszystkie pola na mapie. Tego nie miał nawet dziadek."),
             new Mission(8,Goal.Star,0,1,"Załóż nową farmę. Złoty ziemniak na stałe podnosi ceny o 10%.")
@@ -149,6 +153,7 @@ namespace Potato
                 case Goal.Raise: return levels[m.id];
                 case Goal.Workshop: return workshop?1:0;
                 case Goal.Station: return steps;
+                case Goal.Set: return Sets;
                 case Goal.Goods: return (int)Math.Min(MaxCash,(long)goodsSold+sold);
                 case Goal.SellPacks: return sold;
                 case Goal.Order: return order;

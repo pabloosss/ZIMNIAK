@@ -50,7 +50,7 @@ namespace Potato
             int missing=f.workshop?-2:f.cash>=game.rules.workshop?1:0;
             if(missing==shownMissing) return;
             shownMissing=missing;
-            gatePrice.text=game.rules.workshop+" zł";
+            Caption(gatePrice,Thousands(game.rules.workshop)+" zł",.42f,1.7f);
             gatePrice.color=Hex(missing==0?Gold:"B8FF7A");
         }
     }

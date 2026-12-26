@@ -13,7 +13,7 @@ namespace Potato
             const float first=74;
             float span=(w-148)/Farm.Length, belt=y+92;
             Rule(x+14,y,w-28);
-            int jam=game.Bottleneck();
+            int jam=game.Slowest>=0?game.Slowest:game.Bottleneck();
             // The belt between the hopper and the crate.
             Paint.Box(x+first-14,belt-9,w-2*first+28,22,line,11);
             Paint.Box(x+first-11,belt-6,w-2*first+22,16,track,8);
@@ -34,7 +34,7 @@ namespace Potato
                 Paint.Symbol(i,at-29,y+9,58,on || f.Waiting(i)?Color.white:new Color(1,1,1,.72f));
                 Paint.Box(at-2,y+69,4,14,on?good:yellow,2);
                 Text(at-44,belt+16,88,20,rules.recipes[i].station,12.5f,cream,true,TextAnchor.MiddleCenter);
-                Text(at-44,belt+34,88,20,on?PerSecond(game.Throughput(i)):"korba",12.5f,on?good:muted,true,TextAnchor.MiddleCenter);
+                Text(at-44,belt+34,88,20,on?PerMinute(game.Steady(i)):"korba",12.5f,on?good:muted,true,TextAnchor.MiddleCenter);
             }
             foreach(var row in f.line)
             {
@@ -63,7 +63,7 @@ namespace Potato
         {
             if(!f.workshop) return L("Garaż z myjką otworzysz za ")+Zl(rules.workshop);
             if(f.OutBlocked) return f.Active(Farm.Driver)?"Skrzynia pełna. Kierowca zaraz wróci.":"Skrzynia pełna. Sprzedaj towar.";
-            int jam=game.Bottleneck();
+            int jam=game.Slowest>=0?game.Slowest:game.Bottleneck();
             if(jam>=0) return f.owns[jam]?L("Najwolniejszy: ")+L(rules.machines[jam].label).ToLower():L("Zakręć: ")+L(rules.recipes[jam].station).ToLower();
             if(f.OnLine==f.DepotCount) return f.rawStock.Empty?"Brakuje ziemniaków":"Wsyp ziemniaki do leja";
             if(f.CellarCount>=f.CellarLimit) return "Skrzynia na plony pełna. Linia jest za wolna na te pola.";

@@ -277,7 +277,7 @@ namespace Potato
             }
             if(slowest==float.MaxValue) slowest=FirstMotor;
             double had=row*slowest*(1+.1*levels[Tuning]);
-            while(level<TopLine && (SingleRow(level)<row || SingleRow(level)*FirstMotor*PaceAt(level)<had)) level++;
+            while(level<TopLine && (SingleRow(level)<row || SingleRow(level)*FirstMotor*(1+.05*level)<had)) level++;
             levels[Tuning]=steps>0?level:0;
             owns[OldWidth]=disabled[OldWidth]=false;
             extra[OldWidth]=0;
@@ -292,9 +292,25 @@ namespace Potato
             if(version>24) return;
             int had=SingleRow(levels[Tuning]), belts=1;
             if(FullLine && Array.TrueForAll(new[]{0,1,2,3,4,5},i => owns[i]))
-                while(belts<MaxBelts && RowAt(levels[Tuning])*belts<had) belts++;
+                while(belts<MaxBelts && SharedRow(levels[Tuning])*belts<had) belts++;
             if(belts>1) { owns[Belts]=true; extra[Belts]=belts-2; }
-            while(levels[Tuning]<TopLine && RowSize<had) levels[Tuning]++;
+            while(levels[Tuning]<TopLine && SharedRow(levels[Tuning])*belts<had) levels[Tuning]++;
+        }
+        static int SharedRow(int level) => (int)Math.Ceiling(2*Math.Pow(1.285,level)-1e-6);
+        // Up to format 25 the line also sped the machines up, and a motor had no levels of its own. Every motor
+        // starts at the level that makes up for it, so no farm slows down.
+        void SplitSpeed()
+        {
+            if(version>25) return;
+            int top=levels[Tuning], rank=1;
+            double had=SharedRow(top)*(1+.05*top);
+            while(rank<MachineLevels && RowAt(top)*Math.Pow(1.2,rank-1)*(1+SetBonus*(AllMotors?Array.FindAll(SetLevels,n => rank>=n).Length:0))<had) rank++;
+            for(int i=0;i<Machines;i++) extra[i]=owns[i]?rank-1:0;
+            FitLoads();
+        }
+        // Rows and loads that were packed under older rules.
+        void FitLoads()
+        {
             if(hopper>HopperLimit) { hopperGrades=(int)((long)hopperGrades*HopperLimit/hopper); hopper=HopperLimit; }
             for(int i=0;i<line.Count;i++) { var row=line[i]; row.count=Math.Min(row.count,RowSize); line[i]=row; }
             // The van carries less at a level than it did. What no longer fits has been sold.
@@ -318,6 +334,7 @@ namespace Potato
             JoinFields();
             JoinLine();
             ShareBelts();
+            SplitSpeed();
             version=SaveVersion;
             // New steps were added between the old ones, so find the first one still ahead.
             mission=0;

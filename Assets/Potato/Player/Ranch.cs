@@ -55,6 +55,8 @@ namespace Potato
             var player=new GameObject("Gracz").transform;
             player.SetParent(scene,false);
             player.position=new Vector3(Mathf.Clamp(f.playerX,Map.West+.6f,Map.East-.6f),.09f,Mathf.Clamp(f.playerZ,Map.South+.55f,Map.North-.55f));
+            // The hall may have grown over the place where the farm was saved.
+            if(yard.OnBelt(player.position)) player.position=Yard.Passage(player.position);
             player.gameObject.layer=2; // Ignore Raycast. Keep the controller out of interaction probes.
             body=player.gameObject.AddComponent<CharacterController>();
             body.height=1.8f; body.radius=.31f; body.center=Vector3.up*.92f;
@@ -107,7 +109,7 @@ namespace Potato
             {
                 goalNow=game.Advice();
                 RefreshTips();
-                ShowPage(TreePage);
+                ShowPage(UpgradePage);
             }
             panel=p;
             waitRelease=true;
@@ -199,7 +201,7 @@ namespace Potato
             if(panel==Panel.Play && Keys.Down(Act.Shop)) { Open(Panel.Store); return; }
             if(panel==Panel.Found && (Keys.Down(Act.Use) || Input.GetKeyDown(KeyCode.Space))) { Open(Panel.Play); return; }
             bool playing=panel==Panel.Play;
-            if(panel==Panel.Store && shopPage==TreePage) TreeTick(Mathf.Min(.1f,Time.unscaledDeltaTime));
+            if(panel==Panel.Store && shopPage==UpgradePage) UpgradesTick(Mathf.Min(.1f,Time.unscaledDeltaTime));
             if(paused) return;
             if(playing) TipKeys();
             float dt=Mathf.Min(.1f,Time.deltaTime);

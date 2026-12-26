@@ -128,10 +128,10 @@ namespace Potato
             vanBlock=truck.GetComponent<BoxCollider>();
 
             vanSign=m.Group(root,"Tablica kierowcy",new Vector3(12.2f,0,2.35f));
-            for(int s=-1;s<=1;s+=2) m.Can(vanSign,s*.8f,.8f,0,.08f,1.6f,Wood);
-            m.Box(vanSign,0,1.35f,0,1.9f,.62f,.07f,Pine);
-            BagPicture(vanSign,-.62f,1.36f,-.04f,.46f,Red);
-            vanText=m.Sign(vanSign,"",.2f,1.35f,-.05f,.27f);
+            for(int s=-1;s<=1;s+=2) m.Can(vanSign,s*.95f,.8f,0,.08f,1.6f,Wood);
+            m.Box(vanSign,0,1.35f,0,2.3f,.62f,.07f,Pine);
+            BagPicture(vanSign,-.84f,1.36f,-.04f,.46f,Red);
+            vanText=m.Sign(vanSign,"",.24f,1.35f,-.05f,.27f);
 
             gateLeaf=m.Group(root,"Brama wjazdowa",new Vector3(GateEast,0,Map.North));
             for(int h=0;h<3;h++) m.Box(gateLeaf,0,.35f+h*.34f,1.6f,.08f,.13f,3.06f,h==1?Milk:Oak);
@@ -188,7 +188,7 @@ namespace Potato
             int key=home?f.Active(Farm.Driver)?f.TruckCount*1000+f.TruckLoad:-2:-3;
             if(key==shownLoad) return;
             shownLoad=key;
-            vanText.text=key==-3?"• • •":key==-2?"II":f.TruckCount+" / "+f.TruckLoad;
+            Caption(vanText,key==-3?"• • •":key==-2?"II":Thousands(f.TruckCount)+" / "+Thousands(f.TruckLoad),.27f,1.6f);
         }
     }
 }

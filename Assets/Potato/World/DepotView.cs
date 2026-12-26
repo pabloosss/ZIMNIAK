@@ -69,9 +69,10 @@ namespace Potato
             lidFace.localRotation=Quaternion.Euler(0,90,0);
             for(int s=-1;s<=1;s+=2) m.Box(lidFace,s*.88f,0,.02f,.1f,1.18f,.05f,Gold);
             m.Box(lidFace,0,.02f,.02f,1.62f,.86f,.04f,Pine);
-            BagPicture(lidFace,-.56f,.12f,-.01f,.44f,Red);
-            BagPicture(lidFace,-.4f,.09f,-.05f,.38f,Gold);
-            depotText=m.Sign(lidFace,"",.23f,.12f,-.01f,.28f);
+            BagPicture(lidFace,-.14f,.27f,-.01f,.34f,Red);
+            BagPicture(lidFace,.12f,.25f,-.04f,.3f,Gold);
+            // The number has the whole width to itself, below the picture.
+            depotText=m.Sign(lidFace,"",0,-.06f,-.01f,.28f);
             m.Box(lidFace,0,-.28f,0,1.4f,.1f,.02f,"26313A");
             depotGauge=m.Group(lidFace,"Zapełnienie",new Vector3(-.69f,-.28f,-.012f));
             m.Box(depotGauge,.5f,0,0,1,.075f,.02f,Gold);
@@ -117,9 +118,8 @@ namespace Potato
             depotKey=key;
             if(rank!=chestRank) SizeChest(rank);
             float full=Mathf.Clamp01((float)count/limit);
-            depotText.text=count+" / "+limit;
+            Caption(depotText,Thousands(count)+" / "+Thousands(limit),.28f,1.5f);
             depotText.color=Hex(count>=limit?"FF9A86":Milk);
-            depotText.transform.localScale=Vector3.one*Mathf.Min(1,8f/depotText.text.Length);
             depotLamp.sharedMaterial=m.Paint(count>=limit?Red:full>.8f?Gold:"85E78F");
             depotGauge.localScale=new Vector3(Mathf.Max(.001f,1.38f*full),1,1);
             FillChest(count,full);

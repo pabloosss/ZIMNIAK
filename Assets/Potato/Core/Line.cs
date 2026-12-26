@@ -38,23 +38,49 @@ namespace Potato
         // stands for the same row on every belt and its count is the sum of them.
         public const int Belts=79, MaxBelts=5;
         public int BeltCount => 1+Rank(Belts);
-        // One upgrade serves every belt: each level lets over a quarter more through in each row
-        // and moves everything a little faster. A row looks fuller until it holds six pieces.
-        public static int RowAt(int level) => (int)Math.Ceiling(2*Math.Pow(1.285,level)-1e-6);
+        // The Line upgrade serves every belt and does one thing: more potatoes in each row.
+        // How fast the rows go is up to the machines. A row looks fuller until it holds six pieces.
+        public static int RowAt(int level) => (int)Math.Ceiling(2*Math.Pow(1.18,level)+.45*level-1e-6);
+        // Every machine has levels of its own. The slowest one sets the pace of the hall, so that is the one worth buying.
+        public const int MachineLevels=10;
+        public static float MotorAt(int rank) => FirstMotor*(float)Math.Pow(1.2,rank-1);
+        // All six machines at one of these levels make a set, and every set speeds the whole hall up for good.
+        // Levels bought for a machine that is not the slowest one are therefore never lost.
+        public static readonly int[] SetLevels={4,7,10};
+        public const float SetBonus=.15f;
+        public bool AllMotors => FullLine && LowestMachine>0;
+        public int LowestMachine
+        {
+            get
+            {
+                int low=int.MaxValue;
+                for(int i=0;i<Machines;i++) low=Math.Min(low,Rank(i));
+                return low;
+            }
+        }
+        public int Sets => FullLine?Array.FindAll(SetLevels,n => LowestMachine>=n).Length:0;
         // People, the van and the town handle larger loads as the line grows, so none of them is ever left behind.
-        public float Scale => Math.Max(1,RowSize/8f);
+        float Swing
+        {
+            get
+            {
+                int sum=0;
+                for(int i=0;i<Machines;i++) sum+=Math.Max(0,Rank(i)-1);
+                return 1+.15f*sum/Machines;
+            }
+        }
+        public float Scale => Math.Max(1,RowSize/8f)*Swing;
         public int Scaled(int load) => (int)Math.Round(load*Scale);
-        public static float PaceAt(int level) => 1+.05f*level;
         public int RowSize => RowAt(levels[Tuning])*BeltCount;
         // How many pieces stand for a row of this many.
         public int Pieces(int count) => Math.Max(1,Math.Min(MaxRow,(int)Math.Ceiling(count*(double)Math.Min(MaxRow,2+levels[Tuning])/RowSize)));
         public int RowsPerTurn => 1+Rank(Triple);
-        public int HopperLimit => 20*RowSize;
+        public int HopperLimit => (int)(20*RowSize*Swing);
         public int HopperFree => HopperLimit-hopper;
         public Batch Outbox => outCount==0?default:new Batch(outCount,outGrades/outCount,(Stage)outStage) {flavor=outFlavor};
         // Up to 30% faster while packets keep coming off the belt.
         public float Boost => 1+.3f*momentum;
-        public float LineRate => PaceAt(levels[Tuning]);
+        public float LineRate => 1+SetBonus*Sets;
         public float MachineRate(int i) => LevelRate(i)*LineRate*Boost;
         public float BeltSpeed => 1.3f*LineRate*Boost;
 
@@ -136,6 +162,36 @@ namespace Potato
                 for(int i=0;i<f.steps;i++) slowest=Math.Min(slowest,RowRate(i));
                 return slowest*f.RowSize;
             }
+        }
+        // The machine that holds the hall back when everything runs, or -1 while one of them still waits for a motor.
+        public int Slowest
+        {
+            get
+            {
+                if(f.steps==0) return -1;
+                int slow=0;
+                for(int i=0;i<f.steps;i++)
+                {
+                    if(!f.owns[i]) return -1;
+                    if(Steady(i)<Steady(slow)) slow=i;
+                }
+                return slow;
+            }
+        }
+        // Potatoes a minute through one machine or through the whole hall, without the passing gain of momentum.
+        public float Steady(int machine) => Throughput(machine)/f.Boost*60;
+        public float SteadyLine => LineThroughput/f.Boost*60;
+        // What the hall would do a minute after the next level of a machine, a belt or the line.
+        public float SteadyAfter(int id,bool level=false)
+        {
+            if(level) f.levels[id]++;
+            else if(f.owns[id]) f.extra[id]++;
+            else f.owns[id]=true;
+            float after=SteadyLine;
+            if(level) f.levels[id]--;
+            else if(f.extra[id]>0) f.extra[id]--;
+            else f.owns[id]=false;
+            return after;
         }
         // The machine with a full stretch of belt in front of it, or -1. The last one wins,
         // because a jam grows backwards. A blocked crate is nobody's fault. In front of a crank

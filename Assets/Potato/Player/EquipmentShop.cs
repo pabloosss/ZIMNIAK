@@ -5,7 +5,7 @@ using static Potato.Words;
 
 namespace Potato
 {
-    // What the shop sells and what a level of it gives. The drawing is in UpgradeTree and TreeCard.
+    // What the shop sells and what a level of it gives. The drawing is in UpgradePages, UpgradeCard and LinePage.
     public sealed partial class Ranch
     {
         // An upgrade is named by its icon: an equipment ID, LandCard, Icon.Level plus a level index, or Icon.Flavor plus a recipe.
@@ -13,7 +13,7 @@ namespace Potato
         // The picture of a machine that is no longer sold.
         const int FeedIcon=10;
         // Upgrades appear together with the chapters of the campaign,
-        // so the tree never shows more than the player can make sense of.
+        // so the pages never show more than the player can make sense of.
         static readonly Dictionary<int,int> unlocks=Unlocks();
         static Dictionary<int,int> Unlocks()
         {
@@ -85,7 +85,8 @@ namespace Potato
             }
             if(Farm.IsHire(key)) return level==0?"brak":100+20*(level-1)+"%";
             if(level==0) return key<Farm.Machines?"korba":key==Farm.Sprinkler?"ręcznie":key==Farm.Guard?"0%":"brak";
-            if(key<Farm.Machines) return PerSecond(f.RowSize*pace*f.LineRate/rules.machines[key].seconds);
+            // With the people who help at this machine, so the number is the same everywhere.
+            if(key<Farm.Machines) return PerMinute(f.owns[key]?game.Steady(key)*pace/Farm.MotorAt(f.Rank(key)):60*f.RowSize*pace*f.LineRate/rules.machines[key].seconds);
             switch(key)
             {
                 case Farm.Sprinkler: return "+"+(5*(level-1)+10*Mathf.Max(0,level-Farm.RoofLevel+1))+"%";
@@ -124,7 +125,7 @@ namespace Potato
                 switch(key-FirstLevel)
                 {
                     case Farm.Brand: return "do ceny całego towaru";
-                    case Farm.Tuning: return "w rzędzie na każdej taśmie";
+                    case Farm.Tuning: return "w rzędzie";
                     case Farm.Compost: return "z każdego kawałka pola";
                     case Farm.Orders: return "do nagród za zamówienia";
                     default: return "zarobku, gdy nie grasz, i jak długo";
@@ -171,7 +172,7 @@ namespace Potato
             return "";
         }
         static string PerSecond(float n) => n.ToString("0.0",digits)+L(" szt./s");
-        // Everything on the tree that the player can buy at this moment.
+        // Everything on the pages that the player can buy at this moment.
         int readyNow;
         float readyClock;
         int ReadyUpgrades()
@@ -180,7 +181,7 @@ namespace Potato
             if(readyClock>0) return readyNow;
             readyClock=.4f;
             readyNow=0;
-            foreach(var node in nodes) if(Listed(node.key) && CanBuy(node.key)) readyNow++;
+            for(int i=0;i<Farm.Spots;i++) readyNow+=spotReady[i]=ReadyIn(i);
             return readyNow;
         }
 

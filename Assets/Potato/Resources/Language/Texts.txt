@@ -931,3 +931,47 @@ TAŚMA 2	BELT 2
 TAŚMA 3	BELT 3
 TAŚMA 4	BELT 4
 TAŚMA 5	BELT 5
+Cena	Price
+Ty	You
+Drony	Drones
+Tu rosną ziemniaki	Potatoes grow here
+Droga ziemniaków z pola do leja	The way of the potatoes from the field to the hopper
+Tu powstają chipsy	Chips are made here
+Kto i jak szybko sprzedaje	Who sells and how fast
+Ile dostajesz za towar	What you get for the goods
+Ile uniesiesz i jak szybko pracujesz	How much you carry and how fast you work
+Same latają i pomagają	They fly and help by themselves
+Mistrz! Masz tu wszystko.	Master! You have everything here.
+jeszcze 	only 
+ do gwiazdki: ceny +	 more to a star: prices +
+Hamuje	Slowest
+Komplet maszyn!   Cała hala szybsza o 	A set of machines!   The whole hall is faster by 
+Nowa gwiazdka!   Wszystkie ceny +	A new star!   All prices +
+Pierwsza maszyna otwiera garaż	The first machine opens the garage
+Postaw następną maszynę: 	Place the next machine: 
+Kup silniki, a maszyny będą kręcić same	Buy engines and the machines will run by themselves
+Hala robi 	The hall makes 
+. Więcej dadzą Linia i nowa taśma.	. The Line and a new belt will give more.
+Najwolniejsza: 	The slowest: 
+. Ulepsz ją: hala 	. Upgrade it: hall 
+Czerwone maszyny hamują tak samo. Ulepsz każdą z nich.	The red machines are equally slow. Upgrade each of them.
+Wszystkie komplety zebrane!	All sets collected!
+Komplet: wszystkie na 	A set: all at level 
+hala +	hall +
+cena sztuki +	piece price +
+kręcisz korbą	you turn the crank
+najwyższy poziom	top level
+w rzędzie	in a row
+Zmień miejsce	Change place
+Wszystkie maszyny na poziomie 	All machines at level 
+Kręci sam. Każdy poziom przyspiesza tę maszynę.	Runs by itself. Every level speeds this machine up.
+Pilnuje maszyn. Cała hala pracuje szybciej.	Watches the machines. The whole hall works faster.
+Więcej ziemniaków w każdym rzędzie, na każdej taśmie.	More potatoes in every row, on every belt.
+Trzymaj Tab i naciśnij numer. Więcej pod Q.	Hold Tab and press a number. More under Q.
+Więcej ziemniaków w każdym rzędzie. Działa na całej taśmie.	More potatoes in every row. It works on the whole belt.
+Frytkownica jest najwolniejsza, więc cała taśma na nią czeka. Stań przy niej i naciśnij E.	The fryer is the slowest, so the whole belt waits for it. Stand by it and press E.
+Linia ma nadążać za polem. Pod Q, w miejscu Taśma, zobaczysz, co hamuje resztę.	The Line should keep up with the field. Under Q, on the Belt page, you can see what holds the rest back.
+Każdy poziom linii to więcej ziemniaków w rzędzie.	Every level of the Line means more potatoes in a row.
+Wszystkie sześć maszyn na poziomie 4 to komplet. Cała hala przyspiesza na stałe o 15%.	All six machines at level 4 make a set. The whole hall gets 15% faster for good.
+Drugi komplet: wszystkie maszyny na poziomie 7. Znowu 15% szybciej.	The second set: all machines at level 7. Another 15% faster.
+Trzeci komplet: wszystkie maszyny na najwyższym poziomie.	The third set: all machines at the top level.

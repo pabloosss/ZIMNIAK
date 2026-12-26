@@ -309,6 +309,24 @@ Sklep oferuje 54 zakupy w dziewięciu kategoriach po sześć pozycji. Osobna zak
 - [ ] W wersji Windows sprawdzić zmianę rozdzielczości, pełny ekran i trzy poziomy grafiki.
 - [ ] Przed wydaniem na Steam ustalić nazwę firmy i produktu w ustawieniach projektu, a zapisy przenieść do nowego folderu.
 
+## 0.17.0 • ulepszenia jak mapa farmy i dużo większa hala
+
+- [x] Ekran pod **Q** ułożony jak droga ziemniaka: osiem miejsc, a pod wybranym tylko jego ulepszenia.
+- [x] Każda z sześciu maszyn ma dziesięć własnych poziomów. Najwolniejsza jest czerwona, a ekran mówi, ile da jej ulepszenie.
+- [x] Komplety maszyn (poziomy 4, 7 i 10) przyspieszają halę, a gwiazdki miejsc podnoszą ceny.
+- [x] Linia robi jedną rzecz: więcej ziemniaków w rzędzie.
+- [x] Hala szeroka na 22 m, do 25 m w głąb, z przejściami po obu stronach taśm i bramami z przodu i z tyłu. Podajniki pod dachem.
+- [x] Tablice na farmie: liczba dobiera wielkość do miejsca i nie chowa się za obrazkiem. Cena pola i stan skrzyni nie znikają po wczytaniu farmy.
+- [x] Format zapisu 26 z migracją i testem starej farmy.
+
+### Weryfikacja 0.17.0
+
+- [x] Testy zasad gry i kompilacja z bibliotekami Unity.
+- [x] Symulacja tempa do 150. minuty.
+- [x] Ekrany, hala, tablice i zakup taśmy obejrzane w silniku zastępczym, także po angielsku. Dwanaście minut gry prawdziwym sterowaniem.
+- [ ] Płynność w Unity z pięcioma taśmami i dwunastoma polami.
+- [ ] Chodzenie po hali w Unity, światło w jej głębi i wielkość liter na tablicach.
+
 ## 0.16.0 • pięć taśm i większy teren
 
 - [x] Do pięciu taśm z chipsami. Pierwsza powstaje maszyna po maszynie, następne kupuje się w całości, z silnikami.

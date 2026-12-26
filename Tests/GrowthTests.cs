@@ -92,6 +92,18 @@ static class GrowthTests
         }
         check(f.Valid() && Reload(f).levels.SequenceEqual(rules.levels.Select((l,i)=>Farm.BundledLevel(i)?0:l.max)),"Maksymalne poziomy przechodzą przez zapis");
 
+        for(int s=0;s<Farm.Spots;s++)
+        {
+            int all=Farm.GearOf((Spot)s).Sum(i=>rules.machines[i].max)+Farm.LevelsOf((Spot)s).Sum(i=>rules.levels[i].max);
+            if((Spot)s==Spot.Field) all+=Farm.Rows-1;
+            if((Spot)s==Spot.Price) all+=Farm.FlavorCount-1;
+            check(all==Farm.LevelsIn((Spot)s),"Gwiazdki miejsca "+(Spot)s+" liczą wszystkie jego poziomy: "+all);
+        }
+        var plain=new Farm {plots=Goods.Bare(),land=6}.Bucket();
+        double cheap=plain.PriceFactor;
+        while(plain.SpotStarsOf(Spot.Field)==0) plain.levels[Farm.Compost]++;
+        check(plain.Bought(Spot.Field)==Farm.LevelsFor(Spot.Field,1) && Math.Abs(plain.PriceFactor/cheap-1-Farm.StarBonus)<1e-9,"Gwiazdka miejsca podnosi wszystkie ceny o dwa procent");
+
         f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=6,cash=1000}.Bucket();
         b=new Business(f,rules);
         float grow=f.GrowthTime, belt=f.BeltSpeed;
@@ -100,8 +112,8 @@ static class GrowthTests
         f.levels[Farm.Compost]=f.levels[Farm.Tuning]=5;
         f.owns[Farm.Sprinkler]=true;
         f.extra[Farm.Sprinkler]=8;
-        check(Math.Abs(f.GrowthTime*1.4f-grow)<.001f && f.YieldFor(false)==90 && Math.Abs(f.MachineRate(0)-rate*1.25f)<.001f && Math.Abs(f.BeltSpeed-belt*1.25f)<.001f,
-            "Gleba daje więcej sztuk, zraszacze skracają wzrost, a napęd przyspiesza maszyny i taśmę");
+        check(Math.Abs(f.GrowthTime*1.4f-grow)<.001f && f.YieldFor(false)==90 && Math.Abs(f.MachineRate(0)-rate)<.001f && Math.Abs(f.BeltSpeed-belt)<.001f && f.RowSize==Farm.RowAt(5),
+            "Gleba daje więcej sztuk, zraszacze skracają wzrost, a linia dokłada ziemniaki do rzędu");
         f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,land=6,cash=3000}.Bucket();
         b=new Business(f,rules);
         b.Purchase(0);

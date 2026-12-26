@@ -14,7 +14,8 @@ namespace Potato
 
         void StaffItems(float x,float y)
         {
-            PageTitle(x,y,StaffPage,"Twoi ludzie");
+            // The title and the stars stand in the header above.
+            y-=44;
             Text(x+PageWidth-470,y,240,34,L("Płace dzisiaj   ")+Zl(f.wagesToday),16.5f,soft,true,TextAnchor.MiddleRight);
             bool rest=!AnyoneWorking;
             if(Button(x+PageWidth-212,y-3,212,38,rest?"Wszyscy do pracy!":"Przerwa dla wszystkich",AnyoneHired,rest?leaf:button))
@@ -51,7 +52,7 @@ namespace Potato
             string need=NeedOf(id);
             Sheet(x,y,StaffWidth,StaffHeight,owned?sheet:Hex("EFDFBB"),IsGoal(id)?yellow:line,IsGoal(id)?4:2.6f);
             Paint.Box(x+10,y+10,92,92,line,16);
-            Paint.Box(x+13,y+13,86,86,owned?Color.Lerp(tabTints[StaffPage],cream,.35f):Hex("D9C6A0"),14);
+            Paint.Box(x+13,y+13,86,86,owned?Color.Lerp(spotTints[(int)Spot.People],cream,.35f):Hex("D9C6A0"),14);
             Paint.Symbol(id,x+14,y+14,84,owned || open?Color.white:new Color(1,1,1,.4f));
             string full=rules.machines[id].label;
             int comma=full.IndexOf(',');

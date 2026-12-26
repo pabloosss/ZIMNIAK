@@ -93,7 +93,7 @@ Nowa farma zaczyna się listem od dziadka Stefana: zostawił jedno wielkie pole 
 
 ### Teren
 
-Ogrodzony teren ma 70 × 107 m, ponad dwa razy więcej miejsca do chodzenia niż w 0.15.1. Pola, skup i garaż nie zmieniły położenia, więc początek gry jest tak samo zwarty. Na zachodzie jest sad z alejką, na wschodzie staw z pomostem, na południowym wschodzie las z polaną, a za halą plac ze studnią, młynem i wozem. Kierowca jeździ północną bramą.
+Ogrodzony teren ma 70 × 117 m, ponad dwa razy więcej miejsca do chodzenia niż w 0.15.1. Pola, skup i garaż nie zmieniły położenia, więc początek gry jest tak samo zwarty. Na zachodzie jest sad z alejką, na wschodzie staw z pomostem, na południowym wschodzie las z polaną, a za halą plac ze studnią, młynem i wozem. Kierowca jeździ północną bramą.
 
 Od drugiego pola wielka bulwa i kret w połowie przypadków pojawiają się w jednym z dziesięciu miejsc poza polami. Nagroda jest wtedy większa o połowę. Uciekinier zostaje na farmie, bo ucieka. Rolnicy chodzą tylko po części gospodarczej.
 
@@ -126,7 +126,7 @@ Farma wygląda jak film rysunkowy: grube, okrągłe kształty, czyste kolory i c
 
 ### Działki
 
-Wielkie pole ma 12,9 na 7,8 metra i kupuje się je w całości: przy tabliczce z plusem na drodze albo w środku drzewka. Składa się z sześciu części, które rosną osobno, więc zawsze jest gdzie zbierać. Nowe pole jest od razu dojrzałe. Drugie kosztuje 450 zł, każde do szóstego 5,2 raza więcej od poprzedniego, a dalsze, za starym płotem, 1,8 raza więcej. Razem jest dwanaście pól po obu stronach drogi.
+Wielkie pole ma 12,9 na 7,8 metra i kupuje się je w całości: przy tabliczce z plusem na drodze albo pod Q w miejscu Pole. Składa się z sześciu części, które rosną osobno, więc zawsze jest gdzie zbierać. Nowe pole jest od razu dojrzałe. Drugie kosztuje 450 zł, każde do szóstego 5,2 raza więcej od poprzedniego, a dalsze, za starym płotem, 1,8 raza więcej. Razem jest dwanaście pól po obu stronach drogi.
 
 Do 0.11.0 gracz wybierał na każdym polu odmianę ziemniaka i tryb pracy. Prawie każdy zostawał przy pierwszej odmianie, a pole w trybie ręcznym wyglądało jak zepsute, dlatego 0.12.0 usuwa oba wybory.
 
@@ -178,23 +178,31 @@ Jeden obrót przepuszcza jeden rząd. **Sprawne ręce** dodają jeden rząd na o
 
 ### Silniki
 
-**Silnik** kręci maszyną zamiast gracza. To jeden zakup przy każdej maszynie. Bazowe czasy na jeden rząd: myjka 0,9 s, obieraczka 1 s, krajalnica 0,75 s, frytkownica 1,3 s, solniczka 0,7 s, pakowarka 1 s. Silnik na początku ma 40% tej szybkości, a rozpędza go Linia.
+**Silnik** kręci maszyną zamiast gracza i ma dziesięć poziomów. Każdy przyspiesza tylko tę jedną maszynę, na wszystkich taśmach, o 20%. Bazowe czasy na jeden rząd: myjka 0,9 s, obieraczka 1 s, krajalnica 0,75 s, frytkownica 1,3 s, solniczka 0,7 s, pakowarka 1 s. Silnik na pierwszym poziomie ma 40% tej szybkości.
 
-**Linia** to jedyne ulepszenie szybkości. Działa na wszystkie maszyny naraz, dlatego każdy poziom widać w zarobku. W rzędzie na każdej taśmie jedzie 2 × 1,285^poziom ziemniaków, a taśma jest szybsza o 5 punktów na poziom. Na taśmie widać najwyżej sześć sztuk w rzędzie, a liczbę podaje karta. Lej rośnie razem z rzędem. Wygląd maszyn też zmienia się z poziomem Linii.
+Do 0.13.1 większość poziomów silników nic nie dawała, bo liczy się tylko najwolniejsza maszyna, więc 0.14.0 zostawiła jedną wspólną Linię. Graczowi brakowało ulepszania pojedynczej maszyny, dlatego poziomy wróciły z trzema zmianami:
+
+- Ekran pokazuje szybkość wszystkich sześciu maszyn obok siebie, najwolniejszą na czerwono, i mówi, ile da jej ulepszenie całej hali.
+- **Komplet**: gdy wszystkie maszyny mają poziom 4, 7 albo 10, cała hala przyspiesza na stałe o 15%. Kampania prowadzi do każdego z trzech kompletów.
+- Każdy poziom liczy się do gwiazdek miejsca, a gwiazdka podnosi wszystkie ceny o 2%.
+
+**Linia** robi jedną rzecz: dokłada ziemniaki do każdego rzędu, na każdej taśmie. W rzędzie jedzie 2 × 1,18^poziom + 0,45 × poziom sztuk, od 2 do 48. Na taśmie widać najwyżej sześć sztuk w rzędzie, a liczbę podaje karta. Lej rośnie razem z rzędem i z poziomami maszyn. Od trzeciego poziomu maszyna dostaje koronę.
 
 Najwolniejsza maszyna wyznacza tempo. Zator rośnie do tyłu, dlatego gra zawsze wskazuje maszynę najbliżej paczek, przed którą czeka kolejka: pięć rzędów przy silniku albo piętnaście przy korbie.
 
-Klawisz **E** przy maszynie kupuje najpierw jej silnik, a potem następny poziom Linii. To samo jest w drzewku. Kampania proponuje go od razu po każdej maszynie. Korba działa także przy maszynie z silnikiem i dodaje swoje rzędy do jego pracy.
+Klawisz **E** przy maszynie kupuje najpierw jej silnik, a potem jej następny poziom. To samo jest pod Q w miejscu Taśma. Kampania proponuje silnik od razu po każdej maszynie. Korba działa także przy maszynie z silnikiem i dodaje swoje rzędy do jego pracy.
 
 **Miejsce przed maszyną.** Gdy maszyna albo ta przed nią działa na korbę, rzędy układają się w stos i mieści się ich 20, czyli cały lej. Gracz obrabia całą porcję na jednej maszynie i przechodzi do następnej. Między dwoma silnikami rzędy jadą w zwykłych odstępach. Przy pełnym miejscu karta maszyny mówi, którą korbą zakręcić.
 
 ### Pięć taśm
 
-Taśma numer 1 powstaje maszyna po maszynie. Gdy ma sześć silników, można kupić następną: 60 000 zł, potem × 3,8, razem do pięciu. Kupuje się ją w całości, z maszynami i silnikami, przy tablicy za halą albo w drzewku. Hala rośnie wtedy o 4,1 m na północ.
+Taśma numer 1 powstaje maszyna po maszynie. Gdy ma sześć silników, można kupić następną: 60 000 zł, potem × 3,8, razem do pięciu. Kupuje się ją w całości, z maszynami i silnikami, przy tablicy w hali albo pod Q.
+
+Hala za garażem ma 22 m szerokości i zawsze jedno wolne przęsło. Na jego podłodze jest obrys następnej taśmy i tablica z ceną. Po zakupie taśma zjeżdża z góry na obrys, a hala rośnie o 6,2 m, razem do 25 m. Wzdłuż obu ścian biegną przejścia o szerokości 2,5 m, z bramami z przodu i z tyłu, więc każdą taśmę da się obejść z obu stron. Podajniki są pod dachem i niczego nie zagradzają. Kładek nad taśmami nie ma: maszyny mają ponad dwa metry, a szerokie przejście jest szybsze niż wchodzenie po schodach.
 
 - Wszystkie taśmy jadą równo. Reguły trzymają jedną listę rzędów, a liczba ziemniaków w rzędzie to rząd jednej taśmy razy liczba taśm. Prędkość, rozpęd i najwolniejsza maszyna są więc wspólne i nie trzeba pilnować pięciu osobnych kolejek.
 - Lej jest jeden. Podajnik pod dachem rozwozi ziemniaki do małych lejów przy taśmach.
-- Skrzynia na towary jest jedna. Wspólna taśma przy wschodniej ścianie zwozi do niej towar.
+- Skrzynia na towary jest jedna. Wspólna taśma pod dachem zwozi do niej towar.
 - Wszystkie taśmy robią to samo, czyli chipsy ze wszystkich znanych smaków.
 - Ładunki kierowcy, drona dostawczego, Bartka i Hani, nadwyżka oraz umowy rosną z wielkością rzędu. Do 0.15.1 były stałe, więc przy rozwiniętej farmie prawie wszystko sprzedawał kurier, a inni nie mieli znaczenia.
 
@@ -264,23 +272,24 @@ Pięć nawożonych ziemniaków daje na surowo 7 zł, a jako paczki 35 zł. Sadze
 
 ### Tempo
 
-Symulacja trzech godzin gry na kodzie 0.14.0:
+Symulacja gry na kodzie 0.17.0:
 
-| Minuta | Zarobek na minutę | Pola |
-| ---: | ---: | ---: |
-| 10 | 750 zł | 3 |
-| 20 | 7 100 zł | 4 |
-| 40 | 62 000 zł | 5 |
-| 60 | 267 000 zł | 6 |
-| 90 | 786 000 zł | 8 |
-| 120 | 1,8 mln zł | 10 |
-| 150 | 4 mln zł | 12 |
+| Minuta | Zarobek na minutę |
+| ---: | ---: |
+| 10 | 720 zł |
+| 20 | 5 300 zł |
+| 30 | 14 600 zł |
+| 40 | 36 000 zł |
+| 60 | 198 000 zł |
+| 90 | 686 000 zł |
+| 120 | 1,9 mln zł |
+| 150 | 5,1 mln zł |
 
-Odkurzacz jest w 19. minucie, Trufla w 141. Gracz kupuje coś najrzadziej co 2 minuty, a najdłuższe czekanie na następny krok kampanii trwa niecałe 16 minut. Nowe pole daje 47% zarobku w godzinie pierwszej, 23% w drugiej i 15% pod koniec. Słabe miejsce: między 20. a 40. minutą daje tylko 3–7%, bo hamuje wtedy linia.
+Pierwszy komplet maszyn jest w 32. minucie, drugi w 70., trzeci w 145. Druga taśma w 49., trzecia w 62., czwarta w 86., piąta w 124. Pole 12 w 152. Gracz kupuje coś najrzadziej co 2 minuty.
 
 **Zasada cen.** Zakupy za kilkaset złotych są na początek i zostały tanie. Droższe kosztują tyle, żeby nie dało się ich kupić hurtem w kilka minut, a każdy następny poziom drożeje szybciej niż rośnie zarobek.
 
-Próba prawdziwym sterowaniem (mysz, klawisze Q i E, drzewko) przez 12 minut: pierwsza maszyna po około 4 minutach, drugie pole po 7, wszystkie sześć maszyn po 11. Liczby są orientacyjne, bo żadna próba nie zna ruchów prawdziwego gracza.
+Próba prawdziwym sterowaniem (mysz, klawisze Q i E, ekran ulepszeń) przez 12 minut: pierwsza maszyna po około 4 minutach, drugie pole po 7, wszystkie sześć maszyn po 11. Liczby są orientacyjne, bo żadna próba nie zna ruchów prawdziwego gracza.
 
 ## Rozwój długoterminowy
 
@@ -316,22 +325,23 @@ Liczba złotych ziemniaków do zdobycia to pierwiastek trzeciego stopnia z przyc
 
 ## Automatyzacja
 
-Farma pracuje także wtedy, gdy drzewko lub menu jest otwarte. Zatrzymuje ją tylko pauza: klawisz **P** albo przycisk na górnym pasku i w menu.
+Farma pracuje także wtedy, gdy ekran ulepszeń lub menu jest otwarte. Zatrzymuje ją tylko pauza: klawisz **P** albo przycisk na górnym pasku i w menu.
 
-### Drzewko ulepszeń
+### Ekran ulepszeń
 
-Do 0.10.0 sklep był listą działów, półek i kart. Gracz trzy razy zgłaszał, że zlewa się w całość, dlatego 0.11.0 zastępuje go jednym obrazem (`Player/UpgradeTree`, `Player/TreeCard`). Otwiera go **Q** z każdego miejsca.
+Do 0.10.0 sklep był listą działów, a od 0.11.0 drzewkiem kółek. Drzewko łatwo było zrozumieć, ale trudno się w nim odnaleźć. Od 0.17.0 układ ekranu jest układem farmy (`Player/UpgradePages`, `Player/UpgradeCard`, `Player/LinePage`). Otwiera go **Q** z każdego miejsca.
 
-- W środku jest **Nowe wielkie pole**. Siedem gałęzi ma własne kolory i nazwy: Pole, Ty, Ludzie, Maszyny, Sprzedaż, Drony i Smaki.
-- Widać tylko to, co można kupić, i jeden krok dalej. Zakup odsłania następne kółka z animacją, iskrami i dźwiękiem coraz wyższym przy kolejnych poziomach.
-- Kółko pokazuje obrazek, nazwę i cenę. Zielona cena: stać Cię. Żółta: jeszcze nie. Kłódka: rozdział. Łuk wokół kółka to poziom, chorągiewka to cel kampanii.
-- Kliknięcie kupuje, przytrzymanie kupuje dalej, coraz szybciej.
-- Karta przy kółku ma jedno zdanie, liczbę „teraz → po zakupie”, najbliższy próg i pasek oszczędzania z czasem. Staje po tej stronie, na której zasłania najmniej rzeczy do kupienia.
-- Przeciąganie, WASD i kółko myszy przesuwają i przybliżają widok, spacja pokazuje całość.
-- Pozostałe zakładki to Ludzie, Miasto i Od nowa. Pojawiają się, gdy są potrzebne. Strony Pola i Dzisiaj zniknęły w 0.12.0: pierwsza służyła odmianom, a druga powtarzała plan pod Tabem.
+- Pasek na górze to droga ziemniaka: **Pole → Plony → Taśma → Sprzedaż → Cena**, a obok pomocnicy: **Ty, Ludzie, Drony**. Każde miejsce ma jedną liczbę na żywo, cztery gwiazdki i zieloną liczbę zakupów, na które gracza stać. Miejsce, które hamuje farmę, ma czerwoną ramkę i napis **Hamuje**.
+- Pod paskiem są ulepszenia tylko wybranego miejsca, zawsze w tej samej kolejności. Z zablokowanych widać jedno, najbliższe.
+- Karta: obrazek w pierścieniu poziomów, jedno zdanie, liczba „teraz → po zakupie”, najbliższy próg i cena. Cała karta jest przyciskiem, a przytrzymanie kupuje dalej, coraz szybciej.
+- Ekran otwiera się na celu kampanii, jeśli gracza na niego stać, potem na miejscu, które hamuje farmę, a w innym razie na ostatnio oglądanym.
+- Klawisze 1–8, A i D, strzałki oraz kółko myszy zmieniają miejsce.
+- **Taśma** pokazuje sześć maszyn nad jadącą taśmą: szybkość każdej, pasek do porównania, poziom z progami kompletów i cenę. Kreska na paskach to obecne tempo całej hali.
+- **Gwiazdki**: 25, 50, 75 i 100% wszystkich poziomów miejsca. Każda z 32 podnosi wszystkie ceny o 2%.
+- Pozostałe zakładki to Miasto i Od nowa. Pojawiają się, gdy są potrzebne.
 - To samo można kupić na farmie klawiszem **E**, stojąc przy maszynie, skrzyni, koszu, leju albo aucie.
 
-Trzy polecane zakupy są na planie pod Tabem: krok kampanii, najtańszy zakup, który pomaga najsłabszemu miejscu farmy, i najtańsze ulepszenie posiadanego sprzętu.
+Trzy polecane zakupy są na planie pod Tabem: krok kampanii, najtańszy zakup, który pomaga najsłabszemu miejscu farmy (przy taśmie jest to najwolniejsza maszyna), i najtańsze ulepszenie posiadanego sprzętu.
 
 ### Połączone ulepszenia
 
@@ -431,19 +441,19 @@ Na tablicy **MIASTO** i na zakładce **Miasto** są zawsze trzy oferty. Każdy k
 
 Każdy obrany ziemniak zostawia jedną obierkę w beczce obok leja. Beczka mieści 500 sztuk i po zapełnieniu nie zatrzymuje pracy. Rolnik ze wsi zabiera je sam co 6 s i płaci 2 zł za każde 10 obierek. Gracz niczego przy nich nie robi.
 
-## Ulepszenia w wersji 0.16.0
+## Ulepszenia w wersji 0.17.0
 
-| Gałąź | Zakup | Pierwszy poziom | Wzrost ceny | Poziomy | Działanie |
+| Miejsce | Zakup | Pierwszy poziom | Wzrost ceny | Poziomy | Działanie |
 | --- | --- | ---: | ---: | ---: | --- |
 | Pole | Nowe wielkie pole | 450 zł | ×5,2, od siódmego pola ×1,8 | 12 | Całe pole naraz, od razu pełne. Każde podnosi ceny o 10%, a od siódmego rodzi złote ziemniaki. |
 | Pole | Żyzna gleba | 140 zł | ×5 | 10 | Każdy poziom: dziesięć ziemniaków więcej z każdej części pola. |
 | Pole | Zraszacze | 110 zł | ×2,6 | 17 | Podlewają same. Każdy poziom: wzrost szybszy o 5%, od ósmego o 15%. |
 | Pole | Podwójny plon | 15 000 zł | ×3,8 | 9 | Każdy poziom: 5% szans, że część pola urodzi dwa razy więcej. |
 | Pole | Ule | 63 000 zł | ×2,2 | 13 | Pszczoły co chwilę kończą wzrost całego pola. Na początku co 200 s, każdy poziom: 20% częściej. |
-| Pole | Skrzynia na plony | 5 000 zł | ×3,18 | 8 | Każdy poziom: 400 miejsc więcej na surowe ziemniaki. |
+| Plony | Skrzynia na plony | 5 000 zł | ×3,18 | 8 | Każdy poziom: 400 miejsc więcej na surowe ziemniaki. |
 | Pole | Dzwon na polu | 300 zł | ×3,18 | 8 | Klawisz E przy dzwonie: całe pole pracuje dwa razy szybciej przez 15 s. Każdy poziom: 5 s dłużej. Potem minuta przerwy. |
 | Pole | Narzędzia rolników | 8 000 zł | ×2,74 | 12 | Każdy poziom: rolnicy pracują o 20% szybciej. Od trzeciego wszystko za jednym podejściem, od szóstego kilka części pola naraz. |
-| Pole | Taśma z pola | 5 000 zł | ×2,4 | 11 | Kosze przy polach i taśma nad drogą. Dwa pola, potem po jednym. |
+| Plony | Taśma z pola | 5 000 zł | ×2,4 | 11 | Kosze przy polach i taśma nad drogą. Dwa pola, potem po jednym. |
 | Ty | Wiadro, taczka, odkurzacz | 40 zł | ×3,4 | 8 | Uniesiesz 20, 100, 150, 220, 400, 600, 850 i 1200 sztuk. |
 | Ty | Zwinne ręce | 60 zł | ×3,8 | 10 | Każdy poziom: zbierasz i sadzisz o 25% szybciej. |
 | Ty | Buty | 65 zł | ×3,18 | 6 | Chodzisz szybciej. Każdy poziom: +10%. |
@@ -455,23 +465,23 @@ Każdy obrany ziemniak zostawia jedną obierkę w beczce obok leja. Beczka mieś
 | Ludzie | Bartek, pomocnik | 5 900 zł | ×2,6 | 10 | Nosi to, czego nie nosi maszyna. Każdy poziom: +20% szybkości. |
 | Ludzie | Kasia, operatorka | 60 000 zł | ×2,6 | 10 | Przyspiesza maszynę, na którą czeka taśma. Każdy poziom: +20% szybkości. |
 | Ludzie | Hania, sprzedawczyni | 200 000 zł | ×2,6 | 10 | Sprzedaje towar ze skrzyni. Każdy poziom: +20% szybkości. |
-| Maszyny | Silnik myjki | 80 zł | – | 1 | Kręci sam. Jeden zakup, bez poziomów. |
-| Maszyny | Silnik obieraczki | 150 zł | – | 1 | Kręci sam. Jeden zakup, bez poziomów. |
-| Maszyny | Silnik krajalnicy | 220 zł | – | 1 | Kręci sam. Jeden zakup, bez poziomów. |
-| Maszyny | Silnik frytkownicy | 350 zł | – | 1 | Kręci sam. Jeden zakup, bez poziomów. |
-| Maszyny | Silnik solniczki | 450 zł | – | 1 | Kręci sam. Jeden zakup, bez poziomów. |
-| Maszyny | Silnik pakowarki | 700 zł | – | 1 | Kręci sam. Jeden zakup, bez poziomów. |
-| Maszyny | Cieńsze plasterki | 10 000 zł | ×4,13 | 9 | Każdy poziom: 10% więcej plasterków, chipsów i paczek z tych samych ziemniaków. |
-| Maszyny | Nowa taśma | 60 000 zł | ×3,8 | 4 | Cała taśma z sześcioma maszynami i silnikami. Hala rośnie. |
-| Maszyny | Linia | 130 zł | ×1,65 | 18 | Każdy poziom: o 28% więcej ziemniaków w rzędzie i o 5 punktów szybsza taśma. |
-| Maszyny | Sprawne ręce | 110 zł | ×4,83 | 4 | Każdy poziom: jeden rząd więcej na jeden obrót korby. |
-| Maszyny | Podajnik do leja | 9 200 zł | ×2,33 | 14 | Sam dosypuje ziemniaki ze skrzyni na plony. Każdy poziom: 20% częściej. |
-| Maszyny | Skrzynia na towary | 140 zł | ×3,03 | 12 | Każdy poziom: dużo więcej miejsca, od 250 do 13 000. |
+| Taśma | Silnik myjki | 80 zł | ×2,6 | 10 | Kręci sam. Każdy poziom: ta maszyna szybsza o 20%. |
+| Taśma | Silnik obieraczki | 150 zł | ×2,6 | 10 | Kręci sam. Każdy poziom: ta maszyna szybsza o 20%. |
+| Taśma | Silnik krajalnicy | 220 zł | ×2,6 | 10 | Kręci sam. Każdy poziom: ta maszyna szybsza o 20%. |
+| Taśma | Silnik frytkownicy | 350 zł | ×2,6 | 10 | Kręci sam. Każdy poziom: ta maszyna szybsza o 20%. |
+| Taśma | Silnik solniczki | 450 zł | ×2,6 | 10 | Kręci sam. Każdy poziom: ta maszyna szybsza o 20%. |
+| Taśma | Silnik pakowarki | 700 zł | ×2,6 | 10 | Kręci sam. Każdy poziom: ta maszyna szybsza o 20%. |
+| Taśma | Cieńsze plasterki | 10 000 zł | ×4,13 | 9 | Każdy poziom: 10% więcej plasterków, chipsów i paczek z tych samych ziemniaków. |
+| Taśma | Nowa taśma | 60 000 zł | ×3,8 | 4 | Cała taśma z sześcioma maszynami i silnikami. Hala rośnie. |
+| Taśma | Linia | 130 zł | ×1,65 | 18 | Każdy poziom: więcej ziemniaków w każdym rzędzie, od 2 do 48. |
+| Taśma | Sprawne ręce | 110 zł | ×4,83 | 4 | Każdy poziom: jeden rząd więcej na jeden obrót korby. |
+| Plony | Podajnik do leja | 9 200 zł | ×2,33 | 14 | Sam dosypuje ziemniaki ze skrzyni na plony. Każdy poziom: 20% częściej. |
+| Sprzedaż | Skrzynia na towary | 140 zł | ×3,03 | 12 | Każdy poziom: dużo więcej miejsca, od 250 do 13 000. |
 | Sprzedaż | Kierowca | 7 100 zł | ×2,88 | 11 | Wozi towar do miasta, 20% drożej. Każdy poziom: o połowę większy ładunek i +15% szybkości. |
 | Sprzedaż | Kurier | 17 000 zł | ×2,74 | 12 | Sprzedaje wszystko ze skrzyni. Każdy poziom: 20% częściej, od piątego premia za każde 20 paczek. |
 | Sprzedaż | Nadwyżka do skupu | 320 zł | ×2,6 | 10 | Co 12 s sprzedaje ziemniaki. Każdy poziom: większa porcja, rośnie też z taśmami. |
-| Sprzedaż | Marka | 300 zł | ×1,98 | 22 | Każdy poziom: ceny towaru +8%. Od dwunastego dopłata do paczek o jakości od 95. |
-| Sprzedaż | Zaufanie klientów | 8 400 zł | ×2,33 | 14 | Każdy poziom: nagrody za zamówienia +15%. Od piątego miasto też płaci więcej. |
+| Cena | Marka | 300 zł | ×1,98 | 22 | Każdy poziom: ceny towaru +8%. Od dwunastego dopłata do paczek o jakości od 95. |
+| Cena | Zaufanie klientów | 8 400 zł | ×2,33 | 14 | Każdy poziom: nagrody za zamówienia +15%. Od piątego miasto też płaci więcej. |
 | Drony | Drony zbieracze | 8 400 zł | ×3,03 | 10 | Zbierają rozsypane ziemniaki. Każdy poziom: 2 sztuki więcej, co drugi kolejny dron. |
 | Drony | Dron strażnik | 60 000 zł | ×2,33 | 6 | Łapie okazję, gdy nie zdążysz, i przynosi połowę nagrody. Każdy poziom: 10 punktów więcej. |
 | Drony | Dron dostawczy | 120 000 zł | ×2,33 | 10 | Wozi paczki na umowy z miastem. Każdy poziom: 3 paczki więcej. |
@@ -537,7 +547,7 @@ Sklep miał 54 jednorazowe zakupy. Zostały 24 urządzenia, każde z jednym dzia
 - Ziemia na farmie to mapa liczb, a nie obraz: głębokość w ścieżce, odcień trawy, odcień ziemi i przejście w łąkę (`Yard.GroundMap`). `World.shader` rysuje z niej krawędzie przy każdej klatce, więc są ostre także tuż pod nogami.
 - `Clay` i `Models.Land` liczą na wszystkich rdzeniach procesora, bo gracz czeka na zbudowanie farmy. Dostarczane im funkcje nie mogą używać obiektów Unity.
 - `Figures` zawiera postacie, `Hands` ręce, `Stall` skup, `Pictures` tablice z obrazkami, `Crop` grządki i rośliny, `Heap` kopce i kupki jako jedną siatkę, której krótsza lista trójkątów daje mniejszą kupkę. `Models.Weld` skleja części modelu w jedną siatkę na każdy materiał, a `Models.Fuse` w jedną siatkę z kolorami zapisanymi w wierzchołkach, więc pszczoła albo torebka nasion to jeden obiekt do narysowania.
-- `UpgradeTree` trzyma tabelę kółek z położeniem, rodzicem i gałęzią. Nowe ulepszenie wymaga wpisu w tej tabeli i ikony.
+- `Core/Mastery` mówi, do którego miejsca należy ulepszenie, i liczy gwiazdki. Nowe ulepszenie wymaga wpisu w tej tabeli, nowej sumy poziomów (pilnuje jej test) i ikony. `UpgradePages` rysuje miejsca i karty, `LinePage` widok taśmy.
 - `Farm` przechowuje stan, pozycje, partie, rozliczenia i zegary. `Business` obsługuje wspólne reguły pracy ręcznej i automatycznej. Zmiany stanu zachodzą po zakończeniu czynności.
 - `Products`, `Recipes`, `Machines` i `Progress` są katalogami ScriptableObject. Kolejność pozycji odpowiada etapom produkcji i identyfikatorom zakupów. Zmiana kolejności wymaga migracji.
 - Interfejs korzysta z IMGUI. `Paint` rysuje w skali ekranu ramki, tekst i ikony z `Resources/Ui`, a `Controls` zawiera wspólne tablice, karty, przyciski i klawisze w podpowiedziach. Ikony i tła powstają z kodu w `Tools/ui`: po zmianie uruchom `node Tools/ui/build.js`. Kolejność ikon odpowiada numerom urządzeń.
@@ -552,7 +562,8 @@ Sklep miał 54 jednorazowe zakupy. Zostały 24 urządzenia, każde z jednym dzia
 - `SaveGame` ma trzy miejsca: `farma-v1.json`, `farma-v1-2.json` i `farma-v1-3.json`. Pierwsze zachowuje dawną nazwę, więc zapis sprzed 0.6.0 jest po prostu Farmą 1. Folder zależy od nazwy firmy i produktu w ustawieniach projektu, dlatego ich zmiana wymaga przeniesienia zapisów.
 - `TitleScreen`, `Intro` i `Options` to osobne ekrany gracza, a `Cinema` prowadzi kamerę. W tym czasie postać stoi, a gra nie zapisuje stanu.
 - `Lane` liczy kosze i porcje na taśmie z pola, a `LaneView` ją rysuje. `Keepsakes` i `Chronicle` zawierają pamiątki, osiągnięcia i statystyki, `Heirlooms` kryjówki i piwnicę, a okno kroniki jest w `Player/Chronicle`.
-- Format 25 dodaje pozycję 79 (Nowa taśma). Rząd rośnie wolniej z Linią (1,285 zamiast 1,4), więc stara farma dostaje za darmo tyle taśm i poziomów, żeby nie zwolnić. Reguły są w `Core/Line` i `Core/Tubers`, a hala w `World/Hall`: przęsło powiela maszyny pierwszej taśmy i przestaje powtarzać ich ruch, gdy gracz jest dalej niż 34 m.
+- Format 26 oddaje maszynom ich własne poziomy. Linia nie przyspiesza już maszyn, więc silniki starej farmy zaczynają od poziomu, który to wyrównuje.
+- Format 25 dodaje pozycję 79 (Nowa taśma). Rząd rośnie wolniej z Linią (1,285 zamiast 1,4), więc stara farma dostaje za darmo tyle taśm i poziomów, żeby nie zwolnić. Reguły są w `Core/Line` i `Core/Tubers`, a hala w `World/Hall`: przęsło powiela maszyny pierwszej taśmy i przestaje powtarzać ich ruch, gdy gracz jest dalej niż 42 m.
 - Format 23 wprowadza wielkie pola. `land` liczy części pól, po sześć na pole, a `picked` w każdej części mówi, ile ziemniaków gracz już zebrał. Sześć starych grządek to jedno pole, od razu dojrzałe. Zawartość koszy, porcje na taśmie i ziemniaki z ziemi zamieniają się w pieniądze, a poziom dawnego zbiornika w sprzęt, który mieści co najmniej tyle samo.
 - Format 22 usuwa z zapisu to, co wycofała wersja 0.12.0: odmiany, plany i tryby pól, stonkę, modę, wybór smaku, przełączniki urządzeń, cel Mai i towar kierowcy. Zwraca pieniądze za pozycje 47 (Automat z chipsami), 52 (Oszczędne maszyny) i 60 (Skrobiarnia). Rozpoczęte umowy biorą odtąd paczki o dowolnym smaku. Kampania wraca do pierwszego nowego kroku.
 - Format 18 dodaje pozycje 72–74 (Franek, Zosia, Staszek) i miejsca dla siedmiu pracowników w listach stanowisk, postępu i zadań. Przerwa Mai (`rest`) znika z zapisu.

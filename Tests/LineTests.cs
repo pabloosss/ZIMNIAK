@@ -48,15 +48,16 @@ static class LineTests
         check(g.Turn(3,1)==1 && f.Valid(),"Korba działa także przy maszynie z silnikiem");
 
         Reset(0,1,2,3,4,5);
-        bool grows=!g.Improve(0);
+        bool grows=true;
         for(int level=1;level<=rules.levels[Farm.Tuning].max;level++)
         {
             f.cash=Farm.MaxCash;
             float had=g.LineThroughput;
             int row=f.RowSize;
-            grows&=g.Raise(Farm.Tuning) && f.RowSize>row && g.LineThroughput>had*1.2f && Near(f.BeltSpeed,1.3f*Farm.PaceAt(level)) && f.Pieces(f.RowSize)<=Farm.MaxRow && f.Pieces(1)==1;
+            grows&=g.Raise(Farm.Tuning) && f.RowSize==Farm.RowAt(level) && g.LineThroughput>=had*f.RowSize/row*.999f && Near(f.BeltSpeed,1.3f*f.LineRate) && f.Pieces(f.RowSize)<=Farm.MaxRow && f.Pieces(1)==1;
         }
-        check(grows && f.Pieces(f.RowSize)==Farm.MaxRow && f.Valid(),"Każdy poziom linii przepuszcza co najmniej o jedną piątą więcej, a silnik ma jeden poziom");
+        check(grows && f.Pieces(f.RowSize)==Farm.MaxRow && f.Valid(),"Każdy poziom linii dokłada ziemniaki do każdego rzędu, a taśma jedzie tak samo szybko");
+        Machines(rules,check);
 
         // One machine can work through a whole hopper before the next crank is touched.
         Reset();
@@ -238,6 +239,27 @@ static class LineTests
             if(total!=poured || !f.Valid()) throw new Exception("Bilans taśmy w kroku "+n);
         }
         check(sold>200,"20 000 losowych ruchów przy taśmie bez utraty i powielenia sztuk");
+    }
+    // Every machine is upgraded by itself, the slowest one sets the pace, and sets speed everything up.
+    static void Machines(Rules rules,Action<bool,string> check)
+    {
+        var f=new Farm {plots=Goods.Bare(),workshop=true,steps=6,cash=Farm.MaxCash}.Bucket();
+        var g=new Business(f,rules);
+        check(g.Slowest==-1 && g.SteadyLine==0,"Bez silników nie ma najwolniejszej maszyny");
+        for(int i=0;i<Farm.Machines;i++) g.Purchase(i);
+        bool told=true, slower=false;
+        while(f.LowestMachine<Farm.MachineLevels)
+        {
+            f.cash=Farm.MaxCash;
+            int slow=g.Slowest;
+            float had=g.SteadyLine, promised=g.SteadyAfter(slow);
+            told&=slow>=0 && g.Steady(slow)<=had*1.001f && g.Improve(slow) && Near(g.SteadyLine,promised,.01f) && promised>=had && f.Valid();
+            slower|=promised<=had;
+        }
+        check(told && f.Sets==Farm.SetLevels.Length && Near(f.LineRate,1+Farm.SetBonus*3) && !g.Improve(0),"Ulepszenie najwolniejszej maszyny daje dokładnie tyle, ile zapowiada, a trzy komplety przyspieszają halę");
+        float all=g.SteadyLine;
+        f.extra[3]=0;
+        check(g.Slowest==3 && f.Sets==0 && g.SteadyLine<all*.3f && f.Valid(),"Jedna słaba maszyna hamuje całą halę");
     }
     static int Clear(Farm f)
     {
